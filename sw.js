@@ -1,7 +1,7 @@
-const CACHE = 'ssait-shell-v7';
+const CACHE = 'ssait-shell-v8';
 const FILES = [
   './', './index.html', './games/', './chat/', './tools/', './focus/', './notepad/', './idea-lab/', './sound-garden/', './notes/', './projects/', './quests/',
-  './game/', './crafting/', './drift/', './runner/', './draw/', './profile/', './puzzle/', './memory/',
+  './game/', './gta/', './crafting/', './drift/', './runner/', './draw/', './profile/', './puzzle/', './memory/',
   './portal.css', './portal.js', './offline.js', './favicon.svg', './manifest.webmanifest',
   './assets/ssait-worlds.jpg', './vendor/three.module.js', './vendor/three.core.js', './vendor/THREE-LICENSE.txt',
   './chat/chat.css', './chat/chat.js', './tools/tools.css', './tools/tools.js', './focus/focus.js', './notepad/notepad.js', './idea-lab/ideas.js', './sound-garden/sound-garden.css', './sound-garden/sound-garden.js',
