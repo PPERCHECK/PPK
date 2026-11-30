@@ -1,5 +1,6 @@
-const CACHE = 'ssait-shell-v8';
+const CACHE = 'ssait-shell-v9';
 const FILES = [
+  './alphacoffee/',
   './', './index.html', './games/', './chat/', './tools/', './focus/', './notepad/', './idea-lab/', './sound-garden/', './notes/', './projects/', './quests/',
   './game/', './gta/', './crafting/', './drift/', './runner/', './draw/', './profile/', './puzzle/', './memory/',
   './portal.css', './portal.js', './offline.js', './favicon.svg', './manifest.webmanifest',
