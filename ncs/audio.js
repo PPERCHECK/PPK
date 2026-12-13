@@ -1,0 +1,345 @@
+'use strict';
+let rainGain, ac, master, engineGain, noiseGain, tyreGain, engineFilter, tyreFilter, exhaust, induction, wind;
+let engineWaves = [],
+  audioModel = -1,
+  lastGear = 1,
+  shiftTime = 0,
+  rivalVoices = [];
+function audioStart() {
+  try {
+    if (!ac) {
+      ac = new AudioContext();
+      master = ac.createGain();
+      const limiter = ac.createDynamicsCompressor();
+      limiter.threshold.value = -12;
+      limiter.ratio.value = 5;
+      master.connect(limiter).connect(ac.destination);
+      const makeGain = () => {
+        const g = ac.createGain();
+        g.gain.value = 0;
+        return g;
+      };
+      engineGain = makeGain();
+      engineFilter = ac.createBiquadFilter();
+      engineFilter.type = 'lowpass';
+      engineFilter.Q.value = 0.7;
+      exhaust = ac.createOscillator();
+      induction = ac.createOscillator();
+      induction.type = 'triangle';
+      engineWaves = [6, 4, 8].map((cylinders, index) => {
+        const real = new Float32Array(33),
+          imag = new Float32Array(33);
+        for (let n = 1; n < imag.length; n++) {
+          let sum = 0;
+          for (let fire = 0; fire < cylinders; fire++) sum += Math.cos(fire * (n + 1) * 0.19 + index * 0.8);
+          imag[n] =
+            ((1 + (0.28 * sum) / cylinders) * Math.exp(-n / (index === 1 ? 8 : 11)) * (n % 2 ? 0.83 : 1)) /
+            Math.sqrt(n);
+        }
+        return ac.createPeriodicWave(real, imag);
+      });
+      exhaust.connect(engineFilter);
+      const inlet = ac.createGain();
+      inlet.gain.value = 0.18;
+      induction.connect(inlet).connect(engineFilter);
+      engineFilter.connect(engineGain).connect(master);
+      exhaust.start();
+      induction.start();
+      const buffer = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate),
+        data = buffer.getChannelData(0);
+      const random = rng(43);
+      let low = 0;
+      for (let i = 0; i < data.length; i++) {
+        low = 0.66 * low + 0.34 * (random() * 2 - 1);
+        data[i] = low;
+      }
+      wind = ac.createBufferSource();
+      wind.buffer = buffer;
+      wind.loop = true;
+      const roadFilter = ac.createBiquadFilter();
+      roadFilter.type = 'lowpass';
+      roadFilter.frequency.value = 1800;
+      rainGain = makeGain();
+      const patter = ac.createBiquadFilter();
+      patter.type = 'highpass';
+      patter.frequency.value = 1050;
+      wind.connect(patter).connect(rainGain).connect(master);
+      noiseGain = makeGain();
+      wind.connect(roadFilter).connect(noiseGain).connect(master);
+      tyreFilter = ac.createBiquadFilter();
+      tyreFilter.type = 'bandpass';
+      tyreFilter.Q.value = 5.8;
+      tyreGain = makeGain();
+      wind.connect(tyreFilter).connect(tyreGain).connect(master);
+      wind.start();
+      rivalVoices = Array.from({ length: 5 }, () => {
+        const motor = ac.createOscillator(),
+          gain = makeGain(),
+          pan = ac.createStereoPanner(),
+          filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 0.5;
+        motor.connect(filter).connect(gain).connect(pan).connect(master);
+        motor.start();
+        return { motor, gain, pan, filter, source: null, family: -1 };
+      });
+      buildSoundscape();
+    }
+    ac.resume().catch(() => {});
+    master.gain.value = (prefs.volume / 100) * 0.56;
+  } catch {}
+}
+function tone(frequency, duration = 0.12) {
+  if (!ac) return;
+  const o = ac.createOscillator(),
+    g = ac.createGain(),
+    t = ac.currentTime;
+  o.frequency.value = frequency;
+  g.gain.setValueAtTime(0.105, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  o.connect(g).connect(master);
+  o.onended = () => {
+    o.disconnect();
+    g.disconnect();
+  };
+  o.start();
+  o.stop(t + duration);
+}
+function impact(strength) {
+  if (!ac) return;
+  const t = ac.currentTime,
+    o = ac.createOscillator(),
+    g = ac.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(120 + strength * 2, t);
+  o.frequency.exponentialRampToValueAtTime(36, t + 0.1);
+  g.gain.setValueAtTime(Math.min(0.27, 0.12 + strength * 0.008), t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  o.connect(g).connect(master);
+  o.onended = () => {
+    o.disconnect();
+    g.disconnect();
+  };
+  o.start();
+  o.stop(t + 0.14);
+}
+function rpmAt(speed, gear) {
+  return clamp(1150 + speed * [4.6, 3.05, 2.38, 1.94, 1.66, 1.47][gear - 1] * 65, 1100, 7900);
+}
+function audioFrame() {
+  if (!ac || !human) return;
+  const t = ac.currentTime,
+    on = (mode === 'racing' || mode === 'count') && !modal,
+    v = human.v,
+    gear = gearFor(v),
+    throttle = throttleOn(),
+    off = Math.abs(human.d) > 7.3;
+  const engineId = models[human.index].body ?? human.index;
+  if (audioModel !== engineId) {
+    audioModel = engineId;
+    exhaust.setPeriodicWave(engineWaves[audioModel]);
+  }
+  mixRoadAudio(on, t, rpmAt(v, gear), throttle, gear);
+  if (gear !== lastGear) {
+    lastGear = gear;
+    shiftTime = t;
+  }
+  const rpm = mode === 'count' ? 1250 + (throttle ? 1500 : 0) : rpmAt(v, gear);
+  const firing = (rpm * [3, 2, 4][audioModel]) / 60;
+  exhaust.frequency.setTargetAtTime(firing * 0.5, t, 0.055);
+  induction.frequency.setTargetAtTime(firing * 1.014, t, 0.07);
+  engineFilter.frequency.setTargetAtTime((throttle ? 780 : 480) + rpm * 0.19, t, 0.07);
+  engineGain.gain.setTargetAtTime(
+    on ? (throttle ? 0.106 : 0.065) * (t - shiftTime < 0.085 ? 0.55 : 1) : 0,
+    t,
+    0.045,
+  );
+  rainGain.gain.setTargetAtTime(
+    on && route.wet && !sheltered() ? 0.15 + standingWater(human) * 0.28 + (skyMode() === 3 ? 0.14 : 0) : 0,
+    t,
+    0.08,
+  );
+  noiseGain.gain.setTargetAtTime(on ? 0.004 + v * 0.0013 + (off ? 0.1 : 0) : 0, t, 0.06);
+  const slip =
+    clamp(Math.abs(human.sideV) * 0.1 + (handbrakeOn() ? 0.7 : 0) - 0.51, 0, 1) * clamp(v / 9, 0, 1);
+  tyreFilter.frequency.setTargetAtTime((off ? 1250 : 2450) + slip * 520, t, 0.075);
+  tyreGain.gain.setTargetAtTime(on ? slip * (off ? 0.15 : 0.31) : 0, t, 0.07);
+  rivalVoices.forEach((voice, i) => {
+    const rival = cars[i + 1];
+    if (!on || !rival || !rival.o.visible) {
+      voice.gain.gain.setTargetAtTime(0, t, 0.045);
+      voice.source = null;
+      return;
+    }
+    const ds = rival.s - human.s - Math.round((rival.s - human.s) / length) * length;
+    const dx = rival.d - human.d,
+      range = Math.max(1, Math.hypot(ds, dx));
+    const approach = ((human.v - rival.v) * ds + (human.sideV - rival.sideV) * dx) / range;
+    const pitch = 343 / (343 - clamp(approach, -75, 75));
+    const family = models[rival.index].body ?? rival.index;
+    if (voice.family !== family) {
+      voice.family = family;
+      voice.motor.setPeriodicWave(engineWaves[family]);
+    }
+    const pan = clamp(dx / (1.4 + range * 0.62), -0.95, 0.95);
+    if (
+      voice.source === rival &&
+      voice.ds * ds <= 0 &&
+      Math.abs(ds) < 5 &&
+      Math.abs(dx) < 6 &&
+      Math.abs(human.v - rival.v) > 5 &&
+      t - voice.last > 1.3
+    ) {
+      soundCue('flyby', pan);
+      voice.last = t;
+    }
+    if (voice.source !== rival) voice.last = -10;
+    voice.ds = ds;
+    voice.source = rival;
+    const hz = (rpmAt(rival.v, gearFor(rival.v)) * [3, 2, 4][family]) / 120;
+    voice.motor.frequency.setTargetAtTime(hz * pitch * (0.99 + 0.008 * i), t, 0.041);
+    voice.filter.frequency.setTargetAtTime(470 + 1930 * Math.exp(-range / 18), t, 0.066);
+    voice.pan.pan.setTargetAtTime(pan, t, 0.055);
+    voice.gain.gain.setTargetAtTime(0.043 * Math.exp(-range / 11), t, 0.047);
+  });
+}
+// Short stereo transients share the engine's noise buffer and the main volume limiter.
+let rushGain,
+  spoolGain,
+  spool,
+  transientBus,
+  echoGain,
+  lastThrottle = false,
+  lastWater = false;
+function buildSoundscape() {
+  transientBus = ac.createGain();
+  transientBus.connect(master);
+  const makeLayer = (src, filterType, f, q) => {
+    const eq = ac.createBiquadFilter(),
+      amp = ac.createGain();
+    eq.type = filterType;
+    eq.frequency.value = f;
+    eq.Q.value = q;
+    amp.gain.value = 0;
+    src.connect(eq).connect(amp).connect(master);
+    return amp;
+  };
+  rushGain = makeLayer(wind, 'bandpass', 820, 1.3);
+  spool = ac.createOscillator();
+  spool.type = 'sine';
+  spool.start();
+  spoolGain = makeLayer(spool, 'lowpass', 3800, 0.4);
+  const delay = ac.createDelay(0.3);
+  delay.delayTime.value = 0.116;
+  engineGain.connect(delay);
+  echoGain = makeLayer(delay, 'lowpass', 880, 0.44);
+}
+function soundCue(name, side = 0) {
+  if (!ac || !transientBus || !wind || !prefs.volume) return;
+  const t = ac.currentTime;
+  function layer(type, from, to, amount, duration, offset = 0, pan = side) {
+    const at = t + offset,
+      amp = ac.createGain(),
+      p = ac.createStereoPanner();
+    let src, pitch;
+    if (type === 'noise') {
+      src = ac.createBufferSource();
+      src.buffer = wind.buffer;
+      src.loop = true;
+      const band = ac.createBiquadFilter();
+      band.type = 'bandpass';
+      band.Q.value = 0.85;
+      src.connect(band).connect(amp);
+      pitch = band.frequency;
+    } else {
+      src = ac.createOscillator();
+      src.type = type;
+      src.connect(amp);
+      pitch = src.frequency;
+    }
+    pitch.setValueAtTime(from, at);
+    pitch.exponentialRampToValueAtTime(to, at + duration);
+    p.pan.setValueAtTime(pan, at);
+    if (name === 'pass') p.pan.linearRampToValueAtTime(-pan * 0.15, at + duration);
+    amp.gain.setValueAtTime(0, at);
+    amp.gain.linearRampToValueAtTime(amount, at + Math.min(0.03, duration * 0.08));
+    amp.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    amp.connect(p).connect(transientBus);
+    src.onended = () => {
+      src.disconnect();
+      amp.disconnect();
+      p.disconnect();
+    };
+    src.start(at);
+    src.stop(at + duration);
+  }
+  switch (name) {
+    case 'scrape':
+      layer('noise', 3500, 560, 0.36, 0.33, 0, side);
+      layer('triangle', 800, 185, 0.042, 0.16, 0.02, side);
+      break;
+    case 'flyby':
+      layer('noise', 1400, 240, 0.29, 0.47);
+      layer('sine', 187, 81, 0.057, 0.37);
+      break;
+    case 'metro':
+      layer('noise', 370, 118, 0.57, 1.85, 0, 0.88);
+      layer('sine', 435, 241, 0.034, 1.67, 0.1, 0.42);
+      layer('noise', 561, 202, 0.42, 1.56, 0.42, -0.75);
+      break;
+    case 'shift':
+      layer('noise', 1700, 220, 0.28, 0.12);
+      layer('sine', 125, 49, 0.16, 0.13, 0.025);
+      break;
+    case 'release':
+      layer('noise', 3500, 590, 0.28, 0.45);
+      layer('triangle', 109, 51, 0.1, 0.11, 0.08);
+      break;
+    case 'boost':
+      layer('noise', 270, 3900, 0.54, 0.88);
+      layer('sine', 57, 121, 0.19, 0.58);
+      break;
+    case 'pass':
+      layer('noise', 1650, 180, 0.55, 0.72);
+      layer('triangle', 310, 78, 0.088, 0.59);
+      layer('sine', 740, 740, 0.065, 0.24, 0.14);
+      layer('sine', 1109, 1109, 0.065, 0.29, 0.23);
+      break;
+    case 'splash':
+      layer('noise', 800, 2700, 0.54, 0.57, 0, -0.8);
+      layer('noise', 1650, 325, 0.42, 0.68, 0.052, 0.8);
+      break;
+    case 'thunder':
+      layer('noise', 380, 52, 0.85, 1.7);
+      layer('sine', 72, 29, 0.16, 1.36);
+      layer('noise', 165, 40, 0.72, 2.4, 0.32, -side);
+      break;
+    case 'finish':
+      [330, 494, 659, 988].forEach((f, i) => layer('triangle', f, f, 0.13, 0.72, i * 0.108, i * 0.28 - 0.42));
+      break;
+  }
+}
+function mixRoadAudio(on, t, rpm, throttle, gear) {
+  if (!transientBus) return;
+  const running = on && mode === 'racing',
+    speed = human.v;
+  transientBus.gain.setTargetAtTime(
+    on || modal === 'result' || modal === 'trialResult' || modal === 'activityResult' ? 1 : 0,
+    t,
+    0.014,
+  );
+  if (running && gear !== lastGear && speed > 9) soundCue('shift');
+  if (running && lastThrottle && !throttle && rpm > 4100) soundCue('release');
+  const water = running && standingWater(human) > 0.18;
+  if (water && !lastWater) soundCue('splash');
+  lastWater = water;
+  lastThrottle = running && throttle;
+  rushGain.gain.setTargetAtTime(running ? (rush.active ? 0.32 : rush.drafting ? 0.089 : 0) : 0, t, 0.081);
+  spool.frequency.setTargetAtTime(420 + rpm * 0.19, t, 0.18);
+  spoolGain.gain.setTargetAtTime(
+    running && throttle ? (0.003 + 0.012 * (rpm / 7900) ** 3) * (rush.active ? 1.9 : 1) : 0,
+    t,
+    0.092,
+  );
+  echoGain.gain.setTargetAtTime(running && ['neon', 'old'].includes(route.zone) ? 0.29 : 0, t, 0.075);
+}

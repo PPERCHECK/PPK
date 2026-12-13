@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NCS</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310131a'/%3E%3Cpath fill='%23d2ff40' d='M4 26L9 6h5l5 11 3-11h6l-5 20h-5l-5-11-3 11z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="ncs.css" />
+    <link rel="stylesheet" href="interface.css" />
+  <link rel="stylesheet" href="circuit.css"></head>
+  <body>
+    <div id="storageNote" role="status" hidden>
+      Хранилище браузера недоступно. Прогресс сохранится только до закрытия страницы.
+    </div>
+    <canvas id="world" aria-label="Трёхмерная гоночная трасса"></canvas>
+    <main id="garage" inert>
+      <div id="hub">
+        <div class="topbar">
+          <strong class="ncs">NCS</strong>
+          <nav>
+            <button id="homeTab" class="selected">Гонки</button><button id="garageTab">Гараж</button
+            ><button id="seasonTab">Сезон</button><button id="schoolTab">Обучение</button
+            ><button id="slalomTab">Слалом</button><button id="outTab">Выбывание</button>
+          </nav>
+          <div class="pilotLevel">
+            <span id="xp"></span>
+            <div></div>
+          </div>
+        </div>
+        <div class="tiles">
+          <button class="tile photo route" id="routePick">
+            <div class="tag"><i></i>Трассы</div>
+            <div id="routeOutline"></div>
+            <div class="art"></div>
+            <footer><b id="trackName"></b><small id="trackInfo"></small></footer>
+          </button>
+          <button class="tile photo hero" id="allCars">
+            <div class="tag"><i></i>Гараж</div>
+            <div class="art"></div>
+            <footer><b>Все автомобили</b><small id="carName"></small></footer>
+          </button>
+          <button class="tile passTile" id="pass">
+            <div class="passLogo"><span>СЕЗОН</span><em>01</em></div>
+            <footer><b>Гоночный пропуск</b><small id="levelInfo"></small></footer>
+          </button>
+          <div class="tools left">
+            <button id="raceType"><i>⚑</i><span id="raceTypeName"></span></button
+            ><button id="setup"><i>⚒</i>Тюнинг</button><button id="paint"><i>◈</i>Окраска</button>
+          </div>
+          <button class="tile photo champ" id="cup">
+            <div class="tag"><i></i>Кубок NCS</div>
+            <div class="art"></div>
+            <footer><b>Чемпионат</b><small id="cupStatus"></small></footer>
+          </button>
+          <button class="tile go" id="start">
+            <div class="startLogo">
+              <svg viewBox="0 0 100 48" fill="currentColor">
+                <path d="M4 0h22l22 24-22 24H4l22-24zM40 0h22l22 24-22 24H40l22-24z" />
+              </svg>
+            </div>
+            <footer><b>На старт</b><small id="startCar"></small></footer>
+          </button>
+          <div class="tools right">
+            <button id="options"><i>⚙</i>Настройки</button><button id="stats"><i>▥</i>Статистика</button
+            ><button id="keysHelp"><i>⌨</i>Управление</button>
+          </div>
+        </div>
+        <div class="hubFoot">
+          <div id="radioStrip">
+            <button id="songPlay" title="Музыка · M">▶</button>
+            <button id="playlist" title="Открыть плейлист">
+              <small>NCS RADIO　≡</small><b id="songName"></b>
+            </button>
+            <span aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <button id="songNext" title="Следующий трек · N" aria-label="Следующий трек">❯❯</button>
+          </div>
+          <div class="navigation"><kbd>←</kbd><kbd>→</kbd> Навигация　 <kbd>Enter</kbd> Выбрать</div>
+          <span id="bestTime" hidden></span><span id="collection"></span>
+        </div>
+      </div>
+      <section id="showroom" hidden>
+        <span class="dragHint">Вращение — перетаскивание мышью · Масштаб — колесо</span>
+        <button class="outline" id="backHome">‹ Меню</button>
+        <div class="specCard">
+          <label id="carIndex"></label>
+          <h2 id="previewName"></h2>
+          <p id="carInfo"></p>
+          <div id="carBars"></div>
+          <p id="condition"></p>
+          <div id="bodyOptions"></div>
+          <div class="choose">
+            <button id="carPrev" aria-label="Предыдущая машина">‹</button
+            ><button id="chooseCar">Выбрать</button
+            ><button id="carNext" aria-label="Следующая машина">›</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <section id="hud" hidden>
+      <div class="timing">
+        <label id="rankTitle">ПОЗИЦИЯ</label><strong id="rank"></strong><label id="lap"></label>
+        <div id="sectorBar"><i></i></div>
+        <div id="stormGoal" hidden></div>
+      </div>
+      <div class="clock">
+        <label>ВРЕМЯ ЗАЕЗДА</label><strong id="time"></strong
+        >
+      </div>
+      <canvas id="map" width="220" height="160" aria-label="Карта трассы"></canvas>
+      <div class="speed">
+        <svg id="tach" viewBox="0 0 220 165" aria-hidden="true"></svg> <strong id="kmh"></strong
+        ><small>КМ/Ч</small><span id="gear"></span>
+
+        <div id="rushMeter" hidden>
+          <b id="rushLabel"></b><b id="rushAmount"></b>
+          <div><i></i></div>
+        </div>
+      </div>
+      <div id="location"><b id="currentCourse"></b><span id="leg"></span><span id="splitDelta"></span></div>
+      <div id="outHud" hidden>
+        <strong id="outSeconds"></strong>
+        <div><b id="outTarget"></b><span id="outGap"></span></div>
+      </div>
+      <div id="coach" hidden><b id="coachKey"></b><span id="coachText"></span></div>
+      <div id="notice" role="status"></div>
+      <div id="count"></div>
+      <div class="keys">
+        W A S D / ↑ ↓ ← → &nbsp;·&nbsp; Пробел — ручник &nbsp;·&nbsp; R — на трассу &nbsp;·&nbsp; C — камера
+      </div>
+    </section>
+    <section id="replay" hidden>
+      <div class="overline"><b></b> ПОВТОР ФИНИША</div>
+      <span id="replaySpeed"></span><progress id="filmTime" value="0" max="1"></progress
+      ><button id="replayClose" class="outline">К результатам · Esc</button>
+    </section>
+    <div id="veil" hidden>
+      <section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <div class="overline"><b></b> NCS</div>
+        <h2 id="dialogTitle"></h2>
+        <div id="pauseInfo" hidden></div>
+        <div id="dialogBody"></div>
+      </section>
+    </div>
+    <section id="photoMode" hidden aria-label="Фоторежим">
+      <div id="photoTools">
+        <button id="exitPhoto">‹ К паузе</button>
+        <label>Угол обзора<input id="lens" type="range" min="27" max="77" value="43" /></label>
+        <label>Размытие фона<input id="aperture" type="range" min="0" max="100" value="55" /></label>
+        <button id="resetFrame">Сбросить</button>
+        <button id="saveFrame">Сохранить PNG</button>
+        <small
+          >Мышь или стрелки — обзор　 ·　 Колесо — расстояние　 ·　 H — скрыть панель　 ·　 P — сохранить　
+          ·　 Esc — назад</small
+        >
+      </div>
+    </section>
+    <div id="boot"><div class="introArt"></div><div class="introLines"></div>
+      <section>
+        <h2 id="bootTitle">NCS</h2><b id="loadPercent">0%</b>
+        <div class="loadRail"><i id="bootMeter"></i></div>
+        <p id="bootStatus" role="status">Загрузка игры</p>
+        <button class="outline" id="reload" hidden>Перезагрузить</button>
+      </section>
+    </div>
+    <script src="boot.js"></script>
+  </body>
+</html>

@@ -1,0 +1,119 @@
+'use strict';
+const startup = {
+  failed: false,
+  ready: false,
+  assets: 0,
+  ratio: 0,
+  began: performance.now(),
+  overlay: document.getElementById('boot'),
+  status: document.getElementById('bootStatus'),
+  meter: document.getElementById('bootMeter'),
+  progress(value, description) {
+    if (this.failed || this.ready) return;
+    value = Math.max(this.ratio, Math.min(1, value));
+    this.ratio = value;
+    document.getElementById('loadPercent').textContent = Math.floor(100 * value) + '%';
+    this.status.textContent = description;
+    this.meter.style.transform = 'scaleX(' + value + ')';
+  },
+  fail(description) {
+    this.failed = true;
+    this.overlay.hidden = false;
+    this.overlay.classList.add('error');
+    document.getElementById('bootTitle').textContent = 'Не удалось открыть игру';
+    this.status.textContent = description;
+    document.getElementById('reload').hidden = false;
+  },
+  complete() {
+    if (this.failed || this.ready || this.assets) return;
+    if (performance.now() - this.began < 2200 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return;
+    this.progress(1, 'Готово');
+    this.ready = true;
+    document.getElementById('garage').inert = false;
+    this.overlay.classList.add('leaving');
+    document.body.classList.add('opening');
+    setTimeout(() => (this.overlay.hidden = true), 650);
+    setTimeout(() => document.body.classList.remove('opening'), 1350);
+  },
+};
+document.getElementById('reload').onclick = () => location.reload();
+async function loadGame() {
+  const files = [
+    'vendor/three.min.js',
+    'surfaces.js',
+    'terrain.js',
+    'weather.js',
+    'foliage.js',
+    'stone.js',
+    'world.js',
+    'effects.js',
+    'audio.js',
+    'input.js',
+    'expansion.js',
+    'districts.js',
+    'jupiter.js',
+    'fleet.js',
+    'materials.js',
+    'coachwork.js',
+    'vehicles.js',
+    'hub.js',
+    'lighting.js',
+    'storm.js',
+    'season.js',
+    'trial.js',
+    'setup.js',
+    'replay.js',
+    'finish.js',
+    'metro.js',
+    'rush.js',
+    'optics.js',
+    'photo-mode.js',
+    'interface.js',
+    'radio.js',
+    'academy.js',
+    'knockout.js',
+    'rewards.js',
+    'circuit.js',
+    'race.js',
+  ];
+  if (location.protocol.startsWith('http'))
+    for (const file of files.slice(0, 14)) {
+      const preload = document.createElement('link');
+      Object.assign(preload, { rel: 'preload', as: 'script', href: file });
+      document.head.append(preload);
+    }
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    startup.progress(
+      (0.83 * (i + 0.3)) / files.length,
+      i < 6 ? 'Материалы и окружение' : i < 14 ? 'Загрузка автомобилей' : 'Подготовка трассы',
+    );
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.onload = resolve;
+      script.onerror = () =>
+        reject(Error('Не открывается ' + file + '. Распакуйте всю папку игры и откройте index.html.'));
+      script.src = file;
+      document.body.appendChild(script);
+    });
+    if (startup.failed) return;
+    if (i === 0) {
+      THREE.DefaultLoadingManager.onStart = () => {
+        startup.assets++;
+      };
+      THREE.DefaultLoadingManager.onProgress = (_, done, total) =>
+        startup.progress(0.84 + (0.15 * done) / total, 'Материалы трассы · ' + done + ' / ' + total);
+      THREE.DefaultLoadingManager.onLoad = () => {
+        startup.assets = 0;
+      };
+      THREE.DefaultLoadingManager.onError = () =>
+        startup.fail('Браузер не смог прочитать локальный ресурс. Перезагрузите игру.');
+    }
+  }
+}
+window.addEventListener('error', (event) => {
+  if (!startup.ready && !startup.failed && event.error)
+    startup.fail('Ошибка запуска. ' + event.error.message);
+});
+loadGame().catch((error) => startup.fail(error.message));

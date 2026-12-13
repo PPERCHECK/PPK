@@ -1,0 +1,667 @@
+#garage {
+  background: none;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+#hub {
+  width: min(90vw, 152vh);
+  position: relative;
+  font-size: min(1vw, 1.69vh);
+  font-family: Inter, Arial, sans-serif;
+}
+#hub:before {
+  content: '';
+  position: fixed;
+  inset: -25px;
+  z-index: -1;
+  background:
+    linear-gradient(115deg, #100e1a85, #330f1977),
+    url(menu.png) top left/200% 200%;
+  filter: blur(16px) brightness(0.53);
+}
+body.home:has(#garage:not([hidden])) #world {
+  visibility: hidden;
+}
+.topbar,
+.hubFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar {
+  height: 5.7em;
+  margin-bottom: 1em;
+}
+.ncs {
+  font-size: 3.25em;
+  letter-spacing: -0.08em;
+  transform: skewX(-13deg);
+  font-weight: 1000;
+  font-style: italic;
+}
+.topbar nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0;
+  box-shadow: 0 6px 23px #15122869;
+  border-radius: 0.32em;
+  overflow: hidden;
+}
+.topbar button {
+  font: 800 1.14em Inter;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  background: #fffffff5;
+  border: 0;
+  color: #494752;
+  padding: 0.69em 2.3em;
+}
+.topbar .selected {
+  color: white;
+  background: linear-gradient(115deg, #fc6d02, #fd0047);
+}
+#xp,
+.hubFoot {
+  font-size: 1.04em;
+  letter-spacing: 0.045em;
+  font-weight: 750;
+  text-shadow: 0 2px 6px #000;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 23fr 36fr 16fr 24fr;
+  grid-template-rows: 25em 18em;
+  gap: 0.56em;
+}
+.tiles button,
+.choose button {
+  border: 0;
+  border-radius: 0.33em;
+  background: #fff;
+  color: #16141e;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  box-shadow: 0 0.24em 0.55em #05051244;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.tiles button:hover,
+.tiles button:focus-visible,
+.choose button:hover,
+.topbar button:hover {
+  outline: none;
+  filter: none;
+  transform: scale(1.032);
+  box-shadow:
+    0 0 0 0.22em #fff,
+    0 0 0 0.48em #fb244c,
+    0 1em 2em #200a2c65;
+  z-index: 4;
+}
+.hero {
+  grid-column: 2/4;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  background-image: url(menu.png);
+  background-size: 201% 201%;
+  background-position: 0 0;
+}
+.route .art {
+  background-position: right bottom;
+  inset: 0 -17% 23%;
+}
+.hero .art {
+  inset: -4% 0 -18%;
+}
+.champ .art {
+  background-position: left bottom;
+  inset: -12% 0 -8%;
+}
+.tile footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  padding: 1.05em 0.4em;
+  text-align: center;
+  display: grid;
+  gap: 0.26em;
+}
+.tile b,
+.tools span {
+  font-size: 1.5em;
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+}
+.tile small {
+  font-size: 1em;
+  font-weight: 550;
+  color: #646471;
+}
+.hero footer,
+.champ footer {
+  background: linear-gradient(transparent, #070616f7);
+  color: white;
+  padding: 3.8em 0.5em 1.1em;
+}
+.hero b {
+  font-size: 2.28em;
+}
+.champ b {
+  font-size: 1.85em;
+}
+.hero small,
+.champ small,
+.route b,
+.go b {
+  color: #00bda6;
+}
+.tiles .passTile {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 1em, #ffffff06 1em 1.2em),
+    radial-gradient(circle at 20% 5%, #8d39ad, #302451 64%, #15265a);
+}
+.passLogo {
+  position: absolute;
+  inset: 0 0 21%;
+  display: grid;
+  place-content: center;
+  color: white;
+  line-height: 0.89;
+}
+.passLogo span {
+  font-size: 3.6em;
+  letter-spacing: -0.09em;
+  font-weight: 1000;
+  transform: skew(-12deg);
+}
+.passLogo em {
+  font-size: 5em;
+  font-weight: 900;
+  color: #58e2ee;
+  letter-spacing: -0.09em;
+}
+.tools {
+  display: grid;
+  gap: 0.48em;
+  grid-template-rows: repeat(3, 1fr);
+}
+.tools.left {
+  padding-left: 17%;
+}
+.tools.right {
+  padding-right: 17%;
+}
+.tools button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 0.8em;
+  padding: 0 1.12em;
+  font-size: 1.14em;
+  font-weight: 700;
+  color: #353645;
+}
+.tools i {
+  color: #fa3144;
+  font: normal 2.1em 'Segoe UI Symbol';
+  min-width: 1.15em;
+  text-align: center;
+}
+.tools span {
+  font-size: 0.96em;
+  letter-spacing: -0.025em;
+}
+.tiles .go {
+  background: linear-gradient(155deg, #ffbe00, #ff6f03);
+}
+.startLogo {
+  position: absolute;
+  inset: 0 0 30%;
+  display: grid;
+  place-items: center;
+  font-size: 4em;
+  letter-spacing: -0.13em;
+  color: white;
+  text-shadow: 0 0.05em 0.12em #cc5200;
+}
+.hubFoot {
+  margin-top: 1.15em;
+}
+#collection {
+  margin-left: auto;
+}
+#hub #bestTime {
+  font-size: 1em;
+}
+#showroom {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #091326d9, transparent 58%);
+}
+#backHome {
+  position: absolute;
+  left: 5vw;
+  top: 6vh;
+}
+.specCard {
+  position: absolute;
+  left: 5vw;
+  top: 26%;
+  width: min(33vw, 440px);
+  padding: 2vw;
+  background: #091322db;
+  border-top: 4px solid #fc2954;
+  box-shadow: 0 20px 60px #0003;
+}
+.specCard h2 {
+  font-size: clamp(23px, 3vw, 60px);
+  letter-spacing: -0.06em;
+  margin: 0.22em 0;
+}
+.specCard p {
+  font-size: clamp(11px, 1vw, 19px);
+}
+#condition {
+  color: #53dec4;
+}
+#carBars label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.2em 0;
+  font-size: clamp(10px, 0.95vw, 18px);
+  letter-spacing: 0;
+}
+#carBars progress {
+  width: 48%;
+  height: 8px;
+  accent-color: #00bca9;
+}
+.choose {
+  display: grid;
+  grid-template-columns: 1fr 3fr 1fr;
+  gap: 6px;
+}
+.choose button {
+  padding: 10px;
+  font-weight: 800;
+}
+.choose #chooseCar {
+  background: #ff2851;
+  color: #fff;
+}
+.routeOption {
+  text-align: left;
+}
+.routeOption small {
+  float: right;
+  opacity: 0.78;
+}
+.panel {
+  border-color: #ff2952;
+}
+.panel .primary {
+  background: #fa2851;
+  color: white;
+}
+@media (max-aspect-ratio: 4/3) {
+  #hub {
+    width: 96vw;
+    font-size: 1.07vw;
+  }
+  .specCard {
+    top: 22%;
+    width: 36vw;
+  }
+}
+#hub {
+  isolation: isolate;
+}
+#hub:before {
+  background:
+    linear-gradient(115deg, #100e1a66, #330f1933),
+    url(menu.png) top left/200% 200%;
+  filter: blur(15px) brightness(0.53);
+}
+#hub #raceType {
+  background: #fff;
+  color: #16141e;
+  padding: 0 1.12em;
+  border: 0;
+  letter-spacing: normal;
+}
+#hub #pass {
+  color: #282451;
+  border: 0;
+}
+#hub .hero .art {
+  inset: 0 0 -25%;
+  background-size: 201% 201%;
+}
+#hub .tools button {
+  font-weight: 750;
+}
+#hub .route b {
+  font-size: 1.28em;
+}
+#hub .route small {
+  font-size: 0.92em;
+}
+#hub .hero footer {
+  padding-top: 2.5em;
+}
+#hub .tile small {
+  font-weight: 650;
+}
+#hub .topbar button:hover {
+  transform: none;
+  color: #fc2854;
+}
+#hub .topbar button.selected:hover {
+  color: white;
+}
+#showroom {
+  cursor: grab;
+  touch-action: none;
+}
+#showroom:active {
+  cursor: grabbing;
+}
+.specCard {
+  cursor: default;
+}
+.dragHint {
+  position: absolute;
+  bottom: 5%;
+  right: 5%;
+  background: #081528ad;
+  padding: 9px 14px;
+  border-radius: 4px;
+  font-size: clamp(11px, 1vw, 17px);
+}
+@font-face {
+  font-family: 'Roboto Condensed';
+  src: url(vendor/RobotoCondensed.ttf) format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+#hub,
+.topbar button,
+.tile b,
+.tile small,
+.tools button,
+.specCard,
+.panel h2,
+.panel button,
+.timing,
+.speed,
+.clock strong,
+#notice,
+#count,
+.panel .overline {
+  font-family: 'Roboto Condensed', Arial, sans-serif;
+}
+#hub .tile b,
+.tools span,
+.topbar button,
+.specCard h2 {
+  letter-spacing: 0.005em;
+}
+#hub .hero b {
+  font-size: 2.55em;
+}
+#hub .tile small {
+  font-size: 1.13em;
+}
+#hub .route b {
+  font-size: 1.56em;
+}
+.tools button {
+  font-size: 1.27em;
+}
+.tools span {
+  font-size: 0.98em;
+}
+#hub .ncs {
+  font-family: Inter, Arial, sans-serif;
+}
+#hub .topbar button {
+  font-size: 1.36em;
+  padding: 0.6em 2.2em;
+}
+#hud .speed strong {
+  font-size: clamp(62px, 6.6vw, 112px);
+  font-weight: 850;
+}
+#hud .clock strong {
+  font-size: 26px;
+}
+.panel button {
+  font-size: 18px;
+  font-weight: 650;
+}
+.weatherBar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+.weatherBar button {
+  padding: 9px 3px;
+  font-size: clamp(12px, 1.8vh, 19px);
+}
+#stormGoal {
+  font-size: clamp(10px, 1.35vh, 16px);
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: #9be2fc;
+  margin-top: 8px;
+}
+#stormGoal.slip {
+  color: #ffb964;
+}
+.specCard {
+  top: 17%;
+  max-height: 80%;
+  overflow: auto;
+}
+#bodyOptions:not(:empty) {
+  display: grid;
+  gap: 4px;
+  margin: 1.6vh 0;
+}
+#bodyOptions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(12px, 1vw, 17px);
+  padding: 0.68vh 0.75vw;
+  background: #cbe1ff15;
+  color: #fff;
+  border: 1px solid #e8f4ff24;
+  border-radius: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#bodyOptions button:is(:hover, :focus-visible) {
+  background: #23394d;
+  border-color: #64ebd2;
+}
+#bodyOptions strong {
+  color: #70edda;
+}
+@media (max-height: 700px) {
+  .specCard {
+    top: 15%;
+    max-height: 83%;
+    padding: 1.25vw;
+  }
+  #carBars label {
+    margin: 0.65em 0;
+  }
+  #backHome {
+    top: 2%;
+  }
+}
+@font-face {
+  font-family: Exo2;
+  src: url(vendor/Exo2.ttf) format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Exo2;
+  src: url(vendor/Exo2Italic.ttf) format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+body,
+body button,
+body input,
+body select,
+#hub,
+#hub .tile b,
+#hub .tile small,
+#hub .tools button,
+#hub .ncs,
+#hub .topbar button,
+#hud,
+#hud strong,
+#hud .speed,
+#hud .timing,
+#count,
+#notice,
+body .specCard,
+body .panel h2,
+body .panel button,
+body .panel .overline {
+  font-family: Exo2, Arial, sans-serif;
+}
+#hub .ncs,
+#hud .speed strong,
+.panel h2,
+#previewName {
+  font-style: italic;
+  font-weight: 850;
+}
+#hub .tile b {
+  font-size: 1.28em;
+}
+#hub .hero b {
+  font-size: 2.24em;
+}
+#hub .tools button {
+  font-size: 1.04em;
+}
+#hud strong {
+  font-variant-numeric: tabular-nums;
+}
+#veil .panel:has(.routeList) {
+  width: min(810px, 94vw);
+  padding: clamp(12px, 3vh, 32px);
+}
+.routeList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.panel .routeList button {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: clamp(6px, 1.35vh, 14px) 16px;
+  font-size: clamp(14px, 2.1vh, 21px);
+  background: linear-gradient(115deg, #20394b, #182733);
+  border-left: 4px solid #6ab3a4;
+}
+.panel .routeList button:nth-child(n + 7) {
+  border-left-color: #e985b4;
+}
+.panel .routeList button:last-child {
+  border-left-color: #b0a1ff;
+}
+.panel .routeList button.primary {
+  background: linear-gradient(105deg, #ec1745, #a41647);
+  border-left-color: white;
+}
+.panel .routeList button:hover {
+  background: #356779;
+}
+.routeList small {
+  font-size: 0.72em;
+  opacity: 0.81;
+  font-weight: 520;
+}
+.weatherBar {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.weatherBar button {
+  font-size: clamp(11px, 1.9vh, 18px);
+}
+@media (max-height: 650px) {
+  .panel:has(.routeList) h2 {
+    margin: 5px 0;
+  }
+  .routeList {
+    gap: 4px;
+  }
+  .panel .routeList button {
+    padding: 5px 10px;
+  }
+}
+.panel .routeList button:nth-child(11):last-child {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-left-color: #ffac52;
+}
+.panel .routeList button:nth-child(11):last-child:not(.primary) {
+  background: linear-gradient(115deg, #512c3e, #28234b);
+}
+.panel .routeList button:nth-child(11):last-child:hover {
+  background: #386482;
+}
+#rushMeter {
+  width: 176px;
+  color: #a6f1ff;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-top: 10px;
+  font-weight: 800;
+  text-shadow: 0 1px 5px #06141f;
+}
+#rushAmount {
+  float: right;
+}
+#rushMeter > div {
+  height: 7px;
+  background: #0a1a2bc7;
+  margin-top: 4px;
+  transform: skew(-22deg);
+  overflow: hidden;
+}
+#rushMeter i {
+  height: 100%;
+  display: block;
+  background: linear-gradient(90deg, #007ce3, #62fcff);
+  transform-origin: left;
+  transform: scaleX(var(--charge));
+}
+#rushMeter.burning {
+  color: white;
+  filter: drop-shadow(0 0 6px #28d4ff);
+}
