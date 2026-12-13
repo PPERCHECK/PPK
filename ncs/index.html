@@ -11,9 +11,9 @@
     />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="ncs.css" />
-    <link rel="stylesheet" href="interface.css?v=261213c" />
+    <link rel="stylesheet" href="interface.css?v=261213d" />
     <link rel="stylesheet" href="circuit.css" />
-    <link rel="stylesheet" href="tour.css?v=261213c" />
+    <link rel="stylesheet" href="tour.css?v=261213d" />
   </head>
   <body>
     <div id="storageNote" role="status" hidden>
@@ -141,9 +141,38 @@
       </div>
     </section>
     <section id="replay" hidden>
-      <div class="overline"><b></b> ПОВТОР ФИНИША</div>
-      <span id="replaySpeed"></span><progress id="filmTime" value="0" max="1"></progress
-      ><button id="replayClose" class="outline">К результатам · Esc</button>
+      <div class="reelTimeline">
+        <strong>ПОВТОР</strong>
+        <output id="filmClock"></output>
+        <input id="filmTime" aria-label="Время повтора" type="range" min="0" max="1" step="0.001" value="0" />
+        <span id="replaySpeed"></span>
+      </div>
+      <div class="reelControls">
+        <button id="replayPlay" title="Пробел">Пауза</button>
+        <button id="replayStart">С начала</button>
+        <button id="replayEnd">Финиш</button>
+        <label
+          >Темп<select id="replayRate">
+            <option value=".25">×0,25</option>
+            <option value=".5">×0,5</option>
+            <option value="1" selected>×1</option>
+            <option value="1.5">×1,5</option>
+            <option value="2">×2</option>
+          </select></label
+        >
+        <label
+          >Камера<select id="replayCam">
+            <option>Режиссёр</option>
+            <option>Погоня</option>
+            <option>Спереди</option>
+            <option>С обочины</option>
+            <option>С высоты</option>
+          </select></label
+        >
+        <label id="replaySubject">Пилот<select id="replayDriver"></select></label>
+        <button id="filmShot" title="Снимок без интерфейса · P">Кадр PNG</button>
+        <button id="replayClose" class="outline">К результатам · Esc</button>
+      </div>
     </section>
     <div id="veil" hidden>
       <section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
@@ -186,6 +215,6 @@
         <button class="outline" id="reload" hidden>Перезагрузить</button>
       </section>
     </div>
-    <script src="boot.js?v=261213c"></script>
+    <script src="boot.js?v=261213d"></script>
   </body>
 </html>

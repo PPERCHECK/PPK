@@ -11,6 +11,7 @@ const defaults = {
   motion: 80,
   fps: 0,
   mirror: 0,
+  timeLighting: 0,
   climate: 0,
   difficulty: 1,
   compact: 0,
@@ -35,6 +36,7 @@ for (const [k, max] of Object.entries({
   motion: 100,
   fps: 1,
   mirror: 1,
+  timeLighting: 3,
   climate: 4,
   difficulty: 2,
   compact: 1,
@@ -181,11 +183,7 @@ function garage(rebuild = false) {
   showBest();
   showHome();
   el('trackName').textContent = route.name;
-  el('trackInfo').textContent =
-    (jovian() ? 'Живые ключи' : route.zone === 'luna' ? 'Орбита' : climateNames[skyMode()]) +
-    '  ·  ' +
-    (length / 1000).toFixed(2).replace('.', ',') +
-    ' км  ·  2 круга';
+  el('trackInfo').textContent = trackCaption();
   el('carName').textContent = models[prefs.car].name;
   el('carInfo').textContent =
     models[prefs.car].type + '  ·  ' + Math.round(specs(prefs.car).max * 3.6) + ' км/ч';
@@ -643,6 +641,7 @@ function view(dt, snap = false) {
   camera.lookAt(aim);
   suspensionCamera();
   camera.updateProjectionMatrix();
+  updateSunClock();
   sunAt(p);
 }
 function makeMap() {
@@ -1066,8 +1065,18 @@ addEventListener('keydown', (e) => {
     stillKeys(e);
     return;
   }
-  if (e.code === 'Tab' && modal === 'replay') {
-    e.preventDefault();
+  if (modal === 'replay') {
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      endReplay();
+    } else if (e.code === 'KeyP' && !e.repeat) saveReplayFrame();
+    else if (e.code === 'KeyH' && !e.repeat) el('replay').hidden = !el('replay').hidden;
+    else if (e.code === 'Space' && !e.target.matches('select')) {
+      e.preventDefault();
+      if (!e.repeat) togglePlayback();
+    } else if (e.code === 'KeyC' && !e.repeat) {
+      el('replayCam').selectedIndex = (el('replayCam').selectedIndex + 1) % 5;
+    }
     return;
   }
   if (e.code === 'Tab' && modal) {
@@ -1088,9 +1097,7 @@ addEventListener('keydown', (e) => {
       garage();
       return;
     }
-    if (modal === 'replay') {
-      endReplay();
-    } else if (modal === 'activityResult') {
+    if (modal === 'activityResult') {
       garage();
     } else if (modal === 'club') {
       closePanel();
@@ -1164,8 +1171,10 @@ function frame(t) {
   if (mode === 'loading') {
     if (!document.hidden && t >= loadEnd && !startup.assets) greenSequence();
   } else if (modal === 'photo') stillView();
-  else if (modal === 'replay') playFrame(dt);
-  else if (!modal || modal === 'result') {
+  else if (modal === 'replay') {
+    playFrame(dt);
+    dt = playingFilm ? dt * Number(el('replayRate').value) : 0;
+  } else if (!modal || modal === 'result') {
     accumulator += dt;
     while (accumulator >= 1 / 90) {
       if (mode === 'result') resultTick(1 / 90);
@@ -1192,6 +1201,7 @@ function frame(t) {
   scrape.render();
   rushFrame();
   vehicleLOD();
+  streetLighting();
   lightPavement();
   if (inStudio()) studioFrame();
   else {

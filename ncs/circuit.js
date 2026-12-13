@@ -73,7 +73,8 @@ function covered(s) {
   return u >= route.tube[0] && u <= route.tube[1];
 }
 function sheltered() {
-  return human && covered(human.s + human.runout);
+  const driver = viewpointCar();
+  return driver && covered(driver.s + driver.runout);
 }
 function tunnelAsphalt() {
   if (!route.tube) return '';
@@ -93,11 +94,11 @@ function tunnelFrame() {
     return;
   }
   const [a, b] = tunnelBounds(),
-    s = (human.s + human.runout + length) % length;
+    s = (viewpointCar().s + viewpointCar().runout + length) % length;
   const strength = T.MathUtils.smoothstep(Math.min(s - a, b - s), -3, 3);
   scene.fog.density = outsideFog * (1 - strength);
   amberFill.intensity = strength * (48 + 16 * Math.cos(((s - a) * Math.PI) / 4));
-  amberFill.position.copy(human.o.position);
+  amberFill.position.copy(viewpointCar().o.position);
   amberFill.position.y += 4;
 }
 function circuitWorks(put, beam, up) {

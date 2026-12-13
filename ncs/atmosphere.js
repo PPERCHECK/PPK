@@ -87,6 +87,7 @@ const cloudVolume = (() => {
   };
 })();
 function daylight() {
+  rememberDay();
   if (route.zone === 'neon' || route.zone === 'luna' || jovian()) return;
   const sunset = [0, 3, 5, 8, 11].includes(prefs.track);
   const wet = route.wet,
@@ -110,6 +111,7 @@ function daylight() {
     scene.fog.color.set(storm ? 0x6b7e98 : 0x9caec9);
   }
   if (!cloudVolume) return;
+  setDayBase();
   const m = new T.ShaderMaterial({
     side: T.BackSide,
     depthWrite: false,
@@ -121,6 +123,8 @@ function daylight() {
       time: breezeTime,
       flash: lightning,
       warmth: { value: sunset ? 1 : 0 },
+      midnight: dusk.amount,
+      golden: dusk.warm,
       rain: { value: storm ? 1 : wet ? 0.68 : 0 },
       foggy: { value: fog ? 1 : 0 },
     },
@@ -129,7 +133,7 @@ function daylight() {
     fragmentShader: `
  varying vec3 ray;
  uniform sampler2D skyPhoto,clouds;
- uniform float warmth,rain,time,flash,foggy;
+ uniform float warmth,rain,time,flash,foggy,midnight,golden;
  uniform vec3 sun,tint;
  void main(){
  vec3 n=normalize(ray);
@@ -155,6 +159,28 @@ function daylight() {
  float star=1.-smoothstep(.010,.012,dist);
  float disk=star*8.+.0038/(dist*dist+.0016);
  skyRGB+=amber*(1.-rain)*(1.-cloud.b*cover*.92)*disk;
+ if(golden>.001){
+   vec3 glowing=vec3(1.,.276,.066)*pow(1.-clamp(n.y,0.,1.),5.)*(.1+.51*pow(facing,4.));
+   skyRGB=mix(skyRGB,skyRGB*vec3(1.05,.86,.73)+glowing,golden*(1.-rain*.75));
+ }
+ if(midnight>.001){
+   vec3 moonlight=vec3(.49,.69,1.);
+   float glass=pow(max(0.,1.-cover*cloud.b),.93);
+   vec3 vault=mix(tint,vec3(.003,.008,.036),smoothstep(.0,.48,n.y));
+   vec2 space=vec2(u,e)*vec2(571.,286.);
+   vec2 starGrid=floor(space);
+   float starSeed=fract(sin(dot(starGrid,vec2(127.1,311.7)))*43758.54);
+   float starDist=length(fract(space)-.2-.6*fract(starSeed*vec2(5.1,9.3)));
+   float starAlpha=1.-smoothstep(.018,.19,starDist);
+   vault+=starAlpha*step(.977,starSeed)*smoothstep(.02,.23,n.y)*moonlight*.78;
+   vec2 moonUV=vec2(dot(n,normalize(cross(sun,vec3(0.,1.,0.)))),n.y-sun.y)*39.;
+   float moonR=length(moonUV);
+   float face=1.-smoothstep(.955,1.015,moonR);
+   float maria=.82+.17*sin(11.*moonUV.x+sin(moonUV.y*14.))*cos(17.*moonUV.y);
+   vec3 lunar=moonlight*(face*maria*1.55+.002/(.012+dist*dist))*smoothstep(.7,.99,facing);
+   vec3 nightSky=mix(vault,vec3(.018,.033,.071)*(.52+cloud.g+.74*haze),cover*cloud.b)+lunar*glass;
+   skyRGB=mix(skyRGB,nightSky,1.-pow(1.-midnight,2.1));
+ }
  skyRGB+=flash*vec3(.52,.67,1.)*(.25+cloud.b);
  skyRGB=mix(skyRGB,tint,foggy*(.96-.45*above));
  gl_FragColor=vec4(max(skyRGB,vec3(0.)),1.);

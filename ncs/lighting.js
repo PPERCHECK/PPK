@@ -76,7 +76,7 @@ function weatherFrame(dt) {
   if (!rain.visible || (modal && modal !== 'replay')) return;
   portalPlane.value.set(0, 0, 0, 1);
   if (route.tube) {
-    const dist = (human.s + human.runout + length) % length;
+    const dist = (viewpointCar().s + viewpointCar().runout + length) % length;
     tunnelBounds().forEach((s, i) => {
       if (Math.abs(s - dist) > 45) return;
       const p = at(s),
@@ -92,7 +92,7 @@ function weatherFrame(dt) {
   rain.material.color.set(route.zone === 'neon' ? 0x9bcbff : 0xd5e7ff);
   const trail = camera
     .getWorldDirection(new T.Vector3())
-    .multiplyScalar(mode === 'racing' ? human.v * 0.01 : 0);
+    .multiplyScalar(mode === 'racing' || modal === 'replay' ? viewpointCar().v * 0.01 : 0);
   rain.position.copy(camera.position);
   rain.position.y -= 4;
   for (let j = 0; j < rainArray.length; j += 6) {
@@ -113,7 +113,7 @@ function lightPavement() {
   tailPower.value.fill(0);
   beamStart.value.forEach((v) => (v.w = 0));
   if (prefs.quality !== 2 || jovian()) return;
-  const night = route.wet || route.zone === 'neon' || route.zone === 'luna';
+  const night = dusk.amount.value > 0.18 || route.wet || route.zone === 'neon' || route.zone === 'luna';
   cars.slice(0, 6).forEach(({ o }, i) => {
     if (!o.visible) return;
     const x = Math.sin(o.rotation.y),
@@ -153,6 +153,7 @@ function roadSurface() {
     shader.uniforms.beamStart = beamStart;
     shader.uniforms.tailPos = tailPos;
     shader.uniforms.tailPower = tailPower;
+    shader.uniforms.streetNight = dusk.amount;
     shader.vertexShader =
       'varying vec2 worldRoad;\n' +
       shader.vertexShader.replace(
@@ -160,10 +161,19 @@ function roadSurface() {
         '#include <begin_vertex>\n worldRoad=position.xz;',
       );
     shader.fragmentShader =
-      'varying vec2 worldRoad;uniform vec4 beamStart[6],tailPos[6];uniform float tailPower[6];\n' +
+      'varying vec2 worldRoad;uniform vec4 beamStart[6],tailPos[6];uniform float tailPower[6],streetNight;\n' +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
+      if(streetNight>.002){
+        float pole=floor((roadXY.y+6.)/36.);
+        float dz=roadXY.y-(12.+pole*36.);
+        float sideMark=mod(pole,2.)*2.-1.;
+        float dx=roadXY.x-sideMark*6.35;
+        float falloff=exp(-.027*dx*dx-.013*dz*dz);
+        vec3 amberPole=vec3(1.,.51,.18);
+        outgoingLight+=streetNight*amberPole*falloff*(.049+grain*.51+aggregate*.059);
+      }
       ${tunnelAsphalt()}
       for(int k=0;k<6;k++){
         vec2 delta=tailPos[k].xy-worldRoad;

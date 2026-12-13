@@ -12,6 +12,7 @@ let lastCircuit = null,
   lastVehicle = null,
   nextPair = 0;
 function liveReflections() {
+  const focusCar = viewpointCar();
   reflectionWeight.value = 0;
   if (prefs.quality !== 2 || startup.assets) return;
   if (mode === 'garage') {
@@ -24,11 +25,12 @@ function liveReflections() {
   roadLight.value = trackCube.texture;
   const fresh =
     lastCircuit !== landGroup ||
-    lastVehicle !== human ||
-    trackProbe.position.distanceTo(human.o.position) > 30;
+    lastVehicle !== focusCar ||
+    trackProbe.position.distanceTo(focusCar.o.position) > 30;
   const now = performance.now();
   const stationary =
-    Math.hypot(trackProbe.position.x - human.o.position.x, trackProbe.position.z - human.o.position.z) < 0.36;
+    Math.hypot(trackProbe.position.x - focusCar.o.position.x, trackProbe.position.z - focusCar.o.position.z) <
+    0.36;
   if (!fresh && ((modal && modal !== 'replay') || (stationary && now - lastCapture < 120))) {
     reflectionWeight.value = 1;
     return;
@@ -49,12 +51,12 @@ function liveReflections() {
   try {
     renderer.shadowMap.autoUpdate = false;
     objects.forEach((o) => (o.visible = false));
-    trackProbe.position.copy(human.o.position);
+    trackProbe.position.copy(focusCar.o.position);
     trackProbe.position.y += 1.17;
     if (fresh) {
       trackProbe.update(renderer, scene);
       lastCircuit = landGroup;
-      lastVehicle = human;
+      lastVehicle = focusCar;
       nextPair = 0;
     } else {
       trackProbe.updateMatrixWorld(true);

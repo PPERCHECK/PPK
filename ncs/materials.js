@@ -258,7 +258,7 @@ const mirrorNormal = new T.Vector3(),
 function reflectedVehicles() {
   wetEnabled.value = 0;
   if (!route.wet || prefs.quality === 0 || (mode === 'garage' && el('showroom').hidden)) return;
-  const road = sample(human.s + human.runout);
+  const road = sample(viewpointCar().s + viewpointCar().runout);
   mirrorCenter.set(road.x, road.y, road.z);
   mirrorNormal.set(-road.grade * Math.sin(road.yaw), 1, -road.grade * Math.cos(road.yaw)).normalize();
   function mirror(v) {

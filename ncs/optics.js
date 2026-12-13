@@ -330,11 +330,12 @@ const optics = (() => {
     wide.setSize(w, h);
     const skyLight = ![9, 10].includes(prefs.track) && route.zone !== 'neon';
     const clear = skyLight && skyMode() === 1 && !inStudio();
-    uniforms.direct.value = clear ? 1 : 0;
+    uniforms.direct.value = clear ? 1 - dusk.amount.value : 0;
     uniforms.lightDir.value.copy(sky.sun);
     uniforms.density.value =
       !skyLight || inStudio() || sheltered() ? 0 : clear ? 0.0021 : skyMode() === 4 ? 0.004 : 0.0016;
-    uniforms.hazeTint.value.set(clear ? 0xffc784 : 0xabc8e8);
+    uniforms.hazeTint.value.set(clear ? 0xffc784 : 0xabc8e8).lerp(twilightHaze, dusk.amount.value);
+    uniforms.density.value *= 1 - dusk.amount.value * 0.35;
     shafts.setSize(w, h);
     const hw = Math.ceil(w / 3),
       hh = Math.ceil(h / 3);
@@ -350,7 +351,7 @@ const optics = (() => {
       solar.x * 0.5 + 0.5,
       solar.y * 0.5 + 0.5,
       clear && front > 0.2 && !sheltered() && !inStudio()
-        ? 1 - T.MathUtils.smoothstep(margin, 0.88, 1.02)
+        ? (1 - T.MathUtils.smoothstep(margin, 0.88, 1.02)) * (1 - dusk.amount.value)
         : 0,
     );
     const a = sample(human.s);
@@ -364,7 +365,8 @@ const optics = (() => {
     );
     const now = performance.now();
     const ambient = inStudio() ? 1 : route.zone === 'neon' ? 1.04 : clear ? 0.98 : 1.04;
-    const targetEV = ambient * (sheltered() && !inStudio() ? 1.37 : 1);
+    const targetEV =
+      ambient * (inStudio() ? 1 : 1 + 0.16 * dusk.amount.value) * (sheltered() && !inStudio() ? 1.37 : 1);
     // Iris adapts gradually at the tunnel entrance and rapidly on re-entry to daylight.
     const blend =
       1 - Math.exp(-Math.min(0.2, (now - exposureClock) / 1000) * (targetEV > sceneExposure ? 2.36 : 4.7));

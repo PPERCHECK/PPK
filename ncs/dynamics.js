@@ -80,7 +80,7 @@ function vehicleLOD() {
     for (const item of landGroup.children) {
       const s = item.userData.shoulder;
       if (s === undefined) continue;
-      const dist = s - human.s - human.runout;
+      const dist = s - viewpointCar().s - viewpointCar().runout;
       item.visible = Math.abs(dist - Math.round(dist / length) * length) < range + 44;
     }
   }

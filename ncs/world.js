@@ -882,6 +882,8 @@ function landscape(track) {
       landGroup.add(inst);
     }
     for (let s = 0; s < length; s += 11) {
+      // The galleries already have concrete crash barriers.
+      if (covered(s) || covered(s + 5.5)) continue;
       for (const side of [-1, 1]) {
         const a = at(s, side * 8.6),
           bend = sample(s).bend;

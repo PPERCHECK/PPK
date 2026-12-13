@@ -77,6 +77,7 @@ async function loadGame() {
     'rewards.js',
     'circuit.js',
     'atmosphere.js',
+    'skytime.js',
     'scenery.js',
     'studio.js',
     'dynamics.js',
@@ -95,7 +96,7 @@ async function loadGame() {
     'fleet.js',
   ]);
   if (http) {
-    for (let i = 0; i < files.length; i++) if (!immutable.has(files[i])) files[i] += '?v=261213c';
+    for (let i = 0; i < files.length; i++) if (!immutable.has(files[i])) files[i] += '?v=261213d';
   }
   if (http)
     for (const file of files) {

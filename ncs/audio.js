@@ -127,14 +127,16 @@ function rpmAt(speed, gear) {
   return clamp(1150 + speed * [4.6, 3.05, 2.38, 1.94, 1.66, 1.47][gear - 1] * 65, 1100, 7900);
 }
 function audioFrame() {
-  if (!ac || !human) return;
+  const driver = viewpointCar(),
+    watching = modal === 'replay' && playingFilm;
+  if (!ac || !driver) return;
   const t = ac.currentTime,
-    on = (mode === 'racing' || mode === 'count') && !modal,
-    v = human.v,
+    on = ((mode === 'racing' || mode === 'count') && !modal) || watching,
+    v = driver.v,
     gear = gearFor(v),
-    throttle = throttleOn(),
-    off = Math.abs(human.d) > 7.3;
-  const engineId = models[human.index].body ?? human.index;
+    throttle = watching ? driver.gas > 0.5 || driver.o.userData.red.emissiveIntensity < 1 : throttleOn(),
+    off = Math.abs(driver.d) > 7.3;
+  const engineId = models[driver.index].body ?? driver.index;
   if (audioModel !== engineId) {
     audioModel = engineId;
     exhaust.setPeriodicWave(engineWaves[audioModel]);
@@ -145,7 +147,8 @@ function audioFrame() {
     shiftTime = t;
   }
   const rpm = mode === 'count' ? 1250 + (throttle ? 1500 : 0) : rpmAt(v, gear);
-  const firing = (rpm * [3, 2, 4][audioModel]) / 60;
+  const filmPitch = watching ? Math.pow(Number(el('replayRate').value), 0.36) : 1;
+  const firing = (rpm * [3, 2, 4][audioModel] * filmPitch) / 60;
   exhaust.frequency.setTargetAtTime(firing * 0.5, t, 0.055);
   induction.frequency.setTargetAtTime(firing * 1.014, t, 0.07);
   engineFilter.frequency.setTargetAtTime((throttle ? 780 : 480) + rpm * 0.19, t, 0.07);
@@ -155,27 +158,27 @@ function audioFrame() {
     0.045,
   );
   rainGain.gain.setTargetAtTime(
-    on && route.wet && !sheltered() ? 0.15 + standingWater(human) * 0.28 + (skyMode() === 3 ? 0.14 : 0) : 0,
+    on && route.wet && !sheltered() ? 0.15 + standingWater(driver) * 0.28 + (skyMode() === 3 ? 0.14 : 0) : 0,
     t,
     0.08,
   );
   noiseGain.gain.setTargetAtTime(on ? 0.004 + v * 0.0013 + (off ? 0.1 : 0) : 0, t, 0.06);
   const slip =
-    clamp(human.slipAngle * 3.9 + Math.abs(human.sideV) * 0.039 + (handbrakeOn() ? 0.45 : 0) - 0.16, 0, 1) *
+    clamp(driver.slipAngle * 3.9 + Math.abs(driver.sideV) * 0.039 + (handbrakeOn() ? 0.45 : 0) - 0.16, 0, 1) *
     clamp(v / 9, 0, 1);
   tyreFilter.frequency.setTargetAtTime((off ? 1250 : 2450) + slip * 520, t, 0.075);
   tyreGain.gain.setTargetAtTime(on ? slip * (off ? 0.15 : 0.31) : 0, t, 0.07);
   rivalVoices.forEach((voice, i) => {
-    const rival = cars[i + 1];
+    const rival = cars[i + 1] === driver ? human : cars[i + 1];
     if (!on || !rival || !rival.o.visible) {
       voice.gain.gain.setTargetAtTime(0, t, 0.045);
       voice.source = null;
       return;
     }
-    const ds = rival.s - human.s - Math.round((rival.s - human.s) / length) * length;
-    const dx = rival.d - human.d,
+    const ds = rival.s - driver.s - Math.round((rival.s - driver.s) / length) * length;
+    const dx = rival.d - driver.d,
       range = Math.max(1, Math.hypot(ds, dx));
-    const approach = ((human.v - rival.v) * ds + (human.sideV - rival.sideV) * dx) / range;
+    const approach = ((driver.v - rival.v) * ds + (driver.sideV - rival.sideV) * dx) / range;
     const pitch = 343 / (343 - clamp(approach, -75, 75));
     const family = models[rival.index].body ?? rival.index;
     if (voice.family !== family) {
@@ -188,7 +191,7 @@ function audioFrame() {
       voice.ds * ds <= 0 &&
       Math.abs(ds) < 5 &&
       Math.abs(dx) < 6 &&
-      Math.abs(human.v - rival.v) > 5 &&
+      Math.abs(driver.v - rival.v) > 5 &&
       t - voice.last > 1.3
     ) {
       soundCue('flyby', pan);
@@ -198,7 +201,7 @@ function audioFrame() {
     voice.ds = ds;
     voice.source = rival;
     const hz = (rpmAt(rival.v, gearFor(rival.v)) * [3, 2, 4][family]) / 120;
-    voice.motor.frequency.setTargetAtTime(hz * pitch * (0.99 + 0.008 * i), t, 0.041);
+    voice.motor.frequency.setTargetAtTime(hz * pitch * filmPitch * (0.99 + 0.008 * i), t, 0.041);
     voice.filter.frequency.setTargetAtTime(470 + 1930 * Math.exp(-range / 18), t, 0.066);
     voice.pan.pan.setTargetAtTime(pan, t, 0.055);
     voice.gain.gain.setTargetAtTime(0.043 * Math.exp(-range / 11), t, 0.047);

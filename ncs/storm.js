@@ -97,15 +97,23 @@ function stormFrame(dt) {
   stormLight();
   const active =
     mode !== 'garage' &&
-    (route.wet || skyMode() === 4 || route.zone === 'neon' || route.zone === 'luna' || jovian());
+    (dusk.amount.value > 0.08 ||
+      route.wet ||
+      skyMode() === 4 ||
+      route.zone === 'neon' ||
+      route.zone === 'luna' ||
+      jovian());
   headlamp.visible = active;
   sprayCloud.visible = active && route.wet && !sheltered();
   if (!active) return;
   if (modal && modal !== 'replay') return;
   stormClock.value += dt;
-  headlamp.position.copy(human.o.localToWorld(new T.Vector3(0, 0.72, 2.4)));
-  headlamp.target.position.copy(human.o.localToWorld(new T.Vector3(0, -0.55, 15)));
-  headlamp.intensity = skyMode() === 3 ? 142 : 77;
+  headlamp.position.copy(viewpointCar().o.localToWorld(new T.Vector3(0, 0.72, 2.4)));
+  headlamp.target.position.copy(viewpointCar().o.localToWorld(new T.Vector3(0, -0.55, 15)));
+  const dark = dusk.amount.value;
+  const standard = skyMode() === 3 ? 142 : 77;
+  headlamp.intensity =
+    mode === 'garage' ? 0 : route.wet || skyMode() === 4 || !customSky() ? standard + dark * 48 : dark * 168;
   sprayCloud.material.uniforms.cityRain.value = route.zone === 'neon' ? 1 : 0;
   let n = 0;
   for (const c of cars) {
@@ -151,6 +159,7 @@ function circuitLights(put) {
   const fixtures = new T.MeshBasicMaterial({ color: 0xfff5dd });
   const bulbs = [];
   for (let s = 12; s < length - 5; s += 36) {
+    if (covered(s)) continue;
     const side = Math.floor(s / 36) % 2 ? 1 : -1,
       base = at(s, side * 10.4),
       top = at(s, side * 8.95),
@@ -169,6 +178,16 @@ function circuitLights(put) {
     colors.push(1, 0.83, 0.57);
   }
   const lamps = new T.InstancedMesh(box, fixtures, bulbs.length);
+  lamps.userData.reflectNature = true;
+  fixtures.onBeforeCompile = (shader) => {
+    shader.uniforms.streetNight = dusk.amount;
+    shader.fragmentShader =
+      'uniform float streetNight;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'outgoingLight+=vec3(4.,2.,.69)*streetNight;\n#include <opaque_fragment>',
+      );
+  };
   bulbs.forEach((m, i) => lamps.setMatrixAt(i, m));
   landGroup.add(lamps);
   for (let s = 3; s < length; s += 9)
@@ -189,9 +208,10 @@ function circuitLights(put) {
         transparent: true,
         blending: T.AdditiveBlending,
         depthWrite: false,
-        vertexShader: `varying vec3 tint; varying float intensity;
+        uniforms: { streetNight: dusk.amount },
+        vertexShader: `uniform float streetNight;varying vec3 tint; varying float intensity;
  void main(){vec4 pos=modelViewMatrix*vec4(position,1.);tint=color;float lamp=step(.73,color.g)*step(.9,color.r);
- intensity=(1.-smoothstep(60.,260.,-pos.z))*${route.wet ? '1.' : '.24'};
+ intensity=(1.-smoothstep(60.,260.,-pos.z))*mix(${route.wet ? '1.' : '.24'},1.38,streetNight);
  gl_Position=projectionMatrix*pos;gl_PointSize=clamp((lamp*2300.+175.)/max(1.,-pos.z),4.,160.);}`,
         fragmentShader: `varying vec3 tint;varying float intensity;
  void main(){vec2 p=gl_PointCoord-.5;float r=length(p);

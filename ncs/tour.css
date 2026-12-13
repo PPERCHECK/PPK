@@ -184,6 +184,107 @@
   font: inherit;
   background: #182230;
 }
+#veil .skyClock {
+  font-size: clamp(13px, 1.77vh, 17px);
+  letter-spacing: normal;
+  color: #e5e9f2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  flex-wrap: wrap;
+  font-weight: 720;
+}
+#veil .skyClock small {
+  color: #c3cee4;
+  font-weight: 470;
+}
+#timeLighting {
+  position: relative;
+  background: #121c28;
+  color: white;
+  font: inherit;
+  border: 1px solid #49566b;
+  padding: 6px 12px;
+  border-radius: 4px;
+}
+#replay {
+  margin: auto;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.95em;
+  background: #0a101df2;
+  border: 1px solid #fff3;
+  border-radius: 10px;
+  padding: 1.12em 1.38em;
+  font-size: clamp(12px, 1.05vw, 17px);
+  backdrop-filter: blur(16px);
+  font-variant-numeric: tabular-nums;
+}
+.reelControls {
+  flex-wrap: wrap;
+}
+.reelTimeline,
+.reelControls,
+#replay label {
+  display: flex;
+  align-items: center;
+  gap: 0.88em;
+}
+.reelTimeline strong {
+  color: var(--accent);
+  font-style: italic;
+  letter-spacing: 0.08em;
+}
+#replay #filmTime {
+  cursor: ew-resize;
+  accent-color: var(--accent);
+  height: 1.18em;
+}
+#replaySpeed {
+  text-align: right;
+  min-width: 6.7em;
+  font-weight: 840;
+}
+#replay button,
+#replay select {
+  color: white;
+  background: #202736;
+  border: 1px solid #ffffff24;
+  border-radius: 0.32em;
+  font: inherit;
+  font-weight: 680;
+  cursor: pointer;
+  padding: 0.61em 0.88em;
+}
+#replay select {
+  padding-inline: 0.4em;
+}
+#replay label {
+  color: #c4cbd7;
+  gap: 0.52em;
+  font-size: 0.95em;
+}
+#replay button:hover,
+#replay button:focus-visible,
+#replay select:focus-visible {
+  border-color: var(--accent);
+}
+#replay #replayPlay {
+  background: var(--accent);
+  color: #101523;
+  min-width: 8.25em;
+}
+@media (max-width: 1120px) {
+  .reelControls {
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+  #replay button {
+    padding: 0.51em 0.68em;
+  }
+}
 #fpsMeter {
   position: absolute;
   bottom: 0.9%;

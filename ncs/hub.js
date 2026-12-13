@@ -119,6 +119,7 @@ function chooseTrack() {
     [
       list,
       weather,
+      clockOptions(),
       para('Ливень · +60 ОП за подиум без возвратов в гонке или кубке. В космосе всегда сухо.'),
       button('Назад', closePanel),
     ],

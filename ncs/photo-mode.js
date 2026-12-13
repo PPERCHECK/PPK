@@ -43,7 +43,7 @@ function exitStill() {
 function captureStill() {
   if (!still.save) return;
   still.save = false;
-  const status = el('saveFrame');
+  const status = modal === 'replay' ? el('filmShot') : el('saveFrame');
   try {
     el('world').toBlob((blob) => {
       if (!blob) {
@@ -54,7 +54,7 @@ function captureStill() {
       link.download = 'NCS-' + (prefs.track + 1) + '-' + Date.now() + '.png';
       link.href = URL.createObjectURL(blob);
       link.click();
-      status.textContent = 'Сохранить ещё';
+      status.textContent = status.id === 'filmShot' ? 'Ещё кадр' : 'Сохранить ещё';
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     }, 'image/png');
   } catch {
