@@ -173,6 +173,8 @@ function shoulderDetails(id) {
         batch.setColorAt(i, color);
       });
       batch.receiveShadow = true;
+      batch.userData.shoulder = start + 42.5;
+      batch.userData.probeSkip = true;
       batch.castShadow = geo !== gravel;
       landGroup.add(batch);
     });
@@ -240,6 +242,7 @@ function roadsideGrass(id, ground) {
       );
   };
   stems.receiveShadow = true;
+  stems.userData.probeSkip = true;
 }
 // A local tangent plane approximates the wet pavement immediately around the camera.
 const reflectedCamera = new T.PerspectiveCamera();
@@ -276,7 +279,7 @@ function reflectedVehicles() {
     oldColor = renderer.getClearColor(new T.Color());
   const city = route.zone && route.zone !== 'luna';
   const hidden = [
-      ...(city ? landGroup.children.filter((o) => !o.userData.reflectCity) : [landGroup]),
+      ...landGroup.children.filter((o) => !o.userData.reflectCity && !o.userData.reflectNature),
       rain,
       dust,
       skids,
@@ -341,7 +344,7 @@ function wetShader(shader) {
    }
    reflected/=18.;
    float grazing=1.-abs(dot(normalize(vViewPosition),normal));
-   float strength=(.22+.24*grazing+.32*film)*(1.-smoothstep(16.,48.,length(vViewPosition)));
+   float strength=(.24+.27*grazing+.31*film)*(1.-smoothstep(21.,65.,length(vViewPosition)));
    outgoingLight=outgoingLight*(1.-strength*reflected.a)+strength*reflected.rgb;
   }
  }

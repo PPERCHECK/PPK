@@ -26,7 +26,15 @@ const setups = [
 function specs(id, setup = prefs.setups[id] || 0) {
   const car = models[id],
     tune = setups[setup];
-  return { ...car, acc: car.acc * tune.acc, max: car.max * tune.max, grip: car.grip * tune.grip };
+  const [engine, brakes, tires, nitro] = prefs.team.parts[id];
+  return {
+    ...car,
+    acc: car.acc * tune.acc * (1 + engine * 0.04),
+    max: car.max * tune.max * (1 + engine * 0.02),
+    grip: car.grip * tune.grip * (1 + tires * 0.04),
+    brakes: 1 + brakes * 0.06,
+    nitro,
+  };
 }
 function tuning() {
   const rows = [];
@@ -50,6 +58,7 @@ function tuning() {
     'Настройка машины',
     [
       para(models[prefs.car].name + ' · Профиль хранится отдельно для этой машины.'),
+      button('Улучшения　 ·　 ' + credits(), upgrades),
       ...rows,
       button('Назад', closePanel),
     ],

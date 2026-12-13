@@ -55,6 +55,7 @@ async function loadGame() {
     'jupiter.js',
     'fleet.js',
     'materials.js',
+    'detailing.js',
     'coachwork.js',
     'vehicles.js',
     'hub.js',
@@ -75,10 +76,29 @@ async function loadGame() {
     'knockout.js',
     'rewards.js',
     'circuit.js',
+    'atmosphere.js',
+    'scenery.js',
+    'studio.js',
+    'dynamics.js',
+    'mirror.js',
+    'tour.js',
     'race.js',
   ];
-  if (location.protocol.startsWith('http'))
-    for (const file of files.slice(0, 14)) {
+  const http = location.protocol.startsWith('http');
+  const immutable = new Set([
+    'vendor/three.min.js',
+    'terrain.js',
+    'surfaces.js',
+    'weather.js',
+    'stone.js',
+    'foliage.js',
+    'fleet.js',
+  ]);
+  if (http) {
+    for (let i = 0; i < files.length; i++) if (!immutable.has(files[i])) files[i] += '?v=261213c';
+  }
+  if (http)
+    for (const file of files) {
       const preload = document.createElement('link');
       Object.assign(preload, { rel: 'preload', as: 'script', href: file });
       document.head.append(preload);

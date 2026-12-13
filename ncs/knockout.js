@@ -92,6 +92,8 @@ function endKnockout(place, rival) {
   const newTrack = place === 1 && !prefs.crowns[prefs.track];
   if (place === 1) prefs.crowns[prefs.track] = true;
   const xp = (6 - place) * 20 + (newTrack ? 50 : 0) + rush.passes * 15;
+  const pay = (6 - place) * 90;
+  prefs.team.wallet += pay;
   prefs.season.xp += xp;
   save();
   if (place === 1) soundCue('finish');
@@ -102,6 +104,7 @@ function endKnockout(place, rival) {
     line((place === 1 ? 'Отрыв' : 'Отставание') + ' · ' + rival.name, gapDistance(human, rival)),
     line('Пережито отсечек', 6 - place + ' / 5'),
     line('Чистые обгоны', rush.passes),
+    line('Кредиты', '+' + credits(pay)),
     line('Опыт', '+' + xp + ' ОП', true),
   ];
   if (firstWin) items.push(para('Открыта золотая раскраска «Чемпион» для всех машин.'));

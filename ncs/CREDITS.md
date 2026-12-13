@@ -15,7 +15,7 @@
 
 ## Панорамы, текстуры и фотограмметрия
 
-Материалы [Poly Haven](https://polyhaven.com/license) распространяются по CC0. Для игры уменьшены панорамы и текстуры, упрощена модель камня, с моделей кустарников отрендерены прозрачные спрайты. Все нужные файлы входят в поставку.
+Материалы [Poly Haven](https://polyhaven.com/license) распространяются по CC0. Для обычных настроек уменьшены панорамы и текстуры, упрощена модель камня, с моделей кустарников отрендерены прозрачные спрайты. Все нужные файлы входят в поставку.
 
 - [qwantani_sunset_puresky](https://polyhaven.com/a/qwantani_sunset_puresky)
 - [kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)
@@ -36,6 +36,8 @@
 
 - [asphalt_02](https://polyhaven.com/a/asphalt_02)
 - [worn_asphalt](https://polyhaven.com/a/worn_asphalt)
+
+Для «Ультра» используются дополнительные файлы из наборов [Asphalt 02](https://polyhaven.com/a/asphalt_02) и [Worn Asphalt](https://polyhaven.com/a/worn_asphalt) от Poly Haven под [CC0](https://polyhaven.com/license). В каталоге road лежат исходные карты цвета 4096 × 4096, нормалей и шероховатости 2048 × 2048. Для автономного запуска те же карты упакованы в JavaScript. Изображения в каталоге scenes сняты в движке NCS.
 - [rocky_terrain_02](https://polyhaven.com/a/rocky_terrain_02)
 - [forest_ground_05](https://polyhaven.com/a/forest_ground_05)
 - [sandy_gravel_02](https://polyhaven.com/a/sandy_gravel_02)

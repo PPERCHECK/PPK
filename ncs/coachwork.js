@@ -63,10 +63,7 @@ function buildVela(p, tint, carbon, red, lamp, chrome) {
       shader.uniforms.coatWet = rainCoat;
       shader.vertexShader =
         'varying vec3 skinPos;\n' +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\n skinPos=position;',
-        );
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n skinPos=position;');
       shader.fragmentShader =
         'varying vec3 skinPos;uniform float coatWet;\n' +
         shader.fragmentShader.replace(
@@ -86,6 +83,7 @@ function buildVela(p, tint, carbon, red, lamp, chrome) {
         );
       if (m === paint) sportVinyl(shader, 0);
       lacquerReflection(shader, m === glass);
+      if (m === paint) surfaceWear(shader, p, 0);
     };
   }
   // Centre spine, hip width and shoulder heights along the body.
@@ -128,9 +126,7 @@ function buildVela(p, tint, carbon, red, lamp, chrome) {
   }
   const arch = (z) => {
     let dx = Math.abs(Math.abs(z) - 1.385);
-    return dx < 0.435
-      ? 0.375 + Math.sqrt(0.435 ** 2 - dx ** 2)
-      : Math.max(0.163, 0.375 - (dx - 0.435) * 4.5);
+    return dx < 0.435 ? 0.375 + Math.sqrt(0.435 ** 2 - dx ** 2) : Math.max(0.163, 0.375 - (dx - 0.435) * 4.5);
   };
   const flank = (t, z) =>
     w(z) -
@@ -325,6 +321,7 @@ function buildVela(p, tint, carbon, red, lamp, chrome) {
     0.024,
     along((t) => [(2 * t - 1) * 0.87, 0.86 + 0.018 * Math.cos(t * Math.PI * 2), -2.276]),
   );
+  detailVela(p, chrome, carbon, red);
   for (const o of p.children.slice(first)) {
     if (permanent.has(o.geometry)) o.geometry = o.geometry.clone();
     o.updateMatrix();
@@ -348,11 +345,7 @@ function buildVela(p, tint, carbon, red, lamp, chrome) {
   if (bodyStyle(0).wing) {
     for (const side of [-1, 1]) {
       const x = side * 0.51;
-      panel(carbon, 3, 7, (u, v) => [
-        x + 0.012 * side * v,
-        0.819 + v * 0.338,
-        -1.89 - 0.24 * v + 0.156 * u,
-      ]);
+      panel(carbon, 3, 7, (u, v) => [x + 0.012 * side * v, 0.819 + v * 0.338, -1.89 - 0.24 * v + 0.156 * u]);
       line(carbon, 0.018, [
         [x, 0.85, -1.9],
         [x, 1.02, -1.965],
@@ -449,8 +442,7 @@ function fitLighting(p, body, id, width, height, depth, carbon, red, lamp, chrom
       rear(start, 0.843, 0, up, 0.138, dark, 0.024);
       rear(start, 0.824, 0.021, up, 0.026, red, 0.043);
       if (id === 6)
-        for (let i = 0; i < 6; i++)
-          rear(0.33 + i * 0.08, 0.37 + i * 0.08, -0.033, -0.006, 0.03, red, 0.047);
+        for (let i = 0; i < 6; i++) rear(0.33 + i * 0.08, 0.37 + i * 0.08, -0.033, -0.006, 0.03, red, 0.047);
       else rear(id === 8 ? 0.357 : 0.61, 0.805, id === 8 ? -0.019 : 0.015, up * 0.25, 0.014, red, 0.042);
     }
     if (!rally) {

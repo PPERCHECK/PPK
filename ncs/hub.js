@@ -27,8 +27,8 @@ function seasonHeader() {
 function showHome() {
   refreshHome();
   inspection.yaw = 0;
-  inspection.tilt = 2.05;
-  inspection.zoom = 7.5;
+  inspection.tilt = 1.52;
+  inspection.zoom = 7.05;
   el('hub').hidden = false;
   el('showroom').hidden = true;
   document.body.classList.add('home');
@@ -44,6 +44,7 @@ function previewCar(id) {
   document.body.classList.remove('home');
   clearCars();
   human = newCar(previewId, owned ? palette[prefs.colors[previewId] || 0]?.[1] : null, 52, -1.7, 'Вы');
+  displayModel();
   view(0, true);
   finishOptions(previewId, owned);
   el('carIndex').textContent = 'NCS    /    ' + (previewId + 1) + ' ИЗ ' + models.length;
@@ -127,6 +128,11 @@ function chooseTrack() {
 function initHub() {
   initInterface();
   bindInspection();
+  el('studioToggle').onclick = () => {
+    prefs.outdoor = !prefs.outdoor;
+    save();
+    previewCar(previewId);
+  };
   el('routePick').onclick = chooseTrack;
   el('homeTab').onclick = modePicker;
   el('garageTab').onclick = el('allCars').onclick = () => previewCar(prefs.car);
@@ -149,6 +155,8 @@ function initHub() {
     panel(
       'Статистика',
       [
+        button('Достижения', () => trophyRoom(), true),
+        line('Кредиты', credits()),
         line('Финиши', s.races),
         line('Победы', s.wins),
         line('Подиумы', s.podium),
@@ -174,7 +182,7 @@ function initHub() {
         line('Возврат на трассу', 'R'),
         line('Смена камеры', 'C'),
         line('Компактные приборы', 'H'),
-        line('Взгляд назад', 'V'),
+        line('Взгляд назад · Зеркало', 'V · B'),
         line('Радио · удерживать и листать', 'Q + колесо мыши'),
         line('Музыка / следующий трек', 'M / N'),
         line('Пауза', 'Esc'),
@@ -222,13 +230,24 @@ function bodyStyle(id) {
   return {
     vinyl:
       data.vinyl === 4 && prefs.crowns.some(Boolean) ? 4 : [0, 1, 2, 3].includes(data.vinyl) ? data.vinyl : 0,
+    spokes: [1, 2, 3].includes(data.spokes) ? data.spokes : 0,
     rim: [0, 1, 2, 3, 4].includes(data.rim) ? data.rim : 0,
-    finish: [0, 1, 2].includes(data.finish) ? data.finish : 0,
+    finish: [0, 1, 2, 3].includes(data.finish) ? data.finish : 0,
     wing: id === 0 && data.wing === 1 ? 1 : 0,
   };
 }
 function applyLacquer(mat, finish) {
   if (!finish) return;
+  if (finish === 3) {
+    mat.metalness = 0.56;
+    mat.roughness = 0.25;
+    mat.clearcoat = 1;
+    mat.clearcoatRoughness = 0.05;
+    mat.iridescence = 0.48;
+    mat.iridescenceIOR = 1.38;
+    mat.iridescenceThicknessRange = [120, 386];
+    return;
+  }
   mat.roughness = finish === 1 ? 0.18 : 0.86;
   mat.metalness = finish === 1 ? 0.82 : 0.13;
   mat.clearcoat = finish === 1 ? 1 : 0.19;
@@ -256,7 +275,7 @@ function finishOptions(id, owned) {
     b.append(text, value);
     root.append(b);
   }
-  choice('finish', 'Кузов', ['Заводской', 'Металлик', 'Сатин']);
+  choice('finish', 'Кузов', ['Заводской', 'Металлик', 'Сатин', 'Перламутр']);
   choice('vinyl', 'Полосы', [
     'Нет',
     'Белые',
@@ -264,6 +283,7 @@ function finishOptions(id, owned) {
     'Асимметрия',
     ...(prefs.crowns.some(Boolean) ? ['Чемпион'] : []),
   ]);
+  choice('spokes', 'Спицы', ['Стандарт', 'Двойные', 'Радиальные', 'Турбина']);
   choice('rim', 'Диски', ['Заводские', 'Обсидиан', 'Белые', 'Бронза', 'Титан']);
   if (id === 0) choice('wing', 'Антикрыло', ['Без крыла', 'GT']);
 }

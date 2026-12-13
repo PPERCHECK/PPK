@@ -7,6 +7,7 @@ const trackCube = new T.WebGLCubeRenderTarget(512, {
 const trackProbe = new T.CubeCamera(0.32, 1750, trackCube);
 const roadLight = { value: trackCube.texture },
   reflectionWeight = { value: 0 };
+let lastCapture = 0;
 let lastCircuit = null,
   lastVehicle = null,
   nextPair = 0;
@@ -25,11 +26,23 @@ function liveReflections() {
     lastCircuit !== landGroup ||
     lastVehicle !== human ||
     trackProbe.position.distanceTo(human.o.position) > 30;
-  if (!fresh && modal && modal !== 'replay') {
+  const now = performance.now();
+  const stationary =
+    Math.hypot(trackProbe.position.x - human.o.position.x, trackProbe.position.z - human.o.position.z) < 0.36;
+  if (!fresh && ((modal && modal !== 'replay') || (stationary && now - lastCapture < 120))) {
     reflectionWeight.value = 1;
     return;
   }
-  const objects = [...cars.map((c) => c.o), ghost, rain, sprayCloud, dust, skids].filter(Boolean);
+  lastCapture = now;
+  const objects = [
+    ...landGroup.children.filter((o) => o.userData.probeSkip),
+    ...cars.map((c) => c.o),
+    ghost,
+    rain,
+    sprayCloud,
+    dust,
+    skids,
+  ].filter(Boolean);
   const visible = objects.map((o) => o.visible);
   const original = renderer.getRenderTarget(),
     shadows = renderer.shadowMap.autoUpdate;
@@ -45,13 +58,11 @@ function liveReflections() {
       nextPair = 0;
     } else {
       trackProbe.updateMatrixWorld(true);
-      for (let i = 0; i < 2; i++) {
-        const face = nextPair * 2 + i;
-        trackCube.texture.generateMipmaps = i === 1;
-        renderer.setRenderTarget(trackCube, face);
-        renderer.render(scene, trackProbe.children[face]);
-      }
-      nextPair = (nextPair + 1) % 3;
+      // The visible horizon changes faster than the ground and zenith.
+      const face = [0, 4, 1, 5, 2, 0, 4, 1, 5, 3][nextPair];
+      renderer.setRenderTarget(trackCube, face);
+      renderer.render(scene, trackProbe.children[face]);
+      nextPair = (nextPair + 1) % 10;
     }
   } finally {
     renderer.setRenderTarget(original);
@@ -79,9 +90,12 @@ function lacquerReflection(shader, windowOnly = false) {
  float specularMask=1.-smoothstep(.35,.9,roughnessFactor);
  // Tinted metallic base underneath a neutral dielectric top coat.
  float graz=1.-clamp(dot(nView,rayView),0.,1.);
- float reflectivity=mix(.066+.38*edgeCoat,.30+.41*edgeCoat,lensSurface);
+ float reflectivity=mix(.084+.47*edgeCoat,.34+.43*edgeCoat,lensSurface);
  vec3 pigment=diffuseColor.rgb;
  float chroma=max(pigment.r,max(pigment.g,pigment.b));
+ vec3 glossyCeiling=textureCube(streetSky,dirWorld,5.).rgb;
+ // Image based local bounce. The capture is refreshed as the car passes through shade and tunnels.
+ outgoingLight+=glossyCeiling*pigment*reflectLevel*.27*(1.-lensSurface);
  vec3 pearl=pigment/max(chroma,.02);
  vec3 flakeLight=textureCube(streetSky,dirWorld,3.8).rgb;
  outgoingLight+=flakeLight*pearl*pow(graz,1.4)*.26*specularMask*(1.-lensSurface)*reflectLevel;

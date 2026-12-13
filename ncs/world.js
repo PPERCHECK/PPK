@@ -336,6 +336,7 @@ function scannedStone() {
 }
 function landscape(track) {
   const id = track % 3;
+  releasePavement();
   if (landGroup) disposeTree(landGroup);
   landGroup = new T.Group();
   scene.add(landGroup);
@@ -354,6 +355,7 @@ function landscape(track) {
   light.color.set(track === 4 ? 0xecf5ff : 0xffe0b0);
   scene.background = new T.Color(route.haze);
   makeSky();
+  hemi.groundColor.set(0xa18b70);
   setupStorm();
   keyActors.length = 0;
   if (jovian()) gasGiant();
@@ -362,6 +364,7 @@ function landscape(track) {
     districtSky();
     if (route.zone === 'neon') buildMetro();
   }
+  daylight();
   const cell = 32,
     grid = new Map();
   for (const a of path) {
@@ -655,8 +658,8 @@ function landscape(track) {
     block(tent, navy, 0.48, 1.42, 0.09, 0.92, 0.6, 0.11);
     // Layered ridgelines share a continuous silhouette and a weathered vertical profile.
     for (let ring = 0; ring < 2; ring++) {
-      const steps = 1536,
-        levels = 36,
+      const steps = 1344,
+        levels = 29,
         pos = [],
         indices = [],
         rgb = [],
@@ -689,7 +692,14 @@ function landscape(track) {
             Math.abs(Math.sin(34 * a + 2.5 * t + Math.sin(91 * a + t) * 0.46)) +
             0.44 * Math.abs(Math.sin(81 * a - 4.5 * t + 0.74 * Math.sin(176 * a))) +
             0.19 * Math.abs(Math.cos(205 * a + 6.1 * t));
-          h += (cut * 0.93 + (erosion - 0.87) * (12 + 14 * (1 - t))) * t * ocean;
+          // Rounded slopes on coastal tracks, an eroded crest in the Alps and a
+          // terraced plateau on the desert circuit. Vary strata with altitude.
+          if (id === 1) h += (cut * 0.54 + (erosion - 0.87) * (7 + 18 * (1 - t))) * t * ocean;
+          else if (id === 2 || id === 11) {
+            const cap = 89 + ring * 61 + 8 * Math.cos(5 * a + ring);
+            const plateau = Math.min(h, cap + Math.log(1 + Math.max(0, h - cap)) * 0.9);
+            h = plateau + (cut * 0.29 + 3.1 * (erosion - 0.87)) * t * ocean;
+          } else h = (h + 12) * 0.81 - 12 + (cut * 0.23 + (erosion - 0.87) * (3 + 12 * (1 - t))) * t * ocean;
           pos.push(Math.cos(a) * r - 100, h, Math.sin(a) * r + 60);
           uv.push((i / steps) * 105, t * 5.2 + h * 0.023);
           const c = new T.Color(id === 1 ? 0x848692 : id === 2 ? 0xd39b77 : 0xbeb9a3).multiplyScalar(
@@ -725,7 +735,7 @@ function landscape(track) {
           #include <fog_vertex>
           summit=smoothstep(22.,155.,position.y);
           #ifdef USE_FOG
-            vFogDepth *= 1.-summit*${skyMode() === 1 ? '.47' : '.10'};
+            vFogDepth *= 1.-summit*${skyMode() === 1 ? '.56' : skyMode() === 3 ? '.78' : '.63'};
           #endif`,
           );
         shader.fragmentShader =
@@ -734,13 +744,16 @@ function landscape(track) {
             '#include <map_fragment>',
             `
           #include <map_fragment>
-          diffuseColor.rgb *= 1.25;
+          vec3 strata = texture2D(map,vMapUv*vec2(4.21,3.8)).rgb;
+          diffuseColor.rgb *= (1.13+1.52*strata);
+          float ridgeLight=smoothstep(.35,.8,summit)*smoothstep(.4,.6,vColor.r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.69,.78,.85),ridgeLight*${id === 1 ? '0.74' : '0.'});
           ${id === 1 ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.99,1.),smoothstep(.54,.91,vColor.r)*summit*.71);' : ''}
           `,
           );
       };
       cliff.customProgramCacheKey = () => 'cliff-' + id + '-' + skyMode();
-      mesh(ridge, cliff, landGroup);
+      mesh(ridge, cliff, landGroup).userData.reflectNature = true;
     }
     if (id === 0) {
       const oceanMat = new T.ShaderMaterial({
@@ -865,6 +878,7 @@ function landscape(track) {
       list.forEach((mx, i) => inst.setMatrixAt(i, mx));
       inst.castShadow = true;
       inst.receiveShadow = true;
+      if (key.startsWith('fir') || key.startsWith('pine')) inst.userData.reflectNature = true;
       landGroup.add(inst);
     }
     for (let s = 0; s < length; s += 11) {
@@ -915,6 +929,7 @@ function landscape(track) {
         if (nearest(a.x, a.z)[0] < 17 || (id === 0 && a.x > 35) || (id === 1 && ravine(a.x, a.z) > 0.1))
           continue;
         let y = ground(a.x, a.z);
+        village(put, beam, a.x, y, a.z, id);
         put(box, a.x, y + 1.6, a.z, 7, 3.8, 5, id === 0 ? 0xe3cdb0 : 0x907455);
         for (const sign of [-1, 1])
           put(
@@ -1047,6 +1062,8 @@ function landscape(track) {
 
   if (!jovian()) circuitLights(put);
   if (!route.zone) landmarks(track, put, beam, ground, nearest);
+  roadForest(ground, nearest, ravine);
+  if (track === 0) beachDetails(put, beam, ground);
   racingLine = addGuide();
   for (let i = 0; i < 6; i++) {
     const s = gridPlace(i).s,
@@ -1078,14 +1095,26 @@ function landscape(track) {
       }
       material.map = tex;
     }
-    const inst = new T.InstancedMesh(geo, material, list.length);
-    list.forEach(([mx, c], i) => {
-      inst.setMatrixAt(i, mx);
-      inst.setColorAt(i, c);
-    });
-    landGroup.add(inst);
-    inst.receiveShadow = true;
-    inst.castShadow = true;
+    const groups = new Map();
+    const dense = geo === rock || geo === mesa;
+    for (const entry of list) {
+      const e = entry[0].elements;
+      const key = dense ? Math.floor(e[12] / 134) + ',' + Math.floor(e[14] / 134) : 'all';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(entry);
+    }
+    for (const group of groups.values()) {
+      const inst = new T.InstancedMesh(geo, material, group.length);
+      group.forEach(([mx, c], i) => {
+        inst.setMatrixAt(i, mx);
+        inst.setColorAt(i, c);
+      });
+      landGroup.add(inst);
+      if (!route.zone && geo === box) inst.userData.reflectNature = true;
+      if (dense) inst.userData.probeSkip = true;
+      inst.receiveShadow = true;
+      inst.castShadow = true;
+    }
   }
 }
 function placeCar(o, s, d, turn = 0) {

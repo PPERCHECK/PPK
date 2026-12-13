@@ -43,7 +43,7 @@ function setupStorm() {
   }
   if (route.wet) {
     scene.fog = new T.FogExp2(heavy ? 0x71879f : 0xaca5b5, heavy ? 0.0064 : 0.003);
-    if (route.zone !== 'neon') cloudDeck();
+    if (!cloudVolume && route.zone !== 'neon') cloudDeck();
     light.color.set(heavy ? 0xb7d7ff : 0xffdac2);
     light.intensity = heavy ? 0.43 : 0.76;
     hemi.intensity = heavy ? 0.81 : 1;

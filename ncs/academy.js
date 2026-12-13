@@ -31,7 +31,7 @@ function schoolMenu() {
   );
 }
 function slalomKey() {
-  return weatherKey() + prefs.track + '/' + prefs.car;
+  return weatherKey() + partsId() + prefs.track + '/' + prefs.car;
 }
 function starsText(n) {
   return '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -127,6 +127,10 @@ function resetCourse() {
   human.d = 0;
   placeCar(human.o, human.s, 0);
   rush.energy = 1;
+  if (specialDrive()) {
+    resetDrive();
+    return;
+  }
   if (activity === 'learn') return;
   course.group = new T.Group();
   scene.add(course.group);

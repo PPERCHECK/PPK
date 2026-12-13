@@ -5,7 +5,7 @@ let trial = false,
   lapTrace = [],
   nextSample = 0;
 function ghostKey() {
-  return 'gran-ghost-1/' + weatherKey() + prefs.track + '/' + prefs.car;
+  return 'gran-ghost-1/' + weatherKey() + partsId() + prefs.track + '/' + prefs.car;
 }
 function resetGhost() {
   if (ghost) disposeTree(ghost);
@@ -119,6 +119,9 @@ function modePicker() {
       para(
         'Два круга в одиночку. На следующем старте появится полупрозрачная машина из лучшего заезда на этой трассе и модели.',
       ),
+      button('Карьера　 ·　 ' + rating() + ' / 36 ★', careerMenu),
+      button('Дрифт', () => driveMenu('drift')),
+      button('Свободная езда', () => driveMenu('free')),
       button('Школа пилота', schoolMenu),
       button('Слалом', slalomMenu),
       button('На выбывание', knockoutMenu),

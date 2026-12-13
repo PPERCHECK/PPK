@@ -63,8 +63,18 @@ const personal = [],
   picker = document.createElement('input');
 const musicTitle = (id = prefs.song) => songs[id] || 'Моя музыка';
 const artist = (id) => (id >= 16 ? 'Моя музыка' : id >= 8 ? 'Kevin MacLeod' : 'NCS');
+let musicLevel = 1,
+  musicFrame = 0;
 function radioVolume() {
+  const now = performance.now();
+  const action = mode === 'racing' && !modal;
+  const intensity = action
+    ? 1 + (rush.active ? 0.16 : Math.min(0.11, human.v * 0.0015)) - (human.hit > 0.5 ? 0.24 : 0)
+    : 1;
+  musicLevel = mix(musicLevel, intensity, 1 - Math.exp(-Math.min(1, (now - musicFrame) / 1000) * 5));
+  musicFrame = now;
   radio.volume =
+    musicLevel *
     (prefs.volume / 100) *
     (prefs.music / 100) *
     (mode === 'garage' ? 0.68 : modal || mode === 'count' ? 0.24 : mode === 'racing' ? 0.79 : 0.51);

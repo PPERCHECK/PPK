@@ -1,0 +1,258 @@
+#hub #wallet {
+  margin: 0;
+  color: var(--accent);
+  background: #d2ff4010;
+  border: 1px solid #d2ff4048;
+  border-radius: 0.4em;
+  padding: 0.75em 1.15em;
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+#hub #wallet:before {
+  content: '＋';
+  margin-right: 0.5em;
+}
+#hub #wallet:hover,
+#hub #wallet:focus-visible {
+  color: #121725;
+  background: var(--accent);
+}
+#hub .hubFoot {
+  gap: 1em;
+}
+#hub nav button {
+  white-space: nowrap;
+}
+#hub #careerTab {
+  color: #93e5ff;
+}
+#hub #careerTab:hover {
+  color: #0b0f18;
+  background: #93e5ff;
+}
+#hub #allCars:hover .art {
+  filter: brightness(1.13) saturate(1.25);
+}
+#hub .hero .art {
+  animation: drivingPan 22s ease-in-out infinite alternate;
+}
+@keyframes drivingPan {
+  from {
+    transform: scale(1.015) translateX(0.2%);
+  }
+  to {
+    transform: scale(1.095) translate(-2%, 1%);
+  }
+}
+@keyframes revealCard {
+  from {
+    translate: 0 12px;
+    opacity: 0.5;
+  }
+  to {
+    translate: none;
+    opacity: 1;
+  }
+}
+#veil .panel:has(.careerGrid) {
+  width: min(94vw, 150vh, 1190px);
+}
+.careerGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 1vh, 12px);
+  margin: 1.55vh auto;
+}
+#veil .panel .careerGrid button {
+  margin: 0;
+  display: grid;
+  align-content: center;
+  gap: 0.3em;
+  padding: 0.95em 1.2em;
+  text-align: left;
+  min-height: clamp(80px, 11vh, 166px);
+  font-size: clamp(12px, 1.66vh, 18px);
+  background:
+    linear-gradient(90deg, #080d19fa 0%, #080d19c7 45%, #080d192a 92%),
+    var(--shot) center 55% / cover;
+  overflow: hidden;
+  animation: revealCard 0.4s both ease-out;
+  transition:
+    border-color 0.15s,
+    filter 0.2s,
+    box-shadow 0.2s;
+}
+#veil .careerGrid button:disabled {
+  filter: saturate(0.38);
+  opacity: 0.75;
+}
+#veil .careerGrid button:enabled:hover,
+#veil .careerGrid button:focus-visible {
+  filter: brightness(1.18);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+.careerGrid button small {
+  text-transform: uppercase;
+  font-weight: 760;
+  color: #98e9ff;
+  letter-spacing: 0.09em;
+}
+.careerGrid button b {
+  text-transform: uppercase;
+  font-weight: 850;
+  line-height: 1.1;
+  font-size: 1.3em;
+  font-style: italic;
+  letter-spacing: -0.03em;
+}
+.careerGrid button span {
+  font-size: 0.9em;
+  color: #e3eaf3;
+}
+.careerGrid button:enabled span {
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+#veil .panel button[data-part]:disabled {
+  opacity: 0.55;
+}
+#veil .panel button[data-part] {
+  margin-bottom: 0;
+}
+#veil .panel button[data-part] + p {
+  font-size: 0.89em;
+  margin-block: 0.6em;
+}
+#veil[data-panel='result'] .panel,
+#veil[data-panel='activityResult'] .panel {
+  border-top: 4px solid var(--accent);
+  background:
+    linear-gradient(135deg, #253449f5, #0b0d17fa 48%),
+    repeating-linear-gradient(120deg, #fff1 0 1px, transparent 1px 5px);
+}
+#veil[data-panel='result'] h2,
+#veil[data-panel='activityResult'] h2 {
+  color: #fff;
+  font-style: italic;
+  font-weight: 860;
+  letter-spacing: -0.04em;
+}
+#rearFrame {
+  position: absolute;
+  box-sizing: content-box;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(29vw, 49vh);
+  aspect-ratio: 5.25;
+  outline: 3px solid #131824;
+  border-radius: 0.28em;
+  box-shadow:
+    0 6px 21px #0007,
+    inset 0 0 0 1px #fff3;
+}
+#hud.hasMirror #location {
+  top: 14%;
+}
+#hud.hasMirror #notice {
+  top: 21%;
+}
+#hud.hasMirror #outHud {
+  top: 14%;
+}
+#hud.hasMirror.special #notice {
+  top: 24%;
+}
+#veil[data-panel='settings'] .field {
+  margin-block: 0.52em;
+}
+#photoTools {
+  width: min(97vw, 1230px);
+  gap: 1em;
+}
+#photoTools input {
+  width: min(12vw, 140px);
+}
+#photoTools select {
+  border-radius: 4px;
+  padding: 0.3em 0.6em;
+  border: 1px solid #fff4;
+  color: white;
+  font: inherit;
+  background: #182230;
+}
+#fpsMeter {
+  position: absolute;
+  bottom: 0.9%;
+  right: 3.3%;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92em;
+  color: #e3eaff;
+  text-shadow: 0 2px 6px #000;
+}
+#hud .keys {
+  transition: opacity 0.55s;
+}
+#hud.rolling .keys {
+  opacity: 0;
+}
+#hud #gear.redline {
+  background: #ff4d3e;
+  color: white;
+  box-shadow: 0 0 0.9em #ff382890;
+}
+#hud #engineHz {
+  position: absolute;
+  top: 73%;
+  left: 0;
+  width: 100%;
+  font-size: 0.76em;
+  letter-spacing: 0.07em;
+  color: #c4cbd4;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+#hud.compact #engineHz {
+  display: none;
+}
+.proximity {
+  position: absolute;
+  top: 54%;
+  width: 2em;
+  height: 3.4em;
+  background: #ffc75a;
+  clip-path: polygon(5% 50%, 90% 0, 90% 32%, 56% 50%, 90% 68%, 90% 100%);
+  filter: drop-shadow(0 1px 4px #000b);
+}
+#nearLeft {
+  left: 10%;
+}
+#nearRight {
+  right: 10%;
+  transform: scaleX(-1);
+}
+.proximity.urgent {
+  background: #ff4c36;
+}
+@media (max-aspect-ratio: 3/2), (max-width: 970px) {
+  #hub .hubFoot .navigation {
+    display: none;
+  }
+  #hub nav button {
+    padding-inline: 0.65em;
+  }
+}
+@media (max-width: 790px) {
+  .careerGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hub .hero .art,
+  #veil .panel .careerGrid button {
+    animation: none;
+  }
+}

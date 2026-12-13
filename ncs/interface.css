@@ -1,3 +1,5 @@
+#showroom #studioToggle{position:absolute;top:6%;right:5%;padding:.85em 1.4em;background:#0b0f19db;border-left:3px solid var(--accent);border-radius:4px;color:#f8fbff;font-weight:800;letter-spacing:.03em}
+#showroom #studioToggle:is(:hover,:focus-visible){background:var(--accent);color:#111}
 :root {
   --accent: #d2ff40;
   --bg: #10131a;

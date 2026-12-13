@@ -17,6 +17,8 @@ function resetStill() {
   Object.assign(still, { yaw: 2.48, tilt: 0.23, radius: 6.5 });
   el('lens').value = 43;
   el('aperture').value = 55;
+  el('stillEV').value = 0;
+  el('stillGrade').selectedIndex = 0;
   stillView();
 }
 function enterStill() {
@@ -25,7 +27,8 @@ function enterStill() {
   el('veil').hidden = true;
   el('photoMode').hidden = false;
   el('photoTools').hidden = false;
-  el('aperture').parentElement.hidden = !(optics && prefs.quality === 2);
+  for (const id of ['aperture', 'stillEV', 'stillGrade'])
+    el(id).parentElement.hidden = !(optics && prefs.quality === 2);
   el('saveFrame').textContent = 'Сохранить PNG';
   resetStill();
   el('exitPhoto').focus({ preventScroll: true });
@@ -71,7 +74,7 @@ function stillKeys(e) {
     still.save = true;
     return;
   }
-  if (e.target.matches('input')) return;
+  if (e.target.matches('input,select')) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
     e.preventDefault();
     still.yaw += (Number(e.code === 'ArrowRight') - Number(e.code === 'ArrowLeft')) * 0.095;

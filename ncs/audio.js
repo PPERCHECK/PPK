@@ -161,7 +161,8 @@ function audioFrame() {
   );
   noiseGain.gain.setTargetAtTime(on ? 0.004 + v * 0.0013 + (off ? 0.1 : 0) : 0, t, 0.06);
   const slip =
-    clamp(Math.abs(human.sideV) * 0.1 + (handbrakeOn() ? 0.7 : 0) - 0.51, 0, 1) * clamp(v / 9, 0, 1);
+    clamp(human.slipAngle * 3.9 + Math.abs(human.sideV) * 0.039 + (handbrakeOn() ? 0.45 : 0) - 0.16, 0, 1) *
+    clamp(v / 9, 0, 1);
   tyreFilter.frequency.setTargetAtTime((off ? 1250 : 2450) + slip * 520, t, 0.075);
   tyreGain.gain.setTargetAtTime(on ? slip * (off ? 0.15 : 0.31) : 0, t, 0.07);
   rivalVoices.forEach((voice, i) => {
@@ -211,9 +212,53 @@ let rushGain,
   echoGain,
   lastThrottle = false,
   lastWater = false;
+// Opposite walls arrive at slightly different times. Longer, low-passed
+// reflections diffuse exhaust and tire sounds without a continuous feedback loop.
+let wallBus, intakePan;
+function tunnelAcoustics() {
+  wallBus = ac.createGain();
+  wallBus.gain.value = 0;
+  wallBus.connect(master);
+  const input = ac.createGain();
+  engineGain.connect(input);
+  const roadSend = ac.createGain();
+  roadSend.gain.value = 0.29;
+  tyreGain.connect(roadSend);
+  transientBus.connect(roadSend);
+  roadSend.connect(input);
+  for (const [ms, dir, level, cutoff] of [
+    [21, -0.83, 0.24, 3100],
+    [33, 0.71, 0.22, 2850],
+    [52, -0.45, 0.16, 2200],
+    [81, 0.32, 0.13, 1750],
+    [152, -0.72, 0.1, 1400],
+    [191, 0.64, 0.08, 1090],
+    [261, -0.34, 0.04, 780],
+  ]) {
+    const delay = ac.createDelay(0.32),
+      pan = ac.createStereoPanner(),
+      lp = ac.createBiquadFilter(),
+      amp = ac.createGain();
+    delay.delayTime.value = ms * 0.001;
+    pan.pan.value = dir;
+    amp.gain.value = level;
+    lp.frequency.value = cutoff;
+    lp.Q.value = 0.34;
+    input.connect(delay).connect(lp).connect(pan).connect(amp).connect(wallBus);
+  }
+  intakePan = ac.createStereoPanner();
+  const resonator = ac.createBiquadFilter(),
+    aux = ac.createGain();
+  resonator.type = 'bandpass';
+  resonator.frequency.value = 925;
+  resonator.Q.value = 0.58;
+  aux.gain.value = 0.31;
+  engineGain.connect(resonator).connect(intakePan).connect(aux).connect(master);
+}
 function buildSoundscape() {
   transientBus = ac.createGain();
   transientBus.connect(master);
+  tunnelAcoustics();
   const makeLayer = (src, filterType, f, q) => {
     const eq = ac.createBiquadFilter(),
       amp = ac.createGain();
@@ -341,5 +386,11 @@ function mixRoadAudio(on, t, rpm, throttle, gear) {
     t,
     0.092,
   );
-  echoGain.gain.setTargetAtTime(running && ['neon', 'old'].includes(route.zone) ? 0.29 : 0, t, 0.075);
+  wallBus.gain.setTargetAtTime(running && sheltered() ? 1 : 0, t, 0.095);
+  intakePan.pan.setTargetAtTime(clamp(-human.sideV * 0.035 + human.steer * 0.13, -0.45, 0.45), t, 0.08);
+  echoGain.gain.setTargetAtTime(
+    running && sheltered() ? 0.36 : running && ['neon', 'old'].includes(route.zone) ? 0.29 : 0,
+    t,
+    0.075,
+  );
 }

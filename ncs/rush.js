@@ -34,7 +34,7 @@ function rushDrive(c, dt, canDrive) {
   }
   rush.drafting = false;
   if (rush.active) {
-    rush.energy = Math.max(0, rush.energy - dt * 0.36);
+    rush.energy = Math.max(0, rush.energy - dt * 0.36 * (1 - 0.06 * c.spec.nitro));
   } else if (ready) {
     let wake = 0;
     for (const rival of cars) {
@@ -47,7 +47,7 @@ function rushDrive(c, dt, canDrive) {
     rush.energy = Math.min(1, rush.energy + dt * wake * 0.41);
   }
   rush.glow = mix(rush.glow, rush.active ? 1 : 0, 1 - Math.exp(-dt * 7));
-  return rush.active ? 10.4 : rush.drafting ? 1.12 : 0;
+  return rush.active ? 10.4 * (1 + 0.1 * c.spec.nitro) : rush.drafting ? 1.12 : 0;
 }
 function rushCheck() {
   if (!rush.active) return;

@@ -112,15 +112,61 @@ function initInterface() {
     choice?.focus();
   });
 }
-let lastRev = -1;
+let lastRev = -1,
+  shownGear = 0;
+const rpmPointer = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+rpmPointer.setAttribute('d', 'M110 3L105 32L110 37L115 32Z');
+rpmPointer.setAttribute('stroke', '#0d1729');
+rpmPointer.setAttribute('stroke-width', '1.6');
+rpmPointer.setAttribute('fill', '#fff');
+function trafficWatch() {
+  let left = Infinity,
+    right = Infinity;
+  for (const other of cars) {
+    if (other === human || other.out || other.finish) continue;
+    const dy = ((other.s - human.s + length * 50.5) % length) - length * 0.5;
+    if (dy < -9 || dy > 2.7) continue;
+    const dx = other.d - human.d;
+    if (Math.abs(dx) > 5.5) continue;
+    const danger = Math.hypot(dx, dy * 0.54);
+    if (dx < 0) left = Math.min(left, danger);
+    else right = Math.min(right, danger);
+  }
+  for (const [id, d] of [
+    ['nearLeft', left],
+    ['nearRight', right],
+  ]) {
+    const indicator = el(id);
+    indicator.hidden = !isFinite(d) || mode !== 'racing' || elapsed < 1.6;
+    if (!indicator.hidden) indicator.classList.toggle('urgent', d < 3);
+  }
+}
 function instrumentFrame() {
   const gear = gearFor(human.v);
-  const rev = Math.round((rpmAt(human.v, gear) / 7900) * 42);
+  const rpm = rpmAt(human.v, gear);
+  const rev = Math.round((rpm / 7900) * 42);
+  if (!rpmPointer.parentNode) el('tach').append(rpmPointer);
+  rpmPointer.setAttribute('transform', 'rotate(' + (-111 + clamp(rpm / 7900, 0, 1) * 222) + ' 110 110)');
+  el('engineHz').textContent = Math.round(rpm / 50) * 50 + ' ОБ/МИН';
+  el('gear').classList.toggle('redline', rev > 35);
+  if (shownGear !== gear) {
+    shownGear = gear;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      el('gear').animate(
+        [
+          { scale: '1.28', opacity: 0.68 },
+          { scale: '1', opacity: 1 },
+        ],
+        { duration: 210 },
+      );
+  }
+  el('hud').classList.toggle('rolling', elapsed > 9);
+  trafficWatch();
   if (lastRev !== rev) {
     lastRev = rev;
-    [...el('tach').children].forEach((n, i) =>
-      n.setAttribute('stroke', i >= rev ? '#ffffff42' : i >= 35 ? '#ff5362' : '#d2ff40'),
-    );
+    [...el('tach').children]
+      .slice(0, 42)
+      .forEach((n, i) => n.setAttribute('stroke', i >= rev ? '#ffffff42' : i >= 35 ? '#ff5362' : '#d2ff40'));
   }
   el('gear').textContent = gear;
   el('gear').setAttribute('aria-label', 'Передача ' + gear);

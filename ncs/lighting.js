@@ -8,7 +8,7 @@ const probe = new T.CubeCamera(0.35, 1200, probeTarget);
 let probeScene = null,
   probeMap = null;
 function showroomReflection() {
-  if (mode !== 'garage' || startup.assets || prefs.quality === 0) return;
+  if (mode !== 'garage' || el('showroom').hidden || startup.assets || prefs.quality === 0) return;
   if (probeScene !== landGroup || probeMap !== scene.background) {
     const wasVisible = human.o.visible;
     human.o.visible = false;
@@ -140,11 +140,12 @@ function roadSurface() {
   const material = mat(route.wet ? 0x92969f : kind === 'asphalt_02' ? 0xb4b6bb : 0xe1e4eb, {
     map: photo(kind + '_Diffuse', 1),
     normalMap: normal,
-    normalScale: new T.Vector2(0.45, 0.45),
+    normalScale: new T.Vector2(0.65, 0.65),
     roughnessMap: rough,
     roughness: route.wet ? 0.28 : 0.89,
     metalness: route.wet ? 0.31 : 0.045,
   });
+  highResSurface(material, kind);
   const wet = route.wet;
   material.customProgramCacheKey = () => (wet ? 'rain-road' : 'dry-road') + tunnelBounds().join('/');
   material.onBeforeCompile = (shader) => {
@@ -216,6 +217,15 @@ function roadSurface() {
  float crackWidth=abs(roadXY.x-4.8+.16*sin(.54*roadXY.y)+.08*sin(4.3*roadXY.y)+.21*aggregate);
  float tar=(1.-smoothstep(.007,.032,crackWidth))*smoothstep(.032,.15,asphaltVariation);
  diffuseColor.rgb*=clamp(.83+1.29*aggregate+.7*asphaltVariation,.76,1.36)-tar*.5;
+ // Repairs, worn rubber, and the polished line through the bends.
+ float travel=roadXY.y;
+ float driftLine=abs(roadXY.x-1.6*sin(travel*.029)-.45*sin(travel*.12));
+ float tread=exp(-pow(abs(driftLine-.84)*3.1,2.));
+ float roadStain=smoothstep(.075,.21,mottling);
+ float servicePatch=1.-smoothstep(.03,.065,abs(fract(travel/23.+.006*aggregate)-.3));
+ float repair=smoothstep(.1,.8,servicePatch)*smoothstep(2.1,2.23,-roadXY.x)*smoothstep(-6.48,-6.32,roadXY.x);
+ float joint=1.-smoothstep(.012,.036,abs(mod(travel+roadStain*.06+roadXY.x*.19,47.)-6.));
+ diffuseColor.rgb*=1.08-.22*tread-.13*grooves-.35*joint-.29*repair+.08*roadStain;
  float dustEdge=smoothstep(.394,.502,lane+.18*grain);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.145,.11),dustEdge*.27);
   diffuseColor.rgb*=1.-.24*seam;
@@ -226,7 +236,7 @@ function roadSurface() {
         '#include <roughnessmap_fragment>',
         `
   #include <roughnessmap_fragment>
-  roughnessFactor=clamp(roughnessFactor-.08*grooves-.21*tar+grain*.8,.08,1.);roughnessFactor=mix(roughnessFactor,.065,pool);
+  roughnessFactor=clamp(roughnessFactor-.115*grooves-.085*tread-.125*repair-.21*tar+grain*.8,.08,1.);roughnessFactor=mix(roughnessFactor,.065,pool);
   `,
       );
   };

@@ -59,6 +59,7 @@ function prepareBody(id) {
 function carModel(id, override) {
   const { geo, maps, axles, width, height, depth } = prepareBody(id),
     p = new T.Group();
+  p.userData.film = { value: 0 };
   let body;
   if (id !== 0) {
     const [map, orm, normalMap] = maps;
@@ -101,12 +102,13 @@ function carModel(id, override) {
         );
       sportVinyl(shader, id);
       lacquerReflection(shader);
+      surfaceWear(shader, p, id);
     };
     coat.customProgramCacheKey = () => 'paint-' + id;
   }
   const brakeSteel = mat(0x51555a, { metalness: 0.73, roughness: 0.36 }),
     caliper = mat(id % 2 ? 0xff9010 : 0xd31808, { metalness: 0.43, roughness: 0.28 });
-  const red = mat(0xee1910, { emissive: new T.Color(1.97, 0.018, 0.006), emissiveIntensity: 0.7 }),
+  const red = mat(0xee1910, { emissive: new T.Color(3.47, 0.041, 0.012), emissiveIntensity: 0.7 }),
     carbon = carbonFinish(),
     chrome = mat(0xabb5bd, { roughness: 0.21, metalness: 0.88 }),
     rim = mat(
@@ -122,8 +124,7 @@ function carModel(id, override) {
   if (body) applyLacquer(body.material, style.finish);
   if (style.rim === 2) rim.metalness = 0.45;
   const ray = new T.Raycaster();
-  const customPlateZ =
-    id === 0 ? buildVela(p, override ?? fleetColors[id], carbon, red, lamp, chrome) : null;
+  const customPlateZ = id === 0 ? buildVela(p, override ?? fleetColors[id], carbon, red, lamp, chrome) : null;
   if (id !== 0) sillTrim(p, body, id, axles, height, carbon, chrome);
   if (id !== 0) fitLighting(p, body, id, width, height, depth, carbon, red, lamp, chrome);
   for (const side of [-1, 1]) {
@@ -177,6 +178,7 @@ function carModel(id, override) {
         0.067 * factor,
       );
       pad.rotation.x = 0.15;
+      pad.userData.unsprung = true;
       for (let j = 0; j < 20; j++) {
         const t = (j * TAU) / 20,
           r = j % 2 ? 0.212 : 0.18;
@@ -190,14 +192,7 @@ function carModel(id, override) {
         );
         hole.rotation.y = (side * Math.PI) / 2;
         if (j % 4 === 0) {
-          const bolt = mesh(
-            cylinder,
-            chrome,
-            wheel,
-            side * 0.163,
-            0.046 * Math.sin(t),
-            0.046 * Math.cos(t),
-          );
+          const bolt = mesh(cylinder, chrome, wheel, side * 0.163, 0.046 * Math.sin(t), 0.046 * Math.cos(t));
           bolt.scale.set(0.011, 0.026, 0.011);
           bolt.rotation.z = Math.PI / 2;
         }
@@ -205,7 +200,7 @@ function carModel(id, override) {
       ring(0.305, 0.012, 0.136, chrome);
       ring(0.262, 0.008, 0.14, rim);
       ring(0.072, 0.01, 0.17, chrome);
-      const spokes = [5, 8, 7, 6, 5, 5, 9, 10, 6][id];
+      const spokes = [5, 12, 6][style.spokes - 1] || [5, 8, 7, 6, 5, 5, 9, 10, 6][id];
       for (let j = 0; j < spokes; j++) {
         const a = (TAU * j) / spokes;
         const spoke = block(
@@ -218,24 +213,27 @@ function carModel(id, override) {
           0.255,
           0.029,
         );
-        spoke.rotation.x = a + 0.13;
+        spoke.rotation.x = a + (style.spokes === 3 ? 0.34 : style.spokes === 2 ? 0 : 0.13);
+        if (style.spokes === 3) spoke.scale.z *= 2.6;
+        if (style.spokes === 1) spoke.scale.z *= 1.6;
       }
       for (let j = 0; j < spokes; j++) {
         const a = (j * TAU) / spokes;
-        for (const branch of [-1, 1]) {
-          const phi = a + branch * 0.128;
-          const strut = block(
-            wheel,
-            rim,
-            side * 0.162,
-            0.219 * Math.cos(phi),
-            0.219 * Math.sin(phi),
-            0.027,
-            0.149,
-            0.019,
-          );
-          strut.rotation.x = phi + branch * 0.268;
-        }
+        if (!style.spokes || style.spokes === 1)
+          for (const branch of [-1, 1]) {
+            const phi = a + branch * 0.128;
+            const strut = block(
+              wheel,
+              rim,
+              side * 0.162,
+              0.219 * Math.cos(phi),
+              0.219 * Math.sin(phi),
+              0.027,
+              0.149,
+              0.019,
+            );
+            strut.rotation.x = phi + branch * 0.268;
+          }
       }
       ring(0.367, 0.0035, 0.12, rubber);
       ring(0.341, 0.004, 0.126, rubber);
@@ -299,10 +297,12 @@ function carModel(id, override) {
       block(p, carbon, x, height * 0.192, rearPoint(x, height * 0.2) + 0.025, 0.018, 0.116, 0.16);
     }
   }
+  batchPanels(p, new Set([body, plate, ...p.children.filter((o) => o.userData.unsprung)]));
+  carRig(p, body, plate, brakeSteel, axles);
   p.traverse((o) => {
     if (o.isMesh) o.castShadow = true;
   });
-  if (route.wet) {
+  if (route.wet && !(mode === 'garage' && !prefs.outdoor)) {
     const glow = featherTexture('brakeReflection', [
       [0, 'rgba(255,66,23,.88)'],
       [0.3, 'rgba(225,35,17,.4)'],

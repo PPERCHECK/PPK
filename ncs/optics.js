@@ -32,6 +32,10 @@ const optics = (() => {
     hazeTint: { value: new T.Color() },
     density: { value: 0 },
     direct: { value: 0 },
+    sunPixel: { value: new T.Vector3() },
+    glide: { value: new T.Vector3() },
+    exposure: { value: 1 },
+    filmLook: { value: 0 },
     zBuffer: { value: full.depthTexture },
     texel: { value: new T.Vector2() },
     planes: { value: new T.Vector2(camera.near, camera.far) },
@@ -39,6 +43,7 @@ const optics = (() => {
     highlights: { value: small.texture },
     stepUV: { value: new T.Vector2() },
     speed: { value: 0 },
+    motionScale: { value: 1 },
     lensTime: stormClock,
     shower: { value: 0 },
     rainy: { value: 0 },
@@ -51,7 +56,7 @@ const optics = (() => {
       uniforms,
       vertexShader: 'varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:
-        'varying vec2 coord; uniform sampler2D source,highlights;uniform vec2 stepUV;uniform float speed,rainy,firstPass;\n' +
+        'varying vec2 coord; uniform sampler2D source,highlights;uniform vec2 stepUV;uniform float speed,rainy,firstPass,motionScale;\n' +
         fragmentShader,
     });
   const blur = pass(`
@@ -76,6 +81,38 @@ const optics = (() => {
  uniform mat4 inverseProj,cameraWorld,lightVP;
  uniform vec3 lightDir,hazeTint;
  uniform float density,direct;
+ uniform vec3 sunPixel;
+ // Reconstruct nearby geometry to estimate the first diffuse bounce.
+ vec3 viewPoint(vec2 uv){
+   vec4 p=inverseProj*vec4(uv*2.-1.,texture2D(zBuffer,uv).r*2.-1.,1.);
+   return p.xyz/p.w;
+ }
+ vec3 bounce(vec3 p,vec3 normal,float seed){
+   vec3 indirect=vec3(0.);
+   float z=-p.z;
+   if(z<.2||z>38.)return indirect;
+   for(int i=0;i<14;i++){
+     float u=(float(i)+.5)/14.;
+     float angle=float(i)*2.39996+seed;
+     vec2 offset=vec2(cos(angle),sin(angle))*(.2+u*u*1.35)/max(z,3.)/vec2(inverseProj[0][0],inverseProj[1][1])*.5;
+     vec2 at=clamp(coord+offset,.001,.999);
+     vec3 toNeighbor=viewPoint(at)-p;
+     float dist=length(toNeighbor);
+     float receive=max(0.,dot(normal,toNeighbor)/max(.001,dist)-.09);
+     float attenuation=(1.-smoothstep(.75,3.8,dist))*receive;
+     indirect+=min(texture2D(source,at).rgb,vec3(2.6))*attenuation;
+   }
+   return indirect*.039*(1.-smoothstep(20.,38.,z));
+ }
+ float glare(vec2 at){
+   float sampleSum=0.;
+   for(int i=0;i<10;i++){
+    float a=2.4*float(i);
+    vec2 point=at+vec2(cos(a)*.58,sin(a))*.003*sqrt(float(i));
+    sampleSum+=smoothstep(850.,1340.,-viewPoint(point).z);
+   }
+   return .1*sampleSum;
+ }
  uniform vec4 beamStart[6];
  uniform vec3 beamDir[6];
  void main(){
@@ -119,6 +156,24 @@ const optics = (() => {
     }
     mist+=vec3(.71,.84,1.)*beam*(span/14.)*.063*beamStart[k].w;
    }
+   vec3 surf=eye.xyz/eye.w;
+   vec3 norm=normalize(cross(dFdx(surf),dFdy(surf))+vec3(0.,0.,1e-8));
+   mist+=bounce(surf,norm,seed*.45);
+   if(sunPixel.z>0.){
+    vec2 d=(coord-sunPixel.xy)*vec2(1.63,1.);
+    float visibility=glare(sunPixel.xy)*sunPixel.z;
+    vec2 axis=sunPixel.xy-.5;
+    float ghost=length((coord-.5+axis*.65)*vec2(1.63,1.));
+    float glow=exp(-length(d)*6.);
+    mist+=visibility*(vec3(.17,.067,.025)*glow+vec3(1.,.51,.19)*exp(-abs(d.y)*260.-abs(d.x)*8.));
+    mist+=visibility*vec3(.012,.036,.042)*(exp(-abs(ghost-.072)*275.)+.27*(1.-smoothstep(.063,.075,ghost)));
+    float beams=0.;
+    for(int i=0;i<18;i++){
+      vec2 at=mix(coord,sunPixel.xy,(float(i)+seed)/19.);
+      beams+=smoothstep(50.,340.,-viewPoint(at).z);
+    }
+    mist+=vec3(.19,.084,.026)*exp(-length(d)*4.)*beams/18.*sunPixel.z;
+   }
    gl_FragColor=vec4(mist,opacity);
  }`);
   const grade = pass(`
@@ -127,6 +182,8 @@ const optics = (() => {
  uniform vec3 lightDir;
  uniform float direct;
  uniform vec2 lensFocus;
+ uniform vec3 glide;
+ uniform float exposure,filmLook;
  uniform float lensTime,shower,flash,boost;uniform sampler2D zBuffer;
  uniform vec2 texel,planes;
  float linearZ(vec2 uv){
@@ -152,7 +209,14 @@ const optics = (() => {
  vec2 d=coord-vec2(.5,.53);
  float edge=dot(d,d);
  vec3 c=texture2D(source,coord).rgb;
- float blurMask=smoothstep(.22,.52,abs(d.x)+abs(d.y)*.18)*min(1.25,speed+boost*.76);
+ float rangeAt=linearZ(coord);
+ vec2 center=glide.xy;
+ vec2 flow=coord-center;
+ float fast=motionScale*min(1.,speed+boost*.72);
+ float margin=smoothstep(.14,.46,abs(d.x)+.29*abs(d.y));
+ float roadFast=(1.-smoothstep(.02,.36,coord.y))*(1.-smoothstep(.12,.25,abs(d.x)));
+ float blurMask=fast*max(margin,roadFast*.6)*(1.-smoothstep(45.,160.,rangeAt));
+ float velocity=min(.069,glide.z/max(rangeAt,2.));
  if(boost>.01){
    float falloff=smoothstep(.26,.66,length(d));
    float aberration=.006*falloff*boost;
@@ -163,8 +227,14 @@ const optics = (() => {
  c+=flash*vec3(.045,.071,.128)*smoothstep(4.,75.,linearZ(coord));
  if(blurMask>.01){
  vec3 trail=vec3(0.);
- for(int i=1;i<=6;i++)trail+=texture2D(source,coord-d*.008*float(i)*blurMask).rgb;
- c=mix(c,trail/6.,blurMask*.68);
+ float weight=0.;
+ for(int i=1;i<=8;i++){
+   vec2 tapUV=coord-flow*velocity*float(i)*.125;
+   float w=1.-smoothstep(.12,.48,abs(linearZ(tapUV)-rangeAt)/max(1.,rangeAt));
+   trail+=texture2D(source,tapUV).rgb*w;
+   weight+=w;
+ }
+ c=mix(c,trail/max(weight,.01),blurMask*.81*step(.01,weight));
  }
  float depthAtPixel=linearZ(coord);
  // Golden-angle disk sampling with a depth test to preserve the car silhouette.
@@ -187,7 +257,11 @@ const optics = (() => {
  texture2D(source,coord+vec2(0.,texel.y)).rgb+texture2D(source,coord-vec2(0.,texel.y)).rgb;
  c+=clamp(c-.25*detail,-.033,.033)*.26*(1.-blurMask)*(1.-coc);
  c*=contactShade(depthAtPixel);
- vec4 mist=texture2D(scatterMap,coord);
+ vec4 mist=texture2D(scatterMap,coord)*.40;
+ for(int k=0;k<4;k++){
+   vec2 shift=vec2(k<2?-1.:1.,mod(float(k),2.)<.5?-1.:1.);
+   mist+=texture2D(scatterMap,coord+shift*texel*2.7)*.15;
+ }
  c=c*(1.-mist.a*.48)+mist.rgb;
  // Use the photograph's own sun, preserving alignment with the horizon.
  if(direct>0. && depthAtPixel>900.){
@@ -217,18 +291,35 @@ const optics = (() => {
  c=mix(c,.92*refraction+vec3(.39,.45,.54)*pow(max(0.,bead.y/size),4.),cover*shower);
  }
  float lum=dot(c,vec3(.2126,.7152,.0722));
- c=mix(vec3(lum),c,1.1);
+ c=mix(vec3(lum),c,1.115);
  c*=mix(vec3(.92,.995,1.08),vec3(1.055,1.022,.967),smoothstep(.02,.52,lum));
- c*=mix(1.06,1.14,rainy)*(1.-.49*edge);
+ c*=exposure*mix(1.02,1.12,rainy)*(1.-.57*edge);
  c=max(c,vec3(0.));
- c=pow(c,vec3(1.055));
- c=min(c,vec3(.64))+.36*(1.-exp(-max(c-.64,vec3(0.))/.36));
+ // A luminance shoulder keeps sunset hues in the highlights.
+ c=pow(c,vec3(1.088));
+ c*=1.14;
+ vec3 soft=min(c,vec3(.38))+.62*(1.-exp(-max(c-.38,vec3(0.))/.62));
+ float peak=max(c.r,max(c.b,c.g));
+ vec3 preserved=c/max(.001,peak)*max(soft.r,max(soft.g,soft.b));
+ c=mix(soft,preserved,.54*smoothstep(.63,1.8,peak)*(1.-smoothstep(2.8,12.,peak)));
+ c+=vec3(.001,.002,.0035);
+ float luma=dot(c,vec3(.24,.68,.08));
+ if(filmLook>.5){
+   if(filmLook<1.5)c=c*vec3(1.13,1.008,.86)+vec3(.013,.005,.009);
+   else if(filmLook<2.5)c=mix(vec3(luma),c,.86)*vec3(.9,1.03,1.12)+vec3(.002,.006,.02);
+   else c=vec3(smoothstep(-.12,.98,luma))*.992+vec3(.006);
+ }
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`);
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), blur);
   quad.frustumCulled = false;
-  const size = new T.Vector2();
+  let exposureClock = 0,
+    sceneExposure = 1,
+    exposedCar = null;
+  const size = new T.Vector2(),
+    solar = new T.Vector3(),
+    travel = new T.Vector3();
   return () => {
     renderer.getDrawingBufferSize(size);
     const w = Math.ceil(size.x / 3),
@@ -237,11 +328,12 @@ const optics = (() => {
     full.setSize(size.x, size.y);
     small.setSize(w, h);
     wide.setSize(w, h);
-    const skyLight = ![9,10].includes(prefs.track) && route.zone !== 'neon';
-    const clear = skyLight && skyMode() === 1;
+    const skyLight = ![9, 10].includes(prefs.track) && route.zone !== 'neon';
+    const clear = skyLight && skyMode() === 1 && !inStudio();
     uniforms.direct.value = clear ? 1 : 0;
     uniforms.lightDir.value.copy(sky.sun);
-    uniforms.density.value = !skyLight ? 0 : clear ? 0.0021 : skyMode() === 4 ? 0.004 : 0.0016;
+    uniforms.density.value =
+      !skyLight || inStudio() || sheltered() ? 0 : clear ? 0.0021 : skyMode() === 4 ? 0.004 : 0.0016;
     uniforms.hazeTint.value.set(clear ? 0xffc784 : 0xabc8e8);
     shafts.setSize(w, h);
     const hw = Math.ceil(w / 3),
@@ -249,7 +341,40 @@ const optics = (() => {
     halo.setSize(hw, hh);
     haloTemp.setSize(hw, hh);
     renderer.setRenderTarget(full);
-    renderer.render(scene, camera);
+    renderScene();
+    solar.copy(sky.sun).transformDirection(camera.matrixWorldInverse);
+    const front = -solar.z;
+    solar.applyMatrix4(camera.projectionMatrix);
+    const margin = Math.max(Math.abs(solar.x), Math.abs(solar.y));
+    uniforms.sunPixel.value.set(
+      solar.x * 0.5 + 0.5,
+      solar.y * 0.5 + 0.5,
+      clear && front > 0.2 && !sheltered() && !inStudio()
+        ? 1 - T.MathUtils.smoothstep(margin, 0.88, 1.02)
+        : 0,
+    );
+    const a = sample(human.s);
+    travel.set(Math.sin(a.yaw), a.grade, Math.cos(a.yaw)).transformDirection(camera.matrixWorldInverse);
+    const sign = travel.z < 0 ? 1 : -1;
+    travel.applyMatrix4(camera.projectionMatrix);
+    uniforms.glide.value.set(
+      clamp(travel.x, -1, 1) * 0.5 + 0.5,
+      clamp(travel.y, -1, 1) * 0.5 + 0.5,
+      sign * human.v * 0.009,
+    );
+    const now = performance.now();
+    const ambient = inStudio() ? 1 : route.zone === 'neon' ? 1.04 : clear ? 0.98 : 1.04;
+    const targetEV = ambient * (sheltered() && !inStudio() ? 1.37 : 1);
+    // Iris adapts gradually at the tunnel entrance and rapidly on re-entry to daylight.
+    const blend =
+      1 - Math.exp(-Math.min(0.2, (now - exposureClock) / 1000) * (targetEV > sceneExposure ? 2.36 : 4.7));
+    if (exposedCar !== human) sceneExposure = targetEV;
+    else if (!modal || modal === 'replay') sceneExposure = mix(sceneExposure, targetEV, blend);
+    exposedCar = human;
+    exposureClock = now;
+    uniforms.filmLook.value = modal === 'photo' ? el('stillGrade').selectedIndex : 0;
+    uniforms.exposure.value =
+      sceneExposure * (modal === 'photo' ? 2 ** (Number(el('stillEV').value) / 10) : 1);
     uniforms.lightDepth.value = light.shadow.map?.texture || null;
     quad.material = scatter;
     renderer.setRenderTarget(shafts);
@@ -277,9 +402,11 @@ const optics = (() => {
     uniforms.source.value = full.texture;
     uniforms.lensFocus.value.set(still.radius, modal === 'photo' ? Number(el('aperture').value) / 100 : 0);
     uniforms.boost.value = mode === 'racing' && modal !== 'photo' ? rush.glow : 0;
+    uniforms.motionScale.value = prefs.motion / 100;
     uniforms.speed.value = mode === 'racing' && modal !== 'photo' ? clamp((human.v - 28) / 48, 0, 1) : 0;
-    uniforms.shower.value = route.wet && !sheltered() && mode === 'racing' ? (skyMode() === 3 ? 0.85 : 0.46) : 0;
-    uniforms.rainy.value = route.wet && !sheltered() ? 1 : 0;
+    uniforms.shower.value =
+      route.wet && !sheltered() && mode === 'racing' ? (skyMode() === 3 ? 0.85 : 0.46) : 0;
+    uniforms.rainy.value = !inStudio() && route.wet && !sheltered() ? 1 : 0;
     quad.material = grade;
     renderer.setRenderTarget(null);
     renderer.render(quad, cam);
@@ -287,5 +414,5 @@ const optics = (() => {
 })();
 function renderGame() {
   if (optics && prefs.quality === 2) optics();
-  else renderer.render(scene, camera);
+  else renderScene();
 }

@@ -118,8 +118,8 @@ function skidSegment(a, b) {
 }
 function dustStep(dt) {
   const off = Math.abs(human.d) > 7.3,
-    sliding = handbrakeOn() || Math.abs(human.sideV) > 6.8;
-  if ((off || (sliding && !route.wet)) && human.v > 5) {
+    sliding = handbrakeOn() || human.slipAngle>.13;
+  if ((off || (sliding && (!route.wet||sheltered()))) && human.v > 5) {
     dustCarry += dt * (route.wet ? 60 : off ? 36 : 20);
     dust.material.color.set(off ? [0xd4bb92, 0xb6ab8e, 0xd79c6e][prefs.track % 3] : 0xc9c9c1);
     while (dustCarry >= 1) {
@@ -142,7 +142,7 @@ function dustStep(dt) {
     previousSkid = null;
     return;
   }
-  const now = { s: human.s - 1.4, d: human.d };
+  const now = { s: human.s - 1.4*Math.cos(human.turn), d: human.d+1.4*Math.sin(human.turn) };
   if (previousSkid) {
     const ds = now.s - previousSkid.s;
     if (ds < 0.4) return;

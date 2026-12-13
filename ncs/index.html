@@ -4,12 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NCS</title>
-    <link rel="stylesheet" href="radio.css">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310131a'/%3E%3Cpath fill='%23d2ff40' d='M4 26L9 6h5l5 11 3-11h6l-5 20h-5l-5-11-3 11z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="radio.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2310131a'/%3E%3Cpath fill='%23d2ff40' d='M4 26L9 6h5l5 11 3-11h6l-5 20h-5l-5-11-3 11z'/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="ncs.css" />
-    <link rel="stylesheet" href="interface.css" />
-  <link rel="stylesheet" href="circuit.css"></head>
+    <link rel="stylesheet" href="interface.css?v=261213c" />
+    <link rel="stylesheet" href="circuit.css" />
+    <link rel="stylesheet" href="tour.css?v=261213c" />
+  </head>
   <body>
     <div id="storageNote" role="status" hidden>
       Хранилище браузера недоступно. Прогресс сохранится только до закрытия страницы.
@@ -20,9 +25,10 @@
         <div class="topbar">
           <strong class="ncs">NCS</strong>
           <nav>
-            <button id="homeTab" class="selected">Гонки</button><button id="garageTab">Гараж</button
-            ><button id="seasonTab">Сезон</button><button id="schoolTab">Обучение</button
-            ><button id="slalomTab">Слалом</button><button id="outTab">Выбывание</button>
+            <button id="homeTab" class="selected">Гонки</button><button id="careerTab">Карьера</button
+            ><button id="garageTab">Гараж</button><button id="seasonTab">Сезон</button
+            ><button id="schoolTab">Обучение</button><button id="slalomTab">Слалом</button
+            ><button id="outTab">Выбывание</button>
           </nav>
           <div class="pilotLevel">
             <span id="xp"></span>
@@ -77,11 +83,13 @@
             <button id="songNext" title="Следующий трек · N" aria-label="Следующий трек">❯❯</button>
           </div>
           <div class="navigation"><kbd>←</kbd><kbd>→</kbd> Навигация　 <kbd>Enter</kbd> Выбрать</div>
-          <span id="bestTime" hidden></span><span id="collection"></span>
+          <button id="wallet" title="Открыть улучшения"></button><span id="bestTime" hidden></span
+          ><span id="collection"></span>
         </div>
       </div>
       <section id="showroom" hidden>
-        <span class="dragHint">Вращение — перетаскивание мышью · Масштаб — колесо</span>
+        <button id="studioToggle" class="outline">На трассу</button
+        ><span class="dragHint">Вращение — перетаскивание мышью · Масштаб — колесо</span>
         <button class="outline" id="backHome">‹ Меню</button>
         <div class="specCard">
           <label id="carIndex"></label>
@@ -104,12 +112,13 @@
         <div id="sectorBar"><i></i></div>
         <div id="stormGoal" hidden></div>
       </div>
-      <div class="clock">
-        <label>ВРЕМЯ ЗАЕЗДА</label><strong id="time"></strong
-        >
-      </div>
+      <output id="fpsMeter" hidden></output>
+      <div class="clock"><label>ВРЕМЯ ЗАЕЗДА</label><strong id="time"></strong></div>
       <canvas id="map" width="220" height="160" aria-label="Карта трассы"></canvas>
+      <div class="proximity" id="nearLeft" hidden></div>
+      <div class="proximity" id="nearRight" hidden></div>
       <div class="speed">
+        <div id="engineHz"></div>
         <svg id="tach" viewBox="0 0 220 165" aria-hidden="true"></svg> <strong id="kmh"></strong
         ><small>КМ/Ч</small><span id="gear"></span>
 
@@ -118,6 +127,7 @@
           <div><i></i></div>
         </div>
       </div>
+      <div id="rearFrame" hidden></div>
       <div id="location"><b id="currentCourse"></b><span id="leg"></span><span id="splitDelta"></span></div>
       <div id="outHud" hidden>
         <strong id="outSeconds"></strong>
@@ -148,6 +158,15 @@
         <button id="exitPhoto">‹ К паузе</button>
         <label>Угол обзора<input id="lens" type="range" min="27" max="77" value="43" /></label>
         <label>Размытие фона<input id="aperture" type="range" min="0" max="100" value="55" /></label>
+        <label>Экспозиция<input id="stillEV" type="range" min="-15" max="15" value="0" /></label>
+        <label
+          >Цвет<select id="stillGrade">
+            <option>Естественный</option>
+            <option>Янтарь</option>
+            <option>Хром</option>
+            <option>Монохром</option>
+          </select></label
+        >
         <button id="resetFrame">Сбросить</button>
         <button id="saveFrame">Сохранить PNG</button>
         <small
@@ -156,14 +175,17 @@
         >
       </div>
     </section>
-    <div id="boot"><div class="introArt"></div><div class="introLines"></div>
+    <div id="boot">
+      <div class="introArt"></div>
+      <div class="introLines"></div>
       <section>
-        <h2 id="bootTitle">NCS</h2><b id="loadPercent">0%</b>
+        <h2 id="bootTitle">NCS</h2>
+        <b id="loadPercent">0%</b>
         <div class="loadRail"><i id="bootMeter"></i></div>
         <p id="bootStatus" role="status">Загрузка игры</p>
         <button class="outline" id="reload" hidden>Перезагрузить</button>
       </section>
     </div>
-    <script src="boot.js"></script>
+    <script src="boot.js?v=261213c"></script>
   </body>
 </html>
