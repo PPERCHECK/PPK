@@ -8,7 +8,7 @@ function clearInput() {
   mouseDrive.moved = false;
 }
 function mouseActive() {
-  return prefs.controls === 1 && !modal && (mode === 'count' || mode === 'racing');
+  return !dialOpen && prefs.controls === 1 && !modal && (mode === 'count' || mode === 'racing');
 }
 function throttleOn() {
   return keys.has('KeyW') || keys.has('ArrowUp') || (mouseActive() && Boolean(mouseDrive.buttons & 1));
@@ -51,6 +51,6 @@ addEventListener('contextmenu', (event) => {
 function controlHints() {
   document.querySelector('.keys').textContent =
     prefs.controls === 1
-      ? 'Мышь — руль  ·  ЛКМ — газ  ·  ПКМ — тормоз  ·  СКМ — ручник  ·  R — на трассу  ·  C — камера  ·  H — приборы'
-      : 'W A S D / ↑ ↓ ← →  ·  Пробел — ручник  ·  R — на трассу  ·  C — камера  ·  H — приборы';
+      ? 'Мышь — руль  ·  ЛКМ — газ  ·  ПКМ — тормоз  ·  СКМ — ручник  ·  R — на трассу  ·  C — камера  ·  H — приборы · Q — радио'
+      : 'W A S D / ↑ ↓ ← →  ·  Пробел — ручник  ·  R — на трассу  ·  C — камера  ·  H — приборы · Q — радио';
 }

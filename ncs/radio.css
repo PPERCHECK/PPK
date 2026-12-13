@@ -1,0 +1,138 @@
+#radioDial {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #080c18a8, #06091352 56%, #02060da3);
+  font-size: min(1.23vh, 0.87vw);
+  animation: dialEnter 0.15s ease-out;
+}
+.tuner {
+  width: 63em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(circle, #090e19ed 0 29%, #ffffff66 29.2%, #070d1cc9 29.6% 63%, #070b15ec 63.5%);
+  box-shadow:
+    0 12px 60px #01051980,
+    inset 0 0 0 1px #ffffff5c;
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+}
+.tuner:before,
+.dialPointer {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.tuner:before {
+  background: repeating-conic-gradient(#ffffff63 0 0.45deg, transparent 0.45deg 3deg);
+  mask: radial-gradient(transparent 65%, black 65.2% 68%, transparent 68%);
+}
+.dialPointer {
+  transform: rotate(var(--angle));
+  transition: transform 0.17s ease-out;
+  background: conic-gradient(from -22deg, var(--ink) 44deg, transparent 44deg);
+  mask: radial-gradient(transparent 29%, #000 29.4% 31%, #0004 31.3% 63%, #000 63.2%);
+}
+#radioDial .frequency {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.45em;
+  width: 9em;
+  height: 7.5em;
+  background: none;
+  border: none;
+  color: white;
+  transform: rotate(var(--turn)) translateY(-14.35em) rotate(calc(-1 * var(--turn)));
+  font-size: 1.45em;
+  line-height: 1;
+  font-weight: 780;
+  padding: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.frequency svg {
+  width: 2.65em;
+  height: 2.65em;
+  color: var(--tint);
+  filter: drop-shadow(0 0 10px #0006);
+}
+#radioDial .frequency.tuned {
+  color: var(--ink);
+}
+.dialCenter {
+  display: grid;
+  position: absolute;
+  width: 24em;
+  text-align: center;
+  gap: 0.65em;
+  justify-items: center;
+  pointer-events: none;
+}
+.dialCenter small,
+.dialCenter span {
+  font-size: 1.35em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b6bfd1;
+}
+.dialCenter strong {
+  color: var(--ink);
+  font-weight: 950;
+  font-size: 4.7em;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+#bandTrack {
+  width: 13em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.6em;
+}
+.dialHint {
+  position: absolute;
+  bottom: 4%;
+  background: #070c19eb;
+  padding: 0.85em 1.55em;
+  border-radius: 0.6em;
+  font-size: 1.5em;
+  font-weight: 650;
+}
+.dialHint kbd {
+  color: var(--ink);
+}
+#songName {
+  display: block;
+  max-width: 16em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#dialogBody .radioChoice {
+  overflow-wrap: anywhere;
+  gap: 1em;
+}
+@keyframes dialEnter {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #radioDial,
+  .dialPointer {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1064,6 +1064,10 @@ document.addEventListener('visibilitychange', () => {
 function frame(t) {
   let dt = clamp((t - last) / 1000, 0, 0.12);
   last = t;
+  if (dialOpen) {
+    if (modal || !['garage', 'racing'].includes(mode)) closeDial(false);
+    else if (mode === 'racing') dt *= 0.14;
+  }
   if (mode === 'loading') {
     if (!document.hidden && t >= loadEnd && !startup.assets) greenSequence();
   } else if (modal === 'photo') stillView();

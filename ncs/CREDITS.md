@@ -66,3 +66,16 @@
 Оригинальные треки «Полуночный рейс» и «Предел» созданы для NCS Radio с помощью процедурного стереосинтеза.
 
 Две дополнительные инструментальные композиции NCS «Срыв сцепления» и «Шестая передача» синтезированы для игры локальным скриптом work/riffs.mjs и закодированы в Ogg Vorbis через FFmpeg. Внешние музыкальные записи не использованы.
+
+## NCS Radio
+
+Kevin MacLeod ([incompetech.com](https://incompetech.com/)), [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Громкость нормализована, MP3 перекодированы в Ogg Vorbis.
+
+- [Cipher](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100844)
+- [Cut and Run](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100851)
+- [Funkorama](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100474)
+- [District Four](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600039)
+- [Acid Trumpet](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100339)
+- [On the Cool Side](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100124)
+- [Cool Rock](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100279)
+- [EDM Detection Mode](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500026)
