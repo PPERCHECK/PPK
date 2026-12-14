@@ -1,4 +1,4 @@
-const CACHE = 'ssait-shell-v9';
+const CACHE = 'ssait-shell-v10';
 const FILES = [
   './alphacoffee/',
   './', './index.html', './games/', './chat/', './tools/', './focus/', './notepad/', './idea-lab/', './sound-garden/', './notes/', './projects/', './quests/',
@@ -12,7 +12,17 @@ const FILES = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => Promise.all(FILES.map(async file => {
+    try {
+      const response = await fetch(file, { cache: 'reload' });
+      if (!response.ok) throw new Error(String(response.status));
+      await cache.put(file, response);
+    } catch (error) {
+      if (['./', './index.html', './portal.css', './games/library.css'].includes(file)) throw error;
+      const previous = await caches.match(file);
+      if (previous?.ok) await cache.put(file, previous);
+    }
+  }))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -23,8 +33,25 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   if (request.headers.has('range')) return;
+  if (request.destination === 'style') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(request, { cache: 'no-cache' });
+        if (!response.ok || !response.headers.get('content-type')?.startsWith('text/css')) {
+          return (await cache.match(request)) || response;
+        }
+        await cache.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch (error) {
+        return (await cache.match(request)) || Response.error();
+      }
+    })());
+    return;
+  }
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
+      if (!response.ok) return response;
       const copy = response.clone();
       caches.open(CACHE).then(cache => cache.put(request, copy));
       return response;
