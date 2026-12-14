@@ -297,6 +297,39 @@ function buildVela(p, tint, carbon, red, lamp, chrome) {
       let x = mix(x0, x1, u);
       return [x, mix(y0, y1, v) + curve * x * x, z];
     });
+  // Raised front corner projectors, lower air blades and front number recess.
+  for (const s of [-1, 1]) {
+    const pod = (u, v, offset) => [
+      s * (0.407 + 0.367 * u + 0.042 * v),
+      0.446 + 0.061 * u + 0.096 * v,
+      2.293 + offset,
+    ];
+    panel(dark, 29, 6, (u, v) => pod(u, v, 0));
+    panel(smoked, 29, 6, (u, v) => pod(0.02 + 0.94 * u, 0.07 + 0.86 * v, 0.004));
+    for (let i = 0; i < 3; i++) {
+      panel(lamp, 8, 2, (u, v) => pod(0.068 + 0.22 * i + u * 0.155, 0.32 + v * 0.32, 0.014));
+    }
+    line(
+      lamp,
+      0.011,
+      along((t) => pod(0.025 + 0.917 * t, 0.85, 0.014)),
+    );
+    line(
+      lamp,
+      0.01,
+      along((t) => pod(0.924, 0.85 - t * 0.73, 0.016)),
+    );
+    line(
+      carbon,
+      0.013,
+      along((t) => [s * (0.75 + 0.066 * t), 0.208 + 0.224 * t, 2.296]),
+    );
+    line(
+      chrome,
+      0.008,
+      along((t) => [s * (0.021 + 0.06 * t), 0.497 + 0.032 * t, 2.298]),
+    );
+  }
   strip(dark, -0.742, 0.742, 0.196, 0.411, 2.288, 0.018);
   for (let i = -16; i <= 16; i++) block(p, carbon, i * 0.042, 0.301, 2.297, 0.009, 0.194, 0.015);
   strip(dark, -0.804, 0.804, 0.569, 0.795, -2.287, -0.045);

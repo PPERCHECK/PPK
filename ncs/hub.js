@@ -120,7 +120,7 @@ function chooseTrack() {
       list,
       weather,
       clockOptions(),
-      para('Ливень · +60 ОП за подиум без возвратов в гонке или кубке. В космосе всегда сухо.'),
+      para('Ливень · +60 ОП за подиум без возвратов. Переменно · дождь сменяется солнцем. В космосе сухо.'),
       button('Назад', closePanel),
     ],
     'club',
@@ -157,6 +157,7 @@ function initHub() {
       'Статистика',
       [
         button('Достижения', () => trophyRoom(), true),
+        button('Личные рекорды', recordBook),
         line('Кредиты', credits()),
         line('Финиши', s.races),
         line('Победы', s.wins),
@@ -184,6 +185,7 @@ function initHub() {
         line('Смена камеры', 'C'),
         line('Компактные приборы', 'H'),
         line('Взгляд назад · Зеркало', 'V · B'),
+        line('Телеметрия колёс', 'T'),
         line('Радио · удерживать и листать', 'Q + колесо мыши'),
         line('Музыка / следующий трек', 'M / N'),
         line('Пауза', 'Esc'),
@@ -230,7 +232,15 @@ function bodyStyle(id) {
   const data = prefs.bodyStyles[id] || {};
   return {
     vinyl:
-      data.vinyl === 4 && prefs.crowns.some(Boolean) ? 4 : [0, 1, 2, 3].includes(data.vinyl) ? data.vinyl : 0,
+      data.vinyl === 4 && prefs.crowns.some(Boolean)
+        ? 4
+        : [0, 1, 2, 3, 5, 6, 7].includes(data.vinyl)
+          ? data.vinyl
+          : 0,
+    entry:
+      Number.isInteger(data.entry) && data.entry >= 0 && data.entry < raceNumbers.length
+        ? data.entry
+        : (id + 1) % raceNumbers.length,
     spokes: [1, 2, 3].includes(data.spokes) ? data.spokes : 0,
     rim: [0, 1, 2, 3, 4].includes(data.rim) ? data.rim : 0,
     finish: [0, 1, 2, 3].includes(data.finish) ? data.finish : 0,
@@ -262,7 +272,9 @@ function finishOptions(id, owned) {
   const style = bodyStyle(id);
   function choice(key, title, list) {
     const b = button('', () => {
-      style[key] = (style[key] + 1) % list.length;
+      do {
+        style[key] = (style[key] + 1) % list.length;
+      } while (!list[style[key]]);
       prefs.bodyStyles[id] = style;
       save();
       previewCar(id);
@@ -277,13 +289,17 @@ function finishOptions(id, owned) {
     root.append(b);
   }
   choice('finish', 'Кузов', ['Заводской', 'Металлик', 'Сатин', 'Перламутр']);
-  choice('vinyl', 'Полосы', [
+  choice('vinyl', 'Ливрея', [
     'Нет',
     'Белые',
     'Графит',
     'Асимметрия',
-    ...(prefs.crowns.some(Boolean) ? ['Чемпион'] : []),
+    prefs.crowns.some(Boolean) ? 'Чемпион' : null,
+    'Эндуро',
+    'Ледник',
+    'Импульс',
   ]);
+  if (style.vinyl >= 5) choice('entry', 'Стартовый номер', raceNumbers);
   choice('spokes', 'Спицы', ['Стандарт', 'Двойные', 'Радиальные', 'Турбина']);
   choice('rim', 'Диски', ['Заводские', 'Обсидиан', 'Белые', 'Бронза', 'Титан']);
   if (id === 0) choice('wing', 'Антикрыло', ['Без крыла', 'GT']);

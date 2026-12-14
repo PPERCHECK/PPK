@@ -3,13 +3,19 @@ const defaults = {
   track: 0,
   car: 0,
   volume: 55,
+  engines: 100,
+  spatial: 1,
   song: 0,
   music: 42,
   bodyStyles: {},
   quality: 2,
   scale: 100,
+  balanced: 0,
+  adaptive: 0,
   motion: 80,
   fps: 0,
+  telemetry: 0,
+  sport: 0,
   mirror: 0,
   timeLighting: 0,
   climate: 0,
@@ -29,18 +35,24 @@ for (const [k, max] of Object.entries({
   track: routes.length - 1,
   car: models.length - 1,
   volume: 100,
+  engines: 100,
+  spatial: 1,
   song: songs.length - 1,
   music: 100,
   quality: 2,
   scale: 135,
+  balanced: 1,
+  adaptive: 3,
   motion: 100,
   fps: 1,
+  telemetry: 1,
+  sport: 1,
   mirror: 1,
   timeLighting: 3,
-  climate: 4,
+  climate: 5,
   difficulty: 2,
   compact: 1,
-  camera: 2,
+  camera: 3,
   controls: 1,
   guide: 1,
 }))
@@ -89,20 +101,29 @@ function fmt(time) {
 }
 const gearFor = (v) => clamp(1 + Math.floor(v / 12.5), 1, 6);
 function resize() {
-  const w = innerWidth,
-    h = innerHeight;
-  const shadowSize = prefs.quality === 2 ? Math.min(4096, renderer.capabilities.maxTextureSize) : 2048;
+  const [w, h] = frameDimensions();
+  const rendering = renderBudget.factor * (prefs.balanced && prefs.quality === 2 ? 0.9 : 1);
+  const shadowSize =
+    prefs.quality === 2 && !prefs.balanced
+      ? Math.min(renderBudget.factor < 0.86 ? 2048 : 4096, renderer.capabilities.maxTextureSize)
+      : 2048;
   if (light.shadow.mapSize.x !== shadowSize) {
     light.shadow.mapSize.set(shadowSize, shadowSize);
     light.shadow.map?.dispose();
     light.shadow.map = null;
   }
   if (prefs.quality === 2) {
-    const px = Math.min(2048, Math.max(1024, Math.round((w * devicePixelRatio * prefs.scale) / 100)));
+    const px = Math.min(
+      2048,
+      Math.max(1024, Math.round((w * devicePixelRatio * prefs.scale * rendering) / 100)),
+    );
     reflectionTarget.setSize(px, Math.ceil(px * 0.5625));
   } else reflectionTarget.setSize(896, 504);
   renderer.setPixelRatio(
-    Math.min(2.5, (Math.min(devicePixelRatio, [0.75, 1.35, 2][prefs.quality]) * prefs.scale) / 100),
+    Math.min(
+      2.5,
+      (Math.min(devicePixelRatio, [0.75, 1.35, 2][prefs.quality]) * prefs.scale * rendering) / 100,
+    ),
   );
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -144,6 +165,10 @@ function newCar(index, paint, s, d, name) {
     gas: 0,
     brake: 0,
     slipAngle: 0,
+    tank: 0.45,
+    burstTime: 0,
+    burstWait: 0,
+    jet: 0,
   };
   cars.push(c);
   placeCar(o, s, d);
@@ -210,6 +235,7 @@ function startRace() {
   clearInput();
   clearCars();
   elapsed = 0;
+  precipitationAt(0);
   checkpoint = 0;
   el('splitDelta').textContent = '';
   sectorStart = 0;
@@ -229,7 +255,9 @@ function startRace() {
   el('hud').hidden = false;
   const solo = trial || (activity && activity !== 'out');
   human = newCar(prefs.car, selectedPaint(), solo ? -21 : gridPlace(4).s, solo ? 2.4 : gridPlace(4).d, 'Вы');
+  brakingProfile();
   prepareGhost();
+  dataLogger.reset();
   resetCourse();
   if (!solo)
     for (let i = 0; i < 5; i++)
@@ -266,6 +294,9 @@ function recover(c, manual) {
   c.gas = c.brake = c.slipAngle = 0;
   c.sideV = c.turn = c.off = c.steer = 0;
   c.v = Math.min(c.v, 17);
+  c.tires = null;
+  c.o.userData.suspension.lastSpeed = c.v;
+  c.o.userData.suspension.lastLateral = 0;
   c.hit = 1.2;
   placeCar(c.o, c.s, c.d);
   if (c === human) {
@@ -291,16 +322,11 @@ function pilot(c, dt) {
   const fraction = c.v / spec.max,
     drive = spec.acc * (1 - 0.64 * fraction * fraction);
   const drag = (spec.acc * 0.36 - 0.48) * fraction * fraction;
+  const request =
+    drive * c.gas + extra - c.brake * 23 * (spec.brakes || 1) * (1 - 0.39 * pool) - (slide ? 11 : 0);
+  const transmitForce = transmit(c, dt, request, slide, off, pool);
   c.v = clamp(
-    c.v +
-      (drive * c.gas +
-        extra -
-        drag -
-        roll -
-        c.brake * 23 * (spec.brakes || 1) * (1 - 0.39 * pool) -
-        (slide ? 11 : 0) -
-        cur.grade * 6) *
-        dt,
+    c.v + (transmitForce - drag - roll - cur.grade * 6) * dt,
     0,
     rush.active ? spec.max + 11 : Math.max(spec.max, c.v - dt * 6),
   );
@@ -312,9 +338,8 @@ function pilot(c, dt) {
     align = (slide ? 1.02 : 2.35) * spec.grip;
   c.turn = clamp(c.turn + (yawRate - roadYaw * 0.52 - align * c.turn) * dt, -0.84, 0.84);
   peakSpeed = Math.max(peakSpeed, c.v * 3.6);
-  const grip =
-    (off ? 3.2 : slide ? 1.95 : 7.8) * spec.grip * (route.wet && !covered(c.s) ? 0.78 - 0.41 * pool : 1);
-  c.sideV = mix(c.sideV, -Math.sin(c.turn) * c.v, 1 - Math.exp(-grip * dt));
+  const grip = (off ? 3.2 : slide ? 1.95 : 7.8) * spec.grip * (1 - 0.22 * wetAt(c.s) - 0.41 * pool);
+  lateralTires(c, dt, grip, slide);
   c.d += c.sideV * dt;
   c.off = off ? c.off + dt : 0;
   c.o.userData.red.emissiveIntensity = brake || slide ? 3 : 0.6;
@@ -390,10 +415,12 @@ function cpu(c, i, dt) {
         target = Math.min(target, Math.max(0, other.v + clearance * 0.72));
     }
   }
+  const boost = rivalBurst(c, dt, bend, target, launch);
+  target = Math.min(spec.max + (boost ? 11 : 0), target + boost);
   c.v += clamp(
     target * (1 - 0.07 * standingWater(c)) - c.v,
     -(17 + raceDifficulty * 1.4) * dt,
-    mix(12.4, (10 + spec.acc * 0.21) * c.pace, launch) * (0.9 + raceDifficulty * 0.065) * dt,
+    mix(12.4, (10 + spec.acc * 0.21) * c.pace, launch) * (0.9 + raceDifficulty * 0.065) * dt + boost * dt,
   );
   c.sideV = mix(
     c.sideV,
@@ -428,8 +455,9 @@ function collisions() {
           lead = ds < 0 ? b : a;
         if (a.hit <= 0 && b.hit <= 0) {
           const impulse = Math.max(0, rear.v - lead.v) * 0.55;
-          rear.v = Math.max(0, rear.v - impulse - 1.6);
-          lead.v = Math.min(lead.spec.max, lead.v + impulse * 0.25);
+          const total = carMass[rear.index] + carMass[lead.index];
+          rear.v = Math.max(0, rear.v - (impulse * 2 * carMass[lead.index]) / total - 1.6);
+          lead.v = Math.min(lead.spec.max, lead.v + (impulse * 0.5 * carMass[rear.index]) / total);
           a.hit = b.hit = 0.45;
           const kick = clamp(impulse * 0.012 + 0.022, 0.022, 0.18) * normal;
           a.o.userData.suspension.rollV += kick;
@@ -442,13 +470,14 @@ function collisions() {
             message('Контакт', 0.65);
           }
         }
-        const push = normal * (overlap + 0.012) * 0.5;
-        a.d += push;
-        b.d -= push;
+        const push = normal * (overlap + 0.012);
+        const ratio = carMass[b.index] / (carMass[a.index] + carMass[b.index]);
+        a.d += push * ratio;
+        b.d -= push * (1 - ratio);
         const closing = (b.sideV - a.sideV) * normal;
         if (closing > 0) {
-          a.sideV += normal * closing * 0.52;
-          b.sideV -= normal * closing * 0.52;
+          a.sideV += normal * closing * 1.04 * ratio;
+          b.sideV -= normal * closing * 1.04 * (1 - ratio);
         }
         guard(a);
         guard(b);
@@ -520,7 +549,7 @@ function carPose(c, dt) {
     }
     wheel.rotation.x = c.wheels;
   }
-  c.wheels += (c.v * dt) / c.o.userData.wheels[0].position.y;
+  c.wheels += (c.v * dt) / c.o.userData.wheels[0].userData.rest;
 }
 function tick(dt) {
   if (modal) return;
@@ -536,6 +565,7 @@ function tick(dt) {
   }
   if (mode !== 'racing') return;
   elapsed += dt;
+  if (skyMode() === 5) precipitationAt(elapsed);
   for (let i = 0; i < cars.length; i++) {
     let c = cars[i];
     if (c.finish !== null) {
@@ -551,6 +581,7 @@ function tick(dt) {
     if (activity === 'learn') {
       if (c.s > length) c.s -= length;
     } else if (!specialDrive() && activity !== 'out') gate(c, prev, dt);
+    if (c === human && !activity) dataLogger.sampleSpeed(prev, dt);
     if (activity !== 'out' && c.s >= length * laps) {
       c.finish = elapsed - dt + (dt * (length * laps - prev)) / Math.max(0.00001, c.s - prev);
       c.s = length * laps;
@@ -600,6 +631,15 @@ function view(dt, snap = false) {
     const dir = eye.clone().sub(p).normalize();
     focus.set(p.x - dir.z * inspection.zoom * 0.235, p.y + 0.81, p.z + dir.x * inspection.zoom * 0.235);
     camera.fov = 43;
+  } else if (prefs.camera === 3 && mode !== 'result') {
+    const o = human.o;
+    const eyeHeight = prepareBody(human.index).height * 0.65 + 0.286;
+    eye.set(0.31, eyeHeight, 0.28).applyQuaternion(o.quaternion).add(p);
+    const target = at(human.s + 23, human.d - 0.31);
+    focus.set(target.x, target.y + eyeHeight + 0.2, target.z);
+    focus.x += Math.cos(yaw) * human.turn * 16;
+    focus.z -= Math.sin(yaw) * human.turn * 16;
+    camera.fov = mix(camera.fov, 66 + human.v * 0.065 + rush.glow * 4, snap ? 1 : 1 - Math.exp(-dt * 5));
   } else if (prefs.camera === 2 && mode !== 'result') {
     const nose = new T.Vector3(0, 1.31, 0.81).applyQuaternion(human.o.quaternion);
     eye.copy(p).add(nose);
@@ -636,7 +676,7 @@ function view(dt, snap = false) {
   }
   const k = snap || backwards !== view.backwards ? 1 : 1 - Math.exp(-9 * dt);
   view.backwards = backwards;
-  camera.position.lerp(eye, prefs.camera === 2 && mode === 'racing' ? 1 : k);
+  camera.position.lerp(eye, prefs.camera >= 2 && mode === 'racing' ? 1 : k);
   aim.lerp(focus, k);
   camera.lookAt(aim);
   suspensionCamera();
@@ -796,6 +836,7 @@ function hud() {
             ? 'ПОДИУМ · УДЕРЖИ +60 ОП'
             : 'ТОП-3 БЕЗ ВОЗВРАТА · +60 ОП';
   }
+  if (skyMode() === 5) weatherNotice();
   if (activity === 'out') knockoutHud();
   else if (specialDrive()) driveHud();
   else if (activity) activityHud();
@@ -892,7 +933,10 @@ function settings() {
         };
       }
     }
-    ctl.value = prefs[key];
+    if (key === 'quality') {
+      ctl.add(new Option('Высокая', 3), 2);
+      ctl.value = prefs.quality === 2 && prefs.balanced ? 3 : prefs.quality;
+    } else ctl.value = prefs[key];
     if (key === 'motion' && (prefs.quality !== 2 || !optics)) {
       ctl.disabled = true;
       w.style.opacity = '.56';
@@ -900,6 +944,11 @@ function settings() {
     if (!choices) lab.textContent = title + '  ·  ' + prefs[key] + '%';
     ctl.oninput = () => {
       prefs[key] = Number(ctl.value);
+      if (key === 'quality') {
+        prefs.balanced = Number(prefs.quality === 3);
+        if (prefs.balanced) prefs.quality = 2;
+      }
+      if (key === 'adaptive' || key === 'quality') renderBudget.reset();
       save();
       if (!choices) lab.textContent = title + '  ·  ' + prefs[key] + '%';
       if (key === 'fps') el('fpsMeter').hidden = !prefs.fps;
@@ -909,7 +958,7 @@ function settings() {
         motion.closest('.field').style.opacity = motion.disabled ? '.56' : '1';
       }
       if (key === 'compact') el('hud').classList.toggle('compact', !!prefs.compact);
-      if (key === 'quality') resize();
+      if (key === 'quality' || key === 'adaptive') resize();
       if (key === 'guide') guideVisibility();
       if (key === 'controls') {
         clearInput();
@@ -935,9 +984,12 @@ function settings() {
     [
       field('volume', 'Общая громкость'),
       field('music', 'Музыка'),
+      field('engines', 'Двигатели'),
+      field('spatial', 'Звук соперников', ['Стерео', 'Объёмный · наушники']),
       field('quality', 'Графика', ['Низкая', 'Средняя', 'Ультра']),
       field('scale', 'Масштаб рендера'),
-      field('motion', 'Размытие на скорости · Ультра'),
+      field('adaptive', 'Автомасштаб · цель', ['Выкл.', '60 кадр/с', '90 кадр/с', '120 кадр/с']),
+      field('motion', 'Размытие · Высокая и Ультра'),
       field('fps', 'Частота кадров', ['Скрыть', 'Показать']),
       ...(inCup
         ? [para('Сложность кубка · ' + ['Туризм', 'Спорт', 'Эксперт'][raceDifficulty])]
@@ -948,13 +1000,15 @@ function settings() {
               'Эксперт',
             ]),
           ]),
-      field('camera', 'Камера', ['Дальняя', 'Ближняя', 'С капота']),
+      field('camera', 'Камера', ['Дальняя', 'Ближняя', 'С капота', 'Из салона']),
+      field('sport', 'Помощь на пределе сцепления', ['АБС и антибукс', 'Спорт · без помощи']),
+      field('telemetry', 'Нагрузка на колёса · T', ['Выкл.', 'Вкл.']),
       field('mirror', 'Зеркало заднего вида · B', ['Выкл.', 'Вкл.']),
       field('compact', 'Приборы', ['Полные', 'Компактные']),
       field('controls', 'Управление', ['Клавиатура', 'Мышь']),
       field('guide', 'Траектория', ['Выкл.', 'Вкл.']),
       para(
-        'Газ — W, тормоз — S, руль — A и D или стрелки. Shift — форсаж, пробел — ручник. R — на трассу, C — камера, H — приборы, V — взгляд назад, B — зеркало. Esc — пауза и фоторежим.',
+        'Газ — W, тормоз — S, руль — A и D или стрелки. Shift — форсаж, пробел — ручник. R — на трассу, C — камера, H — приборы, V — взгляд назад, B — зеркало, T — телеметрия. Esc — пауза и фоторежим.',
       ),
       button('Назад', back, true),
     ],
@@ -1016,6 +1070,7 @@ function finish() {
       para(award),
       sectorSummary(),
       ...resultRows,
+      dataLogger.compare(),
       ...(careerStep >= 0
         ? [button(careerStep + 1 < itinerary.length ? 'Следующий этап' : 'Карта карьеры', nextStage, true)]
         : []),
@@ -1069,7 +1124,8 @@ addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
       e.preventDefault();
       endReplay();
-    } else if (e.code === 'KeyP' && !e.repeat) saveReplayFrame();
+    } else if (e.code === 'KeyJ' && !e.repeat) movieExport.toggle();
+    else if (e.code === 'KeyP' && !e.repeat) saveReplayFrame();
     else if (e.code === 'KeyH' && !e.repeat) el('replay').hidden = !el('replay').hidden;
     else if (e.code === 'Space' && !e.target.matches('select')) {
       e.preventDefault();
@@ -1111,6 +1167,10 @@ addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   keys.add(e.code);
   if (!e.repeat && mode === 'racing') {
+    if (e.code === 'KeyT') {
+      prefs.telemetry = 1 - prefs.telemetry;
+      save();
+    }
     if (e.code === 'KeyB') {
       prefs.mirror = 1 - prefs.mirror;
       message(prefs.mirror ? 'Зеркало включено' : 'Зеркало выключено', 0.82);
@@ -1123,10 +1183,10 @@ addEventListener('keydown', (e) => {
     }
     if (e.code === 'KeyR') recover(human, true);
     if (e.code === 'KeyC') {
-      prefs.camera = (prefs.camera + 1) % 3;
+      prefs.camera = (prefs.camera + 1) % 4;
       save();
       view(0, true);
-      message(['Дальняя камера', 'Ближняя камера', 'Камера с капота'][prefs.camera]);
+      message(['Дальняя камера', 'Ближняя камера', 'Камера с капота', 'Из салона'][prefs.camera]);
     }
   }
 });
@@ -1142,12 +1202,17 @@ document.addEventListener('visibilitychange', () => {
 let fpsStart = 0,
   framesShown = 0;
 function frame(t) {
+  renderBudget.update(t);
   const meter = el('fpsMeter');
   meter.hidden = !prefs.fps || !['racing', 'count'].includes(mode);
   if (!meter.hidden && !modal) {
     framesShown++;
     if (t - fpsStart > 0.65e3) {
-      meter.textContent = fpsStart ? Math.round((framesShown * 1000) / (t - fpsStart)) + ' кадр/с' : '…';
+      meter.textContent = fpsStart
+        ? Math.round((framesShown * 1000) / (t - fpsStart)) +
+          ' кадр/с' +
+          (prefs.adaptive ? ' · ' + Math.round(renderBudget.factor * 100) + '%' : '')
+        : '…';
       fpsStart = t;
       framesShown = 0;
     }
@@ -1162,7 +1227,7 @@ function frame(t) {
     else if (mode === 'racing') dt *= 0.14;
   }
   if (mode === 'garage' && el('showroom').hidden && startup.ready && !startup.assets) {
-    // CSS draws the menu with the world fully hidden. Do not spend GPU time on it.
+    showroomCard(t);
     radioVolume();
     audioFrame();
     requestAnimationFrame(frame);
@@ -1190,7 +1255,8 @@ function frame(t) {
   if (!modal) for (const rotor of rotors) rotor.rotation.z += dt * 0.42;
   if (waterSurface && !modal) waterSurface.material.uniforms.clock.value += dt;
   if (!inStudio()) {
-    rainCoat.value = route.wet ? 1 : 0;
+    frameWeather();
+    rainCoat.value = weatherFront.wetness.value;
     stormFrame(dt);
   }
   if (!modal || modal === 'replay') breezeTime.value += dt;
@@ -1200,6 +1266,9 @@ function frame(t) {
   metroFrame();
   scrape.render();
   rushFrame();
+  engineVisuals();
+  brakingAdvice();
+  dataLogger.pace();
   vehicleLOD();
   streetLighting();
   lightPavement();
@@ -1210,7 +1279,9 @@ function frame(t) {
     reflectedVehicles();
   }
   renderGame();
+  cabin();
   cabinMirror(t);
+  drawWheels();
   captureStill();
   startup.complete();
   requestAnimationFrame(frame);

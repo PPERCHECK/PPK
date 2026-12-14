@@ -5,7 +5,7 @@ function roadFilmStep(car, dt) {
   const film = car.o.userData.film;
   const speed = Math.min(1, car.v / 24);
   const verge = T.MathUtils.smoothstep(Math.abs(car.d), 7.1, 8.3);
-  const water = route.wet && !covered(car.s);
+  const water = wetAt(car.s) > 0.12;
   const deposition = (water ? 0.23 : 0.54) * verge;
   const wash = water ? 0.085 : 0.006;
   film.value = clamp(film.value + speed * dt * (deposition - wash), 0, 1);

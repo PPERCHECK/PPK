@@ -304,7 +304,7 @@ function makeSky() {
   const key =
       ([3, 4].includes(skyMode())
         ? 'kloofendal_misty_morning_puresky'
-        : route.wet
+        : route.wet && skyMode() !== 5
           ? 'qwantani_dusk_2_puresky'
           : null) ??
       route.skyKey ??
@@ -342,7 +342,8 @@ function landscape(track) {
   scene.add(landGroup);
   metro = null;
   route = routes[track];
-  route.wet = [2, 3].includes(skyMode());
+  route.wet = [2, 3, 5].includes(skyMode());
+  precipitationAt(0);
   buildPath(route);
   paintMap = null;
   rails.forEach((r) => r.fill(0));
@@ -456,7 +457,9 @@ function landscape(track) {
     }
     g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
     g.computeVertexNormals();
-    mesh(g, terrainMaterial(id), landGroup).receiveShadow = true;
+    const floor = mesh(g, terrainMaterial(id), landGroup);
+    floor.receiveShadow = true;
+    clusterLandscape(floor, 5, true);
     roadsideGrass(id, ground);
     shoulderDetails(id);
     strip(-9.2, 9.2, mat(id === 2 ? 0xd79c77 : 0xd9cdb6, { map: photo('gravel_floor', 1) }), -0.045);
@@ -753,26 +756,12 @@ function landscape(track) {
           );
       };
       cliff.customProgramCacheKey = () => 'cliff-' + id + '-' + skyMode();
-      mesh(ridge, cliff, landGroup).userData.reflectNature = true;
+      const flank = mesh(ridge, cliff, landGroup);
+      flank.userData.reflectNature = true;
+      clusterLandscape(flank, 12);
     }
     if (id === 0) {
-      const oceanMat = new T.ShaderMaterial({
-        uniforms: {
-          clock: { value: 0 },
-          skyTint: { value: scene.fog.color },
-          wetOcean: rainCoat,
-          sun: { value: sky.sun },
-        },
-        vertexShader: `varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-        fragmentShader: `varying vec3 w;uniform float clock,wetOcean;uniform vec3 skyTint,sun;
- float wave(vec2 p){return sin(p.x*.31+p.y*.19+clock*1.6)+.5*sin(p.y*.77-p.x*.21+clock*2.7)+.17*sin(p.x*1.93+p.y*1.08-clock*3.1);}
- void main(){vec3 v=normalize(cameraPosition-w);float range=length(cameraPosition-w);vec2 p=w.xz;float h=wave(p);vec3 n=normalize(vec3((h-wave(p+vec2(.13,0)))*.68,1.,(h-wave(p+vec2(0,.13)))*.72));float fr=pow(1.-clamp(dot(n,v),0.,1.),3.);
- vec3 c=mix(vec3(.036,.16,.17),skyTint*.69,fr*.83);c+=vec3(1.,.72,.38)*pow(max(dot(reflect(-sun,n),v),0.),110.)*(.95-.92*wetOcean);c=mix(c,skyTint,1.-exp(-range*(.0015+wetOcean*.006)));gl_FragColor=vec4(c,1.);
- #include <colorspace_fragment>
- }`,
-      });
-      waterSurface = mesh(new T.PlaneGeometry(2300, 2300), oceanMat, landGroup, 620, -3.3, 0);
-      waterSurface.rotation.x = -Math.PI / 2;
+      waterSurface = bayWater(ground);
       // A lighthouse and its keeper's cottage identify the exposed end of the bay.
       const lx = 41,
         lz = 103,
@@ -781,6 +770,7 @@ function landscape(track) {
       put(slab, lx, ly + 9.4, lz, 1.91, 1.42, 1.91, 0x964a3c);
       put(slab, lx, ly + 10.7, lz, 2.2, 0.3, 2.2, 0x47535a);
       put(slab, lx, ly + 11.5, lz, 1.46, 1.5, 1.46, 0x7d9e9c);
+      harborBeacon(lx, ly + 11.52, lz);
       put(slab, lx, ly + 12.47, lz, 1.92, 0.58, 1.92, 0x973f31);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * TAU;

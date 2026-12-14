@@ -8,6 +8,7 @@ const optics = (() => {
     type: T.HalfFloatType,
     samples: Array.from(samples).find((n) => n <= 4) || 0,
   });
+  const msaa = full.samples;
   full.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType);
   const glow = () => new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false });
   const small = glow(),
@@ -33,7 +34,9 @@ const optics = (() => {
     density: { value: 0 },
     direct: { value: 0 },
     sunPixel: { value: new T.Vector3() },
-    glide: { value: new T.Vector3() },
+    prevClip: { value: new T.Matrix4() },
+    toSubject: { value: new T.Matrix4() },
+    shutter: { value: 0 },
     exposure: { value: 1 },
     filmLook: { value: 0 },
     zBuffer: { value: full.depthTexture },
@@ -46,6 +49,7 @@ const optics = (() => {
     motionScale: { value: 1 },
     lensTime: stormClock,
     shower: { value: 0 },
+    windshield: { value: -1 },
     rainy: { value: 0 },
     firstPass: { value: 0 },
   };
@@ -182,9 +186,10 @@ const optics = (() => {
  uniform vec3 lightDir;
  uniform float direct;
  uniform vec2 lensFocus;
- uniform vec3 glide;
+ uniform mat4 prevClip,toSubject;
+ uniform float shutter;
  uniform float exposure,filmLook;
- uniform float lensTime,shower,flash,boost;uniform sampler2D zBuffer;
+ uniform float lensTime,shower,flash,boost,windshield;uniform sampler2D zBuffer;
  uniform vec2 texel,planes;
  float linearZ(vec2 uv){
  float z=texture2D(zBuffer,uv).r;
@@ -210,14 +215,19 @@ const optics = (() => {
  float edge=dot(d,d);
  vec3 c=texture2D(source,coord).rgb;
  float rangeAt=linearZ(coord);
- vec2 center=glide.xy;
- vec2 flow=coord-center;
- float fast=motionScale*min(1.,speed+boost*.72);
- float margin=smoothstep(.14,.46,abs(d.x)+.29*abs(d.y));
- float roadFast=(1.-smoothstep(.02,.36,coord.y))*(1.-smoothstep(.12,.25,abs(d.x)));
- float blurMask=fast*max(margin,roadFast*.6)*(1.-smoothstep(45.,160.,rangeAt));
- float velocity=min(.069,glide.z/max(rangeAt,2.));
- if(boost>.01){
+ // The velocity vector comes from the previous camera transform. Re-project the
+ // depth sample rather than stretching every pixel away from the screen centre.
+ vec4 fragView=inverseProj*vec4(coord*2.-1.,texture2D(zBuffer,coord).r*2.-1.,1.);
+ vec4 localView=vec4(fragView.xyz/fragView.w,1.);
+ vec4 lastClip=prevClip*localView;
+ vec2 flow=lastClip.xy/max(.01,lastClip.w)*.5+.5-coord;
+ vec3 body=abs((toSubject*localView).xyz-vec3(0.,.78,0.));
+ vec3 bd=body-vec3(1.06,.87,2.38);
+ float outside=smoothstep(.03,.38,length(max(bd,vec3(0.))));
+ float f=motionScale*shutter*min(1.,speed+boost*.78);
+ flow*=min(f,.046/max(length(flow),.0001));
+ float blurMask=smoothstep(.65,3.8,length(flow/texel))*outside*step(.01,lastClip.w);
+  if(boost>.01){
    float falloff=smoothstep(.26,.66,length(d));
    float aberration=.006*falloff*boost;
    c.r=texture2D(source,coord+d*aberration).r;
@@ -229,7 +239,7 @@ const optics = (() => {
  vec3 trail=vec3(0.);
  float weight=0.;
  for(int i=1;i<=8;i++){
-   vec2 tapUV=coord-flow*velocity*float(i)*.125;
+   vec2 tapUV=coord+flow*(float(i)*.125-.31);
    float w=1.-smoothstep(.12,.48,abs(linearZ(tapUV)-rangeAt)/max(1.,rangeAt));
    trail+=texture2D(source,tapUV).rgb*w;
    weight+=w;
@@ -287,6 +297,19 @@ const optics = (() => {
  bead.y*=1.-age*.21;
  float size=.035+.071*seed.x;
  float cover=(1.-smoothstep(size-.014,size,length(bead)))*smoothstep(.0,.13,age)*(1.-smoothstep(.63,1.,age))*step(.74,seed.x)*smoothstep(.058,.17,edge);
+ if(windshield>=0.){
+   vec2 glassXY=d*vec2(texel.y/texel.x,1.)*1.08545;glassXY.y+=.03256;
+   for(int blade=0;blade<2;blade++){
+     vec2 local=glassXY-vec2(blade==0?-.46:.19,-.38);
+     float radius=length(local);
+     float a=atan(local.y,local.x);
+     float cut=smoothstep(.238,.29,radius)*(1.-smoothstep(.69,.73,radius))*
+       smoothstep(.015,.09,a)*(1.-smoothstep(2.01,2.1,a));
+     float sweptTime=acos(1.-2.*clamp((a-.08)/1.93,0.,1.))*.159155;
+     float since=min(fract(windshield-sweptTime),fract(windshield+sweptTime));
+     cover*=mix(1.,.04+.76*smoothstep(.04,.67,since),cut);
+   }
+ }
  vec3 refraction=texture2D(source,coord+bead*.117).rgb;
  c=mix(c,.92*refraction+vec3(.39,.45,.54)*pow(max(0.,bead.y/size),4.),cover*shower);
  }
@@ -319,18 +342,30 @@ const optics = (() => {
     exposedCar = null;
   const size = new T.Vector2(),
     solar = new T.Vector3(),
-    travel = new T.Vector3();
-  return () => {
+    lastVP = new T.Matrix4(),
+    oldEye = new T.Vector3();
+  let oldFilm = null,
+    oldLens = -1,
+    oldTime = 0;
+  return (photograph = false) => {
+    // At 4K, four full-resolution MSAA attachments can exceed an integrated GPU's
+    // budget. The print pass samples the camera on a rotated grid instead.
+    const wanted = photograph ? 0 : msaa;
+    if (full.samples !== wanted) {
+      full.dispose();
+      full.samples = wanted;
+    }
     renderer.getDrawingBufferSize(size);
-    const w = Math.ceil(size.x / 3),
-      h = Math.ceil(size.y / 3);
+    const split = prefs.balanced || renderBudget.factor < 0.8 ? 4 : 3;
+    const w = Math.ceil(size.x / split),
+      h = Math.ceil(size.y / split);
     uniforms.texel.value.set(1 / size.x, 1 / size.y);
     full.setSize(size.x, size.y);
     small.setSize(w, h);
     wide.setSize(w, h);
     const skyLight = ![9, 10].includes(prefs.track) && route.zone !== 'neon';
-    const clear = skyLight && skyMode() === 1 && !inStudio();
-    uniforms.direct.value = clear ? 1 - dusk.amount.value : 0;
+    const clear = skyLight && weatherFront.sun > 0.002 && !inStudio();
+    uniforms.direct.value = clear ? weatherFront.sun * (1 - dusk.amount.value) : 0;
     uniforms.lightDir.value.copy(sky.sun);
     uniforms.density.value =
       !skyLight || inStudio() || sheltered() ? 0 : clear ? 0.0021 : skyMode() === 4 ? 0.004 : 0.0016;
@@ -351,19 +386,28 @@ const optics = (() => {
       solar.x * 0.5 + 0.5,
       solar.y * 0.5 + 0.5,
       clear && front > 0.2 && !sheltered() && !inStudio()
-        ? (1 - T.MathUtils.smoothstep(margin, 0.88, 1.02)) * (1 - dusk.amount.value)
+        ? weatherFront.sun * (1 - T.MathUtils.smoothstep(margin, 0.88, 1.02)) * (1 - dusk.amount.value)
         : 0,
     );
-    const a = sample(human.s);
-    travel.set(Math.sin(a.yaw), a.grade, Math.cos(a.yaw)).transformDirection(camera.matrixWorldInverse);
-    const sign = travel.z < 0 ? 1 : -1;
-    travel.applyMatrix4(camera.projectionMatrix);
-    uniforms.glide.value.set(
-      clamp(travel.x, -1, 1) * 0.5 + 0.5,
-      clamp(travel.y, -1, 1) * 0.5 + 0.5,
-      sign * human.v * 0.009,
-    );
     const now = performance.now();
+    const moving = mode === 'racing' && !modal && !dialOpen;
+    const frameGap = now - oldTime;
+    uniforms.shutter.value =
+      moving &&
+      oldFilm === human &&
+      oldLens === prefs.camera &&
+      frameGap > 0 &&
+      frameGap < 135 &&
+      oldEye.distanceToSquared(camera.position) < 100
+        ? Math.min(1.85, 10.5 / frameGap)
+        : 0;
+    uniforms.prevClip.value.multiplyMatrices(lastVP, camera.matrixWorld);
+    uniforms.toSubject.value.copy(human.o.matrixWorld).invert().multiply(camera.matrixWorld);
+    lastVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    oldEye.copy(camera.position);
+    oldLens = prefs.camera;
+    oldFilm = moving ? human : null;
+    oldTime = now;
     const ambient = inStudio() ? 1 : route.zone === 'neon' ? 1.04 : clear ? 0.98 : 1.04;
     const targetEV =
       ambient * (inStudio() ? 1 : 1 + 0.16 * dusk.amount.value) * (sheltered() && !inStudio() ? 1.37 : 1);
@@ -405,16 +449,24 @@ const optics = (() => {
     uniforms.lensFocus.value.set(still.radius, modal === 'photo' ? Number(el('aperture').value) / 100 : 0);
     uniforms.boost.value = mode === 'racing' && modal !== 'photo' ? rush.glow : 0;
     uniforms.motionScale.value = prefs.motion / 100;
-    uniforms.speed.value = mode === 'racing' && modal !== 'photo' ? clamp((human.v - 28) / 48, 0, 1) : 0;
+    uniforms.speed.value = mode === 'racing' && modal !== 'photo' ? clamp((human.v - 12) / 47, 0, 1) : 0;
+    uniforms.windshield.value = cabinActive() ? wiperPhase() : -1;
     uniforms.shower.value =
-      route.wet && !sheltered() && mode === 'racing' ? (skyMode() === 3 ? 0.85 : 0.46) : 0;
-    uniforms.rainy.value = !inStudio() && route.wet && !sheltered() ? 1 : 0;
+      route.wet && !sheltered() && mode === 'racing' ? weatherFront.rain.value * 0.85 : 0;
+    uniforms.rainy.value = !inStudio() && !sheltered() ? weatherFront.wetness.value : 0;
     quad.material = grade;
     renderer.setRenderTarget(null);
     renderer.render(quad, cam);
   };
 })();
-function renderGame() {
-  if (optics && prefs.quality === 2) optics();
-  else renderScene();
+function renderGame(photograph = false) {
+  const seated = cabinActive();
+  const visible = human?.o.visible;
+  if (seated) human.o.visible = false;
+  try {
+    if (optics && prefs.quality === 2) optics(photograph);
+    else renderScene();
+  } finally {
+    if (seated) human.o.visible = visible;
+  }
 }

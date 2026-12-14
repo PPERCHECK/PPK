@@ -255,7 +255,7 @@ function districtFloor() {
     }
   }
   for (const sign of [-1, 1]) {
-    strip(sign * 7.24, sign * 11.2, mat(moon ? 0x3f4356 : 0x908e88), -0.031);
+    strip(sign * 7.24, sign * 11.2, moon ? mat(0x3f4356) : flagstones(), -0.031);
     strip(
       sign * 7.54,
       sign * 7.72,
@@ -266,7 +266,7 @@ function districtFloor() {
 }
 function districts(put, beam, nearest) {
   rotors.length = 0;
-  rails.forEach(side => side.fill(1));
+  rails.forEach((side) => side.fill(1));
   const r = rng(route.seed + 94),
     night = route.zone === 'neon',
     old = route.zone === 'old',
@@ -337,8 +337,7 @@ function districts(put, beam, nearest) {
         const x = i * pitch + 2,
           z = j * pitch + 2,
           dist = nearest(x, z)[0];
-        if ((coast && x > 0) || dist < (old ? 24 : 31) || r() < (old ? 0.13 : coast ? 0.44 : 0.21))
-          continue;
+        if ((coast && x > 0) || dist < (old ? 24 : 31) || r() < (old ? 0.13 : coast ? 0.44 : 0.21)) continue;
         const w = pitch * (0.58 + r() * 0.26),
           d = pitch * (0.54 + r() * 0.28),
           h = old ? 9 + r() * 12 : night ? 18 + r() ** 2 * 116 : 10 + r() ** 2 * 48;
@@ -356,6 +355,16 @@ function districts(put, beam, nearest) {
             const yaw = face * Math.PI * 0.5,
               W = face % 2 ? d : w,
               D = face % 2 ? w : d;
+            if (!night && dist < 45) {
+              const nearX = x + Math.sin(yaw) * D * 0.5,
+                nearZ = z + Math.cos(yaw) * D * 0.5;
+              const wall = (u, v) => [
+                nearX + Math.cos(yaw) * u + Math.sin(yaw) * v,
+                nearZ - Math.sin(yaw) * u + Math.cos(yaw) * v,
+              ];
+              if (nearest(nearX, nearZ)[0] < dist - 1)
+                balconies(put, wall, W, yaw, h, old, Math.abs(i * 9 + j * 3 + face));
+            }
             const pieces = Math.max(2, Math.floor(W / 3.8));
             for (let k = 0; k < pieces; k++) {
               const dx = W * ((k + 0.5) / pieces - 0.5);
@@ -421,7 +430,10 @@ function districts(put, beam, nearest) {
       }
     if (blocks.length) {
       const facade = mat(0xffffff, { roughness: 0.48, metalness: 0.18 });
+      facade.customProgramCacheKey = () => 'urban-' + (night ? 'night' : old ? 'old' : 'coast');
       facade.onBeforeCompile = (shader) => {
+        shader.uniforms.streetDusk = dusk.amount;
+        shader.uniforms.overcast = weatherFront.cover;
         shader.vertexShader =
           'varying vec3 unitPos,extent;varying float seedBlock;\n' +
           shader.vertexShader.replace(
@@ -433,7 +445,7 @@ function districts(put, beam, nearest) {
  `,
           );
         shader.fragmentShader =
-          'varying vec3 unitPos,extent;varying float seedBlock;\n' +
+          'uniform float streetDusk,overcast;varying vec3 unitPos,extent;varying float seedBlock;\n' +
           shader.fragmentShader
             .replace(
               '#include <map_fragment>',
@@ -462,13 +474,53 @@ function districts(put, beam, nearest) {
  wall*=.87+.13*smoothstep(.0,.13,fract(grid.y));
  diffuseColor.rgb=mix(mix(wall,wall*.52,rim),glass,pane);
  float lit=step(${night ? '.57' : '.957'},randomWindow);
+ // Intersect viewing rays with a virtual room behind each facade opening.
+ float roomLight=1.;
+ vec3 roomTint=mix(vec3(1.,.62,.29),vec3(.39,.73,1.),step(.58,seedBlock));
+ float nightLight=${night ? '1.' : 'streetDusk'};
+ lit=max(lit,smoothstep(.15,.83,nightLight)*step(.54,randomWindow));
+ if(pane>.025&&distant>.01){
+    vec3 incoming=inverseTransformDirection(-vViewPosition,viewMatrix);
+    bool sideX=abs(unitPos.x)>.49999;
+    vec3 local=sideX?incoming.zyx:incoming.xyz;
+    vec2 raySlope=local.xy/max(.055,abs(local.z));
+    vec2 startPos=fract(grid);
+    vec2 faceT=(step(vec2(0.),raySlope)-startPos)/(mix(vec2(-1.),vec2(1.),step(vec2(0.),raySlope))*max(abs(raySlope),vec2(.0001)));
+    float backZ=.78+.67*fract(randomWindow*14.37);
+    float zHit=min(min(faceT.x,faceT.y),backZ);
+    vec2 roomPt=startPos+raySlope*zHit;
+    float ceiling=step(faceT.y,min(backZ,faceT.x))*step(.5,roomPt.y);
+    float floorMask=step(faceT.y,min(backZ,faceT.x))*step(roomPt.y,.5);
+    float sideWall=step(faceT.x,min(backZ,faceT.y));
+    float interior=mix(.41,.32,sideWall);
+    float bulb=ceiling*(1.-smoothstep(.056,.116,abs(fract(zHit*2.35)-.5)))*smoothstep(.07,.24,min(roomPt.x,1.-roomPt.x));
+    interior+=ceiling*(.32+bulb*1.35);
+    interior*=1.-.53*floorMask;
+    float drape=step(.73,fract(randomWindow*31.21))*smoothstep(.19,.57,startPos.x);
+    float slat=sin(100.*startPos.y+seedBlock*5.)*.18;
+    float blind=step(.72,randomWindow)*smoothstep(.44,.49,startPos.y);
+    interior=mix(interior,.41+slat,blind);
+    interior=mix(interior,.21+.06*sin(110.*startPos.x),drape);
+    // Horizontal rails and occasional partitions continue across lit rooms.
+    float paneDivider=step(.71,fract(randomWindow*77.1))*(1.-smoothstep(.014,.032,abs(startPos.x-.313)));
+    float shelf=(1.-smoothstep(.014,.041,abs(roomPt.y-.31)))*(1.-ceiling);
+    interior*=1.-.74*max(paneDivider,shelf);
+    float skyStrip=smoothstep(.0,.44,abs(local.y))*smoothstep(.31,.97,abs(local.z));
+    float frame=max(1.-smoothstep(.009,.027,cell.x),1.-smoothstep(.007,.018,abs(cell.y-.236)));
+    roomLight=mix(.56,interior*(1.-.83*frame),distant);
+    vec3 ricochet=mix(vec3(.08,.14,.21),vec3(.35,.68,.94),skyStrip);
+    ricochet=mix(ricochet,vec3(.065,.13,.32)+.078*vec3(seedBlock,.74,1.),nightLight);
+    diffuseColor.rgb=mix(diffuseColor.rgb,ricochet,.49*pane*(1.-.67*overcast));
+    diffuseColor.rgb*=1.-.71*frame*distant;
+ }
  if(cell.x<.012||cell.y<.012)diffuseColor.rgb*=.57;
  `,
             )
             .replace(
               '#include <emissivemap_fragment>',
               `
- totalEmissiveRadiance+=pane*lit*mix(vec3(.98,.56,.25),vec3(.29,.64,1.),step(.58,seedBlock))*(.21+randomWindow*.72)*(.58+.42*fract(grid.y));
+ totalEmissiveRadiance+=pane*lit*roomTint*(.21+randomWindow*.72)*roomLight*1.32;
+ totalEmissiveRadiance+=pane*vec3(.014,.038,.071)*nightLight*(1.-lit)*(.52+seedBlock*.68);
  `,
             );
       };
@@ -579,6 +631,7 @@ function districts(put, beam, nearest) {
           glow(a.x, a.y + 2.1 + k * 0.57, a.z, 0.23, 0.26, 3.85 - k * 0.51, side < 0 ? cyan : rose, a.yaw);
       }
     }
+  if (!moon) promenade(put, beam, glow, nearest, night, old);
   for (const [color, list] of emit) {
     const m = new T.MeshBasicMaterial({ color });
     m.color.multiplyScalar(night || moon ? 2.45 : 1);
@@ -638,11 +691,7 @@ function fronds() {
   const sample = (t, side, light) => {
     let i = points.length / 3,
       reach = 0.55 * Math.sin(Math.PI * t) ** 0.66;
-    points.push(
-      side * reach,
-      1.05 * t - 1.6 * t * t - 0.22 * Math.abs(side),
-      t * 4 + 0.24 * Math.abs(side),
-    );
+    points.push(side * reach, 1.05 * t - 1.6 * t * t - 0.22 * Math.abs(side), t * 4 + 0.24 * Math.abs(side));
     colors.push(0.048 * light, 0.185 * light, 0.051 * light);
     return i;
   };

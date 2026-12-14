@@ -1,5 +1,5 @@
 'use strict';
-// The race probe faces are updated in pairs. A new circuit or a recovery needs a complete capture.
+// One face per frame during ordinary driving. A new circuit or a recovery needs a complete capture.
 const trackCube = new T.WebGLCubeRenderTarget(512, {
   generateMipmaps: true,
   minFilter: T.LinearMipmapLinearFilter,
@@ -7,17 +7,20 @@ const trackCube = new T.WebGLCubeRenderTarget(512, {
 const trackProbe = new T.CubeCamera(0.32, 1750, trackCube);
 const roadLight = { value: trackCube.texture },
   reflectionWeight = { value: 0 };
-let lastCapture = 0;
+let lastCapture = 0,
+  probePass = 0;
 let lastCircuit = null,
   lastVehicle = null,
   nextPair = 0;
 function liveReflections() {
   const focusCar = viewpointCar();
   reflectionWeight.value = 0;
+  diffuseProbe.disable();
   if (prefs.quality !== 2 || startup.assets) return;
   if (mode === 'garage') {
     if (!el('showroom').hidden && probeScene === landGroup) {
       roadLight.value = probeTarget.texture;
+      diffuseProbe.refresh(probeTarget.texture, probe.position);
       reflectionWeight.value = 0.8;
     }
     return;
@@ -31,14 +34,22 @@ function liveReflections() {
   const stationary =
     Math.hypot(trackProbe.position.x - focusCar.o.position.x, trackProbe.position.z - focusCar.o.position.z) <
     0.36;
-  if (!fresh && ((modal && modal !== 'replay') || (stationary && now - lastCapture < 120))) {
+  if (
+    !fresh &&
+    ((modal && modal !== 'replay') ||
+      (stationary && now - lastCapture < 120) ||
+      ++probePass % renderBudget.interval() !== 0)
+  ) {
     reflectionWeight.value = 1;
+    diffuseProbe.resume();
     return;
   }
   lastCapture = now;
   const objects = [
     ...landGroup.children.filter((o) => o.userData.probeSkip),
-    ...cars.map((c) => c.o),
+    ...cars
+      .filter((c) => c === focusCar || c.o.position.distanceToSquared(focusCar.o.position) > 30 ** 2)
+      .map((c) => c.o),
     ghost,
     rain,
     sprayCloud,
@@ -51,6 +62,9 @@ function liveReflections() {
   try {
     renderer.shadowMap.autoUpdate = false;
     objects.forEach((o) => (o.visible = false));
+    // Nearby rivals are included in the live reflection. Their own environment
+    // sampler must not point at the cubemap currently being written.
+    roadLight.value = probeTarget.texture;
     trackProbe.position.copy(focusCar.o.position);
     trackProbe.position.y += 1.17;
     if (fresh) {
@@ -70,11 +84,14 @@ function liveReflections() {
     renderer.setRenderTarget(original);
     renderer.shadowMap.autoUpdate = shadows;
     trackCube.texture.generateMipmaps = true;
+    roadLight.value = trackCube.texture;
     objects.forEach((o, i) => (o.visible = visible[i]));
   }
+  diffuseProbe.refresh(trackCube.texture, trackProbe.position, fresh);
   reflectionWeight.value = 1;
 }
 function lacquerReflection(shader, windowOnly = false) {
+  diffuseProbe.bind(shader);
   shader.uniforms.streetSky = roadLight;
   shader.uniforms.reflectLevel = reflectionWeight;
   shader.uniforms.lensSurface = { value: windowOnly ? 1 : 0 };
@@ -95,9 +112,13 @@ function lacquerReflection(shader, windowOnly = false) {
  float reflectivity=mix(.084+.47*edgeCoat,.34+.43*edgeCoat,lensSurface);
  vec3 pigment=diffuseColor.rgb;
  float chroma=max(pigment.r,max(pigment.g,pigment.b));
- vec3 glossyCeiling=textureCube(streetSky,dirWorld,5.).rgb;
+ vec3 irradiance=ambientAt(inverseTransformDirection(nView,viewMatrix));
  // Image based local bounce. The capture is refreshed as the car passes through shade and tunnels.
- outgoingLight+=glossyCeiling*pigment*reflectLevel*.27*(1.-lensSurface);
+ vec3 here=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+ float localFade=1.-smoothstep(10.,40.,length(here-originLight));
+ float amount=localFade*reflectLevel*probeGain;
+ outgoingLight+=irradiance*pigment*amount*.54*(1.-lensSurface);
+ outgoingLight+=irradiance*amount*.045*edgeCoat;
  vec3 pearl=pigment/max(chroma,.02);
  vec3 flakeLight=textureCube(streetSky,dirWorld,3.8).rgb;
  outgoingLight+=flakeLight*pearl*pow(graz,1.4)*.26*specularMask*(1.-lensSurface)*reflectLevel;
@@ -237,6 +258,7 @@ function sportVinyl(shader, id) {
  }
  `,
     );
+  wrapDesign(shader, id);
 }
 // Sample the door skin separately on each side so the trim follows the original mesh.
 function sillTrim(p, body, id, axles, height, carbon, chrome) {

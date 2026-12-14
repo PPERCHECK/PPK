@@ -181,6 +181,8 @@ function studioFrame() {
   rainCoat.value = 0;
   reflectionWeight.value = prefs.quality === 0 ? 0 : 0.89;
   roadLight.value = studio.cube.texture;
+  if (prefs.quality === 2) diffuseProbe.refresh(studio.cube.texture, human.o.position);
+  else diffuseProbe.disable();
   beamStart.value.forEach((v) => (v.w = 0));
   studio.renderFloor();
 }

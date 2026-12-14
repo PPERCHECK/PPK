@@ -72,7 +72,7 @@ rain.material.onBeforeCompile = (shader) => {
     );
 };
 function weatherFrame(dt) {
-  rain.visible = Boolean(route.wet && !sheltered());
+  rain.visible = Boolean(weatherFront.rain.value > 0.012 && !sheltered());
   if (!rain.visible || (modal && modal !== 'replay')) return;
   portalPlane.value.set(0, 0, 0, 1);
   if (route.tube) {
@@ -86,9 +86,17 @@ function weatherFrame(dt) {
       portalPlane.value.set(x, 0, z, -p.x * x - p.z * z);
     });
   }
-  rainGeometry.setDrawRange(0, skyMode() === 3 ? drops * 2 : 3900);
+  rainGeometry.setDrawRange(
+    0,
+    skyMode() === 5 ? 2 * Math.floor(drops * weatherFront.rain.value) : skyMode() === 3 ? drops * 2 : 3900,
+  );
   const gust = Math.sin(stormClock.value * 0.79) * 0.5 + 0.5;
-  rain.material.opacity = skyMode() === 3 ? 0.22 + 0.055 * gust : 0.135 + 0.045 * gust;
+  rain.material.opacity =
+    skyMode() === 5
+      ? 0.242 * Math.sqrt(weatherFront.rain.value)
+      : skyMode() === 3
+        ? 0.22 + 0.055 * gust
+        : 0.135 + 0.045 * gust;
   rain.material.color.set(route.zone === 'neon' ? 0x9bcbff : 0xd5e7ff);
   const trail = camera
     .getWorldDirection(new T.Vector3())
@@ -113,7 +121,11 @@ function lightPavement() {
   tailPower.value.fill(0);
   beamStart.value.forEach((v) => (v.w = 0));
   if (prefs.quality !== 2 || jovian()) return;
-  const night = dusk.amount.value > 0.18 || route.wet || route.zone === 'neon' || route.zone === 'luna';
+  const night =
+    dusk.amount.value > 0.18 ||
+    weatherFront.rain.value > 0.11 ||
+    route.zone === 'neon' ||
+    route.zone === 'luna';
   cars.slice(0, 6).forEach(({ o }, i) => {
     if (!o.visible) return;
     const x = Math.sin(o.rotation.y),
@@ -150,6 +162,8 @@ function roadSurface() {
   material.customProgramCacheKey = () => (wet ? 'rain-road' : 'dry-road') + tunnelBounds().join('/');
   material.onBeforeCompile = (shader) => {
     if (wet) wetShader(shader);
+    diffuseProbe.bind(shader);
+    solarPenumbra(shader);
     shader.uniforms.beamStart = beamStart;
     shader.uniforms.tailPos = tailPos;
     shader.uniforms.tailPower = tailPower;
@@ -165,6 +179,11 @@ function roadSurface() {
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
+      float localFactor=probeGain*(1.-smoothstep(6.,26.,distance(originLight.xz,worldRoad)));
+      if(localFactor>.001){
+        vec3 roadIrradiance=ambientAt(inverseTransformDirection(normal,viewMatrix));
+        outgoingLight+=roadIrradiance*diffuseColor.rgb*localFactor*.54;
+      }
       if(streetNight>.002){
         float pole=floor((roadXY.y+6.)/36.);
         float dz=roadXY.y-(12.+pole*36.);
@@ -197,9 +216,11 @@ function roadSurface() {
       #include <opaque_fragment>`,
       );
 
+    shader.uniforms.rate = weatherFront.rain;
     shader.uniforms.rainTime = stormClock;
     shader.uniforms.downpour = stormPower;
-    shader.fragmentShader = 'uniform float rainTime;uniform float downpour;\n' + shader.fragmentShader;
+    shader.fragmentShader =
+      'uniform float rate;uniform float rainTime;uniform float downpour;\n' + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <map_fragment>',
@@ -213,12 +234,13 @@ function roadSurface() {
  float section=floor(roadXY.y/67.);
  vec2 basin=vec2((roadXY.x-3.5*sin(section*4.2+1.))/2.25,(mod(roadXY.y,67.)-34.)/8.6);
  float mottling=texture2D(map,roadXY*.048+vec2(.17,.33)).g;
- float pool=downpour*(1.-smoothstep(.68,1.12,length(basin)+2.5*(mottling-.1)+1.4*(grain-.1)+.09*sin(roadXY.y*2.)));
+ float outsideBore=1.-step(${tunnelBounds()[0].toFixed(3)},roadXY.y)*step(roadXY.y,${tunnelBounds()[1].toFixed(3)});
+ float pool=outsideBore*downpour*(1.-smoothstep(.68,1.12,length(basin)+2.5*(mottling-.1)+1.4*(grain-.1)+.09*sin(roadXY.y*2.)));
  vec2 circles=roadXY*2.35;
  vec2 jitter=fract(sin(floor(circles)*vec2(118.45,39.3))*2292.);
  float radius=length(fract(circles)-.5+(jitter-.5)*.51);
  float phase=fract(rainTime*1.89+jitter.x*4.+jitter.y*3.);
- float ring=exp(-abs(radius-.24*phase)*108.)*(1.-phase)*(pool+${wet ? '.21' : '0.'})*(1.-smoothstep(6.,22.,length(vViewPosition)));
+ float ring=outsideBore*min(1.,rate*1.52)*exp(-abs(radius-.24*phase)*108.)*(1.-phase)*(pool+${wet ? '.21' : '0.'})*(1.-smoothstep(6.,22.,length(vViewPosition)));
  float rubber=1.-smoothstep(.002,.012,abs(lane-.19-.013*sin(roadXY.y*.23)));
  diffuseColor.rgb*=clamp(.87+mottling*1.35,.76,1.28)-.13*rubber-.19*pool;
  vec2 gritUV=mat2(.66,.75,-.75,.66)*roadXY;

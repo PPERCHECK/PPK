@@ -45,6 +45,8 @@ function takePose(c) {
     c.slipAngle,
     c.sideV,
     c.gas,
+    c === human ? rush.glow : c.jet,
+    ...o.wheels.map((w) => w.position.y),
   ];
 }
 function recordFrame() {
@@ -67,16 +69,22 @@ function poseFilm(c, a, b, k) {
   c.slipAngle = v(13);
   c.sideV = v(14);
   c.gas = v(15);
+  c.jet = v(16);
   const o = c.o.userData,
     body = o.suspension.frame;
   body.rotation.set(v(7), 0, v(8), 'ZXY');
   body.position.y = v(9);
   o.red.emissiveIntensity = v(10);
   o.film.value = v(12);
+  o.wheels.forEach((w, i) => {
+    w.position.y = v(17 + i);
+    w.userData.caliper.position.y = w.position.y;
+  });
   carPose(c, 0);
 }
 function playbackRun(run) {
   playingFilm = run;
+  movieExport.pause(!run);
   el('replayPlay').textContent = run ? 'Пауза' : 'Продолжить';
 }
 function togglePlayback() {
@@ -120,6 +128,7 @@ function startReplay() {
 }
 function endReplay() {
   if (modal !== 'replay') return;
+  movieExport.finish();
   modal = savedModal;
   el('veil').hidden = false;
   el('hud').hidden = false;

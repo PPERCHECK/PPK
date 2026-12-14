@@ -106,7 +106,7 @@ function carModel(id, override) {
     };
     coat.customProgramCacheKey = () => 'paint-' + id;
   }
-  const brakeSteel = mat(0x51555a, { metalness: 0.73, roughness: 0.36 }),
+  const brakeSteel = machinedRotor(),
     caliper = mat(id % 2 ? 0xff9010 : 0xd31808, { metalness: 0.43, roughness: 0.28 });
   const red = mat(0xee1910, { emissive: new T.Color(3.47, 0.041, 0.012), emissiveIntensity: 0.7 }),
     carbon = carbonFinish(),
@@ -164,38 +164,27 @@ function carModel(id, override) {
         const o = mesh(new T.TorusGeometry(r, t, 5, 40), m, wheel, side * d);
         o.rotation.y = Math.PI / 2;
       }
-      const rotor = mesh(new T.RingGeometry(0.105, 0.235, 56), brakeSteel, wheel, side * 0.126);
+      const rotor = mesh(new T.RingGeometry(0.071, 0.238, 72), brakeSteel, wheel, side * 0.129);
       rotor.rotation.y = (side * Math.PI) / 2;
       const factor = radius / 0.424;
       const pad = block(
         p,
         caliper,
-        side * (x + 0.13 * factor),
+        side * (x + 0.139 * factor),
         radius,
         z - 0.172 * factor,
-        0.031 * factor,
+        0.026 * factor,
         0.176 * factor,
         0.067 * factor,
       );
       pad.rotation.x = 0.15;
       pad.userData.unsprung = true;
-      for (let j = 0; j < 20; j++) {
-        const t = (j * TAU) / 20,
-          r = j % 2 ? 0.212 : 0.18;
-        const hole = mesh(
-          new T.CircleGeometry(0.009, 7),
-          carbon,
-          wheel,
-          side * 0.128,
-          r * Math.sin(t),
-          r * Math.cos(t),
-        );
-        hole.rotation.y = (side * Math.PI) / 2;
-        if (j % 4 === 0) {
-          const bolt = mesh(cylinder, chrome, wheel, side * 0.163, 0.046 * Math.sin(t), 0.046 * Math.cos(t));
-          bolt.scale.set(0.011, 0.026, 0.011);
-          bolt.rotation.z = Math.PI / 2;
-        }
+      Object.assign(wheel.userData, { rest: radius, caliper: pad, deflect: 0, deflectV: 0 });
+      for (let j = 0; j < 5; j++) {
+        const t = (j * TAU) / 5;
+        const bolt = mesh(cylinder, chrome, wheel, side * 0.18, 0.046 * Math.sin(t), 0.046 * Math.cos(t));
+        bolt.scale.set(0.009, 0.012, 0.009);
+        bolt.rotation.z = Math.PI / 2;
       }
       ring(0.305, 0.012, 0.136, chrome);
       ring(0.262, 0.008, 0.14, rim);
@@ -203,37 +192,12 @@ function carModel(id, override) {
       const spokes = [5, 12, 6][style.spokes - 1] || [5, 8, 7, 6, 5, 5, 9, 10, 6][id];
       for (let j = 0; j < spokes; j++) {
         const a = (TAU * j) / spokes;
-        const spoke = block(
-          wheel,
-          rim,
-          side * 0.149,
-          0.164 * Math.cos(a),
-          0.164 * Math.sin(a),
-          0.024,
-          0.255,
-          0.029,
-        );
-        spoke.rotation.x = a + (style.spokes === 3 ? 0.34 : style.spokes === 2 ? 0 : 0.13);
-        if (style.spokes === 3) spoke.scale.z *= 2.6;
-        if (style.spokes === 1) spoke.scale.z *= 1.6;
-      }
-      for (let j = 0; j < spokes; j++) {
-        const a = (j * TAU) / spokes;
-        if (!style.spokes || style.spokes === 1)
-          for (const branch of [-1, 1]) {
-            const phi = a + branch * 0.128;
-            const strut = block(
-              wheel,
-              rim,
-              side * 0.162,
-              0.219 * Math.cos(phi),
-              0.219 * Math.sin(phi),
-              0.027,
-              0.149,
-              0.019,
-            );
-            strut.rotation.x = phi + branch * 0.268;
-          }
+        const width = [0.023, 0.032, 0.014, 0.038][style.spokes || 0];
+        const twist = [0.11, 0.09, -0.07, 0.33][style.spokes || 0];
+        forgedSpoke(wheel, rim, side, a, twist, width, false);
+        if (!style.spokes || style.spokes === 1) {
+          forgedSpoke(wheel, rim, side, a, twist - 0.245, 0.011, true);
+        }
       }
       ring(0.367, 0.0035, 0.12, rubber);
       ring(0.341, 0.004, 0.126, rubber);
@@ -243,7 +207,8 @@ function carModel(id, override) {
       const cap = mesh(cylinder, chrome, wheel, side * 0.184);
       cap.scale.set(0.028, 0.012, 0.028);
       cap.rotation.z = Math.PI / 2;
-      batchPanels(wheel, new Set([tire]));
+      batchPanels(wheel, new Set([tire, rotor]));
+      detailLevel(wheel, side, spokes, rubber, rim, tire, carbon);
     }
   }
   function rearPoint(x, y) {
@@ -255,12 +220,7 @@ function carModel(id, override) {
   badge.width = 256;
   badge.height = 64;
   const ctx = badge.getContext('2d');
-  ctx.fillStyle = '#141820';
-  ctx.fillRect(0, 0, 256, 64);
-  ctx.fillStyle = '#f0eee7';
-  ctx.font = 'italic 900 51px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText('N C S', 128, 51);
+  paintPlate(ctx, style);
   const label = new T.CanvasTexture(badge);
   label.colorSpace = T.SRGBColorSpace;
   const zPlate = customPlateZ ?? rearPoint(0, fasciaY) - 0.028;
@@ -300,8 +260,9 @@ function carModel(id, override) {
   batchPanels(p, new Set([body, plate, ...p.children.filter((o) => o.userData.unsprung)]));
   carRig(p, body, plate, brakeSteel, axles);
   p.traverse((o) => {
-    if (o.isMesh) o.castShadow = true;
+    if (o.isMesh) o.castShadow = !o.userData.noCast && !o.userData.unsprung;
   });
+  if (mode !== 'garage') jetMesh(p, id, width, rearPoint);
   if (route.wet && !(mode === 'garage' && !prefs.outdoor)) {
     const glow = featherTexture('brakeReflection', [
       [0, 'rgba(255,66,23,.88)'],
@@ -318,6 +279,7 @@ function carModel(id, override) {
       polygonOffsetFactor: -2,
     });
     for (const sign of [-1, 1]) {
+      p.userData.reflectedStop = m;
       const pool = mesh(new T.PlaneGeometry(0.53, 2.7), m, p, sign * width * 0.29, 0.034, -depth * 0.62);
       pool.rotation.x = -Math.PI / 2;
       pool.renderOrder = 3;
@@ -325,4 +287,184 @@ function carModel(id, override) {
   }
   wheelShadow(p);
   return p;
+}
+
+// The brake face uses polar machining marks, countersunk holes and a separate
+// floating bell. The texture stays on the rotating rotor, away from the caliper.
+function machinedRotor() {
+  let map = textures.get('track-rotor');
+  if (!map) {
+    const disk = document.createElement('canvas');
+    disk.width = disk.height = 768;
+    const g = disk.getContext('2d');
+    g.translate(384, 384);
+    const rand = rng(7754);
+    function circle(x, y, r, color) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(x, y, r, 0, TAU);
+      g.fill();
+    }
+    function arc(r, a, b, w, color) {
+      g.beginPath();
+      g.arc(0, 0, r, a, b);
+      g.lineWidth = w;
+      g.strokeStyle = color;
+      g.stroke();
+    }
+    circle(0, 0, 390, '#303844');
+    circle(0, 0, 381, '#adb5c0');
+    for (let i = 0; i < 440; i++) {
+      const r = 177 + rand() * 201,
+        a = rand() * TAU;
+      arc(r, a, a + 3 + rand() * 3, rand() * 2.5 + 0.25, rand() > 0.42 ? '#222b3935' : '#ffffff53');
+    }
+    circle(0, 0, 204, '#313641');
+    circle(0, 0, 165, '#687081');
+    arc(168, 0, TAU, 3, '#11151c');
+    for (let i = 0; i < 24; i++) {
+      g.rotate(TAU / 24);
+      if (i % 2 === 0) {
+        circle(180, 0, 14, '#171a22');
+        circle(180, 0, 10, '#c7c9c4');
+        circle(180, 0, 5, '#4e4b46');
+      }
+      for (let j = 0; j < 3; j++) {
+        const x = 245 + 54 * j,
+          y = 3 * j * j;
+        circle(x, y, 10, '#494c54');
+        circle(x + 1.5, y + 1.5, 8.5, '#f1f3fd');
+        circle(x, y, 7.5, '#121417');
+      }
+      g.beginPath();
+      g.moveTo(215, -21);
+      g.quadraticCurveTo(284, -51, 365, -32);
+      g.lineWidth = 5;
+      g.strokeStyle = '#313546';
+      g.stroke();
+    }
+    map = new T.CanvasTexture(disk);
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    textures.set('track-rotor', map);
+  }
+  return mat(0xe4e9ef, { map, metalness: 0.66, roughness: 0.36, bumpMap: map, bumpScale: 0.00125 });
+}
+// Loft a chamfered section from the recessed centre to the outer bead. Spoke
+// directions mirror across the car so both wheels sweep towards the tail.
+function forgedSpoke(group, material, side, angle, twist, halfWidth, fork) {
+  const pos = [],
+    ix = [];
+  const profile = [
+    [0.66, 1],
+    [-0.66, 1],
+    [-1, 0.66],
+    [-1, -0.77],
+    [-0.65, -1],
+    [0.65, -1],
+    [1, -0.77],
+    [1, 0.66],
+  ];
+  const rows = fork
+    ? [
+        [0.126, 0.165, 1.3],
+        [0.164, 0.176, 1],
+        [0.226, 0.184, 0.71],
+        [0.284, 0.151, 1.06],
+      ]
+    : [
+        [0.041, 0.17, 1.14],
+        [0.098, 0.159, 0.94],
+        [0.171, 0.175, 0.84],
+        [0.239, 0.181, 0.76],
+        [0.286, 0.154, 1.12],
+      ];
+  for (let i = 0; i < rows.length; i++) {
+    const [r, x, scale] = rows[i],
+      t = i / (rows.length - 1);
+    const a = angle + (fork ? 0.051 : 0) + t * (twist + (fork ? -0.024 : 0));
+    const s = Math.sin(a),
+      c = Math.cos(a);
+    for (let k = 0; k < 8; k++) {
+      const [u, v] = profile[k],
+        offset = u * halfWidth * scale;
+      pos.push(side * (x + 0.013 * v), r * c - offset * s, r * s + offset * c);
+      if (!i) continue;
+      const j = 8 * i + k,
+        l = 8 * i + ((k + 1) % 8);
+      if (side > 0) ix.push(j, j - 8, l, l, j - 8, l - 8);
+      else ix.push(j, l, j - 8, l, l - 8, j - 8);
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  geo.setIndex(ix);
+  geo.computeVertexNormals();
+  mesh(geo, material, group);
+}
+// One shadow silhouette per wheel. A second rolling assembly omits subpixel
+// hardware in mid-distance shots. It rotates and steers with the original rim.
+function detailLevel(wheel, side, spokes, rubber, rim, tire, carbon) {
+  const parts = [...wheel.children];
+  for (const o of parts) {
+    o.userData.noCast = o !== tire;
+    o.receiveShadow = true;
+  }
+  const mid = new T.Group();
+  const edge = mesh(
+    new T.LatheGeometry(
+      [
+        [0.268, -0.09],
+        [0.389, -0.102],
+        [0.424, -0.072],
+        [0.424, 0.072],
+        [0.39, 0.103],
+        [0.268, 0.115],
+      ].map((p) => new T.Vector2(...p)),
+      28,
+    ),
+    rubber,
+    mid,
+  );
+  edge.rotation.z = -Math.PI * 0.5;
+  const ring = mesh(new T.TorusGeometry(0.273, 0.021, 4, 22), rim, mid, side * 0.123);
+  ring.rotation.y = Math.PI / 2;
+  for (let i = 0; i < spokes; i++) {
+    const a = (TAU * i) / spokes;
+    const strut = block(
+      mid,
+      rim,
+      side * 0.137,
+      0.134 * Math.cos(a),
+      0.134 * Math.sin(a),
+      0.017,
+      0.278,
+      0.043,
+    );
+    strut.rotation.x = a + 0.07;
+  }
+  const back = mesh(cylinder, carbon, mid, side * 0.08);
+  back.scale.set(0.269, 0.02, 0.269);
+  back.rotation.z = Math.PI * 0.5;
+  batchPanels(mid, new Set([edge]));
+  for (const item of mid.children) {
+    item.userData.noCast = item !== edge;
+    item.receiveShadow = true;
+  }
+  mid.visible = false;
+  wheel.add(mid);
+  Object.assign(wheel.userData, { parts, mid });
+}
+function rollingDetail(rig, level) {
+  if (rig.level === level) return;
+  rig.level = level;
+  rig.far.visible = level === 2;
+  rig.plate.visible = level < 2;
+  for (const wheel of rig.wheels) {
+    const u = wheel.userData;
+    wheel.visible = level < 2;
+    u.caliper.visible = level === 0;
+    u.mid.visible = level === 1;
+    for (const o of u.parts) o.visible = level === 0;
+  }
 }

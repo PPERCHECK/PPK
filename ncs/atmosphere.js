@@ -1,7 +1,7 @@
 'use strict';
 // A single panoramic integration per weather change, shared by all camera and reflection passes.
 function inStudio() {
-  return mode === 'garage' && !el('showroom').hidden && !!scene.userData.studio;
+  return !!scene.userData.card || (mode === 'garage' && !el('showroom').hidden && !!scene.userData.studio);
 }
 const cloudVolume = (() => {
   if (!renderer.capabilities.isWebGL2) return null;
@@ -117,7 +117,9 @@ function daylight() {
     depthWrite: false,
     uniforms: {
       skyPhoto: { value: scene.background },
-      clouds: { value: cloudVolume(sky.sun, wet ? 1 : fog ? 0.75 : 0.2, route.seed) },
+      clouds: {
+        value: cloudVolume(sky.sun, skyMode() === 5 ? 0.78 : wet ? 1 : fog ? 0.75 : 0.2, route.seed),
+      },
       sun: { value: sky.sun },
       tint: { value: scene.fog.color },
       time: breezeTime,
@@ -125,7 +127,7 @@ function daylight() {
       warmth: { value: sunset ? 1 : 0 },
       midnight: dusk.amount,
       golden: dusk.warm,
-      rain: { value: storm ? 1 : wet ? 0.68 : 0 },
+      rain: weatherFront.cover,
       foggy: { value: fog ? 1 : 0 },
     },
     vertexShader: `varying vec3 ray;
@@ -140,6 +142,10 @@ function daylight() {
  float u=.5+atan(n.z,n.x)*.15915494, e=asin(clamp(n.y,-1.,1.))*.31830989;
  vec3 back=texture2D(skyPhoto,vec2(u,.5+e)).rgb;
  vec3 cloud=texture2D(clouds,vec2(fract(u+time*.00054),2.*e)).rgb;
+ if(${skyMode() === 5 ? 'true' : 'false'}){
+   float formation=smoothstep(.26,.88,rain);
+   cloud*=mix(.48,1.,formation);
+ }
  float above=smoothstep(.03,.34,n.y);
  vec3 top=mix(vec3(.064,.229,.51),vec3(.07,.17,.34),warmth);
  vec3 base=mix(mix(tint,top,above),back,.44+.1*warmth);

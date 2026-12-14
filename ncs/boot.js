@@ -51,6 +51,7 @@ async function loadGame() {
     'audio.js',
     'input.js',
     'expansion.js',
+    'avenues.js',
     'districts.js',
     'jupiter.js',
     'fleet.js',
@@ -60,14 +61,19 @@ async function loadGame() {
     'vehicles.js',
     'hub.js',
     'lighting.js',
+    'front.js',
     'storm.js',
     'season.js',
     'trial.js',
     'setup.js',
     'replay.js',
+    'video.js',
+    'livery.js',
     'finish.js',
+    'irradiance.js',
     'metro.js',
     'rush.js',
+    'render-budget.js',
     'optics.js',
     'photo-mode.js',
     'interface.js',
@@ -78,14 +84,23 @@ async function loadGame() {
     'circuit.js',
     'atmosphere.js',
     'skytime.js',
+    'tide.js',
     'scenery.js',
     'studio.js',
+    'showcase.js',
     'dynamics.js',
+    'traction.js',
+    'tactics.js',
     'mirror.js',
+    'cockpit.js',
+    'laps.js',
     'tour.js',
     'race.js',
   ];
   const http = location.protocol.startsWith('http');
+  // The host's cache-first worker keys resources by URL. Take the same version
+  // as the boot script, before yielding control to the first async load.
+  const buildQuery = new URL(document.currentScript.src).search;
   const immutable = new Set([
     'vendor/three.min.js',
     'terrain.js',
@@ -96,7 +111,7 @@ async function loadGame() {
     'fleet.js',
   ]);
   if (http) {
-    for (let i = 0; i < files.length; i++) if (!immutable.has(files[i])) files[i] += '?v=261213d';
+    for (let i = 0; i < files.length; i++) if (!immutable.has(files[i])) files[i] += buildQuery;
   }
   if (http)
     for (const file of files) {

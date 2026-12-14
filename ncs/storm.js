@@ -1,5 +1,5 @@
 'use strict';
-const climateNames = ['Авто', 'Сухо', 'Дождь', 'Ливень', 'Туман'];
+const climateNames = ['Авто', 'Сухо', 'Дождь', 'Ливень', 'Туман', 'Переменно'];
 function skyMode() {
   return [9, 10].includes(prefs.track) ? 1 : prefs.climate || ([3, 6].includes(prefs.track) ? 2 : 1);
 }
@@ -9,7 +9,7 @@ function weatherKey() {
 const lightning = { value: 0 };
 let lastThunder = -1;
 function stormLight() {
-  if (mode !== 'racing' || skyMode() !== 3 || sheltered()) {
+  if (mode !== 'racing' || weatherFront.rain.value < 0.86 || sheltered()) {
     lightning.value = 0;
     lastThunder = sheltered() ? Math.floor(elapsed / 15) : -1;
     return;
@@ -52,11 +52,11 @@ function setupStorm() {
 // Same basin centres and radii as in asphalt shader. Positions in metres.
 function standingWater(c) {
   if (covered(c.s)) return 0;
-  if (skyMode() !== 3) return 0;
+  if (weatherFront.basins <= 0) return 0;
   const s = ((c.s % length) + length) % length;
   const i = Math.floor(s / 67);
   const distance = Math.hypot((s - i * 67 - 34) / 8.6, (c.d - 3.5 * Math.sin(i * 4.2 + 1)) / 2.25);
-  return clamp((1.1 - distance) * 3, 0, 1) * clamp((c.v - 12) / 32, 0, 1);
+  return weatherFront.basins * clamp((1.1 - distance) * 3, 0, 1) * clamp((c.v - 12) / 32, 0, 1);
 }
 const sprayCount = 6 * 2 * 64,
   sprayPositions = new Float32Array(sprayCount * 3),
@@ -69,7 +69,7 @@ const sprayCloud = new T.Points(
   new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { cityRain: { value: 0 } },
+    uniforms: { cityRain: { value: 0 }, film: weatherFront.wetness },
     vertexShader: `attribute float spraySeed;varying float mist,seed;
  void main(){
    vec4 pos=modelViewMatrix*vec4(position,1.);
@@ -79,13 +79,13 @@ const sprayCloud = new T.Points(
    gl_PointSize=clamp(mix(135.,730.,seed)/max(1.,-pos.z),1.,156.);
  }`,
     fragmentShader: `varying float mist,seed;
- uniform float cityRain;
+ uniform float cityRain,film;
  void main(){
    vec2 p=gl_PointCoord-.5;
    float grain=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.005837))+seed));
    float opacity=mix(.14,.047,seed)*(.5+grain)*mist*exp(-dot(p,p)*21.);
    vec3 tint=mix(vec3(.59,.68,.77),vec3(.29,.38,.54),cityRain);
-   gl_FragColor=vec4(tint,opacity);
+   gl_FragColor=vec4(tint,opacity*film);
    #include <colorspace_fragment>
  }`,
   }),
@@ -104,14 +104,14 @@ function stormFrame(dt) {
       route.zone === 'luna' ||
       jovian());
   headlamp.visible = active;
-  sprayCloud.visible = active && route.wet && !sheltered();
+  sprayCloud.visible = active && weatherFront.wetness.value > 0.055 && !sheltered();
   if (!active) return;
   if (modal && modal !== 'replay') return;
   stormClock.value += dt;
   headlamp.position.copy(viewpointCar().o.localToWorld(new T.Vector3(0, 0.72, 2.4)));
   headlamp.target.position.copy(viewpointCar().o.localToWorld(new T.Vector3(0, -0.55, 15)));
   const dark = dusk.amount.value;
-  const standard = skyMode() === 3 ? 142 : 77;
+  const standard = skyMode() === 5 ? 142 * weatherFront.rain.value : skyMode() === 3 ? 142 : 77;
   headlamp.intensity =
     mode === 'garage' ? 0 : route.wet || skyMode() === 4 || !customSky() ? standard + dark * 48 : dark * 168;
   sprayCloud.material.uniforms.cityRain.value = route.zone === 'neon' ? 1 : 0;

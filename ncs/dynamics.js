@@ -24,6 +24,8 @@ function carRig(root, body, plate, steel, axles) {
   far.visible = false;
   root.userData.suspension = {
     frame,
+    wheels,
+    level: 0,
     far,
     steel,
     plate,
@@ -57,7 +59,8 @@ function suspensionStep(c, dt) {
   if (rpmShift && longitudinal > 0 && c.v > 9) s.pitchV += 0.065;
   const tremor =
     (Math.sin(c.s * 1.82) + 0.48 * Math.sin(c.s * 3.1)) * (rough ? 0.038 : 0.0038) * Math.min(1, c.v * 0.07);
-  const compression = (rough ? 0.014 : 0) + tremor;
+  loadWheels(c, dt, longitudinal, lateral);
+  const compression = (rough ? 0.014 : 0) + 0.36 * tremor + wheelTravel(c, dt, rough);
   const springRate = [15, 11.8, 18, 14.4, 14, 12.5, 17, 11.6, 17.8][c.index];
   spring(s, 'pitch', clamp((-longitudinal * 0.005) / s.wheelbase, -0.029, 0.046), dt, springRate, 0.69);
   spring(s, 'roll', clamp((-lateral * 0.0047) / s.trackWidth, -0.068, 0.068), dt, springRate * 0.82, 0.73);
@@ -88,13 +91,12 @@ function vehicleLOD() {
   for (const c of cars) {
     const rig = c.o.userData.suspension;
     const d = camera.position.distanceToSquared(c.o.position);
-    const cutoff = [22, 38, 57][prefs.quality] + (rig.far.visible ? 0 : 4);
-    const far = c !== human && d > cutoff * cutoff;
-    if (far !== rig.far.visible) {
-      rig.far.visible = far;
-      rig.plate.visible = !far;
-      c.o.userData.wheels.forEach((w) => (w.visible = !far));
-    }
+    const cutoff = [22, 38, 57][prefs.quality] + (rig.level === 2 ? 0 : 4);
+    const near = [9, 14, prefs.balanced ? 17 : 22][prefs.quality] + (rig.level === 0 ? 2 : 0);
+    const subject = c === human || c === viewpointCar();
+    // In photo mode the exported resolution is independent of driving resolution.
+    const level = subject || modal === 'photo' ? 0 : d > cutoff * cutoff ? 2 : d > near * near ? 1 : 0;
+    rollingDetail(rig, level);
   }
 }
 const pilotStyles = [
@@ -127,8 +129,7 @@ function rivalIntent(c, dt, look, launch) {
   const ahead = sample(c.s + Math.max(26, (c.v * 1.28) / style.late));
   const bend = Math.max(Math.abs(look.bend), Math.abs(ahead.bend) * 0.82);
   const attention = clamp(1 - c.lapse * 0.19, 0.73, 1);
-  const dry = !route.wet || covered(c.s);
-  const friction = dry ? 1 : 0.94 - standingWater(c) * 0.16;
+  const friction = 1 - 0.06 * wetAt(c.s) - standingWater(c) * 0.16;
   const curveSpeed = Math.sqrt(
     ((18 + raceDifficulty * 3.9) * style.late * friction) / Math.max(0.0005, bend),
   );
@@ -145,6 +146,6 @@ function suspensionCamera() {
   if (!state || mode !== 'racing' || modal === 'photo') return;
   const speed = clamp(human.v / 74, 0, 1);
   const rumble = (0.0023 + 0.004 * rush.glow) * speed * speed;
-  camera.rotateZ(-state.roll * (prefs.camera === 2 ? 0.55 : 0.26));
+  camera.rotateZ(-state.roll * (prefs.camera >= 2 ? 0.55 : 0.26));
   camera.rotateX(-state.pitch * 0.17 + rumble * (Math.sin(elapsed * 31) + 0.54 * Math.sin(elapsed * 57)));
 }

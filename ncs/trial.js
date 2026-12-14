@@ -86,6 +86,7 @@ function trialResult(record) {
     line('Лучшая отсечка круга', fmt(Math.min(lastLap, lap2))),
     line('Максимум', Math.round(peakSpeed) + ' км/ч'),
     sectorSummary(),
+    dataLogger.compare(),
     button('Ещё заезд', startRace, true),
     replayButton(),
     button('В главное меню', () => garage()),

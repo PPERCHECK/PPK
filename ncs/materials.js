@@ -243,6 +243,7 @@ function roadsideGrass(id, ground) {
   };
   stems.receiveShadow = true;
   stems.userData.probeSkip = true;
+  clusterLandscape(stems, Math.ceil(length / 95));
 }
 // A local tangent plane approximates the wet pavement immediately around the camera.
 const reflectedCamera = new T.PerspectiveCamera();
@@ -257,7 +258,13 @@ const mirrorNormal = new T.Vector3(),
   forwardPoint = new T.Vector3();
 function reflectedVehicles() {
   wetEnabled.value = 0;
-  if (!route.wet || prefs.quality === 0 || (mode === 'garage' && el('showroom').hidden)) return;
+  if (
+    !route.wet ||
+    weatherFront.wetness.value < 0.003 ||
+    prefs.quality === 0 ||
+    (mode === 'garage' && el('showroom').hidden)
+  )
+    return;
   const road = sample(viewpointCar().s + viewpointCar().runout);
   mirrorCenter.set(road.x, road.y, road.z);
   mirrorNormal.set(-road.grade * Math.sin(road.yaw), 1, -road.grade * Math.cos(road.yaw)).normalize();
@@ -295,7 +302,7 @@ function reflectedVehicles() {
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
     renderer.render(scene, reflectedCamera);
-    wetEnabled.value = 1;
+    wetEnabled.value = weatherFront.wetness.value;
   } finally {
     renderer.setRenderTarget(oldTarget);
     renderer.setClearColor(oldColor, oldAlpha);
@@ -329,7 +336,7 @@ function wetShader(shader) {
  float glint=exp(-.019*lampDist*lampDist-abs(across+.6*grain)*2.1);
  outgoingLight+=vec3(1.,.72,.38)*(.063*cone+glint*(.32+grain*3.1));
  outgoingLight+=vec3(.045,.075,.105)*pool+vec3(.43,.58,.68)*ring;
- if(useMirror>.5 && projectedRoad.w>0.){
+ if(useMirror>.002 && outsideBore>.5 && projectedRoad.w>0.){
   vec2 reflectionUV=projectedRoad.xy/projectedRoad.w*.5+.5;
   reflectionUV.x+=(grain-.11)*.016;reflectionUV.y+=(grain-.09)*mix(.066,.014,pool)+ring*.008;
   if(all(greaterThan(reflectionUV,vec2(.002)))&&all(lessThan(reflectionUV,vec2(.998)))){
@@ -344,7 +351,7 @@ function wetShader(shader) {
    }
    reflected/=18.;
    float grazing=1.-abs(dot(normalize(vViewPosition),normal));
-   float strength=(.24+.27*grazing+.31*film)*(1.-smoothstep(21.,65.,length(vViewPosition)));
+   float strength=useMirror*(.24+.27*grazing+.31*film)*(1.-smoothstep(21.,65.,length(vViewPosition)));
    outgoingLight=outgoingLight*(1.-strength*reflected.a)+strength*reflected.rgb;
   }
  }
