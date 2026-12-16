@@ -1,80 +1,61 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1c2029">
-  <meta name="description" content="Все игры ssait: городской мир, остров, гонки и головоломки.">
-  <title>Все игры — ssait</title>
-  <link rel="stylesheet" href="../portal.css">
-  <link rel="stylesheet" href="library.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="../" aria-label="ssait — игры"><span class="brand-mark">s<span>.</span></span><span>ssait<span class="brand-slash">/</span></span></a>
-    <nav class="main-nav" aria-label="Основная навигация">
-      <a href="../">Главная</a><a class="active" href="./">Игры</a><a href="../ncs/" target="_blank" rel="noopener">NCS ↗</a><a href="../tools/">Приложения</a><a href="../profile/">Профиль</a>
-    </nav>
-    <div class="top-actions"><span class="offline-pill"><i></i> 9 ИГР · ОФЛАЙН</span><button class="menu-button" id="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button></div>
-  </header>
-  <main class="library-main">
-    <section class="library-heading">
-      <div><span class="library-kicker">SSAIT / ИГРОВАЯ БИБЛИОТЕКА</span><h1>Все игры</h1></div>
-      <div class="library-count">Выбери игру и нажми «Играть»</div>
-    </section>
-    <div class="catalog-toolbar">
-      <div class="catalog-filters" role="group" aria-label="Фильтр игр">
-        <button class="filter-chip active" data-filter="all" type="button">Все</button>
-        <button class="filter-chip" data-filter="world" type="button">Миры</button>
-        <button class="filter-chip" data-filter="arcade" type="button">Аркады</button>
-        <button class="filter-chip" data-filter="puzzle" type="button">Головоломки</button>
-      </div>
-      <a class="library-count" href="../">← Главная</a>
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Тренажёры слуха, цвета и печати и девять браузерных игр ssait." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" href="studio/font/onest-cy.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="studio/font/onest-la.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Игры — ssait</title>
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem('ssait-theme') || 'light'; } catch {}
+    </script>
+    <style>
+      @layer fallback {
+        * {box-sizing:border-box} body {font:16px system-ui;margin:auto;padding:16px}
+        a {color:inherit} nav,.row,.filters,.toolbar,.top-inner,.start-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+        .card {border-radius:16px;padding:12px;background:#f3f3f3;position:relative}
+        .card a {text-decoration:none} .card img {display:block;width:60%;height:auto;margin:auto}
+        .card .pin {position:absolute;top:8px;right:8px} .card span {display:block}
+        img,canvas {max-width:100%} .icon,button {cursor:pointer} [hidden] {display:none!important}
+        .editor-title {display:flex;align-items:center;gap:12px}
+        .stack,.field,.range {display:flex;flex-direction:column;gap:8px}
+      }
+    </style>
+    <script>
+      // Retry an unavailable stylesheet once. The initial layout above is independent of it.
+      document.addEventListener('error', function(event) {
+        var link = event.target;
+        if (link.tagName !== 'LINK' || link.rel !== 'stylesheet' || link.dataset.retried) return;
+        link.dataset.retried = '1';
+        link.href = link.href + '?retry=1';
+      }, true);
+    </script>
+    <link rel="stylesheet" href="studio/ui.css" />
+    <link rel="stylesheet" href="studio/edit.css" />
+    <script type="module" src="studio/main.js"></script>
+    <script defer src="offline.js"></script>
+  </head>
+  <body data-page="games">
+    <div id="site">
+      <main class="wrap boot">
+        <a href="./" class="brand"><img src="favicon.svg" alt="" width="34" height="34" />ssait</a>
+        <h1>Игры</h1>
+        <div class="start-links">
+          <a href="ncs/">NCS</a><a href="alphacoffee/">Альфакофе</a><a href="game/">Beblox</a
+          ><a href="gta/">NEON CITY</a><a href="crafting/">Crafting Box</a><a href="drift/">Drift Box</a
+          ><a href="runner/">Night Runner</a><a href="puzzle/">Signal Shift</a
+          ><a href="memory/">Memory Bloom</a>
+        </div>
+        <noscript>Для работы инструментов нужен JavaScript.</noscript>
+      </main>
     </div>
-    <div class="library-grid catalog-grid">
-      <a class="library-card world-card" data-type="arcade" href="../ncs/" target="_blank" rel="noopener">
-        <div class="library-cover" style="background:url(../ncs/scenes/11.webp) center 63% / cover" aria-hidden="true"><span class="cover-label">3D · 12 ТРАСС</span></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>ГОНКИ · ПК</small><h2>NCS</h2><p>Выбери машину и обойди пятерых соперников.</p></div><span class="play-button">Играть ↗</span></div>
-      </a>
-      <a class="library-card world-card" data-type="arcade" href="../alphacoffee/">
-        <div class="library-cover" style="background:radial-gradient(ellipse at 70% 20%,#71314a,#21141d 75%);position:relative"><span class="cover-label">АЛЬФАКОФЕ · ЗМЕЙКА</span><svg width="116" height="106" viewBox="0 0 160 150" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-45%);color:#df9aac" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M16 85Q80 25 144 85Q80 147 16 85Z"/><circle cx="80" cy="83" r="23"/><circle cx="80" cy="83" r="9"/><path d="m25 56-9-20m35 5-7-24m36 21V10m27 30 9-23m15 39 13-20"/></svg></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>АРКАДА · КОФЕ</small><h2>Альфакофе</h2><p>Кофейня во Владивостоке и змейка, которая собирает чашки кофе.</p></div><span class="play-button">Открыть</span></div>
-      </a>
-      <a class="library-card world-card" data-type="world" href="../game/">
-        <div class="library-cover cover-beblox" aria-hidden="true"><span class="cover-label">3D · ГОРОД</span><i class="building building-one"></i><i class="building building-two"></i><i class="building building-three"></i><i class="cover-road"></i><b class="cover-car"></b></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>МИР · ИССЛЕДОВАНИЕ</small><h2>Beblox</h2><p>Гуляй по городу, садись в машину, ищи сигналы.</p></div><span class="play-button">Играть →</span></div>
-      </a>
-      <a class="library-card world-card" data-type="world" href="../gta/">
-        <div class="library-cover" style="background:linear-gradient(145deg,#11182a,#273554 60%,#ff56bd);position:relative"><span class="cover-label">НЕОНОВЫЙ ГОРОД</span><i style="position:absolute;left:12%;right:12%;bottom:25px;height:40px;background:repeating-linear-gradient(90deg,#242942 0 38px,#111725 38px 47px);border-bottom:3px solid #56f4f1"></i><b style="position:absolute;left:54%;bottom:35px;width:38px;height:16px;border-radius:5px;background:#ff56bd;box-shadow:0 0 18px #ff56bd"></b></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>МИР · ВИД СВЕРХУ</small><h2>NEON CITY</h2><p>Исследуй ночной город, выполняй поручения и уходи от погони.</p></div><span class="play-button">Играть →</span></div>
-      </a>
-      <a class="library-card world-card" data-type="world" href="../crafting/">
-        <div class="library-cover cover-crafting" aria-hidden="true"><span class="cover-label">ПЕСОЧНИЦА</span><i class="voxel-block voxel-a"></i><i class="voxel-block voxel-b"></i><i class="voxel-block voxel-c"></i><i class="voxel-block voxel-d"></i><i class="voxel-tree"></i></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>СТРОЙКА · 3D</small><h2>Crafting Box</h2><p>Добывай блоки и меняй свой остров.</p></div><span class="play-button">Играть →</span></div>
-      </a>
-      <a class="library-card world-card" data-type="arcade" href="../drift/">
-        <div class="library-cover cover-drift" aria-hidden="true"><span class="cover-label">ГОНКА · 3 КРУГА</span><i class="track"></i><i class="track-car"></i></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>АРКАДА · ГОНКА</small><h2>Drift Box</h2><p>Проедь три круга и улучши своё время.</p></div><span class="play-button">Играть →</span></div>
-      </a>
-      <a class="library-card world-card" data-type="arcade" href="../runner/">
-        <div class="library-cover cover-runner" aria-hidden="true"><span class="cover-label">АРКАДА · РАННЕР</span><i class="runner-moon"></i><i class="runner-ground"></i><i class="runner-person"></i><i class="runner-hurdle"></i></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>АРКАДА · РЕАКЦИЯ</small><h2>Night Runner</h2><p>Прыгай через препятствия и собирай искры.</p></div><span class="play-button">Играть →</span></div>
-      </a>
-      <a class="library-card world-card" data-type="puzzle" href="../puzzle/">
-        <div class="library-cover cover-signal" aria-hidden="true"><span class="cover-label">5 УРОВНЕЙ</span><i class="signal-board"></i><i class="signal-line"></i><i class="signal-dot"></i></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>ГОЛОВОЛОМКА</small><h2>Signal Shift</h2><p>Поверни плитки и соедини точки.</p></div><span class="play-button">Играть →</span></div>
-      </a>
-      <a class="library-card world-card" data-type="puzzle" href="../memory/">
-        <div class="library-cover cover-memory" aria-hidden="true"><span class="cover-label">НА ПАМЯТЬ</span><i class="memory-tile tile-a"></i><i class="memory-tile tile-b"></i><i class="memory-tile tile-c"></i></div>
-        <div class="library-card-body"><div class="library-game-copy"><small>ГОЛОВОЛОМКА · ПАРЫ</small><h2>Memory Bloom</h2><p>Открывай карточки и находи пары.</p></div><span class="play-button">Играть →</span></div>
-      </a>
-    </div>
-    <footer class="library-footer"><span>Сохранения остаются в этом браузере.</span><a href="../tools/">Приложения</a><a href="../">На главную</a></footer>
-  </main>
-  <script src="../portal.js"></script>
-  <script src="games.js"></script>
-  <script src="../offline.js"></script>
-</body>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="modal"></dialog>
+  </body>
 </html>

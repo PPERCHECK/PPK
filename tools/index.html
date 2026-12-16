@@ -1,41 +1,62 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#151712">
-  <meta name="description" content="Небольшие офлайн-приложения мастерской ssait: фокус, заметки, идеи, пиксельный редактор и личные миссии.">
-  <title>Приложения — ssait</title>
-  <link rel="stylesheet" href="../portal.css">
-  <link rel="stylesheet" href="tools.css">
-</head>
-<body>
-  <header class="bar"><a class="brand" href="../"><b>s<span>.</span></b> ssait<span class="slash">/</span></a><nav><a href="../">Обзор</a><a href="../games/">Игры</a><a href="../chat/">Сообщения</a><a class="active" href="./">Приложения</a></nav><div class="bar-right"><span class="online"><i></i> РАБОТАЕТ ОФЛАЙН</span><a class="avatar avatar-link" href="../profile/" aria-label="Мой профиль">S</a></div></header>
-  <main class="layout">
-    <aside class="rail"><div class="rail-label">РАБОЧЕЕ</div><a class="rail-link" href="../"><span>⌂</span>Главная</a><a class="rail-link" href="../games/"><span>▣</span>Игры</a><a class="rail-link" href="../chat/"><span>◉</span>Мессенджер</a><a class="rail-link selected" href="./"><span>✳</span>Приложения</a><div class="rail-label rail-spaced">ИЗУЧИТЬ</div><a class="rail-link" href="../notes/"><span>▤</span>Журнал</a></aside>
-    <section class="content tools-content">
-      <div class="eyebrow">МАСТЕРСКАЯ · МАЛЕНЬКИЕ ПОМОЩНИКИ</div>
-      <h1>Что сделаем <span>сегодня?</span></h1>
-      <p class="tools-intro">Открой отдельную комнату для дела. Всё работает без сервера, а личные данные остаются в этом браузере.</p>
-      <a class="pixel-promo" href="../draw/"><span class="pixel-promo-icon">▦</span><span><small>КОМНАТА ДЛЯ ТВОРЧЕСТВА</small><b>Pixel Studio — рисуй свой пиксельный мир</b></span><span class="pixel-promo-arrow">↗</span></a>
-      <div class="tool-directory">
-        <label class="tool-search" for="tool-search"><span>⌕</span><input id="tool-search" type="search" placeholder="Найти приложение…" autocomplete="off"><small id="tool-result-count" aria-live="polite">6 КОМНАТ</small></label>
-        <div class="tool-filters" role="group" aria-label="Фильтр приложений"><button class="tool-filter active" type="button" data-filter="all">Все</button><button class="tool-filter" type="button" data-filter="productive">Дела</button><button class="tool-filter" type="button" data-filter="creative">Творчество</button><button class="tool-filter" type="button" data-filter="personal">Моё</button></div>
-        <div class="tool-app-grid" id="tool-app-grid">
-          <a class="tool-app-card" data-category="productive" href="../focus/"><span class="tool-app-icon">◷</span><span class="tool-app-arrow">↗</span><small>ФОКУС · ТАЙМЕР</small><b>Поймай свой ритм</b><span>Сессии внимания, короткие паузы и продолжение после перезагрузки.</span></a>
-          <a class="tool-app-card" data-category="productive" href="../notepad/"><span class="tool-app-icon">✎</span><span class="tool-app-arrow">↗</span><small>ЛИЧНЫЙ БЛОКНОТ</small><b>Сохрани мысль</b><span>Заметки и планы с автоматическим сохранением на устройстве.</span></a>
-          <a class="tool-app-card" data-category="creative" href="../sound-garden/"><span class="tool-app-icon">♫</span><span class="tool-app-arrow">↗</span><small>ЗВУКОВАЯ КОМНАТА</small><b>Найди тихий угол</b><span>Смешай дождь, ветер и камин — звуки создаются без интернета.</span></a>
-          <a class="tool-app-card" data-category="creative" href="../idea-lab/"><span class="tool-app-icon">✳</span><span class="tool-app-arrow">↗</span><small>ГЕНЕРАТОР ИДЕЙ</small><b>Поверни идею</b><span>Новый старт для игры, истории или маленького приложения.</span></a>
-          <a class="tool-app-card" data-category="creative" href="../draw/"><span class="tool-app-icon">▦</span><span class="tool-app-arrow">↗</span><small>PIXEL STUDIO</small><b>Нарисуй свой пиксель</b><span>Создай маленький мир и сохрани его как картинку.</span></a>
-          <a class="tool-app-card" data-category="personal" href="../quests/"><span class="tool-app-icon">☑</span><span class="tool-app-arrow">↗</span><small>ЛИЧНЫЕ МИССИИ</small><b>Сделай следующий шаг</b><span>Свои задания, идеи и опыт за небольшие победы.</span></a>
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="description"
+      content="Обработайте фото, соберите PDF, сделайте QR-код или запишите собственный бит. Бесплатные инструменты ssait в браузере."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" href="studio/font/onest-cy.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="studio/font/onest-la.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Инструменты — ssait</title>
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem('ssait-theme') || 'light'; } catch {}
+    </script>
+    <style>
+      @layer fallback {
+        * {box-sizing:border-box} body {font:16px system-ui;margin:auto;padding:16px}
+        a {color:inherit} nav,.row,.filters,.toolbar,.top-inner,.start-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+        .card {border-radius:16px;padding:12px;background:#f3f3f3;position:relative}
+        .card a {text-decoration:none} .card img {display:block;width:60%;height:auto;margin:auto}
+        .card .pin {position:absolute;top:8px;right:8px} .card span {display:block}
+        img,canvas {max-width:100%} .icon,button {cursor:pointer} [hidden] {display:none!important}
+        .editor-title {display:flex;align-items:center;gap:12px}
+        .stack,.field,.range {display:flex;flex-direction:column;gap:8px}
+      }
+    </style>
+    <script>
+      // Retry an unavailable stylesheet once. The initial layout above is independent of it.
+      document.addEventListener('error', function(event) {
+        var link = event.target;
+        if (link.tagName !== 'LINK' || link.rel !== 'stylesheet' || link.dataset.retried) return;
+        link.dataset.retried = '1';
+        link.href = link.href + '?retry=1';
+      }, true);
+    </script>
+    <link rel="stylesheet" href="studio/ui.css" />
+    <link rel="stylesheet" href="studio/edit.css" />
+    <script type="module" src="studio/main.js"></script>
+    <script defer src="offline.js"></script>
+  </head>
+  <body data-page="tools">
+    <div id="site">
+      <main class="wrap boot">
+        <a href="./" class="brand"><img src="favicon.svg" alt="" width="34" height="34" />ssait</a>
+        <h1>Инструменты</h1>
+        <div class="start-links">
+          <a href="notepad/">Блокнот</a><a href="focus/">Фокус</a><a href="draw/">Пиксель-арт</a
+          ><a href="sound-garden/">Звуки</a><a href="quests/">Задачи</a><a href="games/">Игры</a>
         </div>
-        <p class="tool-empty" id="tool-empty" hidden>Пока ничего не нашли. Попробуй другое слово.</p>
-        <p class="tool-hub-note"><i>◉</i><span>Приложения работают офлайн. У каждого — отдельная страница; записи и прогресс хранятся только в твоём браузере.</span></p>
-      </div>
-    </section>
-  </main>
-  <script src="tools.js"></script><script src="../offline.js"></script>
-</body>
+        <noscript>Для работы инструментов нужен JavaScript.</noscript>
+      </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="modal"></dialog>
+  </body>
 </html>

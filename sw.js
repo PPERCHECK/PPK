@@ -1,73 +1,155 @@
-const CACHE = 'ssait-shell-v10';
-const FILES = [
-  './alphacoffee/',
-  './', './index.html', './games/', './chat/', './tools/', './focus/', './notepad/', './idea-lab/', './sound-garden/', './notes/', './projects/', './quests/',
-  './game/', './gta/', './crafting/', './drift/', './runner/', './draw/', './profile/', './puzzle/', './memory/',
-  './portal.css', './portal.js', './offline.js', './favicon.svg', './manifest.webmanifest',
-  './assets/ssait-worlds.jpg', './vendor/three.module.js', './vendor/three.core.js', './vendor/THREE-LICENSE.txt',
-  './chat/chat.css', './chat/chat.js', './tools/tools.css', './tools/tools.js', './focus/focus.js', './notepad/notepad.js', './idea-lab/ideas.js', './sound-garden/sound-garden.css', './sound-garden/sound-garden.js',
-  './game/game.css', './game/game.js', './crafting/craft.css', './crafting/craft.js', './games/library.css',
-  './drift/drift.css', './drift/drift.js', './runner/runner.css', './runner/runner.js',
-  './draw/draw.css', './draw/draw.js', './profile/profile.css', './profile/profile.js', './puzzle/puzzle.css', './puzzle/puzzle.js', './games/games.css', './games/games.js', './quests/quests.css', './quests/quests.js', './memory/memory.css', './memory/memory.js'
+// GitHub Pages replaces this version with the commit hash before each deployment.
+const CACHE = 'ssait-shell-v11';
+const scope = self.registration.scope;
+const url = (path) => new URL(path, scope).href;
+const required = [
+  './',
+  'games/',
+  'tools/',
+  'offline.js',
+  'studio/ui.css',
+  'studio/edit.css',
+  ...[
+    'main',
+    'catalog',
+    'icons',
+    'common',
+    'desk',
+    'images',
+    'music',
+    'personal',
+    'pixel',
+    'train',
+    'lib/qr',
+  ].map((name) => 'studio/' + name + '.js'),
 ];
+const optional = [
+  'favicon.svg',
+  'manifest.webmanifest',
+  'studio/font/onest-cy.woff2',
+  'studio/font/onest-la.woff2',
+  ...[
+    'camera',
+    'beats',
+    'pdf',
+    'qr',
+    'palette',
+    'tape',
+    'text',
+    'timer',
+    'collage',
+    'notes',
+    'pixel',
+    'phones',
+    'ear',
+    'colorwheel',
+    'keys',
+    'racer',
+    'coffee',
+    'city',
+    'neon',
+    'cube',
+    'wheel',
+    'bolt',
+    'signal',
+    'flower',
+  ].map((name) => 'studio/img/' + name + '.webp'),
+];
+const shell = new Set([...required, ...optional].map(url));
 
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => Promise.all(FILES.map(async file => {
-    try {
-      const response = await fetch(file, { cache: 'reload' });
-      if (!response.ok) throw new Error(String(response.status));
-      await cache.put(file, response);
-    } catch (error) {
-      if (['./', './index.html', './portal.css', './games/library.css'].includes(file)) throw error;
-      const previous = await caches.match(file);
-      if (previous?.ok) await cache.put(file, previous);
-    }
-  }))).then(() => self.skipWaiting()));
-});
+function usable(response, path) {
+  if (!response?.ok || response.status === 206) return false;
+  const type = response.headers.get('content-type') || '';
+  if (path.endsWith('.css')) return type.startsWith('text/css');
+  if (path.endsWith('.js')) return type.includes('javascript');
+  if (path.endsWith('/')) return type.startsWith('text/html');
+  return true;
+}
 
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('ssait-shell-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
-});
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  if (request.headers.has('range')) return;
-  if (request.destination === 'style') {
-    event.respondWith((async () => {
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
       const cache = await caches.open(CACHE);
-      try {
-        const response = await fetch(request, { cache: 'no-cache' });
-        if (!response.ok || !response.headers.get('content-type')?.startsWith('text/css')) {
-          return (await cache.match(request)) || response;
-        }
-        await cache.put(request, response.clone()).catch(() => {});
-        return response;
-      } catch (error) {
-        return (await cache.match(request)) || Response.error();
+      async function prefetch(path) {
+        const request = new Request(url(path), { cache: 'reload' });
+        const response = await fetch(request);
+        if (!usable(response, path)) throw Error('Missing resource: ' + path);
+        await cache.put(request, response);
       }
-    })());
-    return;
-  }
-  if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => {
-      if (!response.ok) return response;
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(request, copy));
-      return response;
-    }).catch(async () => {
-      const cached = await caches.match(request, { ignoreSearch: true });
-      if (cached) return cached;
-      const path = new URL(request.url).pathname;
-      const exact = FILES.find(file => new URL(file, self.registration.scope).pathname === path || new URL(file, self.registration.scope).pathname === `${path}/`);
-      return exact ? caches.match(exact) : caches.match('./index.html');
-    }));
-    return;
-  }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
-    return response;
-  })));
+      // Never mix two versions of the editors. A failed upgrade leaves the old worker active.
+      await Promise.all(required.map(prefetch));
+      await Promise.allSettled(optional.map(prefetch));
+      await self.skipWaiting();
+    })()
+  );
 });
 
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const current = await caches.open(CACHE);
+      for (const key of await caches.keys()) {
+        if (!key.startsWith('ssait-shell-') || key === CACHE) continue;
+        // Preserve formerly cached games and other pages without downloading them on the new home page.
+        const old = await caches.open(key);
+        for (const request of await old.keys()) {
+          const path = new URL(request.url);
+          path.search = '';
+          path.pathname = path.pathname.replace(/\/index\.html$/, '/');
+          if (!path.href.startsWith(scope) || shell.has(path.href) || path.href.startsWith(url('studio/')))
+            continue;
+          if (await current.match(request)) continue;
+          const response = await old.match(request);
+          if (usable(response, path.pathname)) await current.put(request, response).catch(() => {});
+        }
+        await caches.delete(key);
+      }
+      await self.clients.claim();
+    })()
+  );
+});
 
+async function handle(request) {
+  const cache = await caches.open(CACHE).catch(() => null);
+  if (!cache) return fetch(request);
+  const target = new URL(request.url),
+    path = target.pathname;
+  const nav = request.mode === 'navigate';
+  const cached = await cache.match(request, { ignoreSearch: nav });
+  if (
+    cached &&
+    ((shell.has(request.url) && !nav) ||
+      (!['script', 'style', 'document'].includes(request.destination) && !nav))
+  )
+    return cached;
+  try {
+    const response = await fetch(request, {
+      cache: nav || ['style', 'script'].includes(request.destination) ? 'no-cache' : 'default',
+    });
+    if (!usable(response, path)) return cached || response;
+    if (!response.redirected && !target.search && !['audio', 'video'].includes(request.destination)) {
+      await cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch {
+    if (cached) return cached;
+    if (nav) {
+      target.search = '';
+      target.pathname = target.pathname.replace(/\/index\.html$/, '/').replace(/([^/])$/, '$1/');
+      const page = await cache.match(target.href);
+      if (page) return page;
+      return new Response(
+        '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ssait</title><body style="font:18px system-ui;padding:8vw"><h1>Нет подключения</h1><p>Чтобы открыть эту страницу впервые, нужен интернет.</p><a href="' +
+          scope +
+          '">К инструментам</a></body></html>',
+        { headers: { 'Content-Type': 'text/html;charset=utf-8' } }
+      );
+    }
+    return Response.error();
+  }
+}
+self.addEventListener('fetch', (event) => {
+  const r = event.request;
+  if (r.method !== 'GET' || !r.url.startsWith(scope) || r.headers.has('range')) return;
+  event.respondWith(handle(r));
+});

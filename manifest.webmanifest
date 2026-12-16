@@ -1,12 +1,12 @@
 {
-  "name": "ssait — игровая мастерская",
+  "name": "ssait — Инструменты",
   "short_name": "ssait",
-  "description": "Игровые миры и приложения, которые работают на этом устройстве.",
+  "description": "Фото, документы, звук, текст и личные дела в браузере.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#12101a",
-  "theme_color": "#12101a",
-  "icons": [{"src":"favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{"src":"favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }
