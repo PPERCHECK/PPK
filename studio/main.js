@@ -11,6 +11,7 @@ $('#site').innerHTML = `
   ${brand}
   <nav aria-label="Разделы">
     ${onGames ? nav('./', 'Grid2X2', 'Инструменты', 'home-link') : ''}
+    ${nav('chat/', 'MessagesSquare', 'Сообщения', 'chat-link')}
     ${nav('#favorites', 'Bookmark', 'Избранное', 'favorites-link')}
     ${onGames ? '' : nav('games/', 'Gamepad2', 'Игры', 'games-link')}
     <i class="divider"></i>${action('theme', 'Тёмная тема', 'Moon')}${action('menu', 'Меню', 'Menu')}
@@ -23,7 +24,7 @@ $('#site').innerHTML = `
       ['quests/', 'ListTodo', 'Мои задачи'],
       ['idea-lab/', 'Lightbulb', 'Генератор идей'],
       ['notes/', 'BookOpen', 'Журнал'],
-      ['chat/', 'MessagesSquare', 'Локальный чат'],
+      ['chat/', 'MessagesSquare', 'Сообщения'],
     ]
       .map(([href, ic, text]) => `<a href="${href}">${icon(ic, 19)}${text}</a>`)
       .join('')}
