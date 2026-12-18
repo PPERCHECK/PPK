@@ -2304,7 +2304,7 @@ var Relay = class {
         this.buffer.splice(0, this.buffer.length - rate);
     };
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=10");
+      await ctx.audioWorklet.addModule("./audio.js?v=11");
       if (this.closed) return;
       this.tap = new AudioWorkletNode(ctx, "ssait-tap");
       this.tap.port.onmessage = (e) => sample(e.data);
@@ -4638,14 +4638,55 @@ async function notificationSettings() {
     await notificationSettings();
   });
 }
+async function adminPanel() {
+  sheet("\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", '<p id="adminLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0443\u2026</p>');
+  const loading = $("#adminLoading");
+  const stats = await api("adminOverview");
+  if (!loading.isConnected) return;
+  const counts = [
+    ["\u0410\u043A\u043A\u0430\u0443\u043D\u0442\u044B", stats.users],
+    ["\u0413\u0440\u0443\u043F\u043F\u044B", stats.groups],
+    ["\u041A\u0430\u043D\u0430\u043B\u044B", stats.channels],
+    ["\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u0437\u0432\u043E\u043D\u043A\u0438", stats.calls]
+  ];
+  const conversations = state.rooms.filter((r) => r.kind === "direct" && !r.blocked);
+  sheet("\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", `
+    <dl class="adminStats">${counts.map(
+    ([label, count]) => `<div><dt>${label}</dt><dd>${Number(count).toLocaleString("ru-RU")}</dd></div>`
+  ).join("")}</dl>
+    <form>${personInput}${submit("\u041D\u0430\u0439\u0442\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442", "search")}</form>
+    <div id="adminResult" aria-live="polite"></div>
+    <h3>\u041B\u0438\u0447\u043D\u044B\u0435 \u0447\u0430\u0442\u044B \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430</h3>
+    <div class="menu">${conversations.slice(0, 20).map(
+    (r) => entry("adminChat" + r.id, r.name, "message-circle", "@" + r.nick)
+  ).join("") || '<p class="muted">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u043B\u0438\u0447\u043D\u044B\u0445 \u0447\u0430\u0442\u043E\u0432.</p>'}</div>`);
+  const result = $("#adminResult");
+  form(async ({ nick }) => {
+    result.replaceChildren();
+    const { profile } = await api("adminLookup", { nick });
+    if (!result.isConnected) return;
+    if (!profile) {
+      result.textContent = "\u0410\u043A\u043A\u0430\u0443\u043D\u0442 \u0441 \u0442\u0430\u043A\u0438\u043C \u043D\u0438\u043A\u043E\u043C \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D.";
+      return;
+    }
+    const created = new Date(profile.created).toLocaleDateString("ru-RU");
+    result.innerHTML = `<div class="adminAccount">${column(profile.name, "@" + profile.nick)}
+      <small>\u0414\u0430\u0442\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \xB7 ${h(created)}</small>
+      ${profile.nick === state.me.nick ? "" : btn("adminWrite", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}</div>`;
+    bind("adminWrite", () => person(profile.nick));
+  });
+  for (const r of conversations.slice(0, 20))
+    bind("adminChat" + r.id, () => state.open(r.id));
+}
 function settings() {
   const u = state.me;
   $("#list").innerHTML = `<div class="settings"><button id="profile" class="person">${avatar(u, "big")}${column(u.name, "@" + u.nick)}${I("pencil", 18)}</button>
  ${entry("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}
  <hr>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}
- <hr>${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C @ppk")}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
+ <hr>${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C @ppk")}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
   bind("profile", editProfile);
   bind("saved", saved);
+  bind("siteAdmin", adminPanel);
   bind("support", async () => {
     if (state.me.nick === "ppk") return toast("\u0412\u044B \u0432\u043E\u0448\u043B\u0438 \u043A\u0430\u043A @ppk");
     const known = state.rooms.find((r) => r.nick === "ppk");

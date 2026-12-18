@@ -2379,6 +2379,22 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .wallTools .btn {flex:1}
 #gamesLink {text-decoration:none;color:var(--txt)}
 
+.adminStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.adminStats > div, .adminAccount {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--wash);
+}
+.adminStats dt { color: var(--muted); font-size: 13px; }
+.adminStats dd { margin: 3px 0 0; font-size: 23px; font-weight: 650; }
+.adminAccount { display: grid; gap: 6px; justify-items: start; }
+#adminResult:empty { display: none; }
+
 #call {
   padding: 0;
   background: #191921;
