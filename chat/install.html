@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>Установка · ssait</title>
+<script src="./pwa-install.js?v=21"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./192.png">
 <link rel="icon" href="./favicon.svg">
@@ -49,12 +50,16 @@ function show(n){
  const steps=[
  [android?4:1, android?'Нажмите <b>⋮</b> справа вверху в Chrome.':n?'Нажмите значок <b>«Поделиться»</b> в адресной строке Chrome.':'Нажмите <b>«Поделиться»</b> на панели Safari. Если кнопки нет, откройте меню <b>…</b>.'],
  [2,android?'Выберите <b>«Добавить на главный экран»</b> или «Установить приложение».':'Прокрутите список действий и выберите <b>«На экран „Домой“»</b>.'],
- [3,android?'Нажмите <b>«Установить»</b>. Если доступен только ярлык, выберите «Добавить».':'Если есть переключатель «Открывать как веб-приложение», включите его. Нажмите <b>«Добавить»</b>.']
+ [3,android?'Нажмите <b>«Установить»</b>. Если Chrome показывает «Создать ярлык», вернитесь к чату в обычной вкладке Chrome и воспользуйтесь кнопкой «Установить», когда она станет доступной.':'Если есть переключатель «Открывать как веб-приложение», включите его. Нажмите <b>«Добавить»</b>.']
  ];
  $('section').innerHTML=steps.map(([icon,text],i)=>`<article><figure><svg aria-hidden="true" viewBox="0 0 48 48"><path d="${icons[icon]}"/></svg></figure><div><small>Шаг ${i+1}</small>${text}</div></article>`).join('');
  $('#hint').textContent=(android?'':'Если пункта нет, откройте «Изменить действия» или попробуйте Safari. ')+'После установки откройте ssait с главного экрана.'+(location.hash.startsWith('#join=')?' Чтобы принять приглашение, вернитесь к сообщениям по ссылке вверху.':'');
 }
 show(/Android/i.test(navigator.userAgent)?2:/CriOS/i.test(navigator.userAgent)?1:0);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('#go').hidden=false;$('#go').onclick=async()=>{await e.prompt();$('#go').hidden=true}});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+function updateInstallButton(){ $('#go').hidden = !window.ssaitInstall?.available(); }
+addEventListener('ssait-install-change',updateInstallButton);
+$('#go').onclick=async()=>{await window.ssaitInstall.request();updateInstallButton()};
+updateInstallButton();
 </script>
 </html>

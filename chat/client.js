@@ -1,6 +1,6 @@
 var __defProp = Object.defineProperty;
-var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
+var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
 
 // shared/staff.js
 var adminRights = Object.freeze({ overview: 1, suggestions: 2, badges: 4 });
@@ -139,9 +139,9 @@ var room = () => state.rooms.find((r) => r.id === state.active);
 var isGroup = (r) => r?.kind === "group" || r?.kind === "channel";
 var manage = (r, bit = 31) => !!(r?.owns || r?.admin && (r.rights ?? 31) & bit);
 var writeable = (r) => r && r.kind !== "closed" && !r.blocked && (r.kind !== "channel" || manage(r, 16));
-function staffMark(key, full = false) {
-  if (!Object.hasOwn(staffBadges, key)) return "";
-  const [icon, label] = staffBadges[key];
+function staffMark(key2, full = false) {
+  if (!Object.hasOwn(staffBadges, key2)) return "";
+  const [icon, label] = staffBadges[key2];
   return `<span class="staffMark" title="${h(label)}" aria-label="${h(label)}">${icon}${full ? " " + h(label) : ""}</span>`;
 }
 var role = (r) => r.owns ? "\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446" : r.admin ? "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440" : "";
@@ -170,6 +170,11 @@ var duration = (t) => [
 var words = (n, a, b, c) => n + " " + (n % 100 >= 11 && n % 100 <= 14 ? c : n % 10 === 1 ? a : n % 10 >= 2 && n % 10 <= 4 ? b : c);
 var online = (p) => p.presence && Date.now() - p.presence < 78e3;
 var statusLine = (p) => online(p) ? "\u0412 \u0441\u0435\u0442\u0438" : p.presence ? "\u0411\u044B\u043B(\u0430) \u0432 \u0441\u0435\u0442\u0438 \xB7 " + moment(p.presence) : "@" + p.nick;
+function checkmark(value) {
+  if (value !== "blue" && value !== "gold") return "";
+  const label = value === "gold" ? "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430" : "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C";
+  return `<span class="verifiedCheck ${value}" role="img" aria-label="${label}" title="${label}">${I("check", 13)}</span>`;
+}
 var initials = (s) => Array.from((s || "?").trim())[0]?.toUpperCase() || "?";
 var avatar = (p, size = "") => {
   const kind = p.kind === "saved" ? "bookmark" : p.kind === "channel" ? "megaphone" : p.kind === "group" ? "users-round" : null;
@@ -177,7 +182,10 @@ var avatar = (p, size = "") => {
     (n, c) => n + c.charCodeAt(0),
     0
   ) % 7;
-  return `<span style="${/^#[0-9a-f]{6}$/i.test(p.tint) ? "--tintColor:" + p.tint : ""}" class="avatar tone${color} ${p.tint ? "personalized" : ""} ${h(p.shape)} ${size} ${kind ? "symbol" : ""} ${online(p) ? "live" : ""}" aria-hidden="true">${kind && p.badge ? '<span class="roomBadge">' + h(p.badge) + "</span>" : kind ? I(kind) : h(initials(p.name))}${p.avatar ? `<img loading="lazy" alt="" data-photo="${h(p.avatar)}">` : ""}</span>`;
+  const stories = p.nick && state.stories?.filter((story) => story.nick === p.nick && story.expires > Date.now() + (state.clockOffset || 0));
+  const ring2 = stories?.length ? " hasStory " + (stories.some((story) => !story.seen) ? "newStoryRing" : "seenStoryRing") : "";
+  const owner = stories?.[0]?.owner;
+  return `<span style="${/^#[0-9a-f]{6}$/i.test(p.tint) ? "--tintColor:" + p.tint : ""}" class="avatar tone${color} ${p.tint ? "personalized" : ""} ${h(p.shape)} ${size} ${kind ? "symbol" : ""} ${online(p) ? "live" : ""}${ring2}" ${owner ? 'data-story-owner="' + owner + '"' : ""} aria-hidden="true">${kind && p.badge ? '<span class="roomBadge">' + h(p.badge) + "</span>" : kind ? I(kind) : h(initials(p.name))}${p.avatar ? `<img loading="lazy" alt="" data-photo="${h(p.avatar)}">` : ""}</span>`;
 };
 var errorText = (e) => e?.status || e?.show ? e.message : e?.name === "NotAllowedError" ? "\u041D\u0435\u0442 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u044F. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430." : e?.name === "NotFoundError" ? "\u041A\u0430\u043C\u0435\u0440\u0430 \u0438\u043B\u0438 \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B." : e?.name === "AbortError" ? "\u041E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u043F\u0440\u0435\u0440\u0432\u0430\u043D\u0430. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." : "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A \u0441\u0435\u0440\u0432\u0435\u0440\u0443. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0442\u044C \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435.";
 var problem = (text) => Object.assign(Error(text), { show: true });
@@ -245,16 +253,16 @@ function signout() {
     history.replaceState(null, "", location.pathname);
   location.reload();
 }
-var prefs = (key, fallback = null) => {
+var prefs = (key2, fallback = null) => {
   try {
-    return JSON.parse(localStorage.getItem("ssait.msg." + key) ?? "null") ?? fallback;
+    return JSON.parse(localStorage.getItem("ssait.msg." + key2) ?? "null") ?? fallback;
   } catch {
     return fallback;
   }
 };
-var setPref = (key, value) => {
+var setPref = (key2, value) => {
   try {
-    localStorage.setItem("ssait.msg." + key, JSON.stringify(value));
+    localStorage.setItem("ssait.msg." + key2, JSON.stringify(value));
   } catch {
   }
 };
@@ -394,12 +402,13 @@ async function copy(text) {
     $("#manual").select();
   }
 }
-var linkFor = (key, v) => "https://ssait.ru/chat/#" + key + "=" + encodeURIComponent(v);
+var linkFor = (key2, v) => "https://ssait.ru/chat/#" + key2 + "=" + encodeURIComponent(v);
 var personInput = '<label>\u041D\u0438\u043A<input required name="nick" placeholder="@\u043D\u0438\u043A" autocapitalize="off" autocomplete="off" maxlength="25"></label>';
 function showEmpty(icon, title, text = "", extra = "") {
   return `<div class="empty"><span class="spot">${I(icon, 30)}</span><h3>${h(title)}</h3>${text ? `<p>${h(text)}</p>` : ""}${extra}</div>`;
 }
 function install() {
+  if (window.ssaitInstall?.available()) return window.ssaitInstall.request();
   location.href = "./install.html" + location.hash;
 }
 function offerInstall() {
@@ -417,17 +426,17 @@ function offerInstall() {
 var voiceBlobs = /* @__PURE__ */ new Map();
 var cache = /* @__PURE__ */ new Map();
 var bytesLabel = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " \u041A\u0411" : (n / 1048576).toFixed(1) + " \u041C\u0411";
-function remember(key, load) {
-  if (!cache.has(key)) {
+function remember(key2, load) {
+  if (!cache.has(key2)) {
     const task = load().then((blob) => {
       const url = URL.createObjectURL(blob);
       if (blob.type.startsWith("audio/") && blob.size <= 6e6) voiceBlobs.set(url, blob);
       return url;
     }).catch((e) => {
-      cache.delete(key);
+      cache.delete(key2);
       throw e;
     });
-    cache.set(key, task);
+    cache.set(key2, task);
     if (cache.size > 90) {
       const oldest = cache.keys().next().value;
       cache.get(oldest).then((url) => {
@@ -439,7 +448,7 @@ function remember(key, load) {
       cache.delete(oldest);
     }
   }
-  return cache.get(key);
+  return cache.get(key2);
 }
 var urlFor = (rid, id) => remember(rid + ":" + id, () => api("download", { room: rid, id }));
 var concurrency = 0;
@@ -1099,6 +1108,106 @@ function capture(video = false) {
   })();
 }
 
+// web/phone-contacts.js
+function key(name) {
+  return "phoneContacts." + state.me?.id + "." + name;
+}
+function canPickContacts() {
+  return typeof navigator.contacts?.select === "function";
+}
+function mergeContacts(items) {
+  const values = new Map((prefs(key("list"), []) || []).map((p) => [p.tel, p]));
+  for (const item of items) {
+    for (const value of item.tel || []) {
+      const tel = String(value).trim().replace(/[^+\d]/g, "");
+      if (!/^\+?\d{7,15}$/.test(tel)) continue;
+      if (values.size >= 200 && !values.has(tel)) continue;
+      values.set(tel, { tel, name: String(item.name?.[0] || tel).slice(0, 64) });
+    }
+  }
+  setPref(key("list"), [...values.values()]);
+}
+function phoneContacts() {
+  const account = state.me.id;
+  const number = prefs(key("number"), "");
+  const contacts2 = prefs(key("list"), []);
+  sheet("\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", `
+    <form id="phoneNumberForm"><label>\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430<input type="tel" name="phone" inputmode="tel"
+      autocomplete="tel" placeholder="+7 9XX XXX-XX-XX" value="${h(number)}" required></label>
+    <small>\u0424\u043E\u0440\u043C\u0430\u0442 +7 9XX XXX-XX-XX. \u041D\u043E\u043C\u0435\u0440 \u0438 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.</small>
+    ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440")}</form>
+    ${canPickContacts() ? btn("pickPhoneContacts", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round", "btn primary") : '<p class="muted">\u0412 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435 \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438\u0437 \u0444\u0430\u0439\u043B\u0430 vCard (.vcf).</p>'}
+    ${btn("importVcard", "\u0418\u043C\u043F\u043E\u0440\u0442 \u0438\u0437 vCard", "download")}
+    ${contacts2.length ? "<h3>\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435</h3>" : ""}
+    <div class="menu">${contacts2.map((p, i) => entry("phoneInvite" + i, p.name, "user-round", p.tel)).join("")}</div>
+    ${number || contacts2.length ? btn("clearPhoneContacts", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435 \u0441 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430", "trash-2") : ""}`);
+  const intact = () => state.me?.id === account && Boolean($("#phoneNumberForm"));
+  form(({ phone: phone2 }) => {
+    const normalized = phone2.trim().replace(/[\s()-]/g, "");
+    if (!/^\+79\d{9}$/.test(normalized)) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 11 \u0446\u0438\u0444\u0440, \u043D\u0430\u0447\u0438\u043D\u0430\u044F \u0441 +7 9.");
+    setPref(key("number"), normalized);
+    dismissPhoneOffer();
+    toast("\u041D\u043E\u043C\u0435\u0440 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
+    phoneContacts();
+  }, "#phoneNumberForm");
+  bind("pickPhoneContacts", async () => {
+    try {
+      const contacts3 = await navigator.contacts.select(["name", "tel"], { multiple: true });
+      if (!intact() || !contacts3.length) return;
+      mergeContacts(contacts3);
+      dismissPhoneOffer();
+      phoneContacts();
+    } catch (e) {
+      if (e.name !== "AbortError") throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432. \u041C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C vCard.");
+    }
+  });
+  bind("importVcard", async () => {
+    const file = await choose(".vcf,text/vcard,text/x-vcard");
+    if (!file || !intact()) return;
+    if (file.size > 6e5) throw problem("\u0424\u0430\u0439\u043B vCard \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043C\u0435\u043D\u044C\u0448\u0435 600 \u041A\u0411.");
+    const text = await file.text();
+    if (!intact()) return;
+    const contacts3 = text.replace(/\r?\n[ \t]/g, "").split(/BEGIN:VCARD/i).slice(1, 201).map((card) => ({
+      name: [card.match(/^FN(?:;[^:]*)?:(.*)$/im)?.[1]?.trim()],
+      tel: [...card.matchAll(/^TEL(?:;[^:]*)?:(.*)$/gim)].map((match) => match[1].replace(/^tel:/i, ""))
+    }));
+    if (!contacts3.some((contact2) => contact2.tel.length)) throw problem("\u0412 \u0444\u0430\u0439\u043B\u0435 \u043D\u0435\u0442 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432 \u0441 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430\u043C\u0438.");
+    mergeContacts(contacts3);
+    dismissPhoneOffer();
+    phoneContacts();
+  });
+  bind("clearPhoneContacts", () => {
+    setPref(key("number"), "");
+    setPref(key("list"), []);
+    phoneContacts();
+  });
+  for (const [i, p] of contacts2.entries()) bind("phoneInvite" + i, () => {
+    const url = linkFor("ref", state.me.referral);
+    const message = "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u044E \u0432 ssait: " + url;
+    const separator = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?";
+    sheet(p.name, `<p>${h(p.tel)}</p><a class="btn primary" href="sms:${h(p.tel)}${separator}body=${encodeURIComponent(message)}">\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A SMS</a>${btn("backPhone", "\u041A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C")}`);
+    bind("backPhone", phoneContacts);
+  });
+}
+function dismissPhoneOffer() {
+  setPref(key("seen"), true);
+  const el = $("#phoneContactsOffer");
+  if (el) el.hidden = true;
+}
+function offerPhoneContacts() {
+  const el = $("#phoneContactsOffer");
+  if (!el || !state.me || !matchMedia("(pointer:coarse)").matches || prefs(key("seen"), false)) return;
+  el.innerHTML = `<div class="pushOfferTitle">${I("users-round", 20)}<div><b>\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B?</b>
+    <small>\u0412\u044B\u0431\u0435\u0440\u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0442\u044C \u0438\u0445 \u0432 ssait.</small></div></div>
+    <div class="pushOfferActions">${btn("setupPhone", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C", "", "btn primary")}${btn("laterPhone", "\u041F\u043E\u0437\u0436\u0435")}</div>`;
+  el.hidden = false;
+  bind("setupPhone", () => {
+    dismissPhoneOffer();
+    phoneContacts();
+  });
+  bind("laterPhone", dismissPhoneOffer);
+}
+
 // web/stickers.js
 var memeStickers = [
   ["\u2615", "\u042F \u0432 \u0440\u0435\u0441\u0443\u0440\u0441\u0435", "#ffe6ab"],
@@ -1129,27 +1238,27 @@ var memeStickers = [
 var storage = () => "stickers." + state.me?.id;
 var saved = () => prefs(storage() + ".favorites", []);
 var recent = () => prefs(storage() + ".recent", []);
-var isFavorite = (key) => saved().includes(key);
+var isFavorite = (key2) => saved().includes(key2);
 function stickerKeys(tab) {
   return tab === "favorites" ? saved() : tab === "recent" ? recent() : [...memeStickers.map((_, i) => "m" + i), ...Array.from({ length: 12 }, (_, i) => "s" + (i + 1))];
 }
-function setList(key, value) {
-  setPref(key, value);
-  if (prefs(key, []).join(",") !== value.join(",")) throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440\u044B");
+function setList(key2, value) {
+  setPref(key2, value);
+  if (prefs(key2, []).join(",") !== value.join(",")) throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440\u044B");
 }
-async function toggleFavorite(key) {
+async function toggleFavorite(key2) {
   const values = saved();
-  if (!key.startsWith("f")) await api("stickerFavorite", { key, value: !values.includes(key) });
-  if (values.includes(key)) {
-    setList(storage() + ".favorites", values.filter((value) => value !== key));
-    if (key.startsWith("c")) setList(storage() + ".recent", recent().filter((value) => value !== key));
+  if (!key2.startsWith("f")) await api("stickerFavorite", { key: key2, value: !values.includes(key2) });
+  if (values.includes(key2)) {
+    setList(storage() + ".favorites", values.filter((value) => value !== key2));
+    if (key2.startsWith("c")) setList(storage() + ".recent", recent().filter((value) => value !== key2));
   } else {
     if (values.length >= 60) throw problem("\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u043C \u043F\u043E\u043C\u0435\u0449\u0430\u0435\u0442\u0441\u044F \u0434\u043E 60 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432");
-    setList(storage() + ".favorites", [key, ...values]);
+    setList(storage() + ".favorites", [key2, ...values]);
   }
 }
-function rememberSticker(key) {
-  setList(storage() + ".recent", [key, ...recent().filter((value) => value !== key)].slice(0, 24));
+function rememberSticker(key2) {
+  setList(storage() + ".recent", [key2, ...recent().filter((value) => value !== key2)].slice(0, 24));
 }
 function stickersTransaction(mode, action) {
   return new Promise((resolve, reject) => {
@@ -1176,21 +1285,21 @@ async function keepSticker(file) {
   const prepared = await photoFile(file, false, 400);
   const { id: room2 } = await api("saved");
   const { file: asset } = await api("upload", { room: room2, kind: "photo" }, prepared);
-  const key = "c" + asset;
-  await toggleFavorite(key);
-  return key;
+  const key2 = "c" + asset;
+  await toggleFavorite(key2);
+  return key2;
 }
 async function refreshFavorites() {
   const account = state.me?.id;
   const { keys } = await api("stickerFavorites");
   if (state.me?.id !== account) return false;
   const before = saved();
-  const next = [.../* @__PURE__ */ new Set([...keys, ...before.filter((key) => key.startsWith("f"))])];
+  const next = [.../* @__PURE__ */ new Set([...keys, ...before.filter((key2) => key2.startsWith("f"))])];
   if (!prefs(storage() + ".cloud", false)) {
-    for (const key of before) {
-      if (!key.startsWith("f") && !next.includes(key)) {
-        await api("stickerFavorite", { key, value: true });
-        next.push(key);
+    for (const key2 of before) {
+      if (!key2.startsWith("f") && !next.includes(key2)) {
+        await api("stickerFavorite", { key: key2, value: true });
+        next.push(key2);
       }
     }
     setPref(storage() + ".cloud", true);
@@ -1199,22 +1308,22 @@ async function refreshFavorites() {
   setList(storage() + ".favorites", next);
   return true;
 }
-async function stickerFile(key) {
-  if (key.startsWith("c")) {
-    const blob2 = await api("stickerFavoriteFile", { key });
+async function stickerFile(key2) {
+  if (key2.startsWith("c")) {
+    const blob2 = await api("stickerFavoriteFile", { key: key2 });
     return new File([blob2], "ssait-sticker." + (blob2.type === "image/webp" ? "webp" : "png"), { type: blob2.type });
   }
-  if (key.startsWith("f")) {
-    const file = await stickersTransaction("readonly", (store) => store.get(storage() + ":" + key));
+  if (key2.startsWith("f")) {
+    const file = await stickersTransaction("readonly", (store) => store.get(storage() + ":" + key2));
     if (!file) throw problem("\u042D\u0442\u043E\u0442 \u0441\u0442\u0438\u043A\u0435\u0440 \u0431\u044B\u043B \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435");
     return file;
   }
-  if (key.startsWith("s")) {
-    const response = await fetch("./face" + Number(key.slice(1)) + ".webp");
+  if (key2.startsWith("s")) {
+    const response = await fetch("./face" + Number(key2.slice(1)) + ".webp");
     if (!response.ok) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440");
     return new File([await response.blob()], "ssait-sticker.webp", { type: "image/webp" });
   }
-  const [icon, text, color] = memeStickers[Number(key.slice(1))];
+  const [icon, text, color] = memeStickers[Number(key2.slice(1))];
   const canvas = document.createElement("canvas");
   canvas.width = 400;
   canvas.height = 400;
@@ -1319,10 +1428,10 @@ async function stickerPacks() {
     }
     const { id: room2 } = await api("saved");
     const files = [];
-    for (const key of selected2) {
+    for (const key2 of selected2) {
       if (!list2.isConnected) return;
-      if (key.startsWith("c")) files.push(key.slice(1));
-      else files.push((await api("upload", { room: room2, kind: "photo" }, await stickerFile(key))).file);
+      if (key2.startsWith("c")) files.push(key2.slice(1));
+      else files.push((await api("upload", { room: room2, kind: "photo" }, await stickerFile(key2))).file);
     }
     const { token } = await api("createStickerPack", { title, files });
     if (list2.isConnected) packLink(token, title);
@@ -1391,20 +1500,20 @@ async function pushRegistration() {
 }
 async function inspectPush() {
   const reg = await pushRegistration();
-  const key = Uint8Array.from(atob(state.vapid.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+  const key2 = Uint8Array.from(atob(state.vapid.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
   const existing = await reg.pushManager.getSubscription();
   const actual = new Uint8Array(existing?.options?.applicationServerKey || []);
-  const keyMatches = actual.length === key.length && actual.every((value, i) => value === key[i]);
-  return { reg, key, existing, keyMatches };
+  const keyMatches = actual.length === key2.length && actual.every((value, i) => value === key2[i]);
+  return { reg, key: key2, existing, keyMatches };
 }
 async function enablePush(setup) {
   if (Notification.permission !== "granted" && await Notification.requestPermission() !== "granted")
     throw problem("\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.");
-  const { reg, key, existing, keyMatches } = setup || await inspectPush();
+  const { reg, key: key2, existing, keyMatches } = setup || await inspectPush();
   if (existing && !keyMatches) await existing.unsubscribe();
   const sub = keyMatches ? existing : await reg.pushManager.subscribe({
     userVisibleOnly: true,
-    applicationServerKey: key
+    applicationServerKey: key2
   });
   await api("subscribe", { subscription: sub.toJSON() });
   dismissPushOffer();
@@ -1448,6 +1557,107 @@ async function offerPush(openSettings) {
     }
   });
 }
+
+// web/channel-comments.js
+async function showComments(message, room2) {
+  sheet("\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438", `
+    <div id="channelCommentList" class="stack" aria-live="polite"></div>
+    <form id="channelCommentForm">
+      <label>\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439<textarea name="body" maxlength="700" rows="2" required></textarea></label>
+      ${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "send")}
+    </form>`);
+  const list2 = $("#channelCommentList");
+  let before;
+  async function load(reset = false) {
+    if (reset) before = null;
+    const result = await api("channelComments", { room: room2, post: message.id, before });
+    if (!list2.isConnected) return;
+    if (reset) list2.replaceChildren();
+    if (!before && !result.comments.length) list2.textContent = "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0435\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.";
+    list2.insertAdjacentHTML("beforeend", result.comments.map((c) => `
+      <article class="channelComment">
+        ${avatar(c, "mini")}
+        <div><b>${h(c.name)}${checkmark(c.verification)}</b> <small>${brief(c.created)}</small>
+        <p dir="auto">${h(c.body)}</p>
+        ${c.person === state.me.id || result.moderator ? btn("removeComment" + c.id, "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "trash-2", "plain") : ""}</div>
+      </article>`).join(""));
+    for (const c of result.comments) bind("removeComment" + c.id, async () => {
+      await api("commentDelete", { room: room2, post: message.id, id: c.id });
+      await load(true);
+      await state.sync();
+    });
+    if (result.comments.length === 30) {
+      before = result.comments.at(-1).id;
+      list2.insertAdjacentHTML("beforeend", btn("olderComments", "\u0420\u0430\u043D\u0435\u0435"));
+      bind("olderComments", async () => {
+        $("#olderComments").remove();
+        await load();
+      });
+    }
+  }
+  form(async ({ body }, el) => {
+    if (!body.trim()) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439.");
+    await api("commentAdd", { room: room2, post: message.id, body });
+    if (list2.isConnected) {
+      el.reset();
+      await load(true);
+    }
+    await state.sync();
+  }, "#channelCommentForm");
+  await load(true);
+}
+
+// shared/reactions.js
+var reactions = [
+  "\u2764\uFE0F",
+  "\u{1F44D}",
+  "\u{1F525}",
+  "\u{1F44F}",
+  "\u{1F602}",
+  "\u{1F622}",
+  "\u{1F914}",
+  "\u{1F44E}",
+  "\u{1F389}",
+  "\u{1F62E}",
+  "\u{1F4AF}",
+  "\u{1F440}",
+  "\u{1F91D}",
+  "\u26A1",
+  "\u{1F601}",
+  "\u{1F970}",
+  "\u{1FAF6}",
+  "\u{1F499}",
+  "\u{1F49C}",
+  "\u2B50",
+  "\u{1F923}",
+  "\u{1F60D}",
+  "\u{1F929}",
+  "\u{1F60E}",
+  "\u{1F64C}",
+  "\u{1F4AA}",
+  "\u{1FAE1}",
+  "\u{1F62D}",
+  "\u{1FAE0}",
+  "\u{1F92F}",
+  "\u{1F90D}",
+  "\u{1F9E1}",
+  "\u{1F973}",
+  "\u2728",
+  "\u{1F438}",
+  "\u{1F5FF}",
+  "\u{1F44F}\u{1F3FB}",
+  "\u{1F634}",
+  "\u{1F31A}",
+  "\u2615",
+  "\u{1F680}",
+  "\u{1F37F}",
+  "\u{1F64F}",
+  "\u2705",
+  "\u{1F494}",
+  "\u{1F937}",
+  "\u{1F928}",
+  "\u{1F605}"
+];
 
 // web/assistant-api.js
 var tasks = {
@@ -1584,24 +1794,6 @@ function assistant({ apply } = {}) {
 }
 
 // web/thread.js
-var reactions = [
-  "\u2764\uFE0F",
-  "\u{1F44D}",
-  "\u{1F525}",
-  "\u{1F44F}",
-  "\u{1F602}",
-  "\u{1F622}",
-  "\u{1F914}",
-  "\u{1F44E}",
-  "\u{1F389}",
-  "\u{1F62E}",
-  "\u{1F4AF}",
-  "\u{1F440}",
-  "\u{1F91D}",
-  "\u26A1",
-  "\u{1F601}",
-  "\u{1F970}"
-];
 var labels = [
   "\u0423\u043B\u044B\u0431\u043A\u0430",
   "\u041A\u043B\u0430\u0441\u0441",
@@ -1760,36 +1952,36 @@ function rememberReadingPosition() {
   const row2 = $$("#stream .msg").find((item) => item.getBoundingClientRect().bottom >= top);
   if (row2) readingPositions.set(state.active, +row2.dataset.id);
 }
-function queueDraft(key, room2, topic, body) {
-  const prior = draftPending.get(key);
+function queueDraft(key2, room2, topic, body) {
+  const prior = draftPending.get(key2);
   if (prior) clearTimeout(prior.timer);
   const job = { room: room2, topic, body };
-  job.timer = setTimeout(() => flushDraft(key, job), 450);
-  draftPending.set(key, job);
+  job.timer = setTimeout(() => flushDraft(key2, job), 450);
+  draftPending.set(key2, job);
 }
-async function flushDraft(key, job) {
-  if (draftPending.get(key) !== job) return;
+async function flushDraft(key2, job) {
+  if (draftPending.get(key2) !== job) return;
   try {
     await api("draft", { room: job.room, topic: job.topic, body: job.body });
-    if (draftPending.get(key) === job) draftPending.delete(key);
+    if (draftPending.get(key2) === job) draftPending.delete(key2);
   } catch {
   }
 }
 window.addEventListener("online", () => {
-  for (const [key, job] of draftPending) void flushDraft(key, job);
+  for (const [key2, job] of draftPending) void flushDraft(key2, job);
 });
 async function loadDraft(field) {
-  const key = draftKey();
+  const key2 = draftKey();
   const initial = field.value;
   try {
     const remote = await api("draft", { room: state.active, topic: state.topic?.id });
-    if (!field.isConnected || key !== draftKey() || field.value !== initial || draftPending.has(key)) return;
+    if (!field.isConnected || key2 !== draftKey() || field.value !== initial || draftPending.has(key2)) return;
     if (remote.updated) {
       field.value = remote.body;
-      if (remote.body) drafts.set(key, remote.body);
-      else drafts.delete(key);
+      if (remote.body) drafts.set(key2, remote.body);
+      else drafts.delete(key2);
       resize();
-    } else if (initial) queueDraft(key, state.active, state.topic?.id, initial);
+    } else if (initial) queueDraft(key2, state.active, state.topic?.id, initial);
   } catch {
   }
 }
@@ -1836,13 +2028,14 @@ function bubble(m, r, album = []) {
   return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : m.kind === "round" ? "roundMsg" : ""}" data-id="${m.id}">
  ${group2 ? avatar(m, "mini") : ""}
  <div class="bubble">
- ${group2 ? `<button class="author tone${nickColor(m)} ${m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? " \u2726" : ""}${staffMark(m.staffBadge)}</button>` : ""}
+ ${group2 ? `<button class="author tone${nickColor(m)} ${m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? " \u2726" : ""}${staffMark(m.staffBadge)}${checkmark(m.verification)}</button>` : ""}
  ${m.forwarded ? `<div class="fwd">${I("forward", 14)} \u041E\u0442 ${h(m.forwarded)}</div>` : ""}
  ${m.reply ? `<button class="quote" data-quote="${m.quote == null ? "" : m.reply}">${column(m.quoteName || "\u041E\u0442\u0432\u0435\u0442", m.quote || "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0443\u0434\u0430\u043B\u0435\u043D\u043E")}</button>` : ""}
  ${sticker ? `<img class="stickerImg" src="./face${Number(m.sticker)}.webp" alt="${labels[+m.sticker - 1]}">` : ""}
  ${album.length ? `<div class="albumGrid">${album.map((part) => `<div data-album-id="${part.id}">${attachment(part, r.id)}</div>`).join("")}</div>` : m.sticker === "photo" ? `<img class="stickerImg customSticker" alt="\u0424\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440" data-msg="${m.id}" data-room="${r.id}">` : m.file ? attachment(m, r.id) : ""}
  ${m.body ? `<p dir="auto">${pretty(m.body)}</p>` : ""}
  ${m.poll ? poll(m) : ""}
+ ${r.kind === "channel" ? `<button data-comments="${m.id}" class="postComments">${I("message-circle", 17)} ${m.comments ? "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 \xB7 " + m.comments : "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C"}</button>` : ""}
  <div class="meta">${m.reacts?.map((x) => `<button class="reaction ${x.mine ? "chosen" : ""}" data-react="${h(x.value)}">${h(x.value)} ${x.n}</button>`).join("") || ""}<span class="space"></span>${m.expires ? `<span title="\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 ${day(m.expires)} \u0432 ${clock(m.expires)}">${I("timer", 13)}</span>` : ""}
  ${m.edited ? "\u0438\u0437\u043C. " : ""}<time title="${brief(m.created)}">${clock(m.created)}</time>${receipt ? `<span class="tick ${r.peerSeen >= m.id ? "read" : ""}" title="${r.peerSeen >= m.id ? "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"}">${I(r.peerSeen >= m.id ? "check-check" : "check", 16)}</span>` : ""}
  <button aria-label="\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435\u043C" class="dots">${I("ellipsis", 17)}</button></div></div></div>`;
@@ -1911,14 +2104,14 @@ function renderThread(force = false, prepend = false) {
   }
   list2._empty = null;
   let cursor = list2.firstElementChild;
-  function row2(key, signature, create2, m) {
-    let node = known.get(key);
-    known.delete(key);
+  function row2(key2, signature, create2, m) {
+    let node = known.get(key2);
+    known.delete(key2);
     if (!node || node._sig !== signature) {
       const template = document.createElement("template");
       template.innerHTML = create2();
       const next = template.content.firstElementChild;
-      next.dataset.key = key;
+      next.dataset.key = key2;
       next._sig = signature;
       if (node) {
         if (cursor === node) cursor = next;
@@ -2017,8 +2210,8 @@ function resize() {
   $("#record").hidden = ready;
   $("#quickRound").hidden = ready;
   if (!edit) {
-    const key = draftKey();
-    if ((drafts.get(key) || "") !== field.value) queueDraft(key, state.active, state.topic?.id, field.value);
+    const key2 = draftKey();
+    if ((drafts.get(key2) || "") !== field.value) queueDraft(key2, state.active, state.topic?.id, field.value);
     if (field.value) drafts.set(draftKey(), field.value);
     else drafts.delete(draftKey());
     try {
@@ -2200,6 +2393,7 @@ function handleClick(e) {
   if (!m || e.target.closest("input,a,audio,video,.speed")) return;
   if (el) {
     const { vote, nick, react: value, quote, media, voice } = el.dataset;
+    if (el.dataset.comments) return showComments(m, state.active);
     if (quote !== void 0) return quote ? jump(+quote) : null;
     if (nick) return state.person(nick);
     if (value) return react(m, value);
@@ -2228,8 +2422,8 @@ async function send(fields = {}, clear = true, replaying = false) {
   else {
     if (reply && !replaying) args.reply = reply.id;
     if (!args.nonce) {
-      const key = JSON.stringify(args);
-      if (retry?.key !== key) retry = { key, nonce: crypto.randomUUID() };
+      const key2 = JSON.stringify(args);
+      if (retry?.key !== key2) retry = { key: key2, nonce: crypto.randomUUID() };
       args.nonce = retry.nonce;
     }
   }
@@ -2367,29 +2561,29 @@ var pickerTabs = [
   ["recent", "\u041D\u0435\u0434\u0430\u0432\u043D\u0438\u0435"],
   ["favorites", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435"]
 ];
-function stickerCard(key) {
-  if (key.startsWith("s")) {
-    const number = +key.slice(1);
+function stickerCard(key2) {
+  if (key2.startsWith("s")) {
+    const number = +key2.slice(1);
     return `<img width="66" height="66" src="./face${number}.webp" alt="${labels[number - 1]}">`;
   }
-  if (key.startsWith("m")) {
-    const [icon, text, color] = memeStickers[Number(key.slice(1))];
+  if (key2.startsWith("m")) {
+    const [icon, text, color] = memeStickers[Number(key2.slice(1))];
     return `<span class="memeTile" style="--meme-color:${color}"><b>${icon}</b><small>${h(text)}</small></span>`;
   }
   return '<img width="66" height="66" alt="\u0421\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u0441\u0442\u0438\u043A\u0435\u0440">';
 }
-async function sendSticker(key) {
+async function sendSticker(key2) {
   const rid = state.active;
-  if (key.startsWith("s")) {
-    await send({ sticker: Number(key.slice(1)), text: "" }, false);
+  if (key2.startsWith("s")) {
+    await send({ sticker: Number(key2.slice(1)), text: "" }, false);
   } else {
-    const file = await stickerFile(key);
+    const file = await stickerFile(key2);
     if (state.active !== rid) return;
     const out = await api("upload", { room: rid, kind: "photo" }, file);
     if (state.active !== rid) return;
     await send({ file: out.file, sticker: "photo", text: "" }, false);
   }
-  rememberSticker(key);
+  rememberSticker(key2);
   const picker = $("#picker");
   if (picker && state.active === rid) picker.hidden = true;
 }
@@ -2400,10 +2594,10 @@ function emojis(stickers = false) {
   tray.hidden = false;
   const keys = stickers ? stickerKeys(stickerTab) : [];
   tray.innerHTML = `<div class="row pickerTop">${btn("emojiTab", "\u042D\u043C\u043E\u0434\u0437\u0438", "", stickers ? "plain" : "plain strong")}
-    ${btn("stickerTab", "\u0421\u0442\u0438\u043A\u0435\u0440\u044B", "", stickers ? "plain strong" : "plain")}${circle("closePicker", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div>` + (stickers ? `<div class="stickerTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432">${pickerTabs.map(([key, label]) => btn("stickers-" + key, label, "", stickerTab === key ? "tab selected" : "tab")).join("")}</div>
+    ${btn("stickerTab", "\u0421\u0442\u0438\u043A\u0435\u0440\u044B", "", stickers ? "plain strong" : "plain")}${circle("closePicker", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div>` + (stickers ? `<div class="stickerTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432">${pickerTabs.map(([key2, label]) => btn("stickers-" + key2, label, "", stickerTab === key2 ? "tab selected" : "tab")).join("")}</div>
     <div class="stickerActions">${btn("makeSticker", "\u0418\u0437 \u0444\u043E\u0442\u043E", "camera")}${btn("drawSticker", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C", "pencil")}${btn("importStickers", "\u0418\u043C\u043F\u043E\u0440\u0442", "download")}</div>
-    <div class="faces stickerGrid">${keys.map((key, i) => `<div class="stickerCell">
-      <button type="button" data-sticker-key="${h(key)}" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440">${stickerCard(key)}</button>
+    <div class="faces stickerGrid">${keys.map((key2, i) => `<div class="stickerCell">
+      <button type="button" data-sticker-key="${h(key2)}" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440">${stickerCard(key2)}</button>
       ${circle("stickerOpts" + i, "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441\u043E \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u043C", "ellipsis", "stickerMore")}</div>`).join("")}</div>
     ${keys.length ? "" : `<small>${stickerTab === "recent" ? "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C." : "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0439\u0442\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u0438\u0437 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438."}</small>`}` : `<div class="emojis">${emoji.map((e) => `<button type="button" data-emoji="${e}">${e}</button>`).join("")}</div>`);
   bind("makeSticker", () => makeSticker());
@@ -2440,9 +2634,9 @@ function emojis(stickers = false) {
       }
     }
   });
-  for (const [i, key] of keys.entries()) {
-    const button2 = $('[data-sticker-key="' + CSS.escape(key) + '"]', tray);
-    if (key.startsWith("f") || key.startsWith("c")) stickerFile(key).then((file) => {
+  for (const [i, key2] of keys.entries()) {
+    const button2 = $('[data-sticker-key="' + CSS.escape(key2) + '"]', tray);
+    if (key2.startsWith("f") || key2.startsWith("c")) stickerFile(key2).then((file) => {
       if (!button2.isConnected) return;
       const url = URL.createObjectURL(file);
       stickerPreviewUrls.push(url);
@@ -2452,19 +2646,19 @@ function emojis(stickers = false) {
     button2.onclick = safe(async () => {
       button2.disabled = true;
       try {
-        await sendSticker(key);
+        await sendSticker(key2);
       } finally {
         button2.disabled = false;
       }
     });
     bind("stickerOpts" + i, () => {
-      sheet("\u0421\u0442\u0438\u043A\u0435\u0440", btn("favoriteSticker", isFavorite(key) ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E" : "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "star") + btn("exportSticker", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "download"));
+      sheet("\u0421\u0442\u0438\u043A\u0435\u0440", btn("favoriteSticker", isFavorite(key2) ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E" : "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "star") + btn("exportSticker", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "download"));
       bind("favoriteSticker", async () => {
-        await toggleFavorite(key);
+        await toggleFavorite(key2);
         close();
         emojis(true);
       });
-      bind("exportSticker", async () => downloadSticker(await stickerFile(key)));
+      bind("exportSticker", async () => downloadSticker(await stickerFile(key2)));
     });
   }
   const grid = $(".emojis", tray);
@@ -2825,7 +3019,7 @@ function storyStrip() {
   const el = $("#storyStrip");
   if (!el) return;
   const groups = reel();
-  const show = state.view === "people" || state.view === "chats" && groups.size > 0 && !$("#find").value;
+  const show = state.view === "people" || state.view === "chats" && !$("#find").value;
   el.hidden = !show;
   if (!show) return;
   const items = [...groups].map(([owner, items2]) => {
@@ -2868,7 +3062,7 @@ async function showStory(items, idx) {
   const story = await api("story", { id: p.id });
   if (!content.isConnected) return;
   p.seen = true;
-  storyStrip();
+  state.list();
   bind("prevStory", () => showStory(items, idx - 1));
   bind(
     "nextStory",
@@ -2948,19 +3142,28 @@ function createStory() {
     });
   });
   form(async ({ caption, shade }) => {
-    let key = null;
+    let key2 = null;
     if (file)
-      key = (await api("storyMedia", { kind: mediaKind(file) }, file, ctl.signal)).file;
+      key2 = (await api("storyMedia", { kind: mediaKind(file) }, file, ctl.signal)).file;
     if (ctl.signal.aborted) return;
-    await api("postStory", { caption, shade: +shade, file: key });
+    await api("postStory", { caption, shade: +shade, file: key2 });
     close();
     await state.sync();
     toast("\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u0430");
   });
 }
+document.addEventListener("click", (event) => {
+  const target = event.target.closest?.("[data-story-owner]");
+  if (!target || target.closest(".storyThumb") || target.closest("#previewProfile")) return;
+  const stories = reel().get(Number(target.dataset.storyOwner));
+  if (!stories?.length) return;
+  event.preventDefault();
+  event.stopPropagation();
+  showStory(stories, Math.max(0, stories.findIndex((story) => !story.seen))).catch(warn);
+}, true);
 
 // web/auth.js
-var passField = (label, key = "password", current = true) => `<label>${label}<span class="field">${I("lock-keyhole", 19)}<input name="${key}" type="password" required autocomplete="${current ? "current-password" : "new-password"}" placeholder="${current ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u041E\u0442 10 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432"}" minlength="10" maxlength="128"><button type="button" class="eye" aria-label="\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C">${I("eye", 19)}</button></span></label>`;
+var passField = (label, key2 = "password", current = true) => `<label>${label}<span class="field">${I("lock-keyhole", 19)}<input name="${key2}" type="password" required autocomplete="${current ? "current-password" : "new-password"}" placeholder="${current ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u041E\u0442 10 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432"}" minlength="10" maxlength="128"><button type="button" class="eye" aria-label="\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C">${I("eye", 19)}</button></span></label>`;
 var otpField = '<label>\u041A\u043E\u0434 \u0438\u0437 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F<input name="otp" inputmode="numeric" required pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" autocomplete="one-time-code"></label>';
 document.addEventListener("click", (e) => {
   const eye = e.target.closest(".eye");
@@ -3078,16 +3281,16 @@ var encode = (x) => 128 + Math.round(
   Math.sign(x) * 127 * Math.log1p(255 * Math.min(1, Math.abs(x))) / Math.LN2 / 8
 );
 var decode = (x) => Math.sign(x - 128) * (Math.pow(256, Math.abs(x - 128) / 127) - 1) / 255;
-async function protect(key, binding, input) {
+async function protect(key2, binding, input) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const cipher = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv, additionalData: bytes(binding) },
-    key,
+    key2,
     input
   );
   return pack([...iv, ...new Uint8Array(cipher)]);
 }
-async function recover(key, binding, packet) {
+async function recover(key2, binding, packet) {
   const data = raw(packet);
   return new Uint8Array(
     await crypto.subtle.decrypt(
@@ -3096,7 +3299,7 @@ async function recover(key, binding, packet) {
         iv: data.subarray(0, 12),
         additionalData: bytes(binding)
       },
-      key,
+      key2,
       data.subarray(12)
     )
   );
@@ -3131,7 +3334,7 @@ var Relay = class {
     this.index = 0;
     this.canvas = document.createElement("canvas");
   }
-  async request(p, key) {
+  async request(p, key2) {
     if (this.closed || p.relay || p.removed) return;
     if (!p.keyPromise) {
       p.keyPromise = crypto.subtle.generateKey(alg, false, ["deriveKey"]);
@@ -3148,10 +3351,10 @@ var Relay = class {
         throw e;
       }
     }
-    if (!key || p.relay) return;
+    if (!key2 || p.relay) return;
     const publicKey = await crypto.subtle.importKey(
       "raw",
-      raw(key),
+      raw(key2),
       alg,
       false,
       []
@@ -3191,7 +3394,7 @@ var Relay = class {
         this.buffer.splice(0, this.buffer.length - rate);
     };
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=20");
+      await ctx.audioWorklet.addModule("./audio.js?v=21");
       if (this.closed) return;
       this.tap = new AudioWorkletNode(ctx, "ssait-tap");
       this.tap.port.onmessage = (e) => sample(e.data);
@@ -4850,11 +5053,11 @@ function qr(value) {
       if (code.isDark(i, j)) path += "M" + j + " " + i + "h1v1h-1Z";
   return `<svg class="qr" role="img" aria-label="QR-\u043A\u043E\u0434" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="white"/><path d="${path}" fill="black"/></svg>`;
 }
-function share(title, key, value) {
-  const url = linkFor(key, value);
+function share(title, key2, value) {
+  const url = linkFor(key2, value);
   sheet(
     title,
-    qr(url) + (navigator.share ? btn("shareLink", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F", "send") : "") + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
+    qr(url) + (navigator.share ? btn("shareLink", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F", "send") : "") + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key2 === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
   );
   bind("shareLink", async () => {
     try {
@@ -5030,17 +5233,17 @@ async function setRoom(action, fields, r = room()) {
   state.list();
 }
 function options(r) {
-  const toggle = (key, on, off, icon) => btn("toggle" + key, r[key] ? off : on, icon, "menuBtn");
+  const toggle = (key2, on, off, icon) => btn("toggle" + key2, r[key2] ? off : on, icon, "menuBtn");
   sheet(
     r.name,
     `<div class="menu">${toggle("favorite", "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "pin")}${btn("roomNotification", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell", "menuBtn")}${toggle("archived", "\u0412 \u0430\u0440\u0445\u0438\u0432", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430", "archive")}
  ${btn("folder", r.folder ? "\u041F\u0430\u043F\u043A\u0430 \xB7 " + r.folder : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u0430\u043F\u043A\u0443", "folder", "menuBtn")}
  ${btn("clear", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F", "eraser", "menuBtn negative")}</div>`
   );
-  for (const key of ["favorite", "muted", "archived"])
+  for (const key2 of ["favorite", "muted", "archived"])
     bind(
-      "toggle" + key,
-      () => setRoom("preferences", { key, value: !r[key] }, r)
+      "toggle" + key2,
+      () => setRoom("preferences", { key: key2, value: !r[key2] }, r)
     );
   bind("roomNotification", () => {
     const mode = r.muted ? "none" : r.notifyMode || "all";
@@ -5243,24 +5446,28 @@ function search(here = false, q = "") {
 }
 function profileCard(p) {
   const tint = /^#[0-9a-f]{6}$/i.test(p.tint) ? p.tint : "#f96235";
-  return `<div class="identity" style="--paint:${tint}"><div class="cover ${h(p.motif || "wave")}"></div>${avatar(p, "huge")}<h3>${h(p.name)}</h3><small class="${p.referrals >= 10 ? "goldNick" : ""}">@${h(p.nick)}${p.referrals >= 10 ? " \u2726" : ""}</small>${staffMark(p.staffBadge, true)}${p.referrals ? inviteBadge(p.referrals) : ""}${p.avatar && p.bio?.trim() ? '<span class="inviteBadge">\u2713 \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0437\u0430\u043F\u043E\u043B\u043D\u0435\u043D</span>' : ""}${p.mood ? `<span class="mood">${h(p.mood)}</span>` : ""}<p>${h(p.bio)}</p></div>`;
+  return `<div class="identity" style="--paint:${tint}"><div class="cover ${h(p.motif || "wave")}"></div>${avatar(p, "huge")}<h3>${h(p.name)}${checkmark(p.verification)}</h3><small class="${p.referrals >= 10 ? "goldNick" : ""}">@${h(p.nick)}${p.referrals >= 10 ? " \u2726" : ""}</small>${staffMark(p.staffBadge, true)}${p.referrals ? inviteBadge(p.referrals) : ""}${p.avatar && p.bio?.trim() ? '<span class="inviteBadge">\u2713 \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0437\u0430\u043F\u043E\u043B\u043D\u0435\u043D</span>' : ""}${p.mood ? `<span class="mood">${h(p.mood)}</span>` : ""}<p>${h(p.bio)}</p></div>`;
 }
 function customization(u) {
   return `<label>\u0421\u0442\u0430\u0442\u0443\u0441<input name="mood" maxlength="48" placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u{1F3A7} \u0421\u043B\u0443\u0448\u0430\u044E \u043C\u0443\u0437\u044B\u043A\u0443" value="${h(u.mood)}"></label>
  <div class="moods">${["\u{1F3A7}", "\u{1F319}", "\u{1F4BB}", "\u2615", "\u{1F3AE}", "\u26A1", "\u2728", "\u{1F30A}"].map((e) => `<button type="button" data-mood="${e}">${e}</button>`).join("")}</div>
- <label>\u0426\u0432\u0435\u0442 \u043F\u0440\u043E\u0444\u0438\u043B\u044F</label><div class="paints">${["#f96235", "#f4ac20", "#1faa80", "#149add", "#6454da", "#ce4887", "#353543"].map((t) => `<button type="button" aria-label="\u0426\u0432\u0435\u0442 ${t}" data-color="${t}" style="background:${t}"></button>`).join("")}<input type="color" name="tint" aria-label="\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442" value="${h(u.tint || "#f96235")}"></div>
+ <label>\u0426\u0432\u0435\u0442 \u043F\u0440\u043E\u0444\u0438\u043B\u044F</label><div class="paints">${["#f96235", "#f4ac20", "#1faa80", "#149add", "#6454da", "#ce4887", "#353543", "#087f8c", "#ce334d", "#a17021", "#3667c2"].map((t) => `<button type="button" aria-label="\u0426\u0432\u0435\u0442 ${t}" data-color="${t}" style="background:${t}"></button>`).join("")}<input type="color" name="tint" aria-label="\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442" value="${h(u.tint || "#f96235")}"></div>
  <div class="row"><label>\u041E\u0431\u043B\u043E\u0436\u043A\u0430<select name="motif">${Object.entries({
     wave: "\u0412\u043E\u043B\u043D\u044B",
     stars: "\u0421\u043E\u0437\u0432\u0435\u0437\u0434\u0438\u0435",
     grid: "\u041A\u043B\u0435\u0442\u043A\u0430",
-    flat: "\u041E\u0434\u043D\u043E\u0442\u043E\u043D\u043D\u0430\u044F"
+    flat: "\u041E\u0434\u043D\u043E\u0442\u043E\u043D\u043D\u0430\u044F",
+    aurora: "\u0421\u0438\u044F\u043D\u0438\u0435",
+    sunset: "\u0417\u0430\u043A\u0430\u0442",
+    rings: "\u041A\u043E\u043B\u044C\u0446\u0430"
   }).map(
     ([v, label]) => `<option value="${v}" ${v === u.motif ? "selected" : ""}>${label}</option>`
   ).join("")}</select></label>
  <label>\u0410\u0432\u0430\u0442\u0430\u0440<select name="shape">${Object.entries({
     round: "\u041A\u0440\u0443\u0433",
     square: "\u041A\u0432\u0430\u0434\u0440\u0430\u0442",
-    petal: "\u041B\u0435\u043F\u0435\u0441\u0442\u043E\u043A"
+    petal: "\u041B\u0435\u043F\u0435\u0441\u0442\u043E\u043A",
+    squircle: "\u0421\u043A\u0440\u0443\u0433\u043B\u0451\u043D\u043D\u044B\u0439"
   }).map(
     ([v, label]) => `<option value="${v}" ${v === u.shape ? "selected" : ""}>${label}</option>`
   ).join("")}</select></label></div>`;
@@ -5383,9 +5590,9 @@ function appearance() {
       reader.onerror = fail;
       reader.readAsDataURL(blob);
     });
-    const key = "background." + state.me.id;
-    setPref(key, data);
-    if (prefs(key) !== data) throw problem("\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0435\u0441\u0442\u0430. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043E\u0442\u043E \u043F\u043E\u043C\u0435\u043D\u044C\u0448\u0435");
+    const key2 = "background." + state.me.id;
+    setPref(key2, data);
+    if (prefs(key2) !== data) throw problem("\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0435\u0441\u0442\u0430. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043E\u0442\u043E \u043F\u043E\u043C\u0435\u043D\u044C\u0448\u0435");
     setPref("wall", "photo");
     applyTheme();
     appearance();
@@ -5703,7 +5910,7 @@ function editStaffBadge(profile, back2) {
   sheet("\u0417\u043D\u0430\u0447\u043E\u043A \u0434\u043B\u044F @" + profile.nick, `
     <form><fieldset class="staffPicker"><legend>\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A</legend>
       ${options2.map(
-    ([key, [icon, label]]) => `<label><input type="radio" name="badge" value="${key}" ${key === profile.staffBadge ? "checked" : ""} required>
+    ([key2, [icon, label]]) => `<label><input type="radio" name="badge" value="${key2}" ${key2 === profile.staffBadge ? "checked" : ""} required>
           <span aria-hidden="true">${icon}</span><b>${h(label)}</b>
         </label>`
   ).join("")}
@@ -5716,6 +5923,20 @@ function editStaffBadge(profile, back2) {
     await back2();
   });
 }
+function editVerification(profile) {
+  const values = [["", "\u0411\u0435\u0437 \u0433\u0430\u043B\u043E\u0447\u043A\u0438"], ["blue", "\u0421\u0438\u043D\u044F\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430"], ["gold", "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430"]];
+  sheet("\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u0434\u043B\u044F @" + profile.nick, `
+    <form><fieldset class="verificationPicker"><legend>\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044F</legend>
+     ${values.map(([value, label]) => `<label class="grant">
+       <input type="radio" name="verification" value="${value}" ${(profile.verification || "") === value ? "checked" : ""}>
+       ${checkmark(value)}${label}</label>`).join("")}
+    </fieldset>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>`);
+  form(async ({ verification }) => {
+    await api("adminVerification", { person: profile.id, nick: profile.nick, verification });
+    toast("\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430");
+    await adminPanel(profile.nick);
+  });
+}
 function editStaffRights(profile) {
   const flags = [
     ["overview", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u043F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432", "\u0412\u043A\u043B\u044E\u0447\u0430\u044F \u0441\u043F\u0438\u0441\u043E\u043A \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0445 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439"],
@@ -5726,7 +5947,7 @@ function editStaffRights(profile) {
   const current = profile.siteAdmin ? profile.siteRights : adminRights.overview;
   sheet("\u0414\u043E\u0441\u0442\u0443\u043F \u0434\u043B\u044F @" + profile.nick, `
     <form>${flags.map(
-    ([key, title, detail]) => `<label class="grant"><input type="checkbox" name="${key}" ${current & adminRights[key] ? "checked" : ""}>${column(title, detail)}</label>`
+    ([key2, title, detail]) => `<label class="grant"><input type="checkbox" name="${key2}" ${current & adminRights[key2] ? "checked" : ""}>${column(title, detail)}</label>`
   ).join("")}
     ${submit(profile.siteAdmin ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0412\u044B\u0434\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F")}</form>
     ${profile.siteAdmin ? btn("removeStaff", "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F", "shield-off", "btn danger") : ""}
@@ -5734,7 +5955,7 @@ function editStaffRights(profile) {
   bind("backAdmin", back2);
   const target = { person: profile.id, nick: profile.nick };
   form(async (fields) => {
-    const rights = flags.reduce((mask, [key]) => fields[key] ? mask | adminRights[key] : mask, 0);
+    const rights = flags.reduce((mask, [key2]) => fields[key2] ? mask | adminRights[key2] : mask, 0);
     if (!rights) throw problem("\u041E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0445\u043E\u0442\u044F \u0431\u044B \u043E\u0434\u043D\u043E \u043F\u0440\u0430\u0432\u043E.");
     await api("adminRole", { ...target, value: true, rights });
     toast("\u041F\u0440\u0430\u0432\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
@@ -5843,13 +6064,15 @@ async function adminPanel(selected2 = "") {
     result.innerHTML = `<div class="adminAccount">${column(profile.name, "@" + profile.nick)}
       ${profile.created ? "<small>\u0414\u0430\u0442\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \xB7 " + h(created) + "</small>" : ""}
       ${profile.siteOwner ? "<small>\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446</small>" : profile.siteAdmin ? "<small>\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440</small>" : ""}
-      ${staffMark(profile.staffBadge, true)}
+      ${checkmark(profile.verification)}${staffMark(profile.staffBadge, true)}
+      ${state.me.siteOwner ? btn("staffVerification", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0433\u0430\u043B\u043E\u0447\u043A\u0443", "check") : ""}
       ${badges ? btn("staffBadge", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A", "star") : ""}
       ${state.me.siteOwner && !profile.siteOwner ? btn("staffRole", profile.siteAdmin ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0414\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438", "shield-check") : ""}
       ${profile.nick === state.me.nick ? "" : btn("adminWrite", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}</div>`;
     bind("adminWrite", () => person(profile.nick));
     bind("staffBadge", () => editStaffBadge(profile, () => adminPanel(profile.nick)));
     bind("staffRole", () => editStaffRights(profile));
+    bind("staffVerification", () => editVerification(profile));
   }
   if (result) {
     form(({ nick }) => lookup(nick), "#adminSearch");
@@ -5871,7 +6094,7 @@ function settings() {
   const u = state.me;
   $("#list").innerHTML = `<div class="settings"><button id="profile" class="person">${avatar(u, "big")}${column(u.name, "@" + u.nick)}${I("pencil", 18)}</button>
  ${entry("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${entry("shareApp", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u043E\u043C", "send", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430")}${entry("referrals", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", "star")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}${entry("bookmarks", "\u041D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark")}${entry("stickerPacks", "\u041C\u043E\u0438 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", "star")}
- <hr>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}
+ <hr>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("phoneContacts", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}
  <hr>${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C @ppk")}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
   bind("profile", editProfile);
   bind("saved", saved2);
@@ -5890,6 +6113,7 @@ function settings() {
   bind("style", appearance);
   bind("notifications", notificationSettings);
   bind("privacy", privacy);
+  bind("phoneContacts", phoneContacts);
   bind("ghostMode", ghostSettings);
   bind("suggestionBox", suggestionBox);
   bind("assistantSettings", () => assistant());
@@ -5955,16 +6179,18 @@ Object.assign(state, {
 function nav() {
   root.innerHTML = `<div class="app"><nav aria-label="\u041D\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044F"><a class="home" href="/" title="\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E ssait"><img width="35" height="35" src="./favicon.svg" alt="ssait"></a>
  ${Object.entries(views).map(
-    ([key, [text, ic]]) => `<button type="button" class="navBtn" id="nav-${key}" aria-label="${text}">${I(ic, 23)}<span>${text}</span>${key === "chats" ? '<i id="total" hidden></i>' : ""}</button>`
+    ([key2, [text, ic]]) => `<button type="button" class="navBtn" id="nav-${key2}" aria-label="${text}">${I(ic, 23)}<span>${text}</span>${key2 === "chats" ? '<i id="total" hidden></i>' : ""}</button>`
   ).join("")}
  <button id="quickProfile" aria-label="\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C"></button></nav>
  <aside><div class="sideHead"><h1 id="pageTitle">\u0427\u0430\u0442\u044B</h1><div class="tools">${circle("globalSearch", "\u041F\u043E\u0438\u0441\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", "search")}${circle("new", "\u0421\u043E\u0437\u0434\u0430\u0442\u044C", "square-pen", "accent")}</div></div>
  <div id="status" role="status" hidden></div>
  <section id="pushOffer" aria-label="\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" hidden></section>
+ <section id="phoneContactsOffer" aria-label="\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B" hidden></section>
+ <div id="storyStrip" hidden></div>
  <div class="searchBox">${I("search", 18)}<input type="search" id="find" placeholder="\u041F\u043E\u0438\u0441\u043A" aria-label="\u041F\u043E\u0438\u0441\u043A" autocomplete="off"></div>
- <div id="storyStrip" hidden></div><div id="filters" class="filters"></div><div id="list"></div></aside>
+ <div id="filters" class="filters"></div><div id="list"></div></aside>
  <section class="thread" aria-label="\u041F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0430"></section></div>`;
-  for (const key of Object.keys(views)) bind("nav-" + key, () => view(key));
+  for (const key2 of Object.keys(views)) bind("nav-" + key2, () => view(key2));
   bind(
     "new",
     () => state.view === "people" ? addContact() : state.view === "calls" ? view("people") : create()
@@ -6027,10 +6253,10 @@ function view(name) {
   const heading = { people: "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442", chats: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C", calls: "\u041D\u043E\u0432\u044B\u0439 \u0437\u0432\u043E\u043D\u043E\u043A" }[name] || "";
   $("#new").title = heading;
   $("#new").setAttribute("aria-label", heading);
-  for (const key in views) {
-    const b = $("#nav-" + key);
-    b.classList.toggle("selected", key === name);
-    b.setAttribute("aria-pressed", String(key === name));
+  for (const key2 in views) {
+    const b = $("#nav-" + key2);
+    b.classList.toggle("selected", key2 === name);
+    b.setAttribute("aria-pressed", String(key2 === name));
   }
   if (previous !== name) {
     $("#list")._html = null;
@@ -6058,9 +6284,9 @@ function filtersUI() {
   );
   const base = Object.entries(filters);
   const choices = [...base.slice(0, 2), ...extra, ...base.slice(2)];
-  if (!choices.some(([key]) => key === state.filter)) state.filter = "all";
+  if (!choices.some(([key2]) => key2 === state.filter)) state.filter = "all";
   const html = choices.map(
-    ([key, label]) => `<button data-filter="${h(key)}" class="chip ${state.filter === key ? "picked" : ""}">${h(label)}</button>`
+    ([key2, label]) => `<button data-filter="${h(key2)}" class="chip ${state.filter === key2 ? "picked" : ""}">${h(label)}</button>`
   ).join("");
   if ($("#filters")._html !== html) {
     const offset = $("#filters").scrollLeft;
@@ -6082,7 +6308,7 @@ function row(r) {
   const draft = r.id !== state.active && draftFor(r.id);
   const sub = ringing ? "\u0418\u0434\u0451\u0442 \u0437\u0432\u043E\u043D\u043E\u043A" : draft ? "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \xB7 " + draft : r.typing ? r.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : (r.sender === state.me.id && r.preview ? "\u0412\u044B: " : "") + (r.preview || (r.nick ? "@" + r.nick : r.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r.kind === "channel" ? "\u041A\u0430\u043D\u0430\u043B" : "\u0413\u0440\u0443\u043F\u043F\u0430"));
   return `<button data-open="${r.id}" class="chat ${r.id === state.active ? "active" : ""}">${avatar(r)}
- <span class="column"><span class="titleLine"><b>${h(r.name)}</b>${staffMark(r.staffBadge)}${r.muted ? I("bell-off", 14) : ""}<time>${moment(r.created)}</time></span>
+ <span class="column"><span class="titleLine"><b>${h(r.name)}</b>${checkmark(r.verification)}${staffMark(r.staffBadge)}${r.muted ? I("bell-off", 14) : ""}<time>${moment(r.created)}</time></span>
  <span class="previewLine"><small class="${r.typing && !ringing && !draft ? "typing typingDots" : ringing || draft ? "typing" : ""}">${h(sub)}</small>${r.unread ? `<i class="badge ${r.muted ? "silent" : ""}">${r.unread > 99 ? "99+" : r.unread}</i>` : r.favorite ? I("pin", 14) : ""}</span></span></button>`;
 }
 function list() {
@@ -6298,6 +6524,7 @@ async function sync(force = false) {
     if (first) {
       applyTheme();
       nav();
+      offerPhoneContacts();
       void offerPush(notificationSettings).catch(warn);
     }
     notify(first ? state.rooms : prev, out);

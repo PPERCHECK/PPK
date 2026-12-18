@@ -2594,6 +2594,52 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .voiceBarControls .circle {width:34px;height:34px}
 .voiceBarControls .btn {font-size:12px;padding:5px 8px}
 
+#phoneContactsOffer {
+  flex: none;
+  padding: 11px;
+  border: 1px solid var(--stroke);
+  border-radius: 15px;
+  background: var(--wash);
+}
+#storyStrip {padding-top:2px}
+.storyThumb .avatar.hasStory,
+.avatar.hasStory {outline:2px solid var(--stroke);outline-offset:2px;cursor:pointer}
+.storyThumb .avatar.newStoryRing,
+.avatar.newStoryRing {outline-color:var(--accent)}
+.storyThumb.fresh .avatar.hasStory {box-shadow:none}
+.avatar.hasStory.live:after {right:-3px;bottom:-3px}
+.verifiedCheck {
+  display:inline-grid;
+  place-items:center;
+  width:19px;
+  height:19px;
+  margin-inline-start:5px;
+  color:#fff;
+  background:#128bd6;
+  clip-path:polygon(50% 0,63% 10%,80% 6%,87% 22%,100% 32%,94% 50%,100% 68%,87% 77%,80% 94%,63% 90%,50% 100%,37% 90%,20% 94%,13% 77%,0 68%,6% 50%,0 32%,13% 22%,20% 6%,37% 10%);
+  vertical-align:middle;
+  flex:none;
+}
+.verifiedCheck.gold {background:linear-gradient(145deg,#ffe19a,#b77b13 75%);color:#322106}
+.verifiedCheck svg {stroke-width:3}
+.verificationPicker {border:1px solid var(--stroke);border-radius:14px;padding:8px 12px}
+.identity {overflow:hidden;isolation:isolate;border:1px solid var(--stroke);border-radius:26px}
+.identity .cover {transition:background .28s ease;background-color:var(--paint)}
+.identity .avatar.squircle,.avatar.squircle {border-radius:37%}
+.identity .cover.aurora {background:linear-gradient(110deg,var(--paint),#9c84df,#9de6d4,var(--paint));background-size:230% 100%}
+.identity .cover.sunset {background:linear-gradient(154deg,var(--paint),#ffb380 52%,#785bcf)}
+.identity .cover.rings {background:repeating-radial-gradient(circle at 75% 70%,#fff5 0 2px,transparent 3px 17px),var(--paint)}
+.identity .cover.aurora {animation:profileAurora 8s ease-in-out infinite alternate}
+.identity .avatar {animation:profileAvatar .32s ease-out both}
+@keyframes profileAurora {to{background-position:100% 0}}
+@keyframes profileAvatar {from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.identity .cover,.identity .avatar{animation:none;transition:none}}
+.reactions {grid-template-columns:repeat(auto-fit,minmax(32px,1fr));max-height:160px;overflow:auto;overscroll-behavior:contain}
+.postComments {display:flex;align-items:center;gap:6px;color:var(--link);font-size:13px;font-weight:630;padding:7px 4px;margin:2px 0}
+.channelComment {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;background:var(--wash);padding:10px;border-radius:16px}
+.channelComment p {margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.channelComment .plain {min-height:28px;padding:2px 3px}
+
 #call {
   padding: 0;
   background: #191921;
