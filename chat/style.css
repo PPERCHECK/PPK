@@ -40,16 +40,16 @@
   --txt: #f6f6f7;
   --muted: #b0b1bc;
   --dim: #acaebb;
-  --bg: #191a20;
-  --wash: #24252c;
-  --hover: #32333c;
-  --stroke: #32343c;
+  --bg: #202128;
+  --wash: #2b2d36;
+  --hover: #363843;
+  --stroke: #3a3c48;
   --scrim: #02030990;
   --accent: #ff6939;
   --active: #42291f;
   --link: #ff956b;
   --mine: #653521;
-  --room: #121318;
+  --room: #191b22;
   --warning: #ff8488;
   --softWarm: #382923;
   --green: #5bddad;
@@ -2394,6 +2394,21 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .adminStats dd { margin: 3px 0 0; font-size: 23px; font-weight: 650; }
 .adminAccount { display: grid; gap: 6px; justify-items: start; }
 #adminResult:empty { display: none; }
+
+:root[data-bubbles=round] .msg:not(.roundMsg,.sticker) .bubble {border-radius:24px}
+:root[data-bubbles=square] .msg:not(.roundMsg,.sticker) .bubble {border-radius:9px}
+:root[data-density=compact] #stream {gap:3px}
+:root[data-density=compact] .msg:not(.roundMsg,.sticker) .bubble {padding-top:5px}
+.mine:not(.roundMsg,.sticker) .bubble {background:color-mix(in srgb,var(--customMine,var(--mine)) 25%,var(--mine))}
+.goldNick,.identity .goldNick {color:#925700;font-weight:750}
+:root[data-mode=dark] .goldNick {color:#ffd47a}
+.referralProgress {display:flex;align-items:center;gap:12px}
+.referralProgress strong {font-size:38px;line-height:1}
+.inviteLevels {display:flex;flex-wrap:wrap;gap:6px}
+.inviteBadge {display:inline-flex;border-radius:20px;padding:4px 10px;background:var(--softWarm);color:var(--link);font-weight:650;font-size:13px;width:fit-content}
+.lockedBadge {background:var(--wash);color:var(--muted)}
+.sheetBody progress {width:100%;accent-color:var(--accent)}
+#mineColor {width:44px;height:40px;padding:3px}
 
 #call {
   padding: 0;
