@@ -2410,6 +2410,42 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .sheetBody progress {width:100%;accent-color:var(--accent)}
 #mineColor {width:44px;height:40px;padding:3px}
 
+#info.typing small::after,
+.typingDots::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  height: 8px;
+  margin-left: 5px;
+  background:
+    radial-gradient(circle, currentColor 1.4px, transparent 1.8px) left center / 6px 6px no-repeat,
+    radial-gradient(circle, currentColor 1.4px, transparent 1.8px) center / 6px 6px no-repeat,
+    radial-gradient(circle, currentColor 1.4px, transparent 1.8px) right center / 6px 6px no-repeat;
+  animation: typingDots 1.15s ease-in-out infinite;
+}
+@keyframes typingDots {
+  0%, 100% { opacity: .48; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #info.typing small::after, .typingDots::after { animation: none; }
+}
+.staffMark {
+  display: inline-flex;
+  color: var(--link);
+  background: var(--softWarm);
+  border-radius: 12px;
+  padding: 2px 6px;
+  font-size: 12px;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.author .staffMark { margin-inline-start: 4px; }
+.suggestion { padding: 12px; border-radius: 14px; background: var(--wash); }
+.suggestion p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+
 #call {
   padding: 0;
   background: #191921;
