@@ -14,7 +14,20 @@ var h = (s) => String(s ?? "").replace(
   /[&<>"']/g,
   (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
 );
-var I = (name, size = 21) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs_default[name] || ""}</svg>`;
+var chatIcons = {
+  "messages-square": '<path d="M4.2 17.3A8.4 8.4 0 0 1 2.5 12C2.5 6.7 6.7 3 12 3s9.5 3.7 9.5 9-4.2 9-9.5 9c-1.6 0-3-.3-4.3-.9L3 21.3z"/><path d="M8 10.3h8M8 14.3h5"/>',
+  "mic": '<rect x="8.2" y="2" width="7.6" height="13" rx="3.8"/><path d="M4.2 11.6a7.8 7.8 0 0 0 15.6 0M12 19.4V22"/>',
+  "circle-dot": '<rect x="2.7" y="2.7" width="18.6" height="18.6" rx="7"/><circle cx="12" cy="12" r="4.3"/>',
+  "smile": '<circle cx="12" cy="12" r="9.5"/><path d="M8.2 14a4.5 4.5 0 0 0 7.6 0M8.8 9.6v.3m6.4-.3v.3"/>',
+  "paperclip": '<path d="m6 11 2.1-5.3a5 5 0 0 1 9.3 3.7l-3.6 8.8a3.4 3.4 0 1 1-6.3-2.6l3.6-8.7a1.7 1.7 0 1 1 3.1 1.3L11 16"/>',
+  "phone": '<path d="M4 3.5c2-1.5 4.1-1 5 .9l1.2 3a2.3 2.3 0 0 1-.7 2.6l-1.1.9a13.6 13.6 0 0 0 4.7 4.7l.9-1.1a2.3 2.3 0 0 1 2.6-.7l3 1.2c1.9.9 2.4 3 .9 5C17 25 7.4 18.3 4 12.2 2 8.8 1.8 5.3 4 3.5Z"/>',
+  "video": '<rect x="2" y="5" width="13.5" height="14" rx="4"/><path d="m15.5 10 5-3.3q1.5-.9 1.5 1v8.6q0 1.9-1.5 1l-5-3.3"/>',
+  "settings-2": '<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
+  "play": '<path fill="currentColor" stroke="none" d="M5 4.8Q5 1.6 8 3.2l12 7q3 1.8 0 3.6l-12 7Q5 22.4 5 19.2Z"/>',
+  "pause": '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
+  "arrow-up": '<path stroke-width="2.4" d="M12 20V4m-7 7 7-7 7 7"/>'
+};
+var I = (name, size = 21) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${chatIcons[name] || glyphs_default[name] || ""}</svg>`;
 var btn = (id, label, icon = "", cls = "btn") => `<button type="button" class="${cls}" id="${id}" aria-label="${h(label)}" title="${h(label)}">${icon ? I(icon) : ""}${cls.includes("circle") ? "" : h(label)}</button>`;
 var circle = (id, label, icon, cls = "") => btn(id, label, icon, "circle " + cls);
 var column = (title, text) => `<span class="column"><b>${h(title)}</b><small>${h(text)}</small></span>`;
@@ -287,11 +300,16 @@ function offerInstall() {
 }
 
 // web/media.js
+var voiceBlobs = /* @__PURE__ */ new Map();
 var cache = /* @__PURE__ */ new Map();
 var bytesLabel = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " \u041A\u0411" : (n / 1048576).toFixed(1) + " \u041C\u0411";
 function remember(key, load) {
   if (!cache.has(key)) {
-    const task = load().then((blob) => URL.createObjectURL(blob)).catch((e) => {
+    const task = load().then((blob) => {
+      const url = URL.createObjectURL(blob);
+      if (blob.type.startsWith("audio/") && blob.size <= 6e6) voiceBlobs.set(url, blob);
+      return url;
+    }).catch((e) => {
       cache.delete(key);
       throw e;
     });
@@ -299,6 +317,7 @@ function remember(key, load) {
     if (cache.size > 90) {
       const oldest = cache.keys().next().value;
       cache.get(oldest).then((url) => {
+        voiceBlobs.delete(url);
         if (!document.querySelector('[src="' + url + '"]'))
           URL.revokeObjectURL(url);
       }).catch(() => {
@@ -350,6 +369,7 @@ new MutationObserver((records) => {
     for (const el of r.addedNodes) watch(el);
     for (const el of r.removedNodes)
       if (el.nodeType === 1) {
+        if (!el.isConnected) for (const a of $$("audio", el)) a.pause();
         lazy.unobserve(el);
         for (const child of $$("img[data-msg], video[data-msg],img[data-photo]", el))
           lazy.unobserve(child);
@@ -361,60 +381,126 @@ function attachment(m, rid = state.active) {
   if (m.kind === "photo")
     return `<button type="button" class="photo" data-media="${m.id}" aria-label="\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0444\u043E\u0442\u043E"><img alt="\u0424\u043E\u0442\u043E" data-msg="${m.id}" data-room="${rid}"></button>`;
   if (m.kind === "voice" || m.kind === "audio")
-    return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo"><b>${m.kind === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435" : label}</b><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">1\xD7</button></div>`;
+    return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo">${m.kind === "voice" ? "" : "<b>" + label + "</b>"}<div class="track"><div class="bars" aria-hidden="true"></div><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"></div><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">${speedLabel(playbackSpeed())}</button></div>`;
   if (["round", "video"].includes(m.kind))
     return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E"><video playsinline muted preload="auto" data-msg="${m.id}" data-room="${rid}"></video>${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
   return `<button data-media="${m.id}" class="doc">${I("file-down", 26)}<span class="column"><b>${label}</b><small>${size}</small></span></button>`;
 }
-function audioPlayer(button2, m) {
+var speeds = [1, 1.25, 1.5, 2, 0.75];
+var playbackSpeed = () => speeds.includes(prefs("voiceSpeed")) ? prefs("voiceSpeed") : 1;
+var speedLabel = (n) => String(n).replace(".", ",") + "\xD7";
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".sound .speed")) return;
+  const rate2 = speeds[(speeds.indexOf(playbackSpeed()) + 1) % speeds.length];
+  setPref("voiceSpeed", rate2);
+  for (const el of $$(".sound .speed")) el.textContent = speedLabel(rate2);
+  for (const audio of $$(".sound audio")) audio.playbackRate = rate2;
+});
+function progress(range) {
+  range.parentElement.style.setProperty("--progress", range.value + "%");
+}
+document.addEventListener("input", (e) => {
+  if (e.target.matches(".sound input")) progress(e.target);
+});
+async function peaks(box, blob) {
+  if (!blob || blob.size > 6e6 || !window.OfflineAudioContext) return;
+  const ctx = new OfflineAudioContext(1, 1, 16e3);
+  const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+  if (!box.isConnected) return;
+  const data = buffer.getChannelData(0), values = [];
+  for (let i = 0; i < 42; i++) {
+    let max = 0;
+    for (let j = Math.floor(i * data.length / 42); j < (i + 1) * data.length / 42; j += 4)
+      max = Math.max(max, Math.abs(data[j]));
+    values.push(Math.sqrt(max));
+  }
+  const top = Math.max(0.01, ...values);
+  $(".bars", box).innerHTML = values.map((v) => '<i style="height:' + Math.max(10, Math.round(v / top * 100)) + '%"></i>').join("");
+  box.dataset.length = buffer.duration;
+}
+async function audioPlayer(button2, m) {
   const box = button2.closest(".sound");
-  if (!box) return;
-  const range = $("input", box), speed = $(".speed", box), text = $("small", box);
+  if (!box || button2.disabled) return;
+  const range = $("input", box), text = $("small", box);
   let audio = $("audio", box);
   if (audio) {
-    if (audio.paused) return audio.play();
-    audio.pause();
-    return;
+    if (!audio.paused) return audio.pause();
+    return audio.play();
   }
   audio = document.createElement("audio");
   box.append(audio);
-  speed.onclick = () => {
-    audio.playbackRate = audio.playbackRate >= 2 ? 1 : audio.playbackRate + 0.5;
-    speed.textContent = audio.playbackRate + "\xD7";
+  const length = () => Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.length) || m.duration || 0;
+  const seek = () => {
+    if (length() && audio.readyState) audio.currentTime = length() * Number(range.value) / 100;
   };
-  range.oninput = () => {
-    if (Number.isFinite(audio.duration))
-      audio.currentTime = audio.duration * range.value / 100;
+  range.oninput = seek;
+  audio.onloadedmetadata = () => {
+    audio.playbackRate = playbackSpeed();
+    if (+range.value) seek();
   };
   audio.ontimeupdate = () => {
-    text.textContent = duration(audio.currentTime) + " / " + duration(
-      Number.isFinite(audio.duration) ? audio.duration : m.duration || 0
-    );
-    if (audio.duration)
-      range.value = audio.currentTime * 100 / (Number.isFinite(audio.duration) ? audio.duration : m.duration || 1);
+    if (!length()) return;
+    text.textContent = duration(audio.currentTime) + " / " + duration(length());
+    range.value = 100 * audio.currentTime / length();
+    progress(range);
   };
-  audio.onpause = () => {
+  const reset = () => {
     button2.innerHTML = I("play", 18);
     button2.setAttribute("aria-label", "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438");
   };
+  audio.onpause = reset;
+  audio.onended = () => {
+    reset();
+    range.value = 0;
+    progress(range);
+    text.textContent = duration(length());
+  };
   audio.onplay = () => {
-    for (const a of $$("audio"))
-      if (a !== audio && !a.closest("#call")) a.pause();
+    for (const a of $$("audio")) if (a !== audio && !a.closest("#call")) a.pause();
     button2.innerHTML = I("pause", 18);
     button2.setAttribute("aria-label", "\u041F\u0430\u0443\u0437\u0430");
   };
-  const rid = state.active;
+  button2.disabled = true;
   button2.innerHTML = I("loader-circle", 18);
-  return urlFor(rid, m.id).then((url) => {
-    if (box.isConnected) {
-      audio.src = url;
-      return audio.play();
-    }
-  }).catch((e) => {
-    button2.innerHTML = I("play", 18);
+  try {
+    const url = await urlFor(state.active, m.id);
+    if (!box.isConnected) return;
+    if (m.kind === "voice") peaks(box, voiceBlobs.get(url)).catch(() => {
+    });
+    audio.src = url;
+    audio.defaultPlaybackRate = audio.playbackRate = playbackSpeed();
+    await audio.play();
+  } catch (e) {
+    reset();
     audio.remove();
     throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C.");
-  });
+  } finally {
+    button2.disabled = false;
+  }
+}
+function startMeter(stream, context) {
+  const canvas = $("#levels");
+  if (!canvas || !context) return () => {
+  };
+  const ctx = canvas.getContext("2d"), analyser = context.createAnalyser();
+  context.createMediaStreamSource(stream).connect(analyser);
+  analyser.fftSize = 1024;
+  const samples = new Float32Array(analyser.fftSize), bars = Array(48).fill(0);
+  const timer2 = setInterval(() => {
+    if (canvas.dataset.paused) return;
+    analyser.getFloatTimeDomainData(samples);
+    let sum = 0;
+    for (const v of samples) sum += v * v;
+    bars.push(Math.min(1, Math.sqrt(sum / samples.length) * 6));
+    bars.shift();
+    ctx.clearRect(0, 0, 480, 112);
+    ctx.fillStyle = getComputedStyle(canvas).color;
+    bars.forEach((v, i) => {
+      const h2 = 6 + 100 * Math.sqrt(v);
+      ctx.fillRect(i * 10 + 2, 56 - h2 / 2, 6, h2);
+    });
+  }, 65);
+  return () => clearInterval(timer2);
 }
 async function showFile(m, save = false) {
   const rid = state.active;
@@ -561,13 +647,13 @@ function attach(files, manual = "", durationSec = 0) {
     }
   );
   const nonces = files.map(() => crypto.randomUUID());
-  const progress = $("#uploadState");
+  const progress2 = $("#uploadState");
   let index = 0;
   form(async ({ caption, document: document2 }) => {
     for (; index < files.length; index++) {
       if (rid !== state.active || ctl.signal.aborted) return;
       let f = files[index], kind = document2 && ["photo", "video"].includes(types[index]) ? "file" : types[index];
-      progress.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u044E " + (index + 1) + " \u0438\u0437 " + files.length + "\u2026";
+      progress2.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u044E " + (index + 1) + " \u0438\u0437 " + files.length + "\u2026";
       if (kind === "photo" && f.type !== "image/gif") f = await photoFile(f);
       const out = await api(
         "upload",
@@ -581,7 +667,7 @@ function attach(files, manual = "", durationSec = 0) {
         false
       );
     }
-    if (progress.isConnected) close();
+    if (progress2.isConnected) close();
   });
 }
 function capture(video = false) {
@@ -589,14 +675,26 @@ function capture(video = false) {
     throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u044C");
   if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
   const rid = state.active;
+  for (const a of $$(".sound audio")) a.pause();
+  let context, stopMeter, pausedAt = 0, pausedTotal = 0, finished = 0;
+  if (!video && window.AudioContext) try {
+    context = new AudioContext();
+    context.resume().catch(() => {
+    });
+  } catch {
+  }
+  const elapsed = () => Math.max(0, ((finished || pausedAt || Date.now()) - start - pausedTotal) / 1e3);
   let stream, recorder, start, timer2, cancelled = false;
   const stop2 = () => {
     clearInterval(timer2);
+    stopMeter?.();
+    if (context && context.state !== "closed") context.close().catch(() => {
+    });
     stream?.getTracks().forEach((t) => t.stop());
   };
   sheet(
     video ? "\u0412\u0438\u0434\u0435\u043E\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : "\u0417\u0430\u043F\u0438\u0441\u044C \u0433\u043E\u043B\u043E\u0441\u0430",
-    `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : I("audio-lines", 52)}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442"}</small></div>${btn("stopRecord", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C", "square", "btn primary")}${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`,
+    `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : '<canvas id="levels" width="480" height="112" aria-label="\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0430"></canvas>'}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442 \xB7 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439"}</small></div><div class="voiceControls">${video ? "" : btn("pauseRecord", "\u041F\u0430\u0443\u0437\u0430", "pause")}${btn("stopRecord", video ? "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" : "\u0413\u043E\u0442\u043E\u0432\u043E", "square", "btn primary")}</div>${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`,
     "",
     () => {
       cancelled = true;
@@ -606,6 +704,7 @@ function capture(video = false) {
   bind("cancelRecord", close);
   const button2 = $("#stopRecord");
   button2.disabled = true;
+  if (!video) $("#pauseRecord").disabled = true;
   return (async () => {
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -614,7 +713,7 @@ function capture(video = false) {
           width: { ideal: 480 },
           height: { ideal: 480 }
         } : false,
-        audio: true
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
       });
       if (cancelled) return stop2();
       if (video) {
@@ -627,7 +726,7 @@ function capture(video = false) {
       const parts = [];
       recorder = new MediaRecorder(stream, {
         ...mimeType ? { mimeType } : {},
-        audioBitsPerSecond: 64e3,
+        audioBitsPerSecond: 96e3,
         videoBitsPerSecond: 9e5
       });
       recorder.ondataavailable = (e) => {
@@ -653,20 +752,47 @@ function capture(video = false) {
         attach(
           [file],
           video ? "round" : "voice",
-          Math.max(1, Math.round((Date.now() - start) / 1e3))
+          Math.max(1, Math.round(elapsed()))
         );
       });
       recorder.start(500);
       start = Date.now();
       button2.disabled = false;
+      if (!video) {
+        try {
+          stopMeter = startMeter(stream, context);
+        } catch {
+        }
+        const pause = $("#pauseRecord");
+        pause.disabled = false;
+        bind("pauseRecord", () => {
+          if (recorder.state === "recording") {
+            recorder.pause();
+            pausedAt = Date.now();
+            $("#levels").dataset.paused = "yes";
+          } else if (recorder.state === "paused") {
+            recorder.resume();
+            pausedTotal += Date.now() - pausedAt;
+            pausedAt = 0;
+            delete $("#levels").dataset.paused;
+          }
+          const label = pausedAt ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u041F\u0430\u0443\u0437\u0430";
+          pause.innerHTML = I(pausedAt ? "play" : "pause", 18) + label;
+          pause.title = label;
+          pause.setAttribute("aria-label", label);
+        });
+      }
       const end = () => {
+        finished = pausedAt || Date.now();
+        button2.disabled = true;
+        if (!video) $("#pauseRecord").disabled = true;
         if (recorder.state !== "inactive") recorder.stop();
       };
       bind("stopRecord", end);
       timer2 = setInterval(() => {
-        const elapsed = (Date.now() - start) / 1e3;
-        $("#counter").textContent = duration(elapsed);
-        if (elapsed >= (video ? 60 : 300)) end();
+        const seconds = elapsed();
+        $("#counter").textContent = duration(seconds);
+        if (seconds >= (video ? 60 : 300)) end();
       }, 250);
     } catch (e) {
       stop2();
@@ -970,6 +1096,8 @@ function renderThread(force = false, prepend = false) {
       next._sig = signature;
       if (node) {
         if (cursor === node) cursor = next;
+        const sound2 = $(".sound", node);
+        if (sound2 && $(".sound", next)) $(".sound", next).replaceWith(sound2);
         node.replaceWith(next);
       }
       node = next;
@@ -2044,7 +2172,7 @@ var Relay = class {
         this.buffer.splice(0, this.buffer.length - rate);
     };
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=7");
+      await ctx.audioWorklet.addModule("./audio.js?v=8");
       if (this.closed) return;
       this.tap = new AudioWorkletNode(ctx, "ssait-tap");
       this.tap.port.onmessage = (e) => sample(e.data);
