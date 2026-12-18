@@ -2030,9 +2030,6 @@ aside {
   .threadHead .circle {
     width: 33px;
   }
-  .threadHead .avatar {
-    display: none;
-  }
   .avatar {
     width: 42px;
     height: 42px;
@@ -2306,6 +2303,46 @@ aside {
   bottom: 2px;
   box-shadow: 0 0 0 4px var(--bg);
 }
+
+.badgeGrid {display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.badgeGrid button {background:var(--wash);font-size:24px;padding:7px 0;border-radius:14px}
+.badgeGrid button:hover {background:var(--hover)}
+.roomBadge {font-size:1.26em}
+label.grant {display:flex;align-items:center;flex-direction:row;gap:12px;padding:10px 0;font-weight:500}
+.customSticker {aspect-ratio:1;object-fit:cover;border:4px solid white;border-radius:32% 42% 33% 40%;transform:rotate(-4deg);margin:9px auto;box-shadow:0 3px 9px #0002}
+.makeSticker {width:100%;margin:8px 0;color:var(--link)}
+#muteInfo {background:var(--bg);color:var(--txt);text-align:center;border-radius:21px;padding:12px;font-weight:550}
+@media (max-width:720px),(pointer:coarse) {
+  .dock {background:var(--bg);border-top:1px solid var(--stroke)}
+  .dockInner {padding:7px 8px calc(7px + var(--bottom))}
+  .keyboard .dockInner {padding-bottom:6px}
+  #compose {padding:0;gap:6px;box-shadow:none;border-radius:0}
+  .textField {background:var(--wash);border-radius:22px;padding-left:14px;align-items:flex-end}
+  #write {font-size:16px;line-height:22px;min-width:0;min-height:44px;max-height:min(132px,25dvh);padding:11px 0;resize:none}
+  #compose > .circle,#emoji {width:44px;height:44px;flex-shrink:0;touch-action:manipulation}
+  #attach {background:var(--wash);color:var(--txt)}
+  #record {background:var(--wash);color:var(--link)}
+  #picker {left:0;right:0;width:100%;max-height:min(320px,42dvh);border-radius:22px 22px 0 0;padding:12px 14px}
+  .emojis {grid-template-columns:repeat(auto-fit,minmax(35px,1fr))}
+  .faces {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.clip,.clip.round {position:relative;overflow:hidden;background:#171820;color:white;isolation:isolate}
+.clip video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1}
+.clip svg {filter:drop-shadow(0 1px 5px #000b)}
+.clip span {position:absolute;bottom:10%;background:#0009;border-radius:20px;padding:2px 9px;font-size:12px}
+#quickRound {color:var(--muted)}
+@media(max-width:420px) {
+  #compose {gap:2px}
+  #compose > .circle,#emoji {width:39px}
+  #searchThread {display:none}
+  .textField {padding-left:9px}
+}
+#root.keyboard {position:fixed;left:0;right:0;bottom:auto;--bottom:0px}
+.stickerActions,.brushes {display:flex;align-items:center;gap:6px;margin:9px 0}
+.stickerActions .btn {padding:10px 4px;flex:1;font-size:14px}
+.brushes input[type=color] {width:44px;height:40px;padding:2px;flex:none}
+.brushes input[type=range] {flex:1;min-width:50px;accent-color:var(--accent)}
+canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius:20px;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(var(--hover) 0 25%,var(--wash) 0 50%) 0/24px 24px}
 
 #call {
   padding: 0;
