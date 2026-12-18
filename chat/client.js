@@ -216,7 +216,16 @@ function applyTheme() {
   const dark = mode === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : mode === "dark";
   document.documentElement.dataset.mode = dark ? "dark" : "light";
   document.documentElement.dataset.accent = prefs("accent", "orange");
-  document.documentElement.dataset.wall = prefs("wall", "pattern");
+  const root2 = document.documentElement;
+  const image = state.me && prefs("background." + state.me.id);
+  root2.dataset.outline = prefs("outline", "off");
+  root2.dataset.wall = prefs("wall", "pattern");
+  root2.style.removeProperty("--photoWall");
+  if (root2.dataset.wall === "photo") {
+    if (typeof image === "string" && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(image))
+      root2.style.setProperty("--photoWall", 'url("' + image + '")');
+    else root2.dataset.wall = "pattern";
+  }
   document.documentElement.style.setProperty("--msg", prefs("font", 16) + "px");
   $("meta[name=theme-color]").content = dark ? "#191a20" : "#ffffff";
 }
@@ -390,7 +399,7 @@ function pump() {
     const { photo, room: r, msg: m } = el.dataset;
     const job = photo ? remember("a" + photo, () => api("photo", { file: photo })) : urlFor(+r, +m);
     job.then((url) => {
-      if (el.isConnected) el.src = el.tagName === "VIDEO" ? url + "#t=0.01" : url;
+      if (el.isConnected && !el.src) el.src = url;
     }).catch(() => {
       el.hidden = true;
       el.parentElement?.classList.add("missing");
@@ -421,7 +430,7 @@ new MutationObserver((records) => {
     for (const el of r.addedNodes) watch(el);
     for (const el of r.removedNodes)
       if (el.nodeType === 1) {
-        if (!el.isConnected) for (const a of $$("audio", el)) a.pause();
+        if (!el.isConnected) for (const a of $$("audio,.clip video", el)) a.pause();
         lazy.unobserve(el);
         for (const child of $$("img[data-msg], video[data-msg],img[data-photo]", el))
           lazy.unobserve(child);
@@ -554,6 +563,64 @@ function startMeter(stream, context) {
   }, 65);
   return () => clearInterval(timer2);
 }
+async function playRound(button2, m) {
+  const v = $("video", button2), rid = state.active;
+  if (!v || button2.disabled) return;
+  if (!v.paused) {
+    v.pause();
+    return;
+  }
+  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
+  for (const a of $$(".clip video,.sound audio")) if (a !== v) a.pause();
+  const status = $("span", button2);
+  const label = () => m.duration ? duration(m.duration) : "\u0412\u0438\u0434\u0435\u043E";
+  const reset = () => {
+    clearTimeout(v.stall);
+    button2.classList.remove("playing");
+    button2.setAttribute("aria-label", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A");
+    status.textContent = label();
+  };
+  v.onpause = v.onended = reset;
+  v.onplaying = () => {
+    clearTimeout(v.stall);
+    button2.classList.add("playing");
+    button2.setAttribute("aria-label", "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C");
+  };
+  v.onwaiting = () => {
+    clearTimeout(v.stall);
+    v.stall = setTimeout(() => {
+      if (!v.paused && v.isConnected) {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        reset();
+        toast("\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u0443\u0436\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437");
+      }
+    }, 6e3);
+  };
+  v.ontimeupdate = () => {
+    if (!v.paused) status.textContent = duration(Math.max(0, (m.duration || v.duration || 0) - v.currentTime));
+  };
+  button2.disabled = true;
+  try {
+    if (!v.src || v.error) {
+      status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026";
+      cache.delete(rid + ":" + m.id);
+      const url = await urlFor(rid, m.id);
+      if (!button2.isConnected || rid !== state.active) return;
+      v.src = url;
+      v.hidden = false;
+    }
+    v.muted = false;
+    if (v.ended) v.currentTime = 0;
+    await v.play();
+  } catch (e) {
+    reset();
+    if (button2.isConnected) await showFile(m);
+  } finally {
+    button2.disabled = false;
+  }
+}
 async function showFile(m, save = false) {
   const rid = state.active;
   if (!save && ["photo", "video", "round"].includes(m.kind)) {
@@ -563,7 +630,17 @@ async function showFile(m, save = false) {
       "gallery"
     );
     const target = $(".viewer");
-    const url = await urlFor(rid, m.id);
+    let url;
+    try {
+      url = await urlFor(rid, m.id);
+    } catch (e) {
+      if (target.isConnected) {
+        target.innerHTML = btn("retryFile", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
+        bind("retryFile", () => showFile(m));
+        bind("saveFile", () => showFile(m, true));
+      }
+      return;
+    }
     if (!target.isConnected) return;
     target.innerHTML = m.kind === "photo" ? `<img src="${url}" alt="\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F">` : `<video controls playsinline autoplay src="${url}"></video>`;
     bind("saveFile", () => saveUrl(url, m.filename));
@@ -807,7 +884,8 @@ function capture(video = false) {
           Math.max(1, Math.round(elapsed()))
         );
       });
-      recorder.start(500);
+      if (video) recorder.start();
+      else recorder.start(500);
       start = Date.now();
       button2.disabled = false;
       if (!video) {
@@ -1059,7 +1137,7 @@ function bubble(m, r) {
   const mine = m.sender === state.me.id, group2 = isGroup(r) && !mine;
   const receipt = mine && r.kind === "direct";
   const sticker = m.sticker && Number(m.sticker) >= 1 && Number(m.sticker) <= 12;
-  return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : ""}" data-id="${m.id}">
+  return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : m.kind === "round" ? "roundMsg" : ""}" data-id="${m.id}">
  ${group2 ? avatar(m, "mini") : ""}
  <div class="bubble">
  ${group2 ? `<button class="author tone${nickColor(m)}" data-nick="${h(m.nick)}">${h(m.name)}</button>` : ""}
@@ -1148,6 +1226,8 @@ function renderThread(force = false, prepend = false) {
       next._sig = signature;
       if (node) {
         if (cursor === node) cursor = next;
+        const clip = $(".clip.round", node);
+        if (clip && $(".clip.round", next)) $(".clip.round", next).replaceWith(clip);
         const sound2 = $(".sound", node);
         if (sound2 && $(".sound", next)) $(".sound", next).replaceWith(sound2);
         node.replaceWith(next);
@@ -1404,7 +1484,7 @@ function handleClick(e) {
     if (value) return react(m, value);
     if (vote !== void 0)
       return operation("vote", { id: m.id, choice: +vote });
-    if (media) return showFile(m);
+    if (media) return m.kind === "round" ? playRound(el, m) : showFile(m);
     if (voice) return audioPlayer(el, m);
     if (el.classList.contains("spoiler"))
       return el.classList.toggle("revealed");
@@ -1639,7 +1719,7 @@ function add() {
       ["shareContact", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442", "contact"]
     ].map(([id, t, icon]) => btn(id, t, icon, "attachmentButton")).join(
       ""
-    )}</div>${entry("options", "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "clock-3", "\u0422\u0430\u0439\u043C\u0435\u0440, \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0431\u0435\u0437 \u0437\u0432\u0443\u043A\u0430 \u0438 \u043F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E")}${entry("format", "\u0424\u043E\u0440\u043C\u0430\u0442 \u0442\u0435\u043A\u0441\u0442\u0430", "type", "\u0416\u0438\u0440\u043D\u044B\u0439, \u043A\u0443\u0440\u0441\u0438\u0432, \u043A\u043E\u0434 \u0438 \u0441\u043A\u0440\u044B\u0442\u044B\u0439 \u0442\u0435\u043A\u0441\u0442")}`
+    )}</div><a class="entry" id="gamesLink" href="https://ssait.ru/" target="_blank" rel="noopener noreferrer">${I("gamepad-2")}${column("\u0418\u0433\u0440\u044B", "ssait.ru")}${I("arrow-up-right")}</a>${entry("options", "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "clock-3", "\u0422\u0430\u0439\u043C\u0435\u0440, \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0431\u0435\u0437 \u0437\u0432\u0443\u043A\u0430 \u0438 \u043F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E")}${entry("format", "\u0424\u043E\u0440\u043C\u0430\u0442 \u0442\u0435\u043A\u0441\u0442\u0430", "type", "\u0416\u0438\u0440\u043D\u044B\u0439, \u043A\u0443\u0440\u0441\u0438\u0432, \u043A\u043E\u0434 \u0438 \u0441\u043A\u0440\u044B\u0442\u044B\u0439 \u0442\u0435\u043A\u0441\u0442")}`
   );
   bind("media", async () => {
     const files = await choose("image/*,video/*", true);
@@ -2224,7 +2304,7 @@ var Relay = class {
         this.buffer.splice(0, this.buffer.length - rate);
     };
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=9");
+      await ctx.audioWorklet.addModule("./audio.js?v=10");
       if (this.closed) return;
       this.tap = new AudioWorkletNode(ctx, "ssait-tap");
       this.tap.port.onmessage = (e) => sample(e.data);
@@ -4345,6 +4425,7 @@ function appearance() {
       ["plain", "\u0427\u0438\u0441\u0442\u044B\u0439"],
       ["dots", "\u0422\u043E\u0447\u043A\u0438"]
     ],
+    outline: [["off", "\u041D\u0435\u0442"], ["soft", "\u0422\u043E\u043D\u043A\u0430\u044F"], ["accent", "\u0426\u0432\u0435\u0442\u043D\u0430\u044F"]],
     mobileEnter: [["line", "\u041D\u043E\u0432\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430"], ["send", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C"]],
     font: [
       [16, "\u041E\u0431\u044B\u0447\u043D\u044B\u0439"],
@@ -4352,15 +4433,44 @@ function appearance() {
       [20, "\u0411\u043E\u043B\u044C\u0448\u043E\u0439"]
     ]
   };
-  const headings = ["\u0422\u0435\u043C\u0430", "\u0426\u0432\u0435\u0442", "\u0424\u043E\u043D \u0447\u0430\u0442\u0430", "Enter \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435", "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0435\u043A\u0441\u0442\u0430"];
+  const headings = ["\u0422\u0435\u043C\u0430", "\u0426\u0432\u0435\u0442", "\u0424\u043E\u043D \u0447\u0430\u0442\u0430", "\u041E\u0431\u0432\u043E\u0434\u043A\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", "Enter \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435", "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0435\u043A\u0441\u0442\u0430"];
   sheet(
     "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435",
-    Object.entries(choices).map(([name, opts], i) => `<b>${headings[i]}</b>${select(name, opts)}`).join("")
+    Object.entries(choices).map(([name, opts], i) => `<b>${headings[i]}</b>${select(name, opts)}${name === "wall" ? `<div class="wallTools">${btn("uploadWall", "\u0421\u0432\u043E\u0451 \u0444\u043E\u0442\u043E", "images")}${prefs("background." + state.me.id) ? btn("removeWall", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "trash-2") : ""}</div>${document.documentElement.dataset.wall === "photo" ? '<div class="wallPreview"></div>' : ""}` : ""}`).join("")
   );
+  bind("uploadWall", async () => {
+    const file = await choose("image/*");
+    if (!file) return;
+    const blob = await photoFile(file);
+    const data = await new Promise((ok, fail) => {
+      const reader = new FileReader();
+      reader.onload = () => ok(reader.result);
+      reader.onerror = fail;
+      reader.readAsDataURL(blob);
+    });
+    const key = "background." + state.me.id;
+    setPref(key, data);
+    if (prefs(key) !== data) throw problem("\u041D\u0435\u0434\u043E\u0441\u0442\u0430\u0442\u043E\u0447\u043D\u043E \u043C\u0435\u0441\u0442\u0430. \u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043E\u0442\u043E \u043F\u043E\u043C\u0435\u043D\u044C\u0448\u0435");
+    setPref("wall", "photo");
+    applyTheme();
+    appearance();
+    toast("\u041E\u0431\u043E\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435");
+  });
+  bind("removeWall", () => {
+    setPref("background." + state.me.id, null);
+    setPref("wall", "pattern");
+    applyTheme();
+    appearance();
+  });
   for (const [name, opts] of Object.entries(choices))
     for (const [v] of opts)
       bind(name + v, () => {
         setPref(name, v);
+        if (name === "wall") {
+          applyTheme();
+          appearance();
+          return;
+        }
         applyTheme();
         for (const [k] of opts)
           $("#" + name + k).classList.toggle("selected", k === v);
@@ -4533,9 +4643,16 @@ function settings() {
   $("#list").innerHTML = `<div class="settings"><button id="profile" class="person">${avatar(u, "big")}${column(u.name, "@" + u.nick)}${I("pencil", 18)}</button>
  ${entry("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}
  <hr>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}
- <hr>${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
+ <hr>${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C @ppk")}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
   bind("profile", editProfile);
   bind("saved", saved);
+  bind("support", async () => {
+    if (state.me.nick === "ppk") return toast("\u0412\u044B \u0432\u043E\u0448\u043B\u0438 \u043A\u0430\u043A @ppk");
+    const known = state.rooms.find((r) => r.nick === "ppk");
+    const target = known || await api("direct", { nick: "ppk" });
+    close();
+    await state.open(target.id);
+  });
   bind("style", appearance);
   bind("notifications", notificationSettings);
   bind("privacy", privacy);
@@ -4931,7 +5048,10 @@ async function sync(force = false) {
     state.clockOffset = out.now - Date.now();
     state.pin = out.pin;
     state.vapid = out.vapid;
-    if (first) nav();
+    if (first) {
+      applyTheme();
+      nav();
+    }
     notify(first ? state.rooms : prev, out);
     state.online = true;
     retries = 0;
