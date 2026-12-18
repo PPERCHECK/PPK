@@ -2313,7 +2313,7 @@ var Relay = class {
         this.buffer.splice(0, this.buffer.length - rate);
     };
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=12");
+      await ctx.audioWorklet.addModule("./audio.js?v=13");
       if (this.closed) return;
       this.tap = new AudioWorkletNode(ctx, "ssait-tap");
       this.tap.port.onmessage = (e) => sample(e.data);
@@ -4626,38 +4626,86 @@ async function security() {
       await security();
     });
 }
-var pushReady = () => state.vapid && "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
-var subscription = async () => pushReady() ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() : null;
+var pushReady = () => "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
 async function notificationSettings() {
-  const enabled = pushReady() && await subscription() && prefs("push") === state.me.id;
-  sheet(
-    "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F",
-    `<label class="check"><input type="checkbox" id="sound" ${prefs("sound", true) ? "checked" : ""}>\u0417\u0432\u0443\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438</label>
- <small>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0432\u0430\u044E\u0442 \u0438\u043C\u0435\u043D\u0430 \u0438 \u0442\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439. \u0414\u043B\u044F \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0445 \u0447\u0430\u0442\u043E\u0432 \u0437\u0432\u0443\u043A \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0447\u0430\u0442\u0430.</small>
- ${pushReady() ? btn("push", enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled ? "bell-off" : "bell") : "<p>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435. \u041D\u0430 iPhone \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0430 \u044D\u043A\u0440\u0430\u043D \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.</p>"}`
-  );
+  const supported = pushReady();
+  sheet("\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", `
+    <label class="check"><input type="checkbox" id="sound" ${prefs("sound", true) ? "checked" : ""}>\u0417\u0432\u0443\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438</label>
+    <small>\u0412 push \u0443\u043A\u0430\u0437\u0430\u043D\u043E \u0441\u043E\u0431\u044B\u0442\u0438\u0435. \u0418\u043C\u0435\u043D\u0430 \u0438 \u0442\u0435\u043A\u0441\u0442 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438 \u0441\u043A\u0440\u044B\u0442\u044B.</small>
+    <p id="pushStatusText" role="status">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438\u2026</p>
+    <div id="pushActions" class="stack"></div>`);
   $("#sound").onchange = (e) => setPref("sound", e.target.checked);
+  const status = $("#pushStatusText");
+  const actions = $("#pushActions");
+  const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+  const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  if (appleMobile && !standalone) {
+    status.textContent = "\u041D\u0430 iPhone \u0438 iPad \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 ssait \u043D\u0430 \u044D\u043A\u0440\u0430\u043D \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.";
+    actions.innerHTML = btn("pushInstall", "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download");
+    bind("pushInstall", install);
+    return;
+  }
+  if (!supported || !state.vapid || Notification.permission === "denied") {
+    status.textContent = !supported ? "\u042D\u0442\u043E\u0442 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F." : !state.vapid ? "\u0421\u0435\u0440\u0432\u0435\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D." : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B. \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0438\u0445 \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.";
+    return;
+  }
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!status.isConnected) return;
+  if (!reg?.active) {
+    status.textContent = "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u043A\u0430 \u0432\u0435\u0431-\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437.";
+    return;
+  }
+  const key = Uint8Array.from(atob(state.vapid.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+  const existing = await reg.pushManager.getSubscription();
+  const actual = new Uint8Array(existing?.options.applicationServerKey || []);
+  const keyMatches = actual.length === key.length && actual.every((value, i) => value === key[i]);
+  let enabled = false;
+  try {
+    if (existing && keyMatches) enabled = (await api("pushStatus", { endpoint: existing.endpoint })).enabled;
+  } catch {
+    if (status.isConnected) status.textContent = "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0435\u0449\u0451 \u0440\u0430\u0437.";
+    return;
+  }
+  if (!status.isConnected) return;
+  status.textContent = enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.";
+  actions.innerHTML = btn("push", enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "");
   bind("push", async () => {
-    if (enabled) {
-      await api("unsubscribe");
-      await (await subscription())?.unsubscribe();
-      setPref("push", null);
-    } else {
-      if (await Notification.requestPermission() !== "granted")
-        throw problem("\u0414\u043B\u044F \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0438\u0445 \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430.");
-      const reg = await navigator.serviceWorker.ready;
-      const key = Uint8Array.from(
-        atob(state.vapid.replaceAll("-", "+").replaceAll("_", "/")),
-        (c) => c.charCodeAt(0)
-      );
-      const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: key
-      });
-      await api("subscribe", { subscription: sub.toJSON() });
-      setPref("push", state.me.id);
+    const button2 = $("#push");
+    if (button2.disabled) return;
+    button2.disabled = true;
+    try {
+      if (enabled) {
+        await api("unsubscribe");
+        await existing.unsubscribe();
+      } else {
+        if (await Notification.requestPermission() !== "granted")
+          throw problem("\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.");
+        if (existing && !keyMatches) await existing.unsubscribe();
+        const sub = keyMatches ? existing : await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key
+        });
+        await api("subscribe", { subscription: sub.toJSON() });
+      }
+      if (status.isConnected) await notificationSettings();
+    } finally {
+      button2.disabled = false;
     }
-    await notificationSettings();
+  });
+  bind("pushTest", async () => {
+    const button2 = $("#pushTest");
+    if (button2.disabled) return;
+    button2.disabled = true;
+    status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C \u0442\u0435\u0441\u0442\u2026";
+    try {
+      await api("pushTest", { endpoint: existing.endpoint });
+      status.textContent = "Push-\u0441\u043B\u0443\u0436\u0431\u0430 \u043F\u0440\u0438\u043D\u044F\u043B\u0430 \u0442\u0435\u0441\u0442. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0442\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430.";
+    } catch (e) {
+      status.textContent = e.message;
+      if (e.status === 409) button2.hidden = true;
+    } finally {
+      button2.disabled = false;
+    }
   });
 }
 var inviteLevels = [1, 5, 10, 50, 100];

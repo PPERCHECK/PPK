@@ -1,13 +1,15 @@
-const CACHE = 'ssait-chat-v12';
+const CACHE = 'ssait-chat-v13';
 const shell = [
   './',
   './install.html',
-  './audio.js?v=12',
-  './style.css?v=12',
-  './client.js?v=12',
+  './audio.js?v=13',
+  './style.css?v=13',
+  './client.js?v=13',
   './favicon.svg',
   './icon.svg',
   './192.png',
+  './notification.png',
+  './notification-badge.png',
   './512.png',
   './manifest.webmanifest',
   './onest-cy.woff2',
@@ -73,17 +75,15 @@ self.addEventListener('push', (e) =>
       if (!e.data) return;
       const { room, type, time } = e.data.json();
       if (
-        !Number.isSafeInteger(room) ||
+        (type !== 'test' && !Number.isSafeInteger(room)) ||
         (type === 'call' && Date.now() - time > 45000)
       )
         return;
-      const views = await self.clients.matchAll({ type: 'window' });
-      if (views.some((x) => x.visibilityState === 'visible')) return;
       await self.registration.showNotification('ssait', {
-        body: type === 'call' ? 'Входящий звонок' : 'Новое сообщение',
-        tag: 'ssait-' + room,
-        icon: './192.png',
-        badge: './192.png',
+        body: type === 'test' ? 'Тестовое уведомление ssait' : type === 'call' ? 'Входящий звонок' : 'Новое сообщение',
+        tag: type === 'test' ? 'ssait-test' : 'ssait-' + type + '-' + room,
+        icon: new URL('notification.png', self.registration.scope).href,
+        badge: new URL('notification-badge.png', self.registration.scope).href,
         data: { room },
       });
     })(),
@@ -101,7 +101,7 @@ self.addEventListener('notificationclick', (e) =>
           return client.focus();
         }
       return self.clients.openWindow(
-        new URL('#room=' + room, self.registration.scope),
+        new URL(Number.isSafeInteger(room) ? '#room=' + room : './', self.registration.scope).href,
       );
     })(),
   ),
