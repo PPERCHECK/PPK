@@ -2640,6 +2640,64 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .channelComment p {margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .channelComment .plain {min-height:28px;padding:2px 3px}
 
+.richProfile {padding-bottom:18px}
+.richProfile h3 {display:flex;align-items:center;justify-content:center;gap:4px;padding-inline:12px}
+.richProfile p {padding-inline:15px;overflow-wrap:anywhere}
+.profileMarks {display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px 12px}
+.profileMarks:empty {display:none}
+.rewardBadge {display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:20px;background:var(--active);color:var(--link);font-size:12px;font-weight:650;vertical-align:middle;white-space:nowrap}
+.greenNick,.identity .greenNick {color:#067247;font-weight:750}
+:root[data-mode=dark] .greenNick {color:#83eba7}
+.identity .cover.galaxyReward {
+  background:
+    radial-gradient(circle,#fff 1px,transparent 2.4px) 2px 2px / 47px 41px,
+    radial-gradient(circle,#bfdfff 1px,transparent 2px) 17px 18px / 69px 61px,
+    linear-gradient(115deg,#171447,#393371,#992d87,#2d4d8c,#171447);
+  background-size:47px 41px,69px 61px,240% 100%;
+  animation:rewardGalaxy 9s linear infinite alternate;
+}
+@keyframes rewardGalaxy {to{background-position:30px 14px,1px 41px,100% 0}}
+.rewardPanel {display:grid;gap:10px}
+.wheelStage {
+  --diameter:min(270px,72vw);
+  position:relative;width:var(--diameter);height:var(--diameter);margin:10px auto 0;
+  display:grid;place-items:center;
+}
+.prizeWheel {
+  width:100%;height:100%;border-radius:50%;border:5px solid var(--bg);
+  box-shadow:0 0 0 1px var(--stroke),0 10px 24px #15113326;
+  background:conic-gradient(var(--wheel-stops));position:relative;
+}
+.prizeWheel span {
+  position:absolute;top:50%;left:50%;margin:-17px 0 0 -17px;
+  width:34px;height:34px;display:grid;place-items:center;font-size:26px;
+  transform:rotate(var(--angle)) translateY(calc(var(--diameter) * -.35)) rotate(var(--inverse));
+}
+.wheelPointer {
+  z-index:2;position:absolute;top:-7px;left:calc(50% - 13px);width:26px;height:24px;
+  clip-path:polygon(0 0,100% 0,50% 100%);background:var(--link);
+}
+.wheelHub {
+  position:absolute;pointer-events:none;display:grid;place-items:center;width:45px;height:45px;
+  border-radius:50%;background:var(--bg);color:var(--link);border:1px solid var(--stroke);font-size:24px;
+}
+.wheelInfo,.wheelResult {text-align:center}
+.wheelResult {display:grid;gap:4px}
+.wheelResult strong {font-size:22px}
+.wheelResult small {color:var(--muted)}
+.rewardCollection h3 {font-size:15px;margin-bottom:8px}
+.rewardTiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:7px}
+.rewardTile {
+  min-height:86px;padding:6px 4px;display:grid;justify-items:center;align-content:center;
+  gap:4px;text-align:center;background:var(--wash);border:1px solid var(--stroke);border-radius:12px;
+}
+.rewardTile.owned {border-color:color-mix(in srgb,var(--prize) 65%,var(--stroke))}
+.rewardTileIcon {font-size:22px}
+.rewardTile b,.rewardTile small,.rewardTile .btn {font-size:12px}
+.rewardTile small {color:var(--muted)}
+.rewardTile .btn {min-height:26px;padding:2px 7px}
+@media (prefers-reduced-motion:reduce){.identity .cover.galaxyReward{animation:none}}
+
 #call {
   padding: 0;
   background: #191921;

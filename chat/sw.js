@@ -1,10 +1,10 @@
-const CACHE = 'ssait-chat-v21';
+const CACHE = 'ssait-chat-v22';
 const shell = [
   './',
   './install.html',
-  './audio.js?v=21',
-  './style.css?v=21',
-  './client.js?v=21',
+  './audio.js?v=22',
+  './style.css?v=22',
+  './client.js?v=22',
   './favicon.svg',
   './icon.svg',
   './192.png',
@@ -12,7 +12,7 @@ const shell = [
   './notification-badge.png',
   './512.png',
   './maskable.png',
-  './pwa-install.js?v=21',
+  './pwa-install.js?v=22',
   './manifest.webmanifest',
   './onest-cy.woff2',
   './onest-la.woff2',
