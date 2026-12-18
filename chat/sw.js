@@ -1,15 +1,107 @@
-self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
-self.addEventListener("fetch", (e) => {
-  const r = e.request;
-  if (r.mode === "navigate" && new URL(r.url).pathname === "/chat/")
-    e.respondWith(
-      fetch(r).catch(
-        () =>
-          new Response(
-            '<meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:18px system-ui;padding:9vw"><h1>Нет сети</h1><a href="/chat/">Подключиться снова</a>',
-            { headers: { "content-type": "text/html;charset=utf-8" } },
-          ),
-      ),
-    );
+const CACHE = 'ssait-chat-v3';
+const shell = [
+  './',
+  './audio.js?v=3',
+  './style.css?v=3',
+  './client.js?v=3',
+  './favicon.svg',
+  './icon.svg',
+  './192.png',
+  './512.png',
+  './manifest.webmanifest',
+  './onest-cy.woff2',
+  './onest-la.woff2',
+  './scene.webp',
+  './chat.webp',
+  './wall.svg',
+  ...Array.from({ length: 12 }, (_, i) => './face' + (i + 1) + '.webp'),
+];
+const allowed = new Set(
+  shell.map((p) => new URL(p, self.registration.scope).href),
+);
+self.addEventListener('install', (e) =>
+  e.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await cache.addAll(
+        shell.map(
+          (p) =>
+            new Request(new URL(p, self.registration.scope), {
+              cache: 'reload',
+            }),
+        ),
+      );
+      await self.skipWaiting();
+    })(),
+  ),
+);
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    (async () => {
+      for (const key of await caches.keys())
+        if (key.startsWith('ssait-chat-') && key !== CACHE)
+          await caches.delete(key);
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope))
+    return;
+  const page = req.mode === 'navigate';
+  if (!page && !allowed.has(req.url)) return;
+  e.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      if (!page) {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+      }
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (!page || res.ok) return res;
+      } catch {}
+      return (await cache.match(page ? './' : req)) || Response.error();
+    })(),
+  );
 });
+self.addEventListener('push', (e) =>
+  e.waitUntil(
+    (async () => {
+      if (!e.data) return;
+      const { room, type, time } = e.data.json();
+      if (
+        !Number.isSafeInteger(room) ||
+        (type === 'call' && Date.now() - time > 45000)
+      )
+        return;
+      const views = await self.clients.matchAll({ type: 'window' });
+      if (views.some((x) => x.visibilityState === 'visible')) return;
+      await self.registration.showNotification('ssait', {
+        body: type === 'call' ? 'Входящий звонок' : 'Новое сообщение',
+        tag: 'ssait-' + room,
+        icon: './192.png',
+        badge: './192.png',
+        data: { room },
+      });
+    })(),
+  ),
+);
+self.addEventListener('notificationclick', (e) =>
+  e.waitUntil(
+    (async () => {
+      e.notification.close();
+      const room = e.notification.data?.room;
+      const list = await self.clients.matchAll({ type: 'window' });
+      for (const client of list)
+        if (client.url.startsWith(self.registration.scope)) {
+          client.postMessage({ room });
+          return client.focus();
+        }
+      return self.clients.openWindow(
+        new URL('#room=' + room, self.registration.scope),
+      );
+    })(),
+  ),
+);

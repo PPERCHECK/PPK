@@ -1,178 +1,385 @@
-import { icon } from "./icons.mjs";
-const $ = (s) => document.querySelector(s),
-  root = $("#root"),
-  modal = $("dialog");
-const esc = (s) =>
-  String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+// web/glyphs.json
+var glyphs_default = { archive: '<rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" />', "arrow-down-left": '<path d="M17 7 7 17" /> <path d="M17 17H7V7" />', "arrow-down": '<path d="M12 5v14" /> <path d="m19 12-7 7-7-7" />', "arrow-left": '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />', "arrow-right": '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />', "arrow-up-right": '<path d="M7 7h10v10" /> <path d="M7 17 17 7" />', "arrow-up": '<path d="m5 12 7-7 7 7" /> <path d="M12 19V5" />', "at-sign": '<circle cx="12" cy="12" r="4" /> <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />', "audio-lines": '<path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" />', ban: '<path d="M4.929 4.929 19.07 19.071" /> <circle cx="12" cy="12" r="10" />', "bell-off": '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /> <path d="m2 2 20 20" /> <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" />', bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />', bike: '<circle cx="18.5" cy="17.5" r="3.5" /> <circle cx="5.5" cy="17.5" r="3.5" /> <circle cx="15" cy="5" r="1" /> <path d="M12 17.5V14l-3-3 4-3 2 3h2" />', bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />', "calendar-clock": '<path d="M16 14v2.2l1.6 1" /> <path d="M16 2v4" /> <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /> <path d="M3 10h5" /> <path d="M8 2v4" /> <circle cx="16" cy="16" r="6" />', camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" />', "chart-no-axes-column": '<path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" />', "check-check": '<path d="M18 6 7 17l-5-5" /> <path d="m22 10-7.5 7.5L13 16" />', check: '<path d="M20 6 9 17l-5-5" />', cherry: '<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /> <path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" />', "chevron-right": '<path d="m9 18 6-6-6-6" />', "circle-check": '<circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" />', "circle-play": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" />', circle: '<circle cx="12" cy="12" r="10" />', "clock-3": '<path d="M12 6v6h4" /> <circle cx="12" cy="12" r="10" />', cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />', coffee: '<path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" />', "contact-round": '<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />', contact: '<path d="M16 2v2" /> <path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /> <path d="M8 2v2" /> <circle cx="12" cy="11" r="3" /> <rect x="3" y="4" width="18" height="18" rx="2" />', copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />', delete: '<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /> <path d="m12 9 6 6" /> <path d="m18 9-6 6" />', dock: '<path d="M2 8h20" /> <rect width="20" height="16" x="2" y="4" rx="2" /> <path d="M6 16h12" />', download: '<path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" />', edit: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', "ellipsis-vertical": '<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />', ellipsis: '<circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" />', eraser: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" />', expand: '<path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" />', "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" />', eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />', "file-down": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" />', file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" />', files: '<path d="M15 2a2 2 0 0 1 1.414.586l4 4A2 2 0 0 1 21 8v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" /> <path d="M15 2v4a2 2 0 0 0 2 2h4" /> <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />', folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />', forward: '<path d="m15 17 5-5-5-5" /> <path d="M4 18v-2a4 4 0 0 1 4-4h12" />', "gamepad-2": '<line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />', gift: '<rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />', globe: '<circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" />', group: '<path d="M3 7V5c0-1.1.9-2 2-2h2" /> <path d="M17 3h2c1.1 0 2 .9 2 2v2" /> <path d="M21 17v2c0 1.1-.9 2-2 2h-2" /> <path d="M7 21H5c-1.1 0-2-.9-2-2v-2" /> <rect width="7" height="5" x="7" y="7" rx="1" /> <rect width="7" height="5" x="10" y="12" rx="1" />', hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /> <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /> <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />', hash: '<line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" />', headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />', heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />', home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />', image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />', images: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" />', inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />', info: '<circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />', "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />', key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /> <path d="m21 2-9.6 9.6" /> <circle cx="7.5" cy="15.5" r="5.5" />', library: '<path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" />', link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />', list: '<path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" />', "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56" />', "lock-keyhole": '<circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" />', "log-out": '<path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />', "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />', "maximize-2": '<path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" />', maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />', megaphone: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />', menu: '<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />', "message-circle-plus": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h8" /> <path d="M12 8v8" />', "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />', "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /> <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />', "mic-off": '<path d="M12 19v3" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /> <path d="m2 2 20 20" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" />', mic: '<path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" />', "minimize-2": '<path d="m14 10 7-7" /> <path d="M20 10h-6V4" /> <path d="m3 21 7-7" /> <path d="M4 14h6v6" />', "monitor-smartphone": '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" /> <path d="M10 19v-3.96 3.15" /> <path d="M7 19h5" /> <rect width="6" height="10" x="16" y="12" rx="2" />', moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />', music: '<path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" />', palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />', paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />', "party-popper": '<path d="M5.8 11.3 2 22l10.7-3.79" /> <path d="M4 3h.01" /> <path d="M22 8h.01" /> <path d="M15 2h.01" /> <path d="M22 20h.01" /> <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /> <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /> <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /> <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />', pause: '<rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" />', "paw-print": '<circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />', pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />', "phone-call": '<path d="M13 2a9 9 0 0 1 9 9" /> <path d="M13 6a5 5 0 0 1 5 5" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-missed": '<path d="m16 2 6 6" /> <path d="m22 2-6 6" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-off": '<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272" /> <path d="M22 2 2 22" /> <path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473" />', phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', pin: '<path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />', pizza: '<path d="m12 14-1 1" /> <path d="m13.75 18.25-1.25 1.42" /> <path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12" /> <path d="M18.8 9.3a1 1 0 0 0 2.1 7.7" /> <path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z" />', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />', plus: '<path d="M5 12h14" /> <path d="M12 5v14" />', "qr-code": '<rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" />', quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /> <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />', radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478" /> <path d="M19.075 4.933a10 10 0 0 1 0 14.134" /> <path d="M4.925 19.067a10 10 0 0 1 0-14.134" /> <path d="M7.753 16.239a6 6 0 0 1 0-8.478" /> <circle cx="12" cy="12" r="2" />', rainbow: '<path d="M22 17a10 10 0 0 0-20 0" /> <path d="M6 17a6 6 0 0 1 12 0" /> <path d="M10 17a2 2 0 0 1 4 0" />', "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />', reply: '<path d="M20 18v-2a4 4 0 0 0-4-4H4" /> <path d="m9 17-5-5 5-5" />', rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />', "screen-share-off": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m22 3-5 5" /> <path d="m17 3 5 5" />', "screen-share": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m17 8 5-5" /> <path d="M17 3h5v5" />', search: '<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />', send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" />', "settings-2": '<path d="M14 17H5" /> <path d="M19 7h-9" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" />', settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" />', share: '<path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />', "shield-check": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />', shrink: '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /> <path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /> <path d="M15 4.2V9m0 0h4.8M15 9l6-6" /> <path d="M9 4.2V9m0 0H4.2M9 9 3 3" />', signal: '<path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" />', "sliders-horizontal": '<path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" />', "smile-plus": '<path d="M22 11v1a10 10 0 1 1-9-10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /> <path d="M16 5h6" /> <path d="M19 2v6" />', smile: '<circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" />', space: '<path d="M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1" />', sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', "square-pen": '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', square: '<rect width="18" height="18" x="3" y="3" rx="2" />', star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />', sticker: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M14 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />', sun: '<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />', "switch-camera": '<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /> <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" /> <circle cx="12" cy="12" r="3" /> <path d="m18 22-3-3 3-3" /> <path d="m6 2 3 3-3 3" />', text: '<path d="M21 5H3" /> <path d="M15 12H3" /> <path d="M17 19H3" />', timer: '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />', "trash-2": '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />', type: '<path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" />', upload: '<path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />', "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-round": '<circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" />', user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />', "users-round": '<path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />', "video-off": '<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196" /> <path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" /> <path d="m2 2 20 20" />', video: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" />', "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />', vote: '<path d="m9 12 2 2 4-4" /> <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /> <path d="M22 19H2" />', "wifi-off": '<path d="M12 20h.01" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> <path d="M5 12.859a10 10 0 0 1 5.17-2.69" /> <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /> <path d="M2 8.82a15 15 0 0 1 4.177-2.643" /> <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /> <path d="m2 2 20 20" />', x: '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />', zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />' };
+
+// web/ui.js
+var $ = (selector, root2 = document) => root2.querySelector(selector);
+var $$ = (selector, root2 = document) => [
+  ...root2.querySelectorAll(selector)
+];
+var h = (s) => String(s ?? "").replace(
+  /[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+);
+var I = (name, size = 21) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs_default[name] || ""}</svg>`;
+var btn = (id, label, icon = "", cls = "btn") => `<button type="button" class="${cls}" id="${id}" aria-label="${h(label)}" title="${h(label)}">${icon ? I(icon) : ""}${cls.includes("circle") ? "" : h(label)}</button>`;
+var circle = (id, label, icon, cls = "") => btn(id, label, icon, "circle " + cls);
+var column = (title, text) => `<span class="column"><b>${h(title)}</b><small>${h(text)}</small></span>`;
+var entry = (id, title, icon, sub = "", cls = "") => `<button type="button" id="${id}" class="entry ${cls}">${I(icon)}${column(title, sub)}${I("chevron-right", 17)}</button>`;
+var logo = '<a class="brand" href="/" aria-label="\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E ssait"><img width="31" height="31" src="./favicon.svg" alt="">ssait</a>';
+var root = $("#root");
+var modal = $("#modal");
+var sessionKey = "ssait.chat.session";
+var state = {
+  me: null,
+  rooms: [],
+  active: null,
+  chat: [],
+  calls: [],
+  view: "chats",
+  filter: "all",
+  contacts: [],
+  blocked: [],
+  book: [],
+  vapid: "",
+  online: true
+};
+var room = () => state.rooms.find((r) => r.id === state.active);
+var isGroup = (r) => r?.kind === "group" || r?.kind === "channel";
+var manage = (r) => !!(r?.owns || r?.admin);
+var writeable = (r) => r && !r.blocked && (r.kind !== "channel" || manage(r));
+var role = (r) => r.owns ? "\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446" : r.admin ? "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440" : "";
+var clock = (t) => new Date(t).toLocaleTimeString("ru-RU", {
+  hour: "2-digit",
+  minute: "2-digit"
+});
+var brief = (t) => new Date(t).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+function day(t) {
+  const date = new Date(t), today = /* @__PURE__ */ new Date(), prev = /* @__PURE__ */ new Date();
+  prev.setDate(today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return "\u0421\u0435\u0433\u043E\u0434\u043D\u044F";
+  if (date.toDateString() === prev.toDateString()) return "\u0412\u0447\u0435\u0440\u0430";
+  return date.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: date.getFullYear() === today.getFullYear() ? void 0 : "numeric"
+  });
+}
+var moment = (t) => !t ? "" : day(t) === "\u0421\u0435\u0433\u043E\u0434\u043D\u044F" ? clock(t) : day(t) === "\u0412\u0447\u0435\u0440\u0430" ? "\u0412\u0447\u0435\u0440\u0430" : brief(t);
+var duration = (t) => [
+  ...t >= 3600 ? [Math.floor(t / 3600)] : [],
+  Math.floor(t / 60) % 60,
+  Math.floor(t % 60)
+].map((n) => String(n).padStart(2, "0")).join(":");
+var words = (n, a, b, c) => n + " " + (n % 100 >= 11 && n % 100 <= 14 ? c : n % 10 === 1 ? a : n % 10 >= 2 && n % 10 <= 4 ? b : c);
+var online = (p) => p.presence && Date.now() - p.presence < 78e3;
+var statusLine = (p) => online(p) ? "\u0412 \u0441\u0435\u0442\u0438" : p.presence ? "\u0411\u044B\u043B(\u0430) \u0432 \u0441\u0435\u0442\u0438 \xB7 " + moment(p.presence) : "@" + p.nick;
+var initials = (s) => Array.from((s || "?").trim())[0]?.toUpperCase() || "?";
+var avatar = (p, size = "") => {
+  const kind = p.kind === "saved" ? "bookmark" : p.kind === "channel" ? "megaphone" : p.kind === "group" ? "users-round" : null;
+  const color = Array.from(p.nick || p.name || "").reduce(
+    (n, c) => n + c.charCodeAt(0),
+    0
+  ) % 7;
+  return `<span class="avatar tone${color} ${size} ${kind ? "symbol" : ""} ${online(p) ? "live" : ""}" aria-hidden="true">${kind ? I(kind) : h(initials(p.name))}${p.avatar ? `<img loading="lazy" alt="" data-photo="${h(p.avatar)}">` : ""}</span>`;
+};
+var endpoint = "https://ssait-chat.neighborlybush64.chatgpt.site/api";
+var errorText = (e) => e?.status || e?.show ? e.message : e?.name === "NotAllowedError" ? "\u041D\u0435\u0442 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u044F. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430." : e?.name === "NotFoundError" ? "\u041A\u0430\u043C\u0435\u0440\u0430 \u0438\u043B\u0438 \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B." : e?.name === "AbortError" ? "\u041E\u043F\u0435\u0440\u0430\u0446\u0438\u044F \u043F\u0440\u0435\u0440\u0432\u0430\u043D\u0430. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." : "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A \u0441\u0435\u0440\u0432\u0435\u0440\u0443. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0442\u044C \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435.";
+var problem = (text) => Object.assign(Error(text), { show: true });
+async function api(action, fields = {}, file = null, signal) {
+  const ctl = new AbortController(), timeout = setTimeout(
+    () => ctl.abort(),
+    file || action === "download" ? 12e4 : 18e3
   );
-const btn = (id, label, ic, cls = "btn") =>
-  `<button id="${id}" type="button" class="${cls}" title="${label}" aria-label="${label}">${ic ? icon(ic) : ""}${cls.includes("circle") ? "" : label}</button>`;
-const logo =
-  '<a class="logo" href="https://ssait.ru/"><img src="/favicon.svg" alt="">ssait</a>';
-const art = '<img class="art" alt="" src="./chat.webp">';
-const logout = btn("logout", "Выйти");
-const avatar = (r) =>
-  `<span class="avatar ${r.nick ? "" : "group"}">${r.nick ? esc(Array.from(r.name)[0].toUpperCase()) : "#"}</span>`;
-const col = (title, text) =>
-  `<span class="col"><b>${esc(title)}</b><small>${esc(text)}</small></span>`;
-let me,
-  rooms = [],
-  active = null,
-  chat = [],
-  last = "",
-  limit = 60,
-  version = 0,
-  noticeTimer,
-  installPrompt,
-  loaded = false;
-const drafts = new Map();
-function notice(s) {
-  const n = $("#notice");
-  clearTimeout(noticeTimer);
-  n.hidden = false;
-  n.textContent = s;
-  noticeTimer = setTimeout(() => (n.hidden = true), 3200);
-}
-function pop(title, body) {
-  modal.innerHTML = `<div class="row"><h2>${esc(title)}</h2>${btn("close", "Закрыть", "X", "circle")}</div><div class="stack">${body}<p class="error" role="alert"></p></div>`;
-  $("#close").onclick = () => modal.close();
-  if (!modal.open) modal.showModal();
-}
-async function request(action, fields = {}) {
-  const c = new AbortController(),
-    t = setTimeout(() => c.abort(), 15000);
+  if (signal) {
+    if (signal.aborted) ctl.abort();
+    else signal.addEventListener("abort", () => ctl.abort(), { once: true });
+  }
+  const json = JSON.stringify({
+    ...fields,
+    action,
+    session: localStorage.getItem(sessionKey)
+  });
+  let body = json, headers = { "Content-Type": "application/json" };
+  if (file) {
+    body = new FormData();
+    body.set("fields", json);
+    body.set("file", file);
+    headers = {};
+  }
   try {
-    const res = await fetch(
-      "https://ssait-chat.neighborlybush64.chatgpt.site/api",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          ...fields,
-          session: localStorage.getItem("ssait.chat.session"),
-        }),
-        cache: "no-store",
-        signal: c.signal,
-      },
-    );
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body,
+      credentials: "omit",
+      cache: "no-store",
+      signal: ctl.signal,
+      keepalive: ["hangup", "decline"].includes(action)
+    });
+    if (res.ok && (action === "photo" || action === "download"))
+      return await res.blob();
     const out = await res.json();
-    if (!res.ok)
-      throw Object.assign(Error(out.error || "Ошибка сервера"), {
-        status: res.status,
-      });
-    if ((out.login || out.register) && me) {
-      location.reload();
-      throw Error("Войдите снова");
+    if ((out.login || res.status === 401 && out.error?.startsWith("\u0421\u0435\u0430\u043D\u0441")) && state.me) {
+      signout();
+      throw problem("\u0421\u0435\u0430\u043D\u0441 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D");
     }
+    if (!res.ok)
+      throw Object.assign(Error(out.error || "\u041E\u0448\u0438\u0431\u043A\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0430"), {
+        status: res.status
+      });
     return out;
   } finally {
-    clearTimeout(t);
+    clearTimeout(timeout);
   }
 }
-function err(e) {
-  const msg = e.status
-    ? e.message
-    : "Нет связи с сервером. Попробуйте ещё раз.";
-  if (modal.open) $("dialog .error").textContent = msg;
-  else if ($(".auth .error")) $(".auth .error").textContent = msg;
-  else notice(msg);
+function signout() {
+  localStorage.removeItem(sessionKey);
+  if (location.hash.startsWith("#room="))
+    history.replaceState(null, "", location.pathname);
+  location.reload();
 }
-function bind(id, fn) {
-  const el = $("#" + id);
-  if (el)
-    el.onclick = async () => {
-      el.disabled = true;
-      try {
-        await fn();
-      } catch (e) {
-        err(e);
-      } finally {
-        el.disabled = false;
-      }
-    };
+var prefs = (key, fallback = null) => {
+  try {
+    return JSON.parse(localStorage.getItem("ssait.msg." + key) ?? "null") ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+var setPref = (key, value) => {
+  try {
+    localStorage.setItem("ssait.msg." + key, JSON.stringify(value));
+  } catch {
+  }
+};
+function applyTheme() {
+  const mode = prefs("theme", "auto");
+  const dark = mode === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : mode === "dark";
+  document.documentElement.dataset.mode = dark ? "dark" : "light";
+  document.documentElement.dataset.accent = prefs("accent", "orange");
+  document.documentElement.dataset.wall = prefs("wall", "pattern");
+  document.documentElement.style.setProperty("--msg", prefs("font", 16) + "px");
+  $("meta[name=theme-color]").content = dark ? "#191a20" : "#ffffff";
 }
-function form(fn) {
-  const el = $(modal.open ? "dialog form" : ".auth form");
-  el.onsubmit = async (e) => {
-    e.preventDefault();
-    const button = el.querySelector("button");
-    if (button.disabled) return;
-    button.disabled = true;
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.(
+  "change",
+  applyTheme
+);
+applyTheme();
+var toastTimer;
+function toast(text) {
+  const el = $("#toast");
+  clearTimeout(toastTimer);
+  el.hidden = false;
+  el.textContent = text;
+  toastTimer = setTimeout(() => el.hidden = true, 3500);
+}
+function warn(e) {
+  const target = modal.open && $(".error", modal) || $(".auth .error");
+  if (target) {
+    target.textContent = errorText(e);
+    target.scrollIntoView({ block: "nearest" });
+  } else toast(errorText(e));
+}
+function safe(fn) {
+  return async function(e) {
     try {
-      await fn(Object.fromEntries(new FormData(el)));
-    } catch (e) {
-      err(e);
-    } finally {
-      button.disabled = false;
+      await fn.call(this, e);
+    } catch (ex) {
+      warn(ex);
     }
   };
 }
+function bind(id, fn) {
+  const b = document.getElementById(id);
+  if (!b) return;
+  b.onclick = safe(async (e) => {
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      await fn(e);
+    } finally {
+      b.disabled = false;
+    }
+  });
+}
+var submit = (label, icon = "") => `<button type="submit" class="btn primary">${h(label)}${icon ? I(icon) : ""}</button>`;
+function form(fn, selector = "form", parent = modal) {
+  const el = $(selector, parent);
+  el.onsubmit = safe(async (e) => {
+    e.preventDefault();
+    const button2 = $("[type=submit]", el);
+    if (button2.disabled) return;
+    button2.disabled = true;
+    el.setAttribute("aria-busy", "true");
+    const error = $(".error", parent);
+    if (error) error.textContent = "";
+    try {
+      await fn(Object.fromEntries(new FormData(el)), el);
+    } finally {
+      button2.disabled = false;
+      el.removeAttribute("aria-busy");
+    }
+  });
+}
+var cleanup;
+function close() {
+  if (modal.open) modal.close();
+  if (cleanup) {
+    cleanup();
+    cleanup = null;
+  }
+  modal.replaceChildren();
+}
+modal.addEventListener("cancel", (e) => {
+  e.preventDefault();
+  close();
+});
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) {
+    const r = modal.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+      close();
+  }
+});
+function sheet(title, body, cls = "", dispose = null) {
+  if (cleanup) cleanup();
+  cleanup = dispose;
+  modal.className = cls;
+  modal.innerHTML = `<div class="sheetHead"><h2 id="modalTitle">${h(title)}</h2>${circle("close", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div><div class="sheetBody stack">${body}<p class="error" role="alert"></p></div>`;
+  bind("close", close);
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+}
+function confirmBox(title, detail, label, fn, destructive = true) {
+  sheet(
+    title,
+    `<p class="muted">${h(detail)}</p>${btn("yes", label, "", "btn " + (destructive ? "danger" : "primary"))}${btn("no", "\u041E\u0442\u043C\u0435\u043D\u0430")}`
+  );
+  bind("no", close);
+  bind("yes", async () => {
+    await fn();
+    if ($("#yes")) close();
+  });
+}
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    close();
+    toast("\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u043D\u043E");
+  } catch {
+    sheet("\u0421\u043A\u043E\u043F\u0438\u0440\u0443\u0439\u0442\u0435 \u0432\u0440\u0443\u0447\u043D\u0443\u044E", '<textarea readonly id="manual"></textarea>');
+    $("#manual").value = text;
+    $("#manual").select();
+  }
+}
+var linkFor = (key, v) => "https://ssait.ru/chat/#" + key + "=" + encodeURIComponent(v);
+var personInput = '<label>\u041D\u0438\u043A<input required name="nick" placeholder="@\u043D\u0438\u043A" autocapitalize="off" autocomplete="off" maxlength="25"></label>';
+function showEmpty(icon, title, text = "", extra = "") {
+  return `<div class="empty"><span class="spot">${I(icon, 30)}</span><h3>${h(title)}</h3>${text ? `<p>${h(text)}</p>` : ""}${extra}</div>`;
+}
+var installEvent;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
-  installPrompt = e;
+  installEvent = e;
 });
 async function install() {
-  if (installPrompt) {
-    const p = installPrompt;
-    installPrompt = null;
-    await p.prompt();
+  if (installEvent) {
+    const e = installEvent;
+    installEvent = null;
+    await e.prompt();
     return;
   }
-  pop(
-    "Установить приложение",
-    "<p><b>iPhone и iPad</b><br>Откройте эту страницу в Safari. Нажмите «Поделиться», затем «На экран Домой».</p><p><b>Android</b><br>В меню Chrome выберите «Добавить на главный экран» → «Установить».</p><p><b>Компьютер</b><br>В Chrome или Edge нажмите значок установки в адресной строке.</p>",
+  sheet(
+    "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435",
+    `<img width="72" height="72" class="installLogo" src="./192.png" alt=""><p><b>iPhone \u0438 iPad</b><br>\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0432 Safari, \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F\xBB \u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u041D\u0430 \u044D\u043A\u0440\u0430\u043D \u0414\u043E\u043C\u043E\u0439\xBB.</p><p><b>Android</b><br>\u0412 \u043C\u0435\u043D\u044E Chrome \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D\xBB \u2192 \xAB\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\xBB.</p><p><b>\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440</b><br>\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043C\u0435\u043D\u044E Chrome \u0438\u043B\u0438 Edge \u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0443 \u0432\u0435\u0431-\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.</p>`
   );
 }
-const nickField =
-  '<label>Ник<input required name="nick" placeholder="@ник" autocapitalize="off" autocomplete="off" maxlength="25"></label>';
-let googleId = "";
-function auth(profile = false, signup = false) {
-  modal.close();
-  root.innerHTML = `<header>${logo}${btn("install", "Установить", "Download", "btn install")}</header>
- <section class="login"><div class="stack auth">${art}
- <h1>${profile ? "Профиль" : signup ? "Регистрация" : "Сообщения"}</h1>
- <form>${profile || signup ? '<label>Имя<input name="name" autocomplete="nickname" maxlength="36" placeholder="Как вас называть"></label>' : ""}
- <label>Ник<input required name="nick" autocomplete="username" autocapitalize="off" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" placeholder="Латиница, от 3 символов"></label>
- ${profile ? "" : `<label>Пароль<input required name="password" type="password" autocomplete="${signup ? "new" : "current"}-password" minlength="10" maxlength="128" placeholder="От 10 символов"></label>`}
- <button class="btn primary">${profile ? "Сохранить" : signup ? "Зарегистрироваться" : "Войти"}</button></form>
+
+// web/auth.js
+var passField = (label, key = "password", current = true) => `<label>${label}<span class="field">${I("lock-keyhole", 19)}<input name="${key}" type="password" required autocomplete="${current ? "current-password" : "new-password"}" placeholder="${current ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u041E\u0442 10 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432"}" minlength="10" maxlength="128"><button type="button" class="eye" aria-label="\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C">${I("eye", 19)}</button></span></label>`;
+var otpField = '<label>\u041A\u043E\u0434 \u0438\u0437 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F<input name="otp" inputmode="numeric" required pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" autocomplete="one-time-code"></label>';
+document.addEventListener("click", (e) => {
+  const eye = e.target.closest(".eye");
+  if (!eye) return;
+  const field = eye.previousElementSibling, show = field.type === "password";
+  field.type = show ? "text" : "password";
+  eye.setAttribute("aria-label", show ? "\u0421\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C" : "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C");
+  eye.innerHTML = I(show ? "eye-off" : "eye", 19);
+});
+var googleId = "";
+function login(mode = "login", id = googleId) {
+  googleId = id;
+  const signup = mode === "signup", profile = mode === "register", recover2 = mode === "recover", enter = mode === "login";
+  const prev = $(".auth [name=nick]")?.value || "";
+  close();
+  root.innerHTML = `<div class="authPage"><header class="siteHead">${logo}<div class="tools">${circle("theme", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0435\u043C\u0443", document.documentElement.dataset.mode === "dark" ? "sun" : "moon")}${btn("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download", "btn install")}</div></header>
+ <main class="welcome">
+ <div class="illustration" aria-hidden="true"><div class="orbits"></div><img src="./scene.webp" alt="" fetchpriority="high"></div>
+ <div class="auth">
+ <h1>${profile ? "\u041F\u0440\u043E\u0444\u0438\u043B\u044C" : recover2 ? "\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"}</h1>
+ ${profile ? "" : recover2 ? '<p class="muted">\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447 \u0438\u0437 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438. \u041F\u0440\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0438 \u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0442\u0441\u044F \u0432\u0441\u0435 \u0434\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0441\u044F \u0434\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430.</p>' : `<div class="segment">${btn("enter", "\u0412\u0445\u043E\u0434", "", enter ? "tab selected" : "tab")}${btn("signup", "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F", "", signup ? "tab selected" : "tab")}</div>`}
+ <form>
+ ${profile || signup ? `<label>\u0418\u043C\u044F<span class="field">${I("user-round", 19)}<input name="name" autocomplete="nickname" maxlength="36" placeholder="\u041A\u0430\u043A \u0432\u0430\u0441 \u043D\u0430\u0437\u044B\u0432\u0430\u0442\u044C"></span></label>` : ""}
+ <label>\u041D\u0438\u043A<span class="field">${I("at-sign", 19)}<input name="nick" required value="${h(prev)}" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="25" placeholder="${enter || recover2 ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u0438\u043A" : "\u041E\u0442 3 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u043B\u0430\u0442\u0438\u043D\u0438\u0446\u0435\u0439"}"></span></label>
+ ${recover2 ? '<label>\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447<input name="recovery" required maxlength="80" autocomplete="off"></label>' : ""}
+ ${profile ? "" : passField(recover2 ? "\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u041F\u0430\u0440\u043E\u043B\u044C", "password", enter)}
+ <div id="otpSlot" hidden></div>
  <p class="error" role="alert"></p>
- ${profile ? logout : btn("switch", signup ? "Уже есть аккаунт? Войти" : "Создать аккаунт")}
- <div id="google"></div></div></section>`;
+ ${submit(profile ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C" : signup ? "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442" : recover2 ? "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F" : "\u0412\u043E\u0439\u0442\u0438", "arrow-right")}
+ </form>
+ ${enter ? btn("forgot", "\u0417\u0430\u0431\u044B\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C?", "", "plain") : recover2 ? btn("enter", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A\u043E \u0432\u0445\u043E\u0434\u0443", "", "plain") : ""}
+ <div id="google"></div></div></main></div>`;
+  bind("enter", () => login());
+  bind("signup", () => login("signup"));
+  bind("forgot", () => login("recover"));
   bind("install", install);
-  bind("switch", () => auth(false, !signup));
-  form(async (data) => {
-    const out = await request(
-      profile ? "register" : signup ? "signup" : "login",
-      data,
+  bind("theme", () => {
+    setPref(
+      "theme",
+      document.documentElement.dataset.mode === "dark" ? "light" : "dark"
     );
-    if (out.session) localStorage.setItem("ssait.chat.session", out.session);
-    await sync();
+    applyTheme();
+    $("#theme").innerHTML = I(
+      document.documentElement.dataset.mode === "dark" ? "sun" : "moon"
+    );
   });
-  if (!profile && googleId) {
+  form(
+    async (fields) => {
+      if (!/^@?[a-zA-Z][a-zA-Z0-9_]{2,23}$/.test(fields.nick.trim()))
+        throw problem(
+          "\u041D\u0438\u043A \u043E\u0442 3 \u0434\u043E 24 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432. \u041D\u0430\u0447\u043D\u0438\u0442\u0435 \u0441 \u043B\u0430\u0442\u0438\u043D\u0441\u043A\u043E\u0439 \u0431\u0443\u043A\u0432\u044B. \u041C\u043E\u0436\u043D\u043E \u0434\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0446\u0438\u0444\u0440\u044B \u0438 _"
+        );
+      try {
+        const out = await api(mode, fields);
+        if (out.session) localStorage.setItem(sessionKey, out.session);
+        await state.sync(true);
+      } catch (e) {
+        if (e.status === 428) {
+          $("#otpSlot").hidden = false;
+          $("#otpSlot").innerHTML = otpField;
+          $("[name=otp]").focus();
+          return;
+        }
+        throw e;
+      }
+    },
+    "form",
+    $(".auth")
+  );
+  if ((enter || signup) && googleId) {
     const init = () => {
+      if (!$("#google")) return;
       const g = window.google.accounts.id;
       g.initialize({
         client_id: googleId,
         callback: async ({ credential }) => {
           try {
-            const out = await request("google", { credential });
-            localStorage.setItem("ssait.chat.session", out.session);
-            await sync();
+            const out = await api("google", { credential });
+            localStorage.setItem(sessionKey, out.session);
+            await state.sync(true);
           } catch (e) {
-            err(e);
+            warn(e);
           }
-        },
+        }
       });
       g.renderButton($("#google"), {
         theme: "outline",
         size: "large",
-        locale: "ru",
+        locale: "ru"
       });
     };
     if (window.google?.accounts) init();
@@ -184,334 +391,4046 @@ function auth(profile = false, signup = false) {
     }
   }
 }
-document.addEventListener("click", async (e) => {
-  if (!e.target.closest("#logout")) return;
-  try {
-    await request("logout");
-  } finally {
-    localStorage.removeItem("ssait.chat.session");
-    location.reload();
-  }
-});
-window.addEventListener("storage", (e) => {
-  if (e.key === "ssait.chat.session") location.reload();
-});
-function shell() {
-  root.innerHTML = `<div class="app"><aside>
- <div class="row">${logo}${btn("install", "Установить", "Download", "circle")}</div>
- <div class="row"><h1>Сообщения</h1>${btn("new", "Создать чат", "Plus", "circle accent")}</div>
- <input id="find" class="search" type="search" placeholder="Поиск по чатам" aria-label="Поиск по чатам">
- <div id="list"></div>
- <button class="profile" id="profile">${avatar(me)}${col(me.name, "@" + me.nick)}${icon("Settings2")}</button>
- <small id="status" hidden></small></aside><section class="thread"></section></div>`;
-  $("#find").oninput = list;
-  bind("new", newChat);
-  bind("install", install);
-  bind("profile", () => {
-    pop(
-      me.name,
-      `<p>@${esc(me.nick)}</p>${btn("copy", "Скопировать ник", "Copy")}${btn("install2", "Установить", "Download")}<p class="muted">Сообщения хранятся на сервере. Сквозного шифрования нет.</p>${logout}`,
-    );
-    bind("copy", () => copy("@" + me.nick));
-    bind("install2", install);
-  });
-  blank();
-}
-function blank() {
-  $(".app").classList.remove("open");
-  $(".thread").innerHTML =
-    `<div class="blank">${art}<h2>${rooms.length ? "Выберите чат" : "Нет сообщений"}</h2>${btn("start", "Новый чат", "Plus", "btn primary")}</div>`;
-  bind("start", newChat);
-}
-function newChat() {
-  pop(
-    "Новый чат",
-    `<div class="stack menu">${btn("dm", "Написать по нику", "MessagesSquare")}${btn("create", "Создать сервер", "Plus")}${btn("join", "Войти по коду", "Link")}</div>`,
+
+// web/relay.js
+var raw = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+var pack = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
+var bytes = (s) => new TextEncoder().encode(s);
+var alg = { name: "ECDH", namedCurve: "P-256" };
+var rate = 16e3;
+var encode = (x) => 128 + Math.round(
+  Math.sign(x) * 127 * Math.log1p(255 * Math.min(1, Math.abs(x))) / Math.LN2 / 8
+);
+var decode = (x) => Math.sign(x - 128) * (Math.pow(256, Math.abs(x - 128) / 127) - 1) / 255;
+async function protect(key, binding, input) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: bytes(binding) },
+    key,
+    input
   );
-  for (const [id, title, field, action, label] of [
-    ["dm", "Личный чат", nickField, "direct", "Открыть чат"],
-    [
-      "create",
-      "Новый сервер",
-      '<label>Название<input name="title" maxlength="48" placeholder="Название группы" required></label><small>Доступ по коду. Участники видят всю историю сервера.</small>',
-      "create",
-      "Создать",
-    ],
-    [
-      "join",
-      "Войти на сервер",
-      '<label>Код приглашения<input name="invite" autocapitalize="off" maxlength="20" required></label>',
-      "join",
-      "Войти",
-    ],
-  ]) {
-    bind(id, () => {
-      pop(
-        title,
-        `<form>${field}<button class="btn primary">${label}</button></form>`,
+  return pack([...iv, ...new Uint8Array(cipher)]);
+}
+async function recover(key, binding, packet) {
+  const data = raw(packet);
+  return new Uint8Array(
+    await crypto.subtle.decrypt(
+      {
+        name: "AES-GCM",
+        iv: data.subarray(0, 12),
+        additionalData: bytes(binding)
+      },
+      key,
+      data.subarray(12)
+    )
+  );
+}
+function decodeAudio(ctx, data, peer) {
+  if (!data.length) return;
+  const buffer = ctx.createBuffer(1, data.length, rate);
+  const out = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) out[i] = decode(data[i]);
+  if (!peer.output) {
+    peer.output = ctx.createGain();
+    peer.output.connect(ctx.destination);
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(peer.output);
+  const now = ctx.currentTime;
+  if (!peer.next || peer.next < now - 0.03) peer.next = now + 0.25;
+  if (peer.next - now > 1.8) return;
+  source.start(Math.max(now, peer.next));
+  peer.next += buffer.duration;
+}
+var Relay = class {
+  constructor(session, client2, audio, ready) {
+    this.s = session;
+    this.client = client2;
+    this.ctx = audio;
+    this.ready = ready;
+    this.buffer = [];
+    this.seq = 0;
+    this.closed = false;
+    this.index = 0;
+    this.canvas = document.createElement("canvas");
+  }
+  async request(p, key) {
+    if (this.closed || p.relay || p.removed) return;
+    if (!p.keyPromise) {
+      p.keyPromise = crypto.subtle.generateKey(alg, false, ["deriveKey"]);
+    }
+    const pair = await p.keyPromise;
+    if (this.closed || p.removed) return;
+    if (!p.keySent) {
+      p.keySent = true;
+      const pub = pack(await crypto.subtle.exportKey("raw", pair.publicKey));
+      try {
+        await p.signal({ type: "relay", key: pub });
+      } catch (e) {
+        p.keySent = false;
+        throw e;
+      }
+    }
+    if (!key || p.relay) return;
+    const publicKey = await crypto.subtle.importKey(
+      "raw",
+      raw(key),
+      alg,
+      false,
+      []
+    );
+    const secret = await crypto.subtle.deriveKey(
+      { name: "ECDH", public: publicKey },
+      pair.privateKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+    if (this.closed || p.removed) return;
+    p.relay = { key: secret, after: 0 };
+    p.pc.close();
+    p.player.srcObject = null;
+    p.frame = document.createElement("img");
+    p.frame.alt = "";
+    p.frame.className = "relayFrame";
+    p.el.prepend(p.frame);
+    await this.begin();
+  }
+  async begin() {
+    if (this.running || this.closed) return;
+    this.running = true;
+    const ctx = this.ctx;
+    if (!ctx) throw problem("\u0414\u043B\u044F \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u043E\u0439 \u0441\u0432\u044F\u0437\u0438 \u043D\u0443\u0436\u0435\u043D Web Audio");
+    if (ctx.state === "suspended") ctx.resume().catch(() => {
+    });
+    this.source = ctx.createMediaStreamSource(new MediaStream([this.s.audio]));
+    const sample = (chunk) => {
+      if (this.closed || this.s.muted) return;
+      const ratio = ctx.sampleRate / rate;
+      for (; this.index < chunk.length; this.index += ratio)
+        this.buffer.push(encode(chunk[Math.floor(this.index)]));
+      this.index -= chunk.length;
+      if (this.buffer.length > rate * 2)
+        this.buffer.splice(0, this.buffer.length - rate);
+    };
+    try {
+      await ctx.audioWorklet.addModule("./audio.js?v=3");
+      if (this.closed) return;
+      this.tap = new AudioWorkletNode(ctx, "ssait-tap");
+      this.tap.port.onmessage = (e) => sample(e.data);
+    } catch {
+      this.tap = ctx.createScriptProcessor(2048, 1, 1);
+      this.tap.onaudioprocess = (e) => sample(e.inputBuffer.getChannelData(0));
+    }
+    this.source.connect(this.tap);
+    this.tap.connect(ctx.destination);
+    this.loop();
+  }
+  async image() {
+    const view2 = $("#selfView");
+    if (!view2 || !view2.videoWidth || !view2.videoHeight || !this.s.camera && !this.s.share)
+      return new Uint8Array();
+    const scale = Math.min(
+      1,
+      (this.s.share ? 664 : 384) / Math.max(view2.videoWidth, view2.videoHeight)
+    );
+    this.canvas.width = Math.round(view2.videoWidth * scale);
+    this.canvas.height = Math.round(view2.videoHeight * scale);
+    this.canvas.getContext("2d").drawImage(view2, 0, 0, this.canvas.width, this.canvas.height);
+    const shot = await new Promise(
+      (resolve) => this.canvas.toBlob(resolve, "image/jpeg", 0.57)
+    );
+    if (!shot || shot.size > 21e3 || !this.s.camera && !this.s.share)
+      return new Uint8Array();
+    return new Uint8Array(await shot.arrayBuffer());
+  }
+  async loop() {
+    if (this.closed) return;
+    const s = this.s, start = performance.now();
+    let delay = 280;
+    try {
+      const list2 = [...s.peers.values()].filter((p) => p.relay && !p.removed);
+      if (!list2.length) {
+        this.buffer.length = 0;
+        delay = 650;
+        return;
+      }
+      const seq = ++this.seq;
+      const frame = await this.image();
+      const samples = this.s.muted ? [] : this.buffer.slice(-rate);
+      this.buffer.length = 0;
+      const input = new Uint8Array([
+        samples.length >> 8,
+        samples.length & 255,
+        ...samples,
+        ...frame
+      ]);
+      const to = await Promise.all(
+        list2.map(async (p) => ({
+          person: p.person,
+          client: p.client,
+          after: p.relay.after,
+          packet: await protect(
+            p.relay.key,
+            [s.id, this.client, p.client, seq].join(":"),
+            input
+          )
+        }))
       );
-      $("dialog input").focus();
-      form(async (values) => {
-        const r = await request(action, values);
-        modal.close();
-        $("#find").value = "";
-        await openRoom(r.id);
-        if (id === "create" && room()) info();
+      if (this.closed) return;
+      const out = await api("exchange", {
+        room: s.room,
+        call: s.id,
+        client: this.client,
+        seq,
+        to
       });
+      if (this.closed || out.ended) return;
+      for (const packet of out.packets) {
+        const p = s.peers.get(packet.sender);
+        if (!p?.relay || p.removed || packet.seq <= p.relay.after) continue;
+        const msg = await recover(
+          p.relay.key,
+          [s.id, p.client, this.client, packet.seq].join(":"),
+          packet.packet
+        );
+        if (this.closed || p.removed) return;
+        const n = msg[0] * 256 + msg[1];
+        if (n > rate || 2 + n > msg.length) continue;
+        p.relay.after = packet.seq;
+        p.live = Date.now();
+        if (n) decodeAudio(this.ctx, msg.subarray(2, 2 + n), p);
+        if (msg.length > n + 2) {
+          p.frame.src = "data:image/jpeg;base64," + pack(msg.subarray(n + 2));
+          p.frame.hidden = false;
+        } else p.frame.hidden = true;
+        this.ready(p);
+      }
+    } catch (e) {
+      delay = 900;
+    } finally {
+      if (!this.closed)
+        this.timer = setTimeout(
+          () => this.loop(),
+          Math.max(20, delay - (performance.now() - start))
+        );
+    }
+  }
+  close() {
+    this.closed = true;
+    clearTimeout(this.timer);
+    this.source?.disconnect();
+    this.tap?.disconnect();
+    if (this.tap?.port) this.tap.port.close();
+    this.buffer.length = 0;
+  }
+};
+
+// web/calls.js
+var client = crypto.randomUUID();
+var call = $("#call");
+var bar = $("#callBar");
+var sound = (hz, ms, delay = 0) => {
+  try {
+    if (!tone || tone.state !== "running" || !prefs("sound", true)) return;
+    const start = tone.currentTime + delay;
+    const o = tone.createOscillator(), v = tone.createGain();
+    o.type = "sine";
+    o.frequency.value = hz;
+    o.connect(v);
+    v.connect(tone.destination);
+    v.gain.setValueAtTime(1e-4, start);
+    v.gain.exponentialRampToValueAtTime(0.045, start + 0.02);
+    v.gain.exponentialRampToValueAtTime(1e-4, start + ms / 1e3);
+    o.start(start);
+    o.stop(start + ms / 1e3);
+  } catch {
+  }
+};
+var tone;
+function unlock() {
+  try {
+    tone ||= new AudioContext();
+    if (tone.state === "suspended") tone.resume().catch(() => {
+    });
+  } catch {
+  }
+}
+document.addEventListener("pointerdown", unlock, { once: true });
+document.addEventListener("keydown", unlock, { once: true });
+function chime() {
+  sound(780, 160);
+  sound(1030, 210, 0.08);
+}
+function ring() {
+  sound(586, 360);
+  sound(784, 480, 0.2);
+}
+var stop = (t) => {
+  if (t) t.stop();
+};
+var stopAll = (s) => s?.getTracks().forEach(stop);
+var feature = () => {
+  if (!window.RTCPeerConnection || !navigator.mediaDevices?.getUserMedia)
+    throw problem("\u0414\u043B\u044F \u0437\u0432\u043E\u043D\u043A\u043E\u0432 \u043D\u0443\u0436\u0435\u043D \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u0441 WebRTC \u0438 \u0434\u043E\u0441\u0442\u0443\u043F\u043E\u043C \u043A \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0443");
+};
+var cameraMode = (side) => ({
+  facingMode: { ideal: side },
+  width: { ideal: 960 },
+  height: { ideal: 540 },
+  frameRate: { ideal: 24 }
+});
+function button(id, active, label, icon) {
+  const el = $("#" + id);
+  if (!el) return;
+  el.innerHTML = I(icon);
+  el.title = label;
+  el.setAttribute("aria-label", label);
+  el.setAttribute("aria-pressed", String(active));
+  el.classList.toggle("on", active);
+}
+var Phone = class {
+  constructor() {
+    __publicField(this, "current", null);
+    __publicField(this, "incoming", null);
+    __publicField(this, "ignored", /* @__PURE__ */ new Set());
+    call.oncancel = (e) => {
+      e.preventDefault();
+      if (this.current) this.minimize();
+      else this.decline();
+    };
+    bar.onclick = () => this.restore();
+    window.addEventListener("pagehide", () => {
+      if (this.current) this.end();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && this.current) this.resume();
+    });
+  }
+  get busy() {
+    return !!this.current;
+  }
+  async dial(r, video = false) {
+    if (this.busy) {
+      this.restore();
+      return;
+    }
+    const existing = state.calls.find((a) => a.room === r.id);
+    if (existing) return this.join(existing, video);
+    return this.start(r, video);
+  }
+  async join(a, video = false) {
+    if (this.busy) return this.restore();
+    return this.start(
+      {
+        id: a.room,
+        name: a.name,
+        avatar: a.avatar,
+        kind: a.nick ? "direct" : "group"
+      },
+      video,
+      a
+    );
+  }
+  signalIncoming(list2) {
+    if (this.current) return;
+    if (this.incoming && !list2.some((a2) => a2.id === this.incoming.id)) {
+      this.dismiss();
+      state.refreshCalls?.();
+    }
+    const a = list2.find(
+      (v) => v.nick && v.host !== state.me.id && !v.answered && !this.ignored.has(v.id)
+    );
+    if (!a || this.incoming) return;
+    this.incoming = a;
+    call.className = "ring";
+    call.innerHTML = `<section class="incoming">${avatar({ name: a.caller, avatar: a.callerAvatar }, "huge")}<h2>${h(a.caller)}</h2><p>${a.video ? "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0432\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A" : "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0430\u0443\u0434\u0438\u043E\u0437\u0432\u043E\u043D\u043E\u043A"}</p><small>@${h(a.callerNick)}</small>
+ <div class="callRow">${circle("reject", "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C", "phone-off", "red")}${a.video ? circle("answerAudio", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C \u0431\u0435\u0437 \u0432\u0438\u0434\u0435\u043E", "phone", "green") : ""}${circle("answer", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C", a.video ? "video" : "phone", "green")}</div>
+ <small>\u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A \u043C\u043E\u0436\u0435\u0442 \u0443\u0437\u043D\u0430\u0442\u044C \u0432\u0430\u0448 IP-\u0430\u0434\u0440\u0435\u0441.</small></section>`;
+    call.showModal();
+    bind("reject", () => this.decline());
+    bind("answer", () => this.join(a, !!a.video));
+    bind("answerAudio", () => this.join(a, false));
+    ring();
+    this.ringer = setInterval(ring, 3e3);
+    this.timeout = setTimeout(() => {
+      if (this.incoming === a) {
+        this.ignored.add(a.id);
+        this.dismiss();
+      }
+    }, 46e3);
+  }
+  dismiss() {
+    clearTimeout(this.timeout);
+    clearInterval(this.ringer);
+    this.incoming = null;
+    call.close();
+    call.replaceChildren();
+  }
+  decline() {
+    const a = this.incoming;
+    if (!a) return;
+    this.ignored.add(a.id);
+    this.dismiss();
+    api("decline", { client, call: a.id, room: a.room }).then(() => state.sync()).catch(() => {
+    });
+  }
+  async start(r, video, a) {
+    feature();
+    unlock();
+    if (this.busy) return;
+    if (this.incoming) {
+      this.ignored.add(this.incoming.id);
+      this.dismiss();
+    }
+    close();
+    const s = this.current = {
+      room: r.id,
+      name: r.name,
+      peers: /* @__PURE__ */ new Map(),
+      since: 0,
+      muted: false,
+      side: "user",
+      last: Date.now(),
+      started: Date.now(),
+      connected: 0,
+      video,
+      share: null,
+      id: null
+    };
+    call.className = "calling";
+    call.innerHTML = `<div class="callLayout"><div class="callHead">${circle("shrink", "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C", "minimize-2")}<div><b>${h(r.name)}</b><small id="callTime">\u0417\u0430\u043F\u0440\u0430\u0448\u0438\u0432\u0430\u044E \u0434\u043E\u0441\u0442\u0443\u043F\u2026</small></div>${circle("expand", "\u041D\u0430 \u0432\u0435\u0441\u044C \u044D\u043A\u0440\u0430\u043D", "maximize")}</div>
+ <div id="tiles"><div class="waiting">${avatar(r, "huge")}<b>${h(r.name)}</b><small>${a ? "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435" : "\u0412\u044B\u0437\u043E\u0432"}</small></div></div>
+ <div class="self" hidden><video muted playsinline autoplay id="selfView"></video></div>
+ <button id="enableSound" hidden>${I("volume-2")}\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A</button>
+ <div class="callFoot"><p id="callError" role="status"></p><div class="callRow">${circle("micToggle", "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D", "mic")}${circle("camToggle", "\u041A\u0430\u043C\u0435\u0440\u0430", "video")}${circle("flip", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u0430\u043C\u0435\u0440\u0443", "switch-camera")}${navigator.mediaDevices.getDisplayMedia ? circle("screen", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u044D\u043A\u0440\u0430\u043D", "screen-share") : ""}${circle("endCall", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0432\u043E\u043D\u043E\u043A", "phone-off", "red")}</div></div></div>`;
+    call.showModal();
+    const action = (id, fn) => bind(id, async () => {
+      try {
+        await fn();
+        if (this.current === s) $("#callError").textContent = "";
+      } catch (e) {
+        if (this.current === s) $("#callError").textContent = errorText(e);
+      }
+    });
+    bind("endCall", () => this.end());
+    bind("shrink", () => this.minimize());
+    bind("enableSound", () => this.resume());
+    action(
+      "expand",
+      () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+    );
+    if (!document.fullscreenEnabled) $("#expand").hidden = true;
+    for (const el of $$(".callRow button:not(#endCall)", call))
+      el.disabled = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+        video: video ? cameraMode(s.side) : false
+      });
+      if (this.current !== s) {
+        stopAll(stream);
+        return;
+      }
+      s.audio = stream.getAudioTracks()[0];
+      s.camera = stream.getVideoTracks()[0];
+      if (!s.audio) throw problem("\u041C\u0438\u043A\u0440\u043E\u0444\u043E\u043D \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D");
+      s.audio.onended = () => {
+        if (s === this.current) this.end("\u041E\u0442\u043A\u043B\u044E\u0447\u0451\u043D \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D");
+      };
+      $("#callTime").textContent = "\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435\u2026";
+      this.preview(s);
+      const out = await api(a ? "callJoin" : "callStart", {
+        room: r.id,
+        video,
+        call: a?.id,
+        client
+      });
+      if (this.current !== s) {
+        api("hangup", { call: out.id, room: r.id, client }).catch(() => {
+        });
+        return;
+      }
+      s.id = out.id;
+      s.ice = out.iceServers;
+      s.last = Date.now();
+      for (const el of $$(".callRow button", call)) el.disabled = false;
+      action("micToggle", () => {
+        s.muted = !s.muted;
+        s.audio.enabled = !s.muted;
+        this.preview(s);
+      });
+      action("camToggle", () => this.toggleVideo(s));
+      action(
+        "flip",
+        () => this.camera(s, s.side === "user" ? "environment" : "user")
+      );
+      action("screen", () => this.screen(s));
+      s.relay = new Relay(s, client, tone, () => {
+        if (this.current === s) {
+          s.connected ||= Date.now();
+          $("#callError").textContent = "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C \xB7 HTTPS";
+          $("#enableSound").hidden = tone?.state === "running";
+        }
+      });
+      this.preview(s);
+      this.tick(s);
+      s.clock = setInterval(() => this.time(s), 500);
+      this.poll(s);
+    } catch (e) {
+      if (this.current === s) {
+        this.finish(s, errorText(e));
+        if (a)
+          api("decline", { call: a.id, room: r.id, client }).catch(() => {
+          });
+      }
+    }
+  }
+  preview(s) {
+    const track = s.share || s.camera;
+    const player = $("#selfView");
+    player.parentElement.hidden = !track;
+    if (track && player.srcObject?.getVideoTracks()[0] !== track) {
+      player.srcObject = new MediaStream([track]);
+      player.play().catch(() => {
+      });
+    }
+    if (!track) player.srcObject = null;
+    player.style.transform = !s.share && s.side === "user" ? "scaleX(-1)" : "none";
+    button(
+      "micToggle",
+      s.muted,
+      s.muted ? "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D",
+      s.muted ? "mic-off" : "mic"
+    );
+    button(
+      "camToggle",
+      !!s.camera,
+      s.camera ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043A\u0430\u043C\u0435\u0440\u0443" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043A\u0430\u043C\u0435\u0440\u0443",
+      s.camera ? "video" : "video-off"
+    );
+    button(
+      "screen",
+      !!s.share,
+      s.share ? "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437" : "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u044D\u043A\u0440\u0430\u043D",
+      s.share ? "screen-share-off" : "screen-share"
+    );
+    $("#flip").hidden = !s.camera || !!s.share;
+    $("#camToggle").disabled = !!s.share;
+  }
+  async replace(s) {
+    if (this.current !== s) return;
+    this.preview(s);
+    await Promise.all(
+      [...s.peers.values()].map(
+        (peer) => peer.relay ? null : peer.video?.replaceTrack(s.share || s.camera || null)
+      )
+    );
+  }
+  async camera(s, side) {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: cameraMode(side),
+      audio: false
+    });
+    if (this.current !== s || s.share) {
+      stopAll(stream);
+      return;
+    }
+    stop(s.camera);
+    s.camera = stream.getVideoTracks()[0];
+    s.side = side;
+    s.camera.onended = () => {
+      if (this.current === s) {
+        s.camera = null;
+        this.replace(s).catch(() => {
+        });
+      }
+    };
+    await this.replace(s);
+  }
+  async toggleVideo(s) {
+    if (s.share) return;
+    if (s.camera) {
+      stop(s.camera);
+      s.camera = null;
+      return this.replace(s);
+    }
+    return this.camera(s, s.side);
+  }
+  async screen(s) {
+    if (s.share) {
+      stop(s.share);
+      s.share = null;
+      return this.replace(s);
+    }
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: false
+    });
+    if (this.current !== s) {
+      stopAll(stream);
+      return;
+    }
+    s.share = stream.getVideoTracks()[0];
+    stop(s.camera);
+    s.camera = null;
+    s.share.onended = () => {
+      if (this.current === s) {
+        s.share = null;
+        this.replace(s).catch(() => {
+        });
+      }
+    };
+    await this.replace(s);
+  }
+  resume() {
+    const btn2 = $("#enableSound");
+    if (!btn2) return;
+    btn2.hidden = true;
+    unlock();
+    for (const video of $$("#tiles video"))
+      if (video.srcObject)
+        video.play().catch(() => {
+          if (video.srcObject) btn2.hidden = false;
+        });
+  }
+  minimize() {
+    if (document.fullscreenElement === document.documentElement)
+      document.exitFullscreen().catch(() => {
+      });
+    call.close();
+    bar.hidden = false;
+    bar.innerHTML = I("phone", 18) + h(this.current?.name) + "<span></span>" + I("maximize-2", 17);
+    this.resume();
+  }
+  restore() {
+    if (!this.current) return;
+    unlock();
+    if (!call.open) call.showModal();
+    bar.hidden = true;
+    this.resume();
+  }
+  tick(s) {
+    if (!s.connected && !s.answered && Date.now() - s.started > 52e3)
+      this.end("\u041D\u0435\u0442 \u043E\u0442\u0432\u0435\u0442\u0430");
+    else if (s.answered && !s.connected && Date.now() - s.answerAt > 38e3)
+      this.end("\u041D\u0435\u0442 \u043F\u0440\u044F\u043C\u043E\u0433\u043E \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u0443\u044E \u0441\u0435\u0442\u044C.");
+    else if (Date.now() - s.last > 35e3) this.end("\u0421\u0432\u044F\u0437\u044C \u043F\u0440\u0435\u0440\u0432\u0430\u043B\u0430\u0441\u044C");
+  }
+  time(s) {
+    if (this.current !== s) return;
+    const established = (p) => p.pc.connectionState === "connected" || ["completed", "connected"].includes(p.pc.iceConnectionState);
+    const active = [...s.peers.values()].some(
+      (p) => established(p) || Date.now() - p.live < 4500
+    );
+    for (const p of s.peers.values()) {
+      if (established(p)) {
+        p.lastGood = Date.now();
+        continue;
+      }
+      if (!p.relay && !p.keySent && Date.now() - p.lastGood > 6200) {
+        $("#callError").textContent = "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0443\u044E \u0441\u0432\u044F\u0437\u044C\u2026";
+        s.relay.request(p).catch(() => {
+        });
+      }
+    }
+    if (active) s.lastMedia = Date.now();
+    if (s.connected && !active && s.peers.size && Date.now() - (s.lastMedia || s.connected) > 28e3) {
+      this.end("\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043F\u0440\u0435\u0440\u0432\u0430\u043B\u0430\u0441\u044C");
+      return;
+    }
+    const status = active ? duration((Date.now() - (s.connected || Date.now())) / 1e3) : s.answered ? s.peers.size ? "\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435\u2026" : "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432" : "\u0412\u044B\u0437\u043E\u0432\u2026";
+    $("#callTime").textContent = status;
+    if (!bar.hidden && $("span", bar)) $("span", bar).textContent = status;
+    this.tick(s);
+  }
+  async poll(s) {
+    if (this.current !== s || !s.id) return;
+    let wait = 850;
+    try {
+      const out = await api("callSync", {
+        client,
+        room: s.room,
+        call: s.id,
+        since: s.since,
+        muted: s.muted,
+        video: !!(s.camera || s.share),
+        sharing: !!s.share
+      });
+      if (this.current !== s) return;
+      if (out.ended) {
+        this.finish(
+          s,
+          {
+            timeout: "\u041D\u0435\u0442 \u043E\u0442\u0432\u0435\u0442\u0430",
+            declined: "\u0417\u0432\u043E\u043D\u043E\u043A \u043E\u0442\u043A\u043B\u043E\u043D\u0451\u043D",
+            disconnected: "\u0421\u0432\u044F\u0437\u044C \u043F\u0440\u0435\u0440\u0432\u0430\u043B\u0430\u0441\u044C"
+          }[out.reason] || "\u0417\u0432\u043E\u043D\u043E\u043A \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
+        );
+        return;
+      }
+      if (!s.answered && out.answered) {
+        s.answered = true;
+        s.answerAt = Date.now();
+      }
+      s.last = Date.now();
+      const ids = new Set(out.people.map((p) => p.person));
+      for (const [id, p] of s.peers)
+        if (!ids.has(id)) {
+          this.remove(p);
+          s.peers.delete(id);
+        }
+      for (const p of out.people)
+        if (p.person !== state.me.id) {
+          let peer = s.peers.get(p.person);
+          if (peer && p.client !== peer.client) {
+            this.remove(peer);
+            s.peers.delete(p.person);
+            peer = null;
+          }
+          if (!peer) peer = await this.add(s, p);
+          if (s !== this.current) return;
+          peer.el.classList.toggle("video", !!p.video);
+          peer.el.classList.toggle("sharing", !!p.sharing);
+          $(".micState", peer.el).hidden = !p.muted;
+        }
+      $("#tiles").dataset.count = s.peers.size;
+      $(".waiting", call).hidden = !!s.peers.size;
+      for (const item of out.signals) {
+        const peer = s.peers.get(item.sender);
+        if (peer?.client === item.device) {
+          try {
+            await this.receive(peer, JSON.parse(item.payload));
+          } catch (e) {
+            if (this.current === s)
+              $("#callError").textContent = "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0433\u043B\u0430\u0441\u043E\u0432\u0430\u0442\u044C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435";
+          }
+        }
+        s.since = item.id;
+      }
+      wait = s.connected ? 1750 : s.answered ? 480 : 950;
+    } catch (e) {
+      if (this.current !== s) return;
+      if ([401, 403, 410].includes(e.status))
+        return this.finish(s, "\u0417\u0432\u043E\u043D\u043E\u043A \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D");
+      wait = 1400;
+    }
+    if (this.current === s) s.timer = setTimeout(() => this.poll(s), wait);
+  }
+  remove(peer) {
+    peer.removed = true;
+    peer.output?.disconnect();
+    peer.pc.close();
+    peer.el.remove();
+    peer.player.srcObject = null;
+  }
+  async add(s, p) {
+    const pc = new RTCPeerConnection({
+      iceServers: s.ice,
+      bundlePolicy: "max-bundle"
+    });
+    const el = document.createElement("div");
+    el.className = "tile";
+    el.innerHTML = `<video playsinline autoplay></video>${avatar(p, "huge")}<div class="who"><span class="micState">${I("mic-off", 15)}</span>${h(p.name)}</div>`;
+    const player = $("video", el);
+    const stream = new MediaStream();
+    player.srcObject = stream;
+    $("#tiles").append(el);
+    const signal = (payload) => api("signal", {
+      room: s.room,
+      call: s.id,
+      client,
+      target: p.person,
+      to: p.client,
+      payload
+    });
+    pc.ontrack = ({ track }) => {
+      stream.addTrack(track);
+      player.play().catch(() => {
+        if (player.srcObject && this.current === s)
+          $("#enableSound").hidden = false;
+      });
+    };
+    pc.onicecandidate = ({ candidate }) => {
+      if (candidate && s === this.current)
+        signal({ type: "ice", candidate: candidate.toJSON() }).catch(() => {
+        });
+    };
+    const local = new MediaStream([s.audio]);
+    pc.addTrack(s.audio, local);
+    const offerer = state.me.id < p.person;
+    const video = offerer ? pc.addTransceiver("video", { direction: "sendrecv", streams: [local] }).sender : null;
+    const peer = {
+      pc,
+      video,
+      el,
+      player,
+      signal,
+      person: p.person,
+      client: p.client,
+      queue: [],
+      lastGood: Date.now()
+    };
+    s.peers.set(p.person, peer);
+    const onState = () => {
+      if (s !== this.current || pc.connectionState === "closed") return;
+      if (pc.connectionState === "connected" || ["completed", "connected"].includes(pc.iceConnectionState)) {
+        s.connected ||= Date.now();
+        $("#callError").textContent = "";
+        this.resume();
+      } else if (pc.connectionState === "failed" || pc.iceConnectionState === "failed") {
+        if (offerer && !peer.restarted) {
+          peer.restarted = true;
+          this.offer(peer, true).catch(() => {
+          });
+        }
+        $("#callError").textContent = "\u041D\u0435 \u0443\u0434\u0430\u0451\u0442\u0441\u044F \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u044F\u043C\u043E\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435";
+      }
+    };
+    pc.onconnectionstatechange = pc.oniceconnectionstatechange = onState;
+    if (video && (s.share || s.camera))
+      await video.replaceTrack(s.share || s.camera);
+    if (offerer) await this.offer(peer, false);
+    return peer;
+  }
+  async offer(peer, restart) {
+    const { pc, signal } = peer;
+    await pc.setLocalDescription(await pc.createOffer({ iceRestart: restart }));
+    await signal({ type: "offer", sdp: pc.localDescription.sdp });
+  }
+  async receive(peer, data) {
+    const { pc, signal, queue: queue2 } = peer;
+    if (data.type === "relay")
+      return this.current?.relay.request(peer, data.key);
+    if (peer.relay) return;
+    if (data.type === "ice") {
+      if (!pc.remoteDescription) queue2.push(data.candidate);
+      else await pc.addIceCandidate(data.candidate);
+      return;
+    }
+    if (data.type === "offer" || data.type === "answer") {
+      await pc.setRemoteDescription({ type: data.type, sdp: data.sdp });
+      if (data.type === "offer") {
+        const transceiver = pc.getTransceivers().find((t) => t.receiver.track.kind === "video");
+        if (transceiver) {
+          transceiver.direction = "sendrecv";
+          peer.video = transceiver.sender;
+          await peer.video.replaceTrack(
+            this.current?.share || this.current?.camera || null
+          );
+        }
+        await pc.setLocalDescription(await pc.createAnswer());
+        await signal({ type: "answer", sdp: pc.localDescription.sdp });
+      }
+      for (const ice of queue2.splice(0))
+        await pc.addIceCandidate(ice).catch(() => {
+        });
+    }
+  }
+  end(message = "\u0417\u0432\u043E\u043D\u043E\u043A \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D") {
+    const s = this.current;
+    if (!s) return;
+    if (s.id)
+      api("hangup", { client, call: s.id, room: s.room }).then(() => state.sync()).catch(() => {
+      });
+    this.finish(s, message);
+  }
+  finish(s, message) {
+    if (s !== this.current) return;
+    this.current = null;
+    if (s.id) this.ignored.add(s.id);
+    clearTimeout(s.timer);
+    clearInterval(s.clock);
+    s.relay?.close();
+    for (const p of s.peers.values()) this.remove(p);
+    stop(s.audio);
+    stop(s.camera);
+    stop(s.share);
+    if (document.fullscreenElement === document.documentElement)
+      document.exitFullscreen().catch(() => {
+      });
+    this.dismiss();
+    bar.hidden = true;
+    state.calls = state.calls.filter((a) => a.id !== s.id);
+    toast(message);
+    sound(325, 150);
+    state.refreshCalls?.();
+  }
+};
+
+// web/media.js
+var cache = /* @__PURE__ */ new Map();
+var bytesLabel = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " \u041A\u0411" : (n / 1048576).toFixed(1) + " \u041C\u0411";
+function remember(key, load) {
+  if (!cache.has(key)) {
+    const task = load().then((blob) => URL.createObjectURL(blob)).catch((e) => {
+      cache.delete(key);
+      throw e;
+    });
+    cache.set(key, task);
+    if (cache.size > 90) {
+      const oldest = cache.keys().next().value;
+      cache.get(oldest).then((url) => {
+        if (!document.querySelector('[src="' + url + '"]'))
+          URL.revokeObjectURL(url);
+      }).catch(() => {
+      });
+      cache.delete(oldest);
+    }
+  }
+  return cache.get(key);
+}
+var urlFor = (rid, id) => remember(rid + ":" + id, () => api("download", { room: rid, id }));
+var concurrency = 0;
+var queue = [];
+function pump() {
+  while (concurrency < 4 && queue.length) {
+    const el = queue.shift();
+    if (!el.isConnected || el.src) continue;
+    concurrency++;
+    const { photo, room: r, msg: m } = el.dataset;
+    const job = photo ? remember("a" + photo, () => api("photo", { file: photo })) : urlFor(+r, +m);
+    job.then((url) => {
+      if (el.isConnected) el.src = url;
+    }).catch(() => {
+      el.hidden = true;
+      el.parentElement?.classList.add("missing");
+    }).finally(() => {
+      concurrency--;
+      pump();
     });
   }
 }
-function room() {
-  return rooms.find((r) => r.id === active);
+var lazy = new IntersectionObserver(
+  (entries) => {
+    for (const x of entries)
+      if (x.isIntersecting) {
+        lazy.unobserve(x.target);
+        queue.push(x.target);
+      }
+    pump();
+  },
+  { rootMargin: "150px" }
+);
+function watch(el) {
+  if (el.nodeType !== 1) return;
+  if (el.matches("img[data-photo], img[data-msg]")) lazy.observe(el);
+  for (const x of $$("img[data-photo], img[data-msg]", el)) lazy.observe(x);
 }
-function list() {
-  const q = $("#find").value.toLowerCase().trim();
-  const shown = rooms.filter((r) =>
-    (r.name + " @" + (r.nick || "")).toLowerCase().includes(q),
-  );
-  const body =
-    shown
-      .map(
-        (r) =>
-          `<button data-id="${r.id}" class="chat ${r.id === active ? "active" : ""}">${avatar(r)}${col(r.name, r.preview || (r.nick ? "@" + r.nick : "Сервер"))}${r.unread && r.id !== active ? '<i class="dot"></i>' : ""}</button>`,
-      )
-      .join("") ||
-    `<div class="blank">${art}<h2>${q ? "Ничего не найдено" : "Чатов пока нет"}</h2>${btn("first", "Новый чат", "Plus", "btn primary")}</div>`;
-  if ($("#list")._html === body) return;
-  $("#list")._html = body;
-  $("#list").innerHTML = body;
-  bind("first", newChat);
-  for (const b of document.querySelectorAll("[data-id]"))
-    b.onclick = () => openRoom(+b.dataset.id);
-}
-async function copy(value) {
-  try {
-    await navigator.clipboard.writeText(value);
-    modal.close();
-    notice("Скопировано");
-  } catch {
-    pop("Скопируйте вручную", '<input readonly id="manual">');
-    $("#manual").value = value;
-    $("#manual").select();
+new MutationObserver((records) => {
+  for (const r of records) {
+    for (const el of r.addedNodes) watch(el);
+    for (const el of r.removedNodes)
+      if (el.nodeType === 1) {
+        lazy.unobserve(el);
+        for (const child of $$("img[data-msg],img[data-photo]", el))
+          lazy.unobserve(child);
+      }
   }
+}).observe(document.body, { childList: true, subtree: true });
+function attachment(m, rid = state.active) {
+  const label = h(m.filename), size = bytesLabel(m.size);
+  if (m.kind === "photo")
+    return `<button type="button" class="photo" data-media="${m.id}" aria-label="\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0444\u043E\u0442\u043E"><img alt="\u0424\u043E\u0442\u043E" data-msg="${m.id}" data-room="${rid}"></button>`;
+  if (m.kind === "voice" || m.kind === "audio")
+    return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo"><b>${m.kind === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435" : label}</b><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">1\xD7</button></div>`;
+  if (["round", "video"].includes(m.kind))
+    return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E">${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
+  return `<button data-media="${m.id}" class="doc">${I("file-down", 26)}<span class="column"><b>${label}</b><small>${size}</small></span></button>`;
+}
+function audioPlayer(button2, m) {
+  const box = button2.closest(".sound");
+  if (!box) return;
+  const range = $("input", box), speed = $(".speed", box), text = $("small", box);
+  let audio = $("audio", box);
+  if (audio) {
+    if (audio.paused) return audio.play();
+    audio.pause();
+    return;
+  }
+  audio = document.createElement("audio");
+  box.append(audio);
+  speed.onclick = () => {
+    audio.playbackRate = audio.playbackRate >= 2 ? 1 : audio.playbackRate + 0.5;
+    speed.textContent = audio.playbackRate + "\xD7";
+  };
+  range.oninput = () => {
+    if (Number.isFinite(audio.duration))
+      audio.currentTime = audio.duration * range.value / 100;
+  };
+  audio.ontimeupdate = () => {
+    text.textContent = duration(audio.currentTime) + " / " + duration(
+      Number.isFinite(audio.duration) ? audio.duration : m.duration || 0
+    );
+    if (audio.duration)
+      range.value = audio.currentTime * 100 / (Number.isFinite(audio.duration) ? audio.duration : m.duration || 1);
+  };
+  audio.onpause = () => {
+    button2.innerHTML = I("play", 18);
+    button2.setAttribute("aria-label", "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438");
+  };
+  audio.onplay = () => {
+    for (const a of $$("audio"))
+      if (a !== audio && !a.closest("#call")) a.pause();
+    button2.innerHTML = I("pause", 18);
+    button2.setAttribute("aria-label", "\u041F\u0430\u0443\u0437\u0430");
+  };
+  const rid = state.active;
+  button2.innerHTML = I("loader-circle", 18);
+  return urlFor(rid, m.id).then((url) => {
+    if (box.isConnected) {
+      audio.src = url;
+      return audio.play();
+    }
+  }).catch((e) => {
+    button2.innerHTML = I("play", 18);
+    audio.remove();
+    throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C.");
+  });
+}
+async function showFile(m, save = false) {
+  const rid = state.active;
+  if (!save && ["photo", "video", "round"].includes(m.kind)) {
+    sheet(
+      m.kind === "photo" ? "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F" : "\u0412\u0438\u0434\u0435\u043E",
+      `<div class="viewer">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026</div>${btn("saveFile", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \xB7 " + bytesLabel(m.size), "download")}`,
+      "gallery"
+    );
+    const target = $(".viewer");
+    const url = await urlFor(rid, m.id);
+    if (!target.isConnected) return;
+    target.innerHTML = m.kind === "photo" ? `<img src="${url}" alt="\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F">` : `<video controls playsinline autoplay src="${url}"></video>`;
+    bind("saveFile", () => saveUrl(url, m.filename));
+    return;
+  }
+  saveUrl(await urlFor(rid, m.id), m.filename);
+}
+function saveUrl(url, name) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name || "\u0424\u0430\u0439\u043B";
+  a.rel = "noopener";
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+async function library() {
+  const rid = state.active, items = [];
+  sheet(
+    "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B",
+    '<div id="library" class="stack"></div>' + btn("moreFiles", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0435\u0449\u0451")
+  );
+  const parent = $("#library");
+  async function more2() {
+    const out = await api("mediaList", { room: rid, before: items.at(-1)?.id });
+    if (!parent.isConnected) return;
+    items.push(...out.items);
+    $("#moreFiles").hidden = out.items.length < 60;
+    parent.insertAdjacentHTML(
+      "beforeend",
+      out.items.map(
+        (m) => `<div class="libraryItem">${attachment(m, rid)}${circle("goto" + m.id, "\u041A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044E", "arrow-up-right")}</div>`
+      ).join("")
+    );
+    if (!items.length)
+      parent.innerHTML = showEmpty("images", "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0444\u0430\u0439\u043B\u043E\u0432");
+    for (const m of out.items)
+      bind("goto" + m.id, () => {
+        close();
+        return state.jump(m.id);
+      });
+  }
+  parent.onclick = safe((e) => {
+    const b = e.target.closest("[data-voice],[data-media]");
+    if (!b) return;
+    const m = items.find((m2) => m2.id === +(b.dataset.media || b.dataset.voice));
+    if (m) return b.dataset.voice ? audioPlayer(b, m) : showFile(m);
+  });
+  bind("moreFiles", more2);
+  await more2();
+}
+function choose(accept = "", many = false) {
+  return new Promise((resolve) => {
+    const el = document.createElement("input");
+    el.type = "file";
+    el.accept = accept;
+    el.multiple = many;
+    el.onchange = () => resolve(many ? [...el.files] : el.files[0]);
+    el.oncancel = () => resolve(null);
+    el.click();
+  });
+}
+async function photoFile(file, avatar2 = false) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.src = url;
+  try {
+    await img.decode();
+  } catch {
+    throw problem("\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 JPG \u0438\u043B\u0438 PNG.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  const max = avatar2 ? 400 : 2048;
+  const w = img.naturalWidth, h2 = img.naturalHeight;
+  const source = avatar2 ? Math.min(w, h2) : null;
+  const scale = Math.min(1, max / (source || Math.max(w, h2)));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round((source || w) * scale));
+  canvas.height = Math.max(1, Math.round((source || h2) * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(
+    img,
+    source ? (w - source) / 2 : 0,
+    source ? (h2 - source) / 2 : 0,
+    source || w,
+    source || h2,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/webp", 0.89));
+  if (!blob) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0444\u043E\u0442\u043E");
+  return new File(
+    [blob],
+    (avatar2 ? "avatar" : "photo") + (blob.type === "image/webp" ? ".webp" : ".png"),
+    { type: blob.type }
+  );
+}
+function mediaKind(f) {
+  if (/^image\/(jpeg|gif|png|webp)$/.test(f.type)) return "photo";
+  if (/^video\/(mp4|webm|quicktime)$/.test(f.type)) return "video";
+  if (/^audio\/(mp4|ogg|webm|mpeg|wav|x-m4a)$/.test(f.type)) return "audio";
+  return "file";
+}
+function attach(files, manual = "", durationSec = 0) {
+  if (!files?.length) return;
+  if (files.length > 10) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0434\u043E 10 \u0444\u0430\u0439\u043B\u043E\u0432");
+  const rid = state.active;
+  if (files.some((f) => !f.size || f.size > 20 * 1024 * 1024))
+    throw problem("\u041A\u0430\u0436\u0434\u044B\u0439 \u0444\u0430\u0439\u043B \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043E\u0442 1 \u0431\u0430\u0439\u0442\u0430 \u0434\u043E 20 \u041C\u0411");
+  const urls = files.map((f) => URL.createObjectURL(f));
+  const types = files.map((f) => manual || mediaKind(f));
+  const ctl = new AbortController();
+  const label = manual === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : manual === "round" ? "\u0412\u0438\u0434\u0435\u043E\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : files.length > 1 ? "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u044F" : "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435";
+  const cards = files.map((f, i) => {
+    const preview = types[i] === "photo" ? `<img class="preview" alt="\u0424\u043E\u0442\u043E" src="${urls[i]}">` : types[i] === "video" || types[i] === "round" ? `<video class="preview ${types[i]}" controls playsinline src="${urls[i]}"></video>` : ["audio", "voice"].includes(types[i]) ? `<audio class="preview" controls src="${urls[i]}"></audio>` : I("file", 28);
+    return `<div class="previewItem">${preview}<small>${h(f.name)} \xB7 ${bytesLabel(f.size)}</small></div>`;
+  });
+  sheet(
+    label,
+    `<div class="attachments">${cards.join("")}</div><form><textarea name="caption" rows="2" maxlength="4000" placeholder="\u041F\u043E\u0434\u043F\u0438\u0441\u044C" aria-label="\u041F\u043E\u0434\u043F\u0438\u0441\u044C"></textarea>
+ ${!manual && types.includes("photo") ? '<label class="check"><input name="document" type="checkbox">\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044B \u043A\u0430\u043A \u0444\u0430\u0439\u043B\u044B</label>' : ""}
+ <small id="uploadState">\u0414\u043E 20 \u041C\u0411 \u043D\u0430 \u0444\u0430\u0439\u043B</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up")}</form>`,
+    "",
+    () => {
+      ctl.abort();
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    }
+  );
+  const nonces = files.map(() => crypto.randomUUID());
+  const progress = $("#uploadState");
+  let index = 0;
+  form(async ({ caption, document: document2 }) => {
+    for (; index < files.length; index++) {
+      if (rid !== state.active || ctl.signal.aborted) return;
+      let f = files[index], kind = document2 && types[index] === "photo" ? "file" : types[index];
+      progress.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u044E " + (index + 1) + " \u0438\u0437 " + files.length + "\u2026";
+      if (kind === "photo" && f.type !== "image/gif") f = await photoFile(f);
+      const out = await api(
+        "upload",
+        { room: rid, kind, duration: durationSec },
+        f,
+        ctl.signal
+      );
+      if (ctl.signal.aborted || rid !== state.active) return;
+      await state.send(
+        { file: out.file, text: index ? "" : caption, nonce: nonces[index] },
+        false
+      );
+    }
+    if (progress.isConnected) close();
+  });
+}
+function capture(video = false) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u044C");
+  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
+  const rid = state.active;
+  let stream, recorder, start, timer2, cancelled = false;
+  const stop2 = () => {
+    clearInterval(timer2);
+    stream?.getTracks().forEach((t) => t.stop());
+  };
+  sheet(
+    video ? "\u0412\u0438\u0434\u0435\u043E\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : "\u0417\u0430\u043F\u0438\u0441\u044C \u0433\u043E\u043B\u043E\u0441\u0430",
+    `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : I("audio-lines", 52)}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442"}</small></div>${btn("stopRecord", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C", "square", "btn primary")}${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`,
+    "",
+    () => {
+      cancelled = true;
+      stop2();
+    }
+  );
+  bind("cancelRecord", close);
+  const button2 = $("#stopRecord");
+  button2.disabled = true;
+  return (async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: video ? {
+          facingMode: "user",
+          width: { ideal: 480 },
+          height: { ideal: 480 }
+        } : false,
+        audio: true
+      });
+      if (cancelled) return stop2();
+      if (video) {
+        $("#mirror").srcObject = stream;
+        $("#mirror").play().catch(() => {
+        });
+      }
+      const options2 = video ? ["video/webm;codecs=vp8,opus", "video/mp4", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = options2.find((t) => MediaRecorder.isTypeSupported(t));
+      const parts = [];
+      recorder = new MediaRecorder(stream, {
+        ...mimeType ? { mimeType } : {},
+        audioBitsPerSecond: 64e3,
+        videoBitsPerSecond: 9e5
+      });
+      recorder.ondataavailable = (e) => {
+        if (e.data.size) parts.push(e.data);
+      };
+      recorder.onerror = () => {
+        if (!cancelled) {
+          close();
+          toast("\u0417\u0430\u043F\u0438\u0441\u044C \u043F\u0440\u0435\u0440\u0432\u0430\u043D\u0430");
+        }
+      };
+      recorder.onstop = safe(() => {
+        stop2();
+        if (cancelled || rid !== state.active) return;
+        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options2[0].split(";")[0];
+        const file = new File(
+          parts,
+          video ? "\u0412\u0438\u0434\u0435\u043E." + type.split("/")[1] : "\u0413\u043E\u043B\u043E\u0441." + (type === "audio/mp4" ? "m4a" : type.split("/")[1]),
+          { type }
+        );
+        close();
+        if (!file.size) throw problem("\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u043E\u0440\u043E\u0442\u043A\u0430\u044F");
+        attach(
+          [file],
+          video ? "round" : "voice",
+          Math.max(1, Math.round((Date.now() - start) / 1e3))
+        );
+      });
+      recorder.start(500);
+      start = Date.now();
+      button2.disabled = false;
+      const end = () => {
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+      bind("stopRecord", end);
+      timer2 = setInterval(() => {
+        const elapsed = (Date.now() - start) / 1e3;
+        $("#counter").textContent = duration(elapsed);
+        if (elapsed >= (video ? 60 : 300)) end();
+      }, 250);
+    } catch (e) {
+      stop2();
+      if (!cancelled) {
+        close();
+        throw e;
+      }
+    }
+  })();
+}
+
+// web/qr.js
+var QRMode = {
+  MODE_NUMBER: 1 << 0,
+  MODE_ALPHA_NUM: 1 << 1,
+  MODE_8BIT_BYTE: 1 << 2,
+  MODE_KANJI: 1 << 3
+};
+var QRErrorCorrectLevel = {
+  L: 1,
+  M: 0,
+  Q: 3,
+  H: 2
+};
+var QRMaskPattern = {
+  PATTERN000: 0,
+  PATTERN001: 1,
+  PATTERN010: 2,
+  PATTERN011: 3,
+  PATTERN100: 4,
+  PATTERN101: 5,
+  PATTERN110: 6,
+  PATTERN111: 7
+};
+var QRMath = {
+  glog: function(n) {
+    if (n < 1) {
+      throw new Error("glog(" + n + ")");
+    }
+    return QRMath.LOG_TABLE[n];
+  },
+  gexp: function(n) {
+    while (n < 0) {
+      n += 255;
+    }
+    while (n >= 256) {
+      n -= 255;
+    }
+    return QRMath.EXP_TABLE[n];
+  },
+  EXP_TABLE: new Array(256),
+  LOG_TABLE: new Array(256)
+};
+for (i = 0; i < 8; i++) {
+  QRMath.EXP_TABLE[i] = 1 << i;
+}
+var i;
+for (i = 8; i < 256; i++) {
+  QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+}
+var i;
+for (i = 0; i < 255; i++) {
+  QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+}
+var i;
+function QRPolynomial(num, shift) {
+  if (num.length === void 0) {
+    throw new Error(num.length + "/" + shift);
+  }
+  var offset = 0;
+  while (offset < num.length && num[offset] === 0) {
+    offset++;
+  }
+  this.num = new Array(num.length - offset + shift);
+  for (var i = 0; i < num.length - offset; i++) {
+    this.num[i] = num[i + offset];
+  }
+}
+QRPolynomial.prototype = {
+  get: function(index) {
+    return this.num[index];
+  },
+  getLength: function() {
+    return this.num.length;
+  },
+  multiply: function(e) {
+    var num = new Array(this.getLength() + e.getLength() - 1);
+    for (var i = 0; i < this.getLength(); i++) {
+      for (var j = 0; j < e.getLength(); j++) {
+        num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+      }
+    }
+    return new QRPolynomial(num, 0);
+  },
+  mod: function(e) {
+    if (this.getLength() - e.getLength() < 0) {
+      return this;
+    }
+    var ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+    var num = new Array(this.getLength());
+    for (var i = 0; i < this.getLength(); i++) {
+      num[i] = this.get(i);
+    }
+    for (var x = 0; x < e.getLength(); x++) {
+      num[x] ^= QRMath.gexp(QRMath.glog(e.get(x)) + ratio);
+    }
+    return new QRPolynomial(num, 0).mod(e);
+  }
+};
+var QRUtil = {
+  PATTERN_POSITION_TABLE: [
+    [],
+    [6, 18],
+    [6, 22],
+    [6, 26],
+    [6, 30],
+    [6, 34],
+    [6, 22, 38],
+    [6, 24, 42],
+    [6, 26, 46],
+    [6, 28, 50],
+    [6, 30, 54],
+    [6, 32, 58],
+    [6, 34, 62],
+    [6, 26, 46, 66],
+    [6, 26, 48, 70],
+    [6, 26, 50, 74],
+    [6, 30, 54, 78],
+    [6, 30, 56, 82],
+    [6, 30, 58, 86],
+    [6, 34, 62, 90],
+    [6, 28, 50, 72, 94],
+    [6, 26, 50, 74, 98],
+    [6, 30, 54, 78, 102],
+    [6, 28, 54, 80, 106],
+    [6, 32, 58, 84, 110],
+    [6, 30, 58, 86, 114],
+    [6, 34, 62, 90, 118],
+    [6, 26, 50, 74, 98, 122],
+    [6, 30, 54, 78, 102, 126],
+    [6, 26, 52, 78, 104, 130],
+    [6, 30, 56, 82, 108, 134],
+    [6, 34, 60, 86, 112, 138],
+    [6, 30, 58, 86, 114, 142],
+    [6, 34, 62, 90, 118, 146],
+    [6, 30, 54, 78, 102, 126, 150],
+    [6, 24, 50, 76, 102, 128, 154],
+    [6, 28, 54, 80, 106, 132, 158],
+    [6, 32, 58, 84, 110, 136, 162],
+    [6, 26, 54, 82, 110, 138, 166],
+    [6, 30, 58, 86, 114, 142, 170]
+  ],
+  G15: 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0,
+  G18: 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0,
+  G15_MASK: 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1,
+  getBCHTypeInfo: function(data) {
+    var d = data << 10;
+    while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+      d ^= QRUtil.G15 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15);
+    }
+    return (data << 10 | d) ^ QRUtil.G15_MASK;
+  },
+  getBCHTypeNumber: function(data) {
+    var d = data << 12;
+    while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+      d ^= QRUtil.G18 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18);
+    }
+    return data << 12 | d;
+  },
+  getBCHDigit: function(data) {
+    var digit = 0;
+    while (data !== 0) {
+      digit++;
+      data >>>= 1;
+    }
+    return digit;
+  },
+  getPatternPosition: function(typeNumber) {
+    return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+  },
+  getMask: function(maskPattern, i, j) {
+    switch (maskPattern) {
+      case QRMaskPattern.PATTERN000:
+        return (i + j) % 2 === 0;
+      case QRMaskPattern.PATTERN001:
+        return i % 2 === 0;
+      case QRMaskPattern.PATTERN010:
+        return j % 3 === 0;
+      case QRMaskPattern.PATTERN011:
+        return (i + j) % 3 === 0;
+      case QRMaskPattern.PATTERN100:
+        return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+      case QRMaskPattern.PATTERN101:
+        return i * j % 2 + i * j % 3 === 0;
+      case QRMaskPattern.PATTERN110:
+        return (i * j % 2 + i * j % 3) % 2 === 0;
+      case QRMaskPattern.PATTERN111:
+        return (i * j % 3 + (i + j) % 2) % 2 === 0;
+      default:
+        throw new Error("bad maskPattern:" + maskPattern);
+    }
+  },
+  getErrorCorrectPolynomial: function(errorCorrectLength) {
+    var a = new QRPolynomial([1], 0);
+    for (var i = 0; i < errorCorrectLength; i++) {
+      a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+    }
+    return a;
+  },
+  getLengthInBits: function(mode, type) {
+    if (1 <= type && type < 10) {
+      switch (mode) {
+        case QRMode.MODE_NUMBER:
+          return 10;
+        case QRMode.MODE_ALPHA_NUM:
+          return 9;
+        case QRMode.MODE_8BIT_BYTE:
+          return 8;
+        case QRMode.MODE_KANJI:
+          return 8;
+        default:
+          throw new Error("mode:" + mode);
+      }
+    } else if (type < 27) {
+      switch (mode) {
+        case QRMode.MODE_NUMBER:
+          return 12;
+        case QRMode.MODE_ALPHA_NUM:
+          return 11;
+        case QRMode.MODE_8BIT_BYTE:
+          return 16;
+        case QRMode.MODE_KANJI:
+          return 10;
+        default:
+          throw new Error("mode:" + mode);
+      }
+    } else if (type < 41) {
+      switch (mode) {
+        case QRMode.MODE_NUMBER:
+          return 14;
+        case QRMode.MODE_ALPHA_NUM:
+          return 13;
+        case QRMode.MODE_8BIT_BYTE:
+          return 16;
+        case QRMode.MODE_KANJI:
+          return 12;
+        default:
+          throw new Error("mode:" + mode);
+      }
+    } else {
+      throw new Error("type:" + type);
+    }
+  },
+  getLostPoint: function(qrCode) {
+    var moduleCount = qrCode.getModuleCount();
+    var lostPoint = 0;
+    var row2 = 0;
+    var col = 0;
+    for (row2 = 0; row2 < moduleCount; row2++) {
+      for (col = 0; col < moduleCount; col++) {
+        var sameCount = 0;
+        var dark = qrCode.isDark(row2, col);
+        for (var r = -1; r <= 1; r++) {
+          if (row2 + r < 0 || moduleCount <= row2 + r) {
+            continue;
+          }
+          for (var c = -1; c <= 1; c++) {
+            if (col + c < 0 || moduleCount <= col + c) {
+              continue;
+            }
+            if (r === 0 && c === 0) {
+              continue;
+            }
+            if (dark === qrCode.isDark(row2 + r, col + c)) {
+              sameCount++;
+            }
+          }
+        }
+        if (sameCount > 5) {
+          lostPoint += 3 + sameCount - 5;
+        }
+      }
+    }
+    for (row2 = 0; row2 < moduleCount - 1; row2++) {
+      for (col = 0; col < moduleCount - 1; col++) {
+        var count = 0;
+        if (qrCode.isDark(row2, col)) count++;
+        if (qrCode.isDark(row2 + 1, col)) count++;
+        if (qrCode.isDark(row2, col + 1)) count++;
+        if (qrCode.isDark(row2 + 1, col + 1)) count++;
+        if (count === 0 || count === 4) {
+          lostPoint += 3;
+        }
+      }
+    }
+    for (row2 = 0; row2 < moduleCount; row2++) {
+      for (col = 0; col < moduleCount - 6; col++) {
+        if (qrCode.isDark(row2, col) && !qrCode.isDark(row2, col + 1) && qrCode.isDark(row2, col + 2) && qrCode.isDark(row2, col + 3) && qrCode.isDark(row2, col + 4) && !qrCode.isDark(row2, col + 5) && qrCode.isDark(row2, col + 6)) {
+          lostPoint += 40;
+        }
+      }
+    }
+    for (col = 0; col < moduleCount; col++) {
+      for (row2 = 0; row2 < moduleCount - 6; row2++) {
+        if (qrCode.isDark(row2, col) && !qrCode.isDark(row2 + 1, col) && qrCode.isDark(row2 + 2, col) && qrCode.isDark(row2 + 3, col) && qrCode.isDark(row2 + 4, col) && !qrCode.isDark(row2 + 5, col) && qrCode.isDark(row2 + 6, col)) {
+          lostPoint += 40;
+        }
+      }
+    }
+    var darkCount = 0;
+    for (col = 0; col < moduleCount; col++) {
+      for (row2 = 0; row2 < moduleCount; row2++) {
+        if (qrCode.isDark(row2, col)) {
+          darkCount++;
+        }
+      }
+    }
+    var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+    lostPoint += ratio * 10;
+    return lostPoint;
+  }
+};
+function QRBitBuffer() {
+  this.buffer = [];
+  this.length = 0;
+}
+QRBitBuffer.prototype = {
+  get: function(index) {
+    var bufIndex = Math.floor(index / 8);
+    return (this.buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
+  },
+  put: function(num, length) {
+    for (var i = 0; i < length; i++) {
+      this.putBit((num >>> length - i - 1 & 1) == 1);
+    }
+  },
+  getLengthInBits: function() {
+    return this.length;
+  },
+  putBit: function(bit) {
+    var bufIndex = Math.floor(this.length / 8);
+    if (this.buffer.length <= bufIndex) {
+      this.buffer.push(0);
+    }
+    if (bit) {
+      this.buffer[bufIndex] |= 128 >>> this.length % 8;
+    }
+    this.length++;
+  }
+};
+function QRRSBlock(totalCount, dataCount) {
+  this.totalCount = totalCount;
+  this.dataCount = dataCount;
+}
+QRRSBlock.RS_BLOCK_TABLE = [
+  // L
+  // M
+  // Q
+  // H
+  // 1
+  [1, 26, 19],
+  [1, 26, 16],
+  [1, 26, 13],
+  [1, 26, 9],
+  // 2
+  [1, 44, 34],
+  [1, 44, 28],
+  [1, 44, 22],
+  [1, 44, 16],
+  // 3
+  [1, 70, 55],
+  [1, 70, 44],
+  [2, 35, 17],
+  [2, 35, 13],
+  // 4		
+  [1, 100, 80],
+  [2, 50, 32],
+  [2, 50, 24],
+  [4, 25, 9],
+  // 5
+  [1, 134, 108],
+  [2, 67, 43],
+  [2, 33, 15, 2, 34, 16],
+  [2, 33, 11, 2, 34, 12],
+  // 6
+  [2, 86, 68],
+  [4, 43, 27],
+  [4, 43, 19],
+  [4, 43, 15],
+  // 7		
+  [2, 98, 78],
+  [4, 49, 31],
+  [2, 32, 14, 4, 33, 15],
+  [4, 39, 13, 1, 40, 14],
+  // 8
+  [2, 121, 97],
+  [2, 60, 38, 2, 61, 39],
+  [4, 40, 18, 2, 41, 19],
+  [4, 40, 14, 2, 41, 15],
+  // 9
+  [2, 146, 116],
+  [3, 58, 36, 2, 59, 37],
+  [4, 36, 16, 4, 37, 17],
+  [4, 36, 12, 4, 37, 13],
+  // 10		
+  [2, 86, 68, 2, 87, 69],
+  [4, 69, 43, 1, 70, 44],
+  [6, 43, 19, 2, 44, 20],
+  [6, 43, 15, 2, 44, 16],
+  // 11
+  [4, 101, 81],
+  [1, 80, 50, 4, 81, 51],
+  [4, 50, 22, 4, 51, 23],
+  [3, 36, 12, 8, 37, 13],
+  // 12
+  [2, 116, 92, 2, 117, 93],
+  [6, 58, 36, 2, 59, 37],
+  [4, 46, 20, 6, 47, 21],
+  [7, 42, 14, 4, 43, 15],
+  // 13
+  [4, 133, 107],
+  [8, 59, 37, 1, 60, 38],
+  [8, 44, 20, 4, 45, 21],
+  [12, 33, 11, 4, 34, 12],
+  // 14
+  [3, 145, 115, 1, 146, 116],
+  [4, 64, 40, 5, 65, 41],
+  [11, 36, 16, 5, 37, 17],
+  [11, 36, 12, 5, 37, 13],
+  // 15
+  [5, 109, 87, 1, 110, 88],
+  [5, 65, 41, 5, 66, 42],
+  [5, 54, 24, 7, 55, 25],
+  [11, 36, 12],
+  // 16
+  [5, 122, 98, 1, 123, 99],
+  [7, 73, 45, 3, 74, 46],
+  [15, 43, 19, 2, 44, 20],
+  [3, 45, 15, 13, 46, 16],
+  // 17
+  [1, 135, 107, 5, 136, 108],
+  [10, 74, 46, 1, 75, 47],
+  [1, 50, 22, 15, 51, 23],
+  [2, 42, 14, 17, 43, 15],
+  // 18
+  [5, 150, 120, 1, 151, 121],
+  [9, 69, 43, 4, 70, 44],
+  [17, 50, 22, 1, 51, 23],
+  [2, 42, 14, 19, 43, 15],
+  // 19
+  [3, 141, 113, 4, 142, 114],
+  [3, 70, 44, 11, 71, 45],
+  [17, 47, 21, 4, 48, 22],
+  [9, 39, 13, 16, 40, 14],
+  // 20
+  [3, 135, 107, 5, 136, 108],
+  [3, 67, 41, 13, 68, 42],
+  [15, 54, 24, 5, 55, 25],
+  [15, 43, 15, 10, 44, 16],
+  // 21
+  [4, 144, 116, 4, 145, 117],
+  [17, 68, 42],
+  [17, 50, 22, 6, 51, 23],
+  [19, 46, 16, 6, 47, 17],
+  // 22
+  [2, 139, 111, 7, 140, 112],
+  [17, 74, 46],
+  [7, 54, 24, 16, 55, 25],
+  [34, 37, 13],
+  // 23
+  [4, 151, 121, 5, 152, 122],
+  [4, 75, 47, 14, 76, 48],
+  [11, 54, 24, 14, 55, 25],
+  [16, 45, 15, 14, 46, 16],
+  // 24
+  [6, 147, 117, 4, 148, 118],
+  [6, 73, 45, 14, 74, 46],
+  [11, 54, 24, 16, 55, 25],
+  [30, 46, 16, 2, 47, 17],
+  // 25
+  [8, 132, 106, 4, 133, 107],
+  [8, 75, 47, 13, 76, 48],
+  [7, 54, 24, 22, 55, 25],
+  [22, 45, 15, 13, 46, 16],
+  // 26
+  [10, 142, 114, 2, 143, 115],
+  [19, 74, 46, 4, 75, 47],
+  [28, 50, 22, 6, 51, 23],
+  [33, 46, 16, 4, 47, 17],
+  // 27
+  [8, 152, 122, 4, 153, 123],
+  [22, 73, 45, 3, 74, 46],
+  [8, 53, 23, 26, 54, 24],
+  [12, 45, 15, 28, 46, 16],
+  // 28
+  [3, 147, 117, 10, 148, 118],
+  [3, 73, 45, 23, 74, 46],
+  [4, 54, 24, 31, 55, 25],
+  [11, 45, 15, 31, 46, 16],
+  // 29
+  [7, 146, 116, 7, 147, 117],
+  [21, 73, 45, 7, 74, 46],
+  [1, 53, 23, 37, 54, 24],
+  [19, 45, 15, 26, 46, 16],
+  // 30
+  [5, 145, 115, 10, 146, 116],
+  [19, 75, 47, 10, 76, 48],
+  [15, 54, 24, 25, 55, 25],
+  [23, 45, 15, 25, 46, 16],
+  // 31
+  [13, 145, 115, 3, 146, 116],
+  [2, 74, 46, 29, 75, 47],
+  [42, 54, 24, 1, 55, 25],
+  [23, 45, 15, 28, 46, 16],
+  // 32
+  [17, 145, 115],
+  [10, 74, 46, 23, 75, 47],
+  [10, 54, 24, 35, 55, 25],
+  [19, 45, 15, 35, 46, 16],
+  // 33
+  [17, 145, 115, 1, 146, 116],
+  [14, 74, 46, 21, 75, 47],
+  [29, 54, 24, 19, 55, 25],
+  [11, 45, 15, 46, 46, 16],
+  // 34
+  [13, 145, 115, 6, 146, 116],
+  [14, 74, 46, 23, 75, 47],
+  [44, 54, 24, 7, 55, 25],
+  [59, 46, 16, 1, 47, 17],
+  // 35
+  [12, 151, 121, 7, 152, 122],
+  [12, 75, 47, 26, 76, 48],
+  [39, 54, 24, 14, 55, 25],
+  [22, 45, 15, 41, 46, 16],
+  // 36
+  [6, 151, 121, 14, 152, 122],
+  [6, 75, 47, 34, 76, 48],
+  [46, 54, 24, 10, 55, 25],
+  [2, 45, 15, 64, 46, 16],
+  // 37
+  [17, 152, 122, 4, 153, 123],
+  [29, 74, 46, 14, 75, 47],
+  [49, 54, 24, 10, 55, 25],
+  [24, 45, 15, 46, 46, 16],
+  // 38
+  [4, 152, 122, 18, 153, 123],
+  [13, 74, 46, 32, 75, 47],
+  [48, 54, 24, 14, 55, 25],
+  [42, 45, 15, 32, 46, 16],
+  // 39
+  [20, 147, 117, 4, 148, 118],
+  [40, 75, 47, 7, 76, 48],
+  [43, 54, 24, 22, 55, 25],
+  [10, 45, 15, 67, 46, 16],
+  // 40
+  [19, 148, 118, 6, 149, 119],
+  [18, 75, 47, 31, 76, 48],
+  [34, 54, 24, 34, 55, 25],
+  [20, 45, 15, 61, 46, 16]
+];
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+  var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+  if (rsBlock === void 0) {
+    throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+  }
+  var length = rsBlock.length / 3;
+  var list2 = [];
+  for (var i = 0; i < length; i++) {
+    var count = rsBlock[i * 3 + 0];
+    var totalCount = rsBlock[i * 3 + 1];
+    var dataCount = rsBlock[i * 3 + 2];
+    for (var j = 0; j < count; j++) {
+      list2.push(new QRRSBlock(totalCount, dataCount));
+    }
+  }
+  return list2;
+};
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+  switch (errorCorrectLevel) {
+    case QRErrorCorrectLevel.L:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+    case QRErrorCorrectLevel.M:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+    case QRErrorCorrectLevel.Q:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+    case QRErrorCorrectLevel.H:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+    default:
+      return void 0;
+  }
+};
+function QR8bitByte(data) {
+  this.mode = QRMode.MODE_8BIT_BYTE;
+  this.data = data;
+}
+QR8bitByte.prototype = {
+  getLength: function() {
+    return this.data.length;
+  },
+  write: function(buffer) {
+    for (var i = 0; i < this.data.length; i++) {
+      buffer.put(this.data.charCodeAt(i), 8);
+    }
+  }
+};
+function QRCode(typeNumber, errorCorrectLevel) {
+  this.typeNumber = typeNumber;
+  this.errorCorrectLevel = errorCorrectLevel;
+  this.modules = null;
+  this.moduleCount = 0;
+  this.dataCache = null;
+  this.dataList = [];
+}
+QRCode.prototype = {
+  addData: function(data) {
+    var newData = new QR8bitByte(data);
+    this.dataList.push(newData);
+    this.dataCache = null;
+  },
+  isDark: function(row2, col) {
+    if (row2 < 0 || this.moduleCount <= row2 || col < 0 || this.moduleCount <= col) {
+      throw new Error(row2 + "," + col);
+    }
+    return this.modules[row2][col];
+  },
+  getModuleCount: function() {
+    return this.moduleCount;
+  },
+  make: function() {
+    if (this.typeNumber < 1) {
+      var typeNumber = 1;
+      for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+        var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+        var buffer = new QRBitBuffer();
+        var totalDataCount = 0;
+        for (var i = 0; i < rsBlocks.length; i++) {
+          totalDataCount += rsBlocks[i].dataCount;
+        }
+        for (var x = 0; x < this.dataList.length; x++) {
+          var data = this.dataList[x];
+          buffer.put(data.mode, 4);
+          buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
+          data.write(buffer);
+        }
+        if (buffer.getLengthInBits() <= totalDataCount * 8)
+          break;
+      }
+      this.typeNumber = typeNumber;
+    }
+    this.makeImpl(false, this.getBestMaskPattern());
+  },
+  makeImpl: function(test, maskPattern) {
+    this.moduleCount = this.typeNumber * 4 + 17;
+    this.modules = new Array(this.moduleCount);
+    for (var row2 = 0; row2 < this.moduleCount; row2++) {
+      this.modules[row2] = new Array(this.moduleCount);
+      for (var col = 0; col < this.moduleCount; col++) {
+        this.modules[row2][col] = null;
+      }
+    }
+    this.setupPositionProbePattern(0, 0);
+    this.setupPositionProbePattern(this.moduleCount - 7, 0);
+    this.setupPositionProbePattern(0, this.moduleCount - 7);
+    this.setupPositionAdjustPattern();
+    this.setupTimingPattern();
+    this.setupTypeInfo(test, maskPattern);
+    if (this.typeNumber >= 7) {
+      this.setupTypeNumber(test);
+    }
+    if (this.dataCache === null) {
+      this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+    }
+    this.mapData(this.dataCache, maskPattern);
+  },
+  setupPositionProbePattern: function(row2, col) {
+    for (var r = -1; r <= 7; r++) {
+      if (row2 + r <= -1 || this.moduleCount <= row2 + r) continue;
+      for (var c = -1; c <= 7; c++) {
+        if (col + c <= -1 || this.moduleCount <= col + c) continue;
+        if (0 <= r && r <= 6 && (c === 0 || c === 6) || 0 <= c && c <= 6 && (r === 0 || r === 6) || 2 <= r && r <= 4 && 2 <= c && c <= 4) {
+          this.modules[row2 + r][col + c] = true;
+        } else {
+          this.modules[row2 + r][col + c] = false;
+        }
+      }
+    }
+  },
+  getBestMaskPattern: function() {
+    var minLostPoint = 0;
+    var pattern = 0;
+    for (var i = 0; i < 8; i++) {
+      this.makeImpl(true, i);
+      var lostPoint = QRUtil.getLostPoint(this);
+      if (i === 0 || minLostPoint > lostPoint) {
+        minLostPoint = lostPoint;
+        pattern = i;
+      }
+    }
+    return pattern;
+  },
+  createMovieClip: function(target_mc, instance_name, depth) {
+    var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+    var cs = 1;
+    this.make();
+    for (var row2 = 0; row2 < this.modules.length; row2++) {
+      var y = row2 * cs;
+      for (var col = 0; col < this.modules[row2].length; col++) {
+        var x = col * cs;
+        var dark = this.modules[row2][col];
+        if (dark) {
+          qr_mc.beginFill(0, 100);
+          qr_mc.moveTo(x, y);
+          qr_mc.lineTo(x + cs, y);
+          qr_mc.lineTo(x + cs, y + cs);
+          qr_mc.lineTo(x, y + cs);
+          qr_mc.endFill();
+        }
+      }
+    }
+    return qr_mc;
+  },
+  setupTimingPattern: function() {
+    for (var r = 8; r < this.moduleCount - 8; r++) {
+      if (this.modules[r][6] !== null) {
+        continue;
+      }
+      this.modules[r][6] = r % 2 === 0;
+    }
+    for (var c = 8; c < this.moduleCount - 8; c++) {
+      if (this.modules[6][c] !== null) {
+        continue;
+      }
+      this.modules[6][c] = c % 2 === 0;
+    }
+  },
+  setupPositionAdjustPattern: function() {
+    var pos = QRUtil.getPatternPosition(this.typeNumber);
+    for (var i = 0; i < pos.length; i++) {
+      for (var j = 0; j < pos.length; j++) {
+        var row2 = pos[i];
+        var col = pos[j];
+        if (this.modules[row2][col] !== null) {
+          continue;
+        }
+        for (var r = -2; r <= 2; r++) {
+          for (var c = -2; c <= 2; c++) {
+            if (Math.abs(r) === 2 || Math.abs(c) === 2 || r === 0 && c === 0) {
+              this.modules[row2 + r][col + c] = true;
+            } else {
+              this.modules[row2 + r][col + c] = false;
+            }
+          }
+        }
+      }
+    }
+  },
+  setupTypeNumber: function(test) {
+    var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+    var mod;
+    for (var i = 0; i < 18; i++) {
+      mod = !test && (bits >> i & 1) === 1;
+      this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+    }
+    for (var x = 0; x < 18; x++) {
+      mod = !test && (bits >> x & 1) === 1;
+      this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+    }
+  },
+  setupTypeInfo: function(test, maskPattern) {
+    var data = this.errorCorrectLevel << 3 | maskPattern;
+    var bits = QRUtil.getBCHTypeInfo(data);
+    var mod;
+    for (var v = 0; v < 15; v++) {
+      mod = !test && (bits >> v & 1) === 1;
+      if (v < 6) {
+        this.modules[v][8] = mod;
+      } else if (v < 8) {
+        this.modules[v + 1][8] = mod;
+      } else {
+        this.modules[this.moduleCount - 15 + v][8] = mod;
+      }
+    }
+    for (var h2 = 0; h2 < 15; h2++) {
+      mod = !test && (bits >> h2 & 1) === 1;
+      if (h2 < 8) {
+        this.modules[8][this.moduleCount - h2 - 1] = mod;
+      } else if (h2 < 9) {
+        this.modules[8][15 - h2 - 1 + 1] = mod;
+      } else {
+        this.modules[8][15 - h2 - 1] = mod;
+      }
+    }
+    this.modules[this.moduleCount - 8][8] = !test;
+  },
+  mapData: function(data, maskPattern) {
+    var inc = -1;
+    var row2 = this.moduleCount - 1;
+    var bitIndex = 7;
+    var byteIndex = 0;
+    for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      while (true) {
+        for (var c = 0; c < 2; c++) {
+          if (this.modules[row2][col - c] === null) {
+            var dark = false;
+            if (byteIndex < data.length) {
+              dark = (data[byteIndex] >>> bitIndex & 1) === 1;
+            }
+            var mask = QRUtil.getMask(maskPattern, row2, col - c);
+            if (mask) {
+              dark = !dark;
+            }
+            this.modules[row2][col - c] = dark;
+            bitIndex--;
+            if (bitIndex === -1) {
+              byteIndex++;
+              bitIndex = 7;
+            }
+          }
+        }
+        row2 += inc;
+        if (row2 < 0 || this.moduleCount <= row2) {
+          row2 -= inc;
+          inc = -inc;
+          break;
+        }
+      }
+    }
+  }
+};
+QRCode.PAD0 = 236;
+QRCode.PAD1 = 17;
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+  var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+  var buffer = new QRBitBuffer();
+  for (var i = 0; i < dataList.length; i++) {
+    var data = dataList[i];
+    buffer.put(data.mode, 4);
+    buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
+    data.write(buffer);
+  }
+  var totalDataCount = 0;
+  for (var x = 0; x < rsBlocks.length; x++) {
+    totalDataCount += rsBlocks[x].dataCount;
+  }
+  if (buffer.getLengthInBits() > totalDataCount * 8) {
+    throw new Error("code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")");
+  }
+  if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+    buffer.put(0, 4);
+  }
+  while (buffer.getLengthInBits() % 8 !== 0) {
+    buffer.putBit(false);
+  }
+  while (true) {
+    if (buffer.getLengthInBits() >= totalDataCount * 8) {
+      break;
+    }
+    buffer.put(QRCode.PAD0, 8);
+    if (buffer.getLengthInBits() >= totalDataCount * 8) {
+      break;
+    }
+    buffer.put(QRCode.PAD1, 8);
+  }
+  return QRCode.createBytes(buffer, rsBlocks);
+};
+QRCode.createBytes = function(buffer, rsBlocks) {
+  var offset = 0;
+  var maxDcCount = 0;
+  var maxEcCount = 0;
+  var dcdata = new Array(rsBlocks.length);
+  var ecdata = new Array(rsBlocks.length);
+  for (var r = 0; r < rsBlocks.length; r++) {
+    var dcCount = rsBlocks[r].dataCount;
+    var ecCount = rsBlocks[r].totalCount - dcCount;
+    maxDcCount = Math.max(maxDcCount, dcCount);
+    maxEcCount = Math.max(maxEcCount, ecCount);
+    dcdata[r] = new Array(dcCount);
+    for (var i = 0; i < dcdata[r].length; i++) {
+      dcdata[r][i] = 255 & buffer.buffer[i + offset];
+    }
+    offset += dcCount;
+    var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+    var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+    var modPoly = rawPoly.mod(rsPoly);
+    ecdata[r] = new Array(rsPoly.getLength() - 1);
+    for (var x = 0; x < ecdata[r].length; x++) {
+      var modIndex = x + modPoly.getLength() - ecdata[r].length;
+      ecdata[r][x] = modIndex >= 0 ? modPoly.get(modIndex) : 0;
+    }
+  }
+  var totalCodeCount = 0;
+  for (var y = 0; y < rsBlocks.length; y++) {
+    totalCodeCount += rsBlocks[y].totalCount;
+  }
+  var data = new Array(totalCodeCount);
+  var index = 0;
+  for (var z = 0; z < maxDcCount; z++) {
+    for (var s = 0; s < rsBlocks.length; s++) {
+      if (z < dcdata[s].length) {
+        data[index++] = dcdata[s][z];
+      }
+    }
+  }
+  for (var xx = 0; xx < maxEcCount; xx++) {
+    for (var t = 0; t < rsBlocks.length; t++) {
+      if (xx < ecdata[t].length) {
+        data[index++] = ecdata[t][xx];
+      }
+    }
+  }
+  return data;
+};
+
+// web/panels.js
+function qr(value) {
+  const code = new QRCode(0, QRErrorCorrectLevel.M);
+  code.addData(value);
+  code.make();
+  const n = code.getModuleCount();
+  let path = "";
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++)
+      if (code.isDark(i, j)) path += "M" + j + " " + i + "h1v1h-1Z";
+  return `<svg class="qr" role="img" aria-label="QR-\u043A\u043E\u0434" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="white"/><path d="${path}" fill="black"/></svg>`;
+}
+function share(title, key, value) {
+  const url = linkFor(key, value);
+  sheet(
+    title,
+    qr(url) + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
+  );
+  bind("copyLink", () => copy(url));
+  bind("copyCode", () => copy(value));
+}
+function person(nick = "") {
+  if (nick === state.me.nick) return editProfile();
+  const known = nick && state.rooms.find((r) => r.nick === nick);
+  if (known) {
+    close();
+    return state.open(known.id);
+  }
+  sheet(
+    "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442",
+    `<form>${personInput}${submit("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0430\u0442", "arrow-right")}</form>`
+  );
+  $("dialog [name=nick]").value = nick;
+  if (!nick) $("dialog [name=nick]").focus();
+  form(async (fields) => {
+    const r = await api("direct", fields);
+    close();
+    await state.open(r.id);
+  });
+}
+function group(channel, r) {
+  const kind = channel ? "channel" : "group";
+  const title = r ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" : channel ? "\u041D\u043E\u0432\u044B\u0439 \u043A\u0430\u043D\u0430\u043B" : "\u041D\u043E\u0432\u0430\u044F \u0433\u0440\u0443\u043F\u043F\u0430";
+  sheet(
+    title,
+    `<form><label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input required name="title" maxlength="48" value="${h(r?.name)}" placeholder="${channel ? "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043A\u0430\u043D\u0430\u043B\u0430" : "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u044B"}"></label><label>\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435<textarea name="about" rows="3" maxlength="240" placeholder="\u041D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E">${h(r?.about)}</textarea></label><small>${channel ? "\u041F\u0438\u0441\u0430\u0442\u044C \u043C\u043E\u0433\u0443\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B. " : ""}\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0432\u0438\u0434\u044F\u0442 \u0432\u0441\u044E \u0438\u0441\u0442\u043E\u0440\u0438\u044E. \u0414\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u043D\u0443\u0436\u043D\u0430 \u0441\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 \u043A\u043E\u0434.</small>${submit(r ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C" : "\u0421\u043E\u0437\u0434\u0430\u0442\u044C")}</form>`
+  );
+  form(async (fields) => {
+    if (r) {
+      await api("roomProfile", { ...fields, room: r.id });
+      close();
+      await state.sync();
+      return;
+    }
+    const result = await api("create", { ...fields, kind });
+    close();
+    await state.open(result.id);
+    if (room()?.invite) share("\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "join", room().invite);
+  });
+}
+function join(invite = "") {
+  sheet(
+    "\u041F\u0440\u0438\u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u044C\u0441\u044F",
+    `<form><label>\u041A\u043E\u0434 \u0438\u043B\u0438 \u0441\u0441\u044B\u043B\u043A\u0430<input name="invite" autocapitalize="off" required maxlength="200" value="${h(invite)}" placeholder="\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"></label>${submit("\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C")}</form>`
+  );
+  form(async (data) => {
+    const r = await api("join", {
+      invite: data.invite.trim().split("#join=").pop()
+    });
+    close();
+    await state.open(r.id);
+  });
+}
+async function saved() {
+  const { id } = await api("saved");
+  close();
+  await state.open(id);
+}
+function create() {
+  sheet(
+    "\u0421\u043E\u0437\u0434\u0430\u0442\u044C",
+    `<div class="menu">${entry("dm", "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442", "message-circle", "\u041F\u043E \u043D\u0438\u043A\u0443 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430")}${entry("group", "\u0413\u0440\u0443\u043F\u043F\u0430", "users-round", "\u041E\u0431\u0449\u0430\u044F \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0430 \u0438 \u0437\u0432\u043E\u043D\u043A\u0438")}${entry("channel", "\u041A\u0430\u043D\u0430\u043B", "megaphone", "\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438 \u0434\u043B\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432")}${entry("join", "\u0412\u043E\u0439\u0442\u0438 \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E", "link", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 \u043A\u043E\u0434")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark", "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0441\u0435\u0431\u044F")}</div>`
+  );
+  bind("dm", () => person());
+  bind("group", () => group(false));
+  bind("channel", () => group(true));
+  bind("join", () => join());
+  bind("saved", saved);
+}
+function addContact(nick = "") {
+  sheet(
+    "\u041D\u043E\u0432\u044B\u0439 \u043A\u043E\u043D\u0442\u0430\u043A\u0442",
+    `<form>${personInput}${submit("\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C", "user-plus")}</form>`
+  );
+  $("[name=nick]", modal).value = nick;
+  form(async (fields) => {
+    await api("contact", { ...fields, value: true });
+    close();
+    toast("\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D");
+    await state.contacts();
+    await state.sync();
+  });
+}
+function contact(p) {
+  sheet(
+    p.name,
+    `<div class="profileHeader">${avatar(p, "huge")}<p>@${h(p.nick)}</p><small>${h(p.bio)}</small></div>
+ ${btn("contactChat", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle", "btn primary")}${btn("contactCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}${btn("removeContact", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "user-minus")}`
+  );
+  const open = async () => {
+    const { id } = await api("direct", { nick: p.nick });
+    close();
+    await state.open(id);
+  };
+  bind("contactChat", open);
+  bind("contactCall", async () => {
+    await open();
+    await state.call(false);
+  });
+  bind("removeContact", async () => {
+    await api("contact", { nick: p.nick, value: false });
+    close();
+    await state.contacts();
+    await state.sync();
+  });
+}
+async function setRoom(action, fields, r = room()) {
+  await api(action, { room: r.id, ...fields });
+  close();
+  if (action === "leave" || action === "clear") {
+    if (state.active === r.id) state.back();
+    state.filter = "all";
+  }
+  await state.sync();
+  state.list();
+}
+function options(r) {
+  const toggle = (key, on, off, icon) => btn("toggle" + key, r[key] ? off : on, icon, "menuBtn");
+  sheet(
+    r.name,
+    `<div class="menu">${toggle("favorite", "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "pin")}${toggle("muted", "\u0411\u0435\u0437 \u0437\u0432\u0443\u043A\u0430", "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell-off")}${toggle("archived", "\u0412 \u0430\u0440\u0445\u0438\u0432", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430", "archive")}
+ ${btn("folder", r.folder ? "\u041F\u0430\u043F\u043A\u0430 \xB7 " + r.folder : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u0430\u043F\u043A\u0443", "folder", "menuBtn")}
+ ${btn("clear", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F", "eraser", "menuBtn negative")}</div>`
+  );
+  for (const key of ["favorite", "muted", "archived"])
+    bind(
+      "toggle" + key,
+      () => setRoom("preferences", { key, value: !r[key] }, r)
+    );
+  bind("folder", () => {
+    const folders = [...new Set(state.rooms.map((x) => x.folder).filter(Boolean))];
+    sheet(
+      "\u041F\u0430\u043F\u043A\u0430 \u0447\u0430\u0442\u0430",
+      `<form><label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input name="folder" value="${h(r.folder)}" maxlength="24" placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u0423\u0447\u0451\u0431\u0430"></label><div class="filters">${folders.map((f) => `<button type="button" class="chip">${h(f)}</button>`).join("")}</div>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>${r.folder ? btn("removeFolder", "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043F\u0430\u043F\u043A\u0438") : ""}`
+    );
+    for (const b of $$(".chip", modal))
+      b.onclick = () => $("[name=folder]").value = b.textContent;
+    form(
+      (fields) => setRoom("preferences", { key: "folder", value: fields.folder }, r)
+    );
+    bind(
+      "removeFolder",
+      () => setRoom("preferences", { key: "folder", value: "" }, r)
+    );
+  });
+  bind(
+    "clear",
+    () => confirmBox(
+      "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u0441\u0435\u0431\u044F?",
+      "\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0431\u0443\u0434\u0435\u0442 \u0441\u043A\u0440\u044B\u0442\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u0432\u0430\u0441. \u0412\u0430\u0448\u0438 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0432 \u0447\u0430\u0442\u0435 \u0431\u0443\u0434\u0443\u0442 \u043E\u0442\u043C\u0435\u043D\u0435\u043D\u044B.",
+      "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C",
+      () => setRoom("clear", {}, r)
+    )
+  );
+}
+function member(r, p) {
+  if (p.id === state.me.id) return editProfile();
+  const canBan = manage(r) && !p.owns && (!p.admin || r.owns);
+  sheet(
+    p.name,
+    `<p>@${h(p.nick)}</p>${btn("dm", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}${btn("saveUser", "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "user-plus")}
+ ${r.owns ? btn("setAdmin", p.admin ? "\u0421\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430" : "\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u043C", "shield") : ""}
+ ${canBan ? btn("ban", "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C", "user-minus", "btn danger") : ""}`
+  );
+  bind("dm", () => person(p.nick));
+  bind("saveUser", () => addContact(p.nick));
+  bind(
+    "setAdmin",
+    () => confirmBox(
+      "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430?",
+      p.admin ? "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u043F\u043E\u0442\u0435\u0440\u044F\u0435\u0442 \u043F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430." : "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C, \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u044F\u0442\u044C \u0438 \u0443\u0434\u0430\u043B\u044F\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F, \u043C\u0435\u043D\u044F\u0442\u044C \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0438\u0441\u043A\u043B\u044E\u0447\u0430\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432.",
+      "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
+      () => setRoom(
+        "moderate",
+        { mode: "admin", person: p.id, value: !p.admin },
+        r
+      ),
+      false
+    )
+  );
+  bind(
+    "ban",
+    () => confirmBox(
+      "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430?",
+      "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0432\u0445\u043E\u0434 \u043F\u043E \u0441\u0441\u044B\u043B\u043A\u0435 \u0441\u0442\u0430\u043D\u0435\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D.",
+      "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
+      () => setRoom("moderate", { mode: "ban", person: p.id }, r)
+    )
+  );
 }
 async function info() {
   const r = room();
   if (!r) return;
-  if (r.nick) {
-    pop(
-      r.name,
-      `<p>@${esc(r.nick)}</p>${btn("block", r.blocked ? "Разблокировать" : "Заблокировать", "Lock")}`,
-    );
-    bind("block", async () => {
-      await request("block", { room: r.id, value: !r.blocked });
-      modal.close();
-      await sync();
-    });
-    return;
-  }
-  const { people } = await request("members", { room: r.id });
-  if (active !== r.id) return;
-  pop(
-    r.name,
-    `${r.invite ? `<small>Код приглашения</small><code>${esc(r.invite)}</code>${btn("copy", "Скопировать код", "Copy")}${btn("renew", "Сменить код", "RefreshCw")}` : btn("leave", "Покинуть сервер", "ArrowLeft")}
- <b>Участники · ${people.length}</b>${people.map((p) => `<p>${esc(p.name)} <small>@${esc(p.nick)}</small></p>`).join("")}`,
+  const groupChat = isGroup(r);
+  const sub = r.nick ? "@" + r.nick : r.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r.kind === "channel" ? "\u041A\u0430\u043D\u0430\u043B" : "\u0413\u0440\u0443\u043F\u043F\u0430";
+  sheet(
+    "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F",
+    `<div class="profileHeader">${avatar(r, "huge")}<h3>${h(r.name)}</h3><span>${h(sub)}</span><small>${h(r.about || r.bio)}</small></div>
+ <div class="menu">
+ ${r.nick && !r.blocked ? entry("contact", r.contact ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432" : "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", r.contact ? "user-minus" : "user-plus") : ""}
+ ${r.invite ? entry("invite", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "link", "\u0421\u0441\u044B\u043B\u043A\u0430, \u043A\u043E\u0434 \u0438 QR") : ""}
+ ${groupChat && manage(r) ? entry("editGroup", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435", "pencil") : ""}
+ ${entry("files", "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B", "images")}${entry("searchHere", "\u041D\u0430\u0439\u0442\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435", "search")}${entry("options", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0447\u0430\u0442\u0430", "sliders-horizontal", "\u041F\u0430\u043F\u043A\u0430, \u0437\u0432\u0443\u043A, \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435, \u0430\u0440\u0445\u0438\u0432")}
+ ${r.invite ? entry("renew", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "refresh-cw") : ""}
+ ${r.nick ? entry("block", r.blocked ? "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C" : "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "ban", "", r.blocked ? "" : "negative") : ""}
+ ${groupChat && !r.owns ? entry("leave", r.kind === "channel" ? "\u041E\u0442\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F" : "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0433\u0440\u0443\u043F\u043F\u044B", "log-out", "", "negative") : ""}
+ </div>${groupChat ? '<div id="people" class="stack">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</div>' : ""}`
   );
-  bind("copy", () => copy(r.invite));
-  bind("renew", async () => {
-    await request("renew", { room: r.id });
-    await sync();
-    await info();
+  bind("contact", async () => {
+    await api("contact", { nick: r.nick, value: !r.contact });
+    close();
+    await state.sync();
+    toast(r.contact ? "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0443\u0434\u0430\u043B\u0451\u043D" : "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D");
   });
-  bind("leave", async () => {
-    await request("leave", { room: r.id });
-    modal.close();
-    back();
+  bind("invite", () => share("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", r.invite));
+  bind("editGroup", () => group(r.kind === "channel", r));
+  bind("files", library);
+  bind("options", () => options(r));
+  bind("searchHere", () => search(true));
+  bind(
+    "renew",
+    () => confirmBox(
+      "\u0417\u0430\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435?",
+      "\u041F\u0440\u0435\u0436\u043D\u0438\u0439 \u043A\u043E\u0434 \u0438 \u0441\u0441\u044B\u043B\u043A\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043D\u0443\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C.",
+      "\u0421\u043C\u0435\u043D\u0438\u0442\u044C",
+      async () => {
+        await setRoom("renew", {}, r);
+        share("\u041D\u043E\u0432\u043E\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", room().invite);
+      },
+      false
+    )
+  );
+  bind(
+    "block",
+    () => r.blocked ? setRoom("block", { value: false }, r) : confirmBox(
+      "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C?",
+      "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C \u0438 \u0437\u0432\u043E\u043D\u0438\u0442\u044C \u0432\u0430\u043C \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u0447\u0430\u0442\u0435.",
+      "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+      () => setRoom("block", { value: true }, r)
+    )
+  );
+  bind(
+    "leave",
+    () => confirmBox(
+      "\u041F\u043E\u043A\u0438\u043D\u0443\u0442\u044C \u0447\u0430\u0442?",
+      "\u0427\u0442\u043E\u0431\u044B \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F, \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u0442\u0441\u044F \u043D\u043E\u0432\u043E\u0435 \u0438\u043B\u0438 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u044E\u0449\u0435\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435.",
+      "\u0412\u044B\u0439\u0442\u0438",
+      () => setRoom("leave", {}, r)
+    )
+  );
+  if (groupChat) {
+    const el = $("#people");
+    const { people, bans } = await api("members", { room: r.id });
+    if (!el.isConnected) return;
+    el.innerHTML = `<h3>${r.kind === "channel" && !manage(r) ? "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B \u0438 \u0432\u044B" : "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \xB7 " + r.count}</h3>${people.map((p) => `<button class="person" id="user${p.id}">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}<small>${role(p)}</small></button>`).join("")}${bans.length ? "<h3>\u0418\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u044B</h3>" : ""}${bans.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("allow" + p.id, "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0432\u0445\u043E\u0434")}</div>`).join("")}`;
+    for (const p of people) bind("user" + p.id, () => member(r, p));
+    for (const p of bans)
+      bind(
+        "allow" + p.id,
+        () => setRoom("moderate", { mode: "unban", person: p.id }, r)
+      );
+  }
+}
+function search(here = false, q = "") {
+  const rid = here ? state.active : null;
+  sheet(
+    here ? "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435" : "\u041F\u043E\u0438\u0441\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
+    `<form class="row"><input type="search" name="q" required maxlength="90" value="${h(q)}" placeholder="\u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F">${submit("\u041D\u0430\u0439\u0442\u0438")}</form><div id="results"></div>${btn("nextResults", "\u0415\u0449\u0451")}`
+  );
+  const results = $("#results");
+  $("#nextResults").hidden = true;
+  let last, text;
+  const find = async (needle, more2 = false) => {
+    if (!needle.trim()) return;
+    if (!more2) {
+      text = needle;
+      last = void 0;
+      results.innerHTML = "";
+    }
+    const { items } = await api("search", { room: rid, q: text, before: last });
+    if (!results.isConnected || text !== needle) return;
+    last = items.at(-1)?.id;
+    $("#nextResults").hidden = items.length < 40;
+    results.insertAdjacentHTML(
+      "beforeend",
+      items.map(
+        (m) => `<button class="entry" id="go${m.id}">${column(m.name + " \xB7 " + day(m.created) + " " + clock(m.created), m.body)}${I("arrow-up-right", 17)}</button>`
+      ).join("")
+    );
+    if (!results.children.length)
+      results.innerHTML = showEmpty("search", "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E");
+    for (const m of items)
+      bind("go" + m.id, async () => {
+        close();
+        if (rid !== m.room) await state.open(m.room);
+        await state.jump(m.id);
+      });
+  };
+  form((fields) => find(fields.q));
+  bind("nextResults", () => find(text, true));
+  $("[name=q]").focus();
+  if (q) return find(q);
+}
+function editProfile() {
+  const u = state.me;
+  sheet(
+    "\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C",
+    `<div class="profileHeader">${avatar(u, "huge")}<div class="row">${btn("uploadAvatar", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "image")}${u.avatar ? circle("clearAvatar", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0444\u043E\u0442\u043E", "trash-2") : ""}</div></div>
+ <form><label>\u0418\u043C\u044F<input name="name" required maxlength="36" value="${h(u.name)}"></label><label>\u041D\u0438\u043A<input name="nick" required maxlength="24" autocapitalize="off" value="${h(u.nick)}"></label>
+ <label>\u041E \u0441\u0435\u0431\u0435<textarea name="bio" rows="3" maxlength="160">${h(u.bio)}</textarea></label>
+ <small>\u041D\u0438\u043A \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0434\u043B\u044F \u0432\u0445\u043E\u0434\u0430. \u0415\u0441\u043B\u0438 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u0435\u0433\u043E, \u0441\u0442\u0430\u0440\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043D\u0435\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C.</small>
+ ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>${btn("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438 QR-\u043A\u043E\u0434", "qr-code")}`
+  );
+  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
+  bind("uploadAvatar", async () => {
+    const file = await choose("image/*");
+    if (!file) return;
+    await api("avatar", {}, await photoFile(file, true));
+    await state.sync();
+    editProfile();
+  });
+  bind("clearAvatar", async () => {
+    await api("avatar", { remove: true });
+    await state.sync();
+    editProfile();
+  });
+  form(async (fields) => {
+    await api("profile", fields);
+    close();
+    await state.sync();
+    toast("\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0451\u043D");
   });
 }
+function appearance() {
+  const select = (name, options2) => `<div class="segment">${options2.map(([value, title]) => btn(name + value, title, "", "tab " + (prefs(name, options2[0][0]) === value ? "selected" : ""))).join("")}</div>`;
+  const choices = {
+    theme: [
+      ["auto", "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u0430\u044F"],
+      ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"],
+      ["dark", "\u0422\u0451\u043C\u043D\u0430\u044F"]
+    ],
+    accent: [
+      ["orange", "\u041A\u043E\u0440\u0430\u043B\u043B"],
+      ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"],
+      ["mint", "\u041C\u044F\u0442\u0430"]
+    ],
+    wall: [
+      ["pattern", "\u0420\u0438\u0441\u0443\u043D\u043A\u0438"],
+      ["plain", "\u0427\u0438\u0441\u0442\u044B\u0439"],
+      ["dots", "\u0422\u043E\u0447\u043A\u0438"]
+    ],
+    font: [
+      [16, "\u041E\u0431\u044B\u0447\u043D\u044B\u0439"],
+      [18, "\u041A\u0440\u0443\u043F\u043D\u044B\u0439"],
+      [20, "\u0411\u043E\u043B\u044C\u0448\u043E\u0439"]
+    ]
+  };
+  const headings = ["\u0422\u0435\u043C\u0430", "\u0426\u0432\u0435\u0442", "\u0424\u043E\u043D \u0447\u0430\u0442\u0430", "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0435\u043A\u0441\u0442\u0430"];
+  sheet(
+    "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435",
+    Object.entries(choices).map(([name, opts], i) => `<b>${headings[i]}</b>${select(name, opts)}`).join("")
+  );
+  for (const [name, opts] of Object.entries(choices))
+    for (const [v] of opts)
+      bind(name + v, () => {
+        setPref(name, v);
+        applyTheme();
+        for (const [k] of opts)
+          $("#" + name + k).classList.toggle("selected", k === v);
+      });
+}
+async function privacy() {
+  const u = state.me;
+  const { blocked } = await api("contacts");
+  sheet(
+    "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C",
+    `<form>
+ <label>\u041A\u0442\u043E \u043C\u043E\u0436\u0435\u0442 \u0437\u0432\u043E\u043D\u0438\u0442\u044C<select name="calls">${["\u041D\u0438\u043A\u0442\u043E", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438 \u0442\u0435, \u043A\u043E\u043C\u0443 \u044F \u043F\u0438\u0441\u0430\u043B", "\u0412\u0441\u0435"].map((x, i) => `<option value="${i}" ${u.calls === i ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+ <label class="check"><input name="visible" type="checkbox" ${u.visible ? "checked" : ""}>\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C, \u043A\u043E\u0433\u0434\u0430 \u044F \u0432 \u0441\u0435\u0442\u0438</label>
+ <label class="check"><input name="requests" type="checkbox" ${u.requests ? "checked" : ""}>\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043E\u0442 \u043D\u0435\u0437\u043D\u0430\u043A\u043E\u043C\u044B\u0445</label>
+ <small>\u0427\u0430\u0442\u044B \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u0431\u0435\u0437 \u0441\u043A\u0432\u043E\u0437\u043D\u043E\u0433\u043E \u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u044F. \u0417\u0432\u043E\u043D\u043A\u0438 \u0438\u0434\u0443\u0442 \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E \u0447\u0435\u0440\u0435\u0437 WebRTC. \u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043C\u043E\u0433\u0443\u0442 \u0443\u0437\u043D\u0430\u0442\u044C IP-\u0430\u0434\u0440\u0435\u0441 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430.</small>
+ ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>
+ <h3>\u0427\u0451\u0440\u043D\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A</h3>${blocked.length ? blocked.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("unblock" + p.id, "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C")}</div>`).join("") : "<small>\u041D\u0435\u0442 \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439</small>"}`
+  );
+  for (const p of blocked)
+    bind("unblock" + p.id, async () => {
+      await api("unblock", { person: p.id });
+      await state.sync();
+      await privacy();
+    });
+  form(async (fields) => {
+    await api("privacy", {
+      visible: !!fields.visible,
+      requests: !!fields.requests,
+      calls: +fields.calls
+    });
+    close();
+    await state.sync();
+  });
+}
+function securityAction(action, totp) {
+  const label = {
+    backup: "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447",
+    setup2fa: "\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430",
+    disable2fa: "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0430\u0449\u0438\u0442\u0443",
+    password: "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C"
+  }[action];
+  const help = {
+    backup: "\u041D\u043E\u0432\u044B\u0439 \u043A\u043B\u044E\u0447 \u0437\u0430\u043C\u0435\u043D\u0438\u0442 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439. \u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0435\u0433\u043E \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E, \u0447\u0442\u043E\u0431\u044B \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F, \u0435\u0441\u043B\u0438 \u0437\u0430\u0431\u0443\u0434\u0435\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C.",
+    setup2fa: "\u041F\u0440\u0438 \u0432\u0445\u043E\u0434\u0435 \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u0442\u0441\u044F \u043A\u043E\u0434 \u0438\u0437 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u0438. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447.",
+    disable2fa: "\u0414\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0430\u0440\u043E\u043B\u044C.",
+    password: "\u041D\u0430 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u0432\u044B \u0432\u044B\u0439\u0434\u0435\u0442\u0435 \u0438\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430."
+  }[action];
+  sheet(
+    label,
+    `<p>${help}</p><form>${passField("\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u043F\u0430\u0440\u043E\u043B\u044C")}${action === "password" ? passField("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "newPassword", false) : ""}${totp ? otpField : ""}${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>`
+  );
+  form(async (fields) => {
+    const out = await api(action, fields);
+    if (out.key) {
+      sheet(
+        "\u041A\u043B\u044E\u0447 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",
+        `<p>\u041E\u043D \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0434\u0438\u043D \u0440\u0430\u0437. \u041D\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043B\u044E\u0447 \u0434\u0440\u0443\u0433\u0438\u043C \u043B\u044E\u0434\u044F\u043C.</p><code class="key">${h(out.key)}</code>${btn("copyRecovery", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}`
+      );
+      bind("copyRecovery", () => copy(out.key));
+      return;
+    }
+    if (out.secret) {
+      const url = "otpauth://totp/ssait:" + encodeURIComponent(state.me.nick) + "?secret=" + out.secret + "&issuer=ssait&digits=6&period=30";
+      sheet(
+        "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0437\u0430\u0449\u0438\u0442\u044B",
+        `<small>\u041E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u043A\u043E\u0434 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438-\u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0435 \u0438\u043B\u0438 \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043B\u044E\u0447 \u0432\u0440\u0443\u0447\u043D\u0443\u044E. \u041D\u0435 \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u0430\u0439\u0442\u0435 QR-\u043A\u043E\u0434.</small>${qr(url)}<code class="key">${h(out.secret)}</code><form>${otpField}${submit("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C")}</form>`
+      );
+      form(async (data) => {
+        await api("enable2fa", data);
+        close();
+        toast("\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0430");
+      });
+      return;
+    }
+    close();
+    toast("\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
+  });
+}
+async function security() {
+  const { devices, password, totp, recovery } = await api("devices");
+  sheet(
+    "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C",
+    `${password ? `<div class="menu">${entry("change", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C", "lock-keyhole")}${entry("backup", "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447", "key-round", recovery ? "\u0421\u043E\u0437\u0434\u0430\u043D \xB7 \u041C\u043E\u0436\u043D\u043E \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C" : "\u0414\u043B\u044F \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043E\u0441\u0442\u0443\u043F\u0430")}${entry("otp", "\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430", "shield-check", totp ? "\u0412\u043A\u043B\u044E\u0447\u0435\u043D\u0430" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0430")}</div>` : ""}
+ <h3>\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430</h3>${devices.map((p) => `<div class="row">${I("monitor-smartphone")}${column(p.device || "\u0411\u0440\u0430\u0443\u0437\u0435\u0440", (p.current ? "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0441\u0435\u0430\u043D\u0441 \xB7 " : "") + day(p.created || p.expires - 2592e6))}${p.current ? "" : circle("out" + p.id, "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441", "x")}</div>`).join("")}
+ ${devices.length > 1 ? btn("revokeAll", "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445", "log-out") : ""}`
+  );
+  bind("change", () => securityAction("password", totp));
+  bind("backup", () => securityAction("backup", totp));
+  bind("otp", () => securityAction(totp ? "disable2fa" : "setup2fa", totp));
+  bind(
+    "revokeAll",
+    () => confirmBox(
+      "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445?",
+      "\u042D\u0442\u043E\u0442 \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u043D\u044B\u043C.",
+      "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
+      async () => {
+        await api("revoke", { all: true });
+        toast("\u0414\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B");
+      }
+    )
+  );
+  for (const p of devices)
+    bind("out" + p.id, async () => {
+      await api("revoke", { device: p.id });
+      await security();
+    });
+}
+var pushReady = () => state.vapid && "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
+var subscription = async () => pushReady() ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() : null;
+async function notificationSettings() {
+  const enabled = pushReady() && await subscription() && prefs("push") === state.me.id;
+  sheet(
+    "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F",
+    `<label class="check"><input type="checkbox" id="sound" ${prefs("sound", true) ? "checked" : ""}>\u0417\u0432\u0443\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438</label>
+ <small>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0432\u0430\u044E\u0442 \u0438\u043C\u0435\u043D\u0430 \u0438 \u0442\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439. \u0414\u043B\u044F \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0445 \u0447\u0430\u0442\u043E\u0432 \u0437\u0432\u0443\u043A \u043C\u043E\u0436\u043D\u043E \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0447\u0430\u0442\u0430.</small>
+ ${pushReady() ? btn("push", enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled ? "bell-off" : "bell") : "<p>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B \u0432 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435. \u041D\u0430 iPhone \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0430 \u044D\u043A\u0440\u0430\u043D \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.</p>"}`
+  );
+  $("#sound").onchange = (e) => setPref("sound", e.target.checked);
+  bind("push", async () => {
+    if (enabled) {
+      await api("unsubscribe");
+      await (await subscription())?.unsubscribe();
+      setPref("push", null);
+    } else {
+      if (await Notification.requestPermission() !== "granted")
+        throw problem("\u0414\u043B\u044F \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0438\u0445 \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430.");
+      const reg = await navigator.serviceWorker.ready;
+      const key = Uint8Array.from(
+        atob(state.vapid.replaceAll("-", "+").replaceAll("_", "/")),
+        (c) => c.charCodeAt(0)
+      );
+      const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: key
+      });
+      await api("subscribe", { subscription: sub.toJSON() });
+      setPref("push", state.me.id);
+    }
+    await notificationSettings();
+  });
+}
+function settings() {
+  const u = state.me;
+  $("#list").innerHTML = `<div class="settings"><button id="profile" class="person">${avatar(u, "big")}${column(u.name, "@" + u.nick)}${I("pencil", 18)}</button>
+ ${entry("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}
+ <hr>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}
+ <hr>${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
+  bind("profile", editProfile);
+  bind("saved", saved);
+  bind("style", appearance);
+  bind("notifications", notificationSettings);
+  bind("privacy", privacy);
+  bind("security", security);
+  bind("install", install);
+  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
+  bind(
+    "logout",
+    () => confirmBox(
+      "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430?",
+      "\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0432 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435.",
+      "\u0412\u044B\u0439\u0442\u0438",
+      async () => {
+        state.phone.end();
+        try {
+          await api("logout");
+        } finally {
+          setPref("push", null);
+          signout();
+        }
+      }
+    )
+  );
+}
+
+// web/thread.js
+var reactions = [
+  "\u2764\uFE0F",
+  "\u{1F44D}",
+  "\u{1F525}",
+  "\u{1F44F}",
+  "\u{1F602}",
+  "\u{1F622}",
+  "\u{1F914}",
+  "\u{1F44E}",
+  "\u{1F389}",
+  "\u{1F62E}",
+  "\u{1F4AF}",
+  "\u{1F440}",
+  "\u{1F91D}",
+  "\u26A1",
+  "\u{1F601}",
+  "\u{1F970}"
+];
+var labels = [
+  "\u0423\u043B\u044B\u0431\u043A\u0430",
+  "\u041A\u043B\u0430\u0441\u0441",
+  "\u0423\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435",
+  "\u0421\u043E\u043D",
+  "\u041F\u043E\u0434\u043C\u0438\u0433\u0438\u0432\u0430\u043D\u0438\u0435",
+  "\u0411\u0435\u0437 \u0441\u0438\u043B",
+  "\u0421\u043C\u0435\u0445",
+  "\u041B\u044E\u0431\u043E\u0432\u044C",
+  "\u0417\u043B\u043E\u0441\u0442\u044C",
+  "\u0414\u0440\u0430\u0437\u043D\u044E\u0441\u044C",
+  "\u0413\u0440\u0443\u0441\u0442\u044C",
+  "\u041E\u0447\u043A\u0438"
+];
+var emoji = [
+  "\u{1F600}",
+  "\u{1F603}",
+  "\u{1F601}",
+  "\u{1F606}",
+  "\u{1F605}",
+  "\u{1F602}",
+  "\u{1F923}",
+  "\u{1F642}",
+  "\u{1F643}",
+  "\u{1F609}",
+  "\u{1F60A}",
+  "\u{1F607}",
+  "\u{1F970}",
+  "\u{1F60D}",
+  "\u{1F929}",
+  "\u{1F618}",
+  "\u{1F60B}",
+  "\u{1F61C}",
+  "\u{1F92A}",
+  "\u{1F917}",
+  "\u{1F92D}",
+  "\u{1FAE0}",
+  "\u{1F92B}",
+  "\u{1F914}",
+  "\u{1F610}",
+  "\u{1F636}",
+  "\u{1F60F}",
+  "\u{1F612}",
+  "\u{1F644}",
+  "\u{1F62C}",
+  "\u{1F60C}",
+  "\u{1F614}",
+  "\u{1F634}",
+  "\u{1F60E}",
+  "\u{1F913}",
+  "\u{1F9D0}",
+  "\u{1F62E}",
+  "\u{1F973}",
+  "\u{1F62D}",
+  "\u{1F622}",
+  "\u{1F624}",
+  "\u{1F621}",
+  "\u{1F631}",
+  "\u{1F633}",
+  "\u{1F97A}",
+  "\u{1F972}",
+  "\u{1F92F}",
+  "\u{1F91D}",
+  "\u{1FAF6}",
+  "\u{1F44D}",
+  "\u{1F44E}",
+  "\u{1F44F}",
+  "\u{1F64C}",
+  "\u{1F64F}",
+  "\u{1F44C}",
+  "\u{1F44B}",
+  "\u270C\uFE0F",
+  "\u{1F91F}",
+  "\u{1F4AA}",
+  "\u{1F440}",
+  "\u2764\uFE0F",
+  "\u{1F9E1}",
+  "\u{1F49B}",
+  "\u{1F49A}",
+  "\u{1F499}",
+  "\u{1F49C}",
+  "\u{1F5A4}",
+  "\u{1F90D}",
+  "\u{1F494}",
+  "\u{1F525}",
+  "\u{1F4AF}",
+  "\u2B50",
+  "\u26A1",
+  "\u{1F4A5}",
+  "\u{1F389}",
+  "\u2728",
+  "\u{1F680}",
+  "\u{1F37F}",
+  "\u2615",
+  "\u{1F381}",
+  "\u{1F33F}",
+  "\u{1F408}",
+  "\u{1F436}",
+  "\u{1F98A}",
+  "\u{1F438}",
+  "\u{1F989}",
+  "\u{1F433}",
+  "\u{1F31E}",
+  "\u{1F319}",
+  "\u{1F327}\uFE0F",
+  "\u{1F308}",
+  "\u2744\uFE0F",
+  "\u{1F3C6}",
+  "\u{1F3AF}",
+  "\u{1F3B5}",
+  "\u2705"
+];
+var reply = null;
+var edit = null;
+var typing = 0;
+var pending = null;
+var retry = null;
+var atBottom = true;
+var drafts = /* @__PURE__ */ new Map();
+var draftKey = () => state.me.id + ":" + state.active;
+var nickColor = (p) => p.sender % 7;
+var pick = (id) => state.chat.find((m) => m.id === id);
+var summary = (m) => m.body || (m.sticker ? "\u0421\u0442\u0438\u043A\u0435\u0440" : m.filename || "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435");
+function pretty(text) {
+  const re = /(https?:\/\/[^\s<>"\u0000-\u001f]+|@[a-zA-Z][a-zA-Z0-9_]{2,23}\b|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\x60[^\x60\n]+\x60|\|\|[^|\n]+\|\|)/g;
+  const tags = { "**": "strong", __: "em", "~~": "del" };
+  return text.split(re).map((part, i) => {
+    if (i % 2 === 0) return h(part);
+    if (/^https?:/.test(part)) {
+      try {
+        const u = new URL(part);
+        if (["https:", "http:"].includes(u.protocol) && !u.username && !u.password)
+          return `<a href="${h(u.href)}" target="_blank" rel="noopener noreferrer nofollow ugc" title="${h(u.hostname)}">${h(part)}</a>`;
+      } catch {
+      }
+      return h(part);
+    }
+    if (part.startsWith("@"))
+      return `<button type="button" class="mention" data-nick="${h(part.slice(1))}">${h(part)}</button>`;
+    if (part.startsWith("||"))
+      return `<button type="button" class="spoiler" aria-label="\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0442\u0435\u043A\u0441\u0442">${h(part.slice(2, -2))}</button>`;
+    if (part.charCodeAt(0) === 96)
+      return "<code>" + h(part.slice(1, -1)) + "</code>";
+    const tag = tags[part.slice(0, 2)];
+    return "<" + tag + ">" + h(part.slice(2, -2)) + "</" + tag + ">";
+  }).join("");
+}
+function poll(m) {
+  const total = m.votes.reduce((a, x) => a + x.n, 0);
+  return `<div class="poll"><small>\u0410\u043D\u043E\u043D\u0438\u043C\u043D\u044B\u0439 \u043E\u043F\u0440\u043E\u0441${m.closed ? " \xB7 \u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D" : ""}</small>${m.poll.map((opt, i) => {
+    const v = m.votes.find((x) => x.choice === i), pct = total ? Math.round((v?.n || 0) * 100 / total) : 0;
+    return `<button data-vote="${i}" ${m.closed ? "disabled" : ""} class="${v?.mine ? "chosen" : ""}"><span style="width:${pct}%"></span>${I(v?.mine ? "circle-check" : "circle", 16)}<b>${h(opt)}</b><small>${pct}%</small></button>`;
+  }).join(
+    ""
+  )}<small>${words(total, "\u0433\u043E\u043B\u043E\u0441", "\u0433\u043E\u043B\u043E\u0441\u0430", "\u0433\u043E\u043B\u043E\u0441\u043E\u0432")}</small></div>`;
+}
+function bubble(m, r) {
+  const mine = m.sender === state.me.id, group2 = isGroup(r) && !mine;
+  const receipt = mine && r.kind === "direct";
+  const sticker = m.sticker && Number(m.sticker) >= 1 && Number(m.sticker) <= 12;
+  return `<div class="msg ${mine ? "mine" : ""} ${sticker ? "sticker" : ""}" data-id="${m.id}">
+ ${group2 ? avatar(m, "mini") : ""}
+ <div class="bubble">
+ ${group2 ? `<button class="author tone${nickColor(m)}" data-nick="${h(m.nick)}">${h(m.name)}</button>` : ""}
+ ${m.forwarded ? `<div class="fwd">${I("forward", 14)} \u041E\u0442 ${h(m.forwarded)}</div>` : ""}
+ ${m.reply ? `<button class="quote" data-quote="${m.quote == null ? "" : m.reply}">${column(m.quoteName || "\u041E\u0442\u0432\u0435\u0442", m.quote || "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0443\u0434\u0430\u043B\u0435\u043D\u043E")}</button>` : ""}
+ ${sticker ? `<img class="stickerImg" src="./face${Number(m.sticker)}.webp" alt="${labels[+m.sticker - 1]}">` : ""}
+ ${m.file ? attachment(m, r.id) : ""}
+ ${m.body ? `<p dir="auto">${pretty(m.body)}</p>` : ""}
+ ${m.poll ? poll(m) : ""}
+ <div class="meta">${m.reacts?.map((x) => `<button class="reaction ${x.mine ? "chosen" : ""}" data-react="${h(x.value)}">${h(x.value)} ${x.n}</button>`).join("") || ""}<span class="space"></span>${m.expires ? `<span title="\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 ${day(m.expires)} \u0432 ${clock(m.expires)}">${I("timer", 13)}</span>` : ""}
+ ${m.edited ? "\u0438\u0437\u043C. " : ""}<time title="${brief(m.created)}">${clock(m.created)}</time>${receipt ? `<span class="tick ${r.peerSeen >= m.id ? "read" : ""}" title="${r.peerSeen >= m.id ? "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"}">${I(r.peerSeen >= m.id ? "check-check" : "check", 16)}</span>` : ""}
+ <button aria-label="\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435\u043C" class="dots">${I("ellipsis", 17)}</button></div></div></div>`;
+}
+function markRead(el, m, r) {
+  const tick = $(".tick", el);
+  if (!tick) return;
+  const read = r.peerSeen >= m.id;
+  if (tick.classList.contains("read") === read) return;
+  tick.classList.toggle("read", read);
+  tick.title = read ? "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E";
+  tick.innerHTML = I(read ? "check-check" : "check", 16);
+}
+function nearEnd() {
+  const el = $("#history");
+  return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 96;
+}
+function renderThread(force = false, prepend = false) {
+  const r = room(), timeline = $("#history");
+  if (!r || !timeline) return;
+  const sub = r.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r.typing ? r.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442\u2026" : r.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442\u2026" : r.nick ? statusLine(r) : r.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r.kind === "channel" ? words(r.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
+  const info2 = avatar(r, "compact") + column(r.name, sub);
+  if ($("#info")._html !== info2) {
+    $("#info").innerHTML = info2;
+    $("#info")._html = info2;
+  }
+  $("#info").classList.toggle("typing", !!r.typing);
+  $("#info").disabled = r.kind === "saved";
+  const canCall = !r.blocked && ["direct", "group"].includes(r.kind);
+  $("#audioCall").hidden = $("#videoCall").hidden = !canCall;
+  const running = state.calls.find((a) => a.room === r.id);
+  $("#inCall").hidden = !running;
+  if (running)
+    $("#inCall").textContent = state.phone.busy ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0437\u0432\u043E\u043D\u043A\u0443" : "\u041F\u0440\u0438\u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u044C\u0441\u044F \xB7 " + running.count;
+  $("#pinBar").hidden = !state.pin;
+  if (state.pin)
+    $("#pinBar").innerHTML = I("pin", 17) + column("\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u043E", state.pin.preview) + I("chevron-right", 17);
+  $("#compose").hidden = !writeable(r);
+  $("#locked").hidden = !!writeable(r);
+  $("#locked").textContent = r.blocked ? "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C" : r.muted ? "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F";
+  const oldH = timeline.scrollHeight, oldTop = timeline.scrollTop;
+  const snap = force || !prepend && atBottom && !state.focus;
+  const list2 = $("#stream"), known = new Map([...list2.children].map((el) => [el.dataset.key, el]));
+  if (!state.chat.length) {
+    const extra = r.kind === "group" || r.kind === "channel" ? r.owns ? btn("inviteGroup", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "user-plus") : "" : r.kind === "saved" ? "" : writeable(r) ? btn("wave", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u0432\u0435\u0442", "hand") : "";
+    const blank2 = showEmpty(
+      r.kind === "saved" ? "bookmark" : "messages-square",
+      r.kind === "saved" ? "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435" : "\u041D\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
+      r.kind === "saved" ? "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0439\u0442\u0435 \u0437\u0434\u0435\u0441\u044C \u0444\u0430\u0439\u043B\u044B, \u0441\u0441\u044B\u043B\u043A\u0438 \u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F." : "",
+      extra
+    );
+    if (list2._empty !== blank2) {
+      list2.innerHTML = blank2;
+      list2._empty = blank2;
+      bind("wave", () => send({ text: "\u041F\u0440\u0438\u0432\u0435\u0442! \u{1F44B}" }));
+      bind("inviteGroup", state.info);
+    }
+    return;
+  }
+  list2._empty = null;
+  let cursor = list2.firstElementChild;
+  function row2(key, signature, create2, m) {
+    let node = known.get(key);
+    known.delete(key);
+    if (!node || node._sig !== signature) {
+      const template = document.createElement("template");
+      template.innerHTML = create2();
+      const next = template.content.firstElementChild;
+      next.dataset.key = key;
+      next._sig = signature;
+      if (node) {
+        if (cursor === node) cursor = next;
+        node.replaceWith(next);
+      }
+      node = next;
+    }
+    if (m) markRead(node, m, r);
+    if (node !== cursor) list2.insertBefore(node, cursor);
+    cursor = node.nextElementSibling;
+  }
+  let date = "";
+  if (state.older)
+    row2("older", "older", () => btn("older", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0440\u0430\u043D\u044C\u0448\u0435", "arrow-up"));
+  for (const m of state.chat) {
+    const dayLabel = day(m.created);
+    if (dayLabel !== date) {
+      row2(
+        "date" + m.id,
+        dayLabel,
+        () => `<div class="day"><span>${dayLabel}</span></div>`
+      );
+      date = dayLabel;
+    }
+    row2(String(m.id), JSON.stringify(m), () => bubble(m, r), m);
+  }
+  if (state.focus)
+    row2("newer", "newer", () => btn("newer", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0434\u0430\u043B\u044C\u0448\u0435", "arrow-down"));
+  known.forEach((node) => node.remove());
+  if (state.older) bind("older", () => more(true));
+  if (state.focus) bind("newer", () => more(false));
+  if (prepend) timeline.scrollTop = oldTop + timeline.scrollHeight - oldH;
+  else if (snap) timeline.scrollTop = timeline.scrollHeight;
+  $("#toEnd").hidden = !state.focus && nearEnd();
+}
+async function more(back2) {
+  const rid = state.active;
+  if (!state.chat.length) return;
+  const out = await api("history", {
+    room: rid,
+    [back2 ? "before" : "after"]: back2 ? state.chat[0].id : state.chat.at(-1).id
+  });
+  if (state.active !== rid) return;
+  if (back2) {
+    state.chat = [...out.chat, ...state.chat];
+    state.older = out.chat.length === 50;
+  } else {
+    state.chat = [...state.chat, ...out.chat];
+    state.focus = out.chat.length === 50;
+  }
+  renderThread(false, back2);
+}
+async function jump(id) {
+  const rid = state.active;
+  if (!pick(id)) {
+    const { chat } = await api("history", { room: rid, around: id });
+    if (rid !== state.active) return;
+    state.chat = chat;
+    state.focus = true;
+    state.older = true;
+    renderThread();
+  }
+  const el = $('#stream [data-id="' + id + '"]');
+  if (el) {
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 1600);
+  }
+}
+function editBar() {
+  const el = $("#composerContext");
+  el.hidden = !reply && !edit;
+  if (!el.hidden)
+    el.innerHTML = I(edit ? "pencil" : "reply", 17) + column(edit ? "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435" : reply.name, summary(edit || reply)) + circle("cancelContext", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C", "x");
+  bind("cancelContext", cancel);
+}
+function resize() {
+  const field = $("#write");
+  if (!field) return;
+  field.style.height = "auto";
+  field.style.height = field.scrollHeight + "px";
+  const ready = !!field.value.trim() || !!edit;
+  $("#send").hidden = !ready;
+  $("#record").hidden = ready;
+  if (!edit) {
+    if (field.value) drafts.set(draftKey(), field.value);
+    else drafts.delete(draftKey());
+  }
+}
+function cancel() {
+  if (edit) $("#write").value = drafts.get(draftKey()) || "";
+  reply = edit = null;
+  resize();
+  editBar();
+}
+function respond(m, asEdit = false) {
+  cancel();
+  if (asEdit) {
+    edit = m;
+    $("#write").value = m.body;
+  } else reply = m;
+  editBar();
+  resize();
+  $("#write").focus();
+}
+async function operation(action, data = {}) {
+  const rid = state.active;
+  await api(action, { room: rid, ...data });
+  if (action === "delete" || action === "hide")
+    state.chat = state.chat.filter((m) => m.id !== data.id);
+  if (state.active === rid) {
+    if (state.focus && data.id && pick(data.id)) {
+      state.chat = (await api("history", { room: rid, around: data.id })).chat;
+    }
+    await state.sync();
+  }
+}
+async function react(m, value) {
+  await operation("react", {
+    id: m.id,
+    value: m.reacts.some((x) => x.mine && x.value === value) ? "" : value
+  });
+}
+function messageActions(m) {
+  const r = room(), mine = m.sender === state.me.id;
+  const canDelete = mine || isGroup(r) && manage(r);
+  const items = [
+    ["reply", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C", "reply", writeable(r), () => respond(m)],
+    [
+      "edit",
+      "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
+      "pencil",
+      mine && writeable(r) && !m.poll && !m.sticker && !m.forwarded,
+      () => respond(m, true)
+    ],
+    ["copyMessage", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy", !!m.body, () => copy(m.body)],
+    ["download", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C", "download", !!m.file, () => showFile(m, true)],
+    [
+      "saveMessage",
+      "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435",
+      "bookmark",
+      !m.poll && !m.expires && r.kind !== "saved",
+      async () => {
+        const { id } = await api("saved");
+        await forward(m, id);
+      }
+    ],
+    [
+      "forward",
+      "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C",
+      "forward",
+      !m.poll && !m.expires,
+      () => forwardMenu(m)
+    ],
+    [
+      "pin",
+      r.pin === m.id ? "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C" : "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
+      "pin",
+      !m.expires && (!isGroup(r) || manage(r)),
+      () => operation("pin", { id: r.pin === m.id ? null : m.id })
+    ],
+    [
+      "closePoll",
+      "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u043E\u043F\u0440\u043E\u0441",
+      "chart-no-axes-column",
+      m.poll && !m.closed && canDelete,
+      () => operation("closePoll", { id: m.id })
+    ],
+    [
+      "hide",
+      "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F",
+      "eye-off",
+      !mine,
+      () => confirmBox(
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443 \u0441\u0435\u0431\u044F?",
+        "\u041E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0442 \u0432\u0438\u0434\u0435\u0442\u044C \u044D\u0442\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435.",
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+        () => operation("hide", { id: m.id })
+      )
+    ],
+    [
+      "delete",
+      "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0434\u043B\u044F \u0432\u0441\u0435\u0445",
+      "trash-2",
+      canDelete,
+      () => confirmBox(
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435?",
+        "\u041E\u043D\u043E \u0438\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0443 \u0432\u0441\u0435\u0445 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \u0447\u0430\u0442\u0430.",
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+        () => operation("delete", { id: m.id })
+      )
+    ]
+  ].filter((entry2) => entry2[3]);
+  sheet(
+    "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435",
+    `<div class="reactions">${reactions.map((x) => `<button class="${m.reacts.some((y) => y.mine && x === y.value) ? "chosen" : ""}" data-r="${x}">${x}</button>`).join("")}</div><div class="menu">${items.map(([id, text, ic]) => btn(id, text, ic, id === "delete" ? "menuBtn negative" : "menuBtn")).join("")}</div>`,
+    "actions"
+  );
+  for (const [id, , , , fn] of items)
+    bind(id, () => {
+      close();
+      return fn();
+    });
+  for (const el of $$("[data-r]", modal))
+    el.onclick = safe(() => {
+      close();
+      return react(m, el.dataset.r);
+    });
+}
+async function forward(m, rid) {
+  await api("forward", { room: rid, id: m.id, nonce: crypto.randomUUID() });
+  close();
+  toast(
+    "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043E".replace(
+      "\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043E",
+      state.rooms.find((r) => r.id === rid)?.kind === "saved" ? "\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E" : "\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"
+    )
+  );
+  await state.sync(rid === state.active);
+}
+function forwardMenu(m) {
+  const list2 = state.rooms.filter(writeable);
+  sheet(
+    "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C",
+    `<input type="search" id="to" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E \u0447\u0430\u0442\u0430\u043C"><div class="menu">${list2.map((r) => `<button class="menuBtn" id="forward${r.id}">${avatar(r, "compact")}${h(r.name)}</button>`).join("")}</div>${btn("toNick", "\u041F\u043E \u043D\u0438\u043A\u0443", "at-sign")}`
+  );
+  for (const r of list2) bind("forward" + r.id, () => forward(m, r.id));
+  $("#to").oninput = (e) => {
+    for (const r of list2)
+      $("#forward" + r.id).hidden = !r.name.toLowerCase().includes(e.target.value.toLowerCase());
+  };
+  bind("toNick", () => {
+    sheet(
+      "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C \u043F\u043E \u043D\u0438\u043A\u0443",
+      `<form><label>\u041D\u0438\u043A<input required name="nick" placeholder="@\u043D\u0438\u043A" autocapitalize="off"></label>${submit("\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C")}</form>`
+    );
+    form(async (data) => forward(m, (await api("direct", data)).id));
+  });
+}
+function handleClick(e) {
+  const el = e.target.closest("button,a"), m = pick(+e.target.closest(".msg")?.dataset.id);
+  if (!m || e.target.closest("input,a,audio,video,.speed")) return;
+  if (el) {
+    const { vote, nick, react: value, quote, media, voice } = el.dataset;
+    if (quote !== void 0) return quote ? jump(+quote) : null;
+    if (nick) return state.person(nick);
+    if (value) return react(m, value);
+    if (vote !== void 0)
+      return operation("vote", { id: m.id, choice: +vote });
+    if (media) return showFile(m);
+    if (voice) return audioPlayer(el, m);
+    if (el.classList.contains("spoiler"))
+      return el.classList.toggle("revealed");
+  }
+  if (el?.classList.contains("dots") || e.target.closest(".stickerImg") || matchMedia("(pointer:coarse)").matches && !window.getSelection()?.toString())
+    messageActions(m);
+}
+async function send(fields = {}, clear = true) {
+  const rid = state.active, field = $("#write");
+  if (!rid || pending || !field) return;
+  const value = field.value;
+  const changing = !!edit && !fields.file && !fields.sticker && !fields.poll;
+  const text = fields.text ?? value;
+  if (changing === false && !text.trim() && !fields.file && !fields.sticker)
+    return;
+  const action = changing ? "edit" : "send";
+  const args = { room: rid, text, ...fields };
+  if (changing) args.id = edit.id;
+  else {
+    if (reply) args.reply = reply.id;
+    if (!args.nonce) {
+      const key = JSON.stringify(args);
+      if (retry?.key !== key) retry = { key, nonce: crypto.randomUUID() };
+      args.nonce = retry.nonce;
+    }
+  }
+  const token = pending = crypto.randomUUID();
+  const sendBtn = $("#send");
+  sendBtn.disabled = true;
+  try {
+    await api(action, args);
+    if (rid !== state.active || token !== pending) return;
+    retry = null;
+    if (clear && field.value === value) field.value = "";
+    if (changing) field.value = drafts.get(draftKey()) || "";
+    edit = reply = null;
+    editBar();
+    resize();
+    state.focus = false;
+    atBottom = true;
+    if (changing && pick(args.id)) {
+      pick(args.id).body = text;
+      pick(args.id).edited = Date.now();
+    }
+    await state.sync(!changing);
+    if (!matchMedia("(pointer:coarse)").matches && clear && field.isConnected)
+      field.focus();
+  } finally {
+    if (token === pending) pending = null;
+    sendBtn.disabled = false;
+  }
+}
+function emojis(stickers = false) {
+  const tray = $("#picker");
+  tray.hidden = false;
+  tray.innerHTML = `<div class="row">${btn("emojiTab", "\u042D\u043C\u043E\u0434\u0437\u0438", "", stickers ? "plain" : "plain strong")}${btn("stickerTab", "\u0421\u0442\u0438\u043A\u0435\u0440\u044B", "", stickers ? "plain strong" : "plain")}${circle("closePicker", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div><div class="${stickers ? "faces" : "emojis"}">${stickers ? labels.map((v, i) => `<button type="button" data-sticker="${i + 1}"><img width="66" height="66" src="./face${i + 1}.webp" alt="${v}"></button>`).join("") : emoji.map((e) => `<button type="button" data-emoji="${e}">${e}</button>`).join("")}</div>`;
+  bind("emojiTab", () => emojis());
+  bind("stickerTab", () => emojis(true));
+  bind("closePicker", () => tray.hidden = true);
+  $(".faces,.emojis", tray).onclick = safe((e) => {
+    const el = e.target.closest("button");
+    if (!el) return;
+    if (el.dataset.sticker) {
+      tray.hidden = true;
+      return send({ sticker: +el.dataset.sticker, text: "" }, false);
+    }
+    const field = $("#write");
+    field.setRangeText(
+      el.dataset.emoji,
+      field.selectionStart,
+      field.selectionEnd,
+      "end"
+    );
+    resize();
+  });
+}
+function option(n) {
+  return `<input name="answer" placeholder="\u0412\u0430\u0440\u0438\u0430\u043D\u0442 ${n}" maxlength="90" ${n < 3 ? "required" : ""}>`;
+}
+function createPoll() {
+  sheet(
+    "\u041D\u043E\u0432\u044B\u0439 \u043E\u043F\u0440\u043E\u0441",
+    `<form><label>\u0412\u043E\u043F\u0440\u043E\u0441<input required maxlength="220" name="question" placeholder="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0432\u043E\u043F\u0440\u043E\u0441"></label><div class="stack" id="answers">${option(1)}${option(2)}</div>${btn("addOpt", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432\u0430\u0440\u0438\u0430\u043D\u0442", "plus")}<small>\u041E\u0434\u0438\u043D \u043E\u0442\u0432\u0435\u0442. \u0418\u043C\u0435\u043D\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u0430\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442\u044B.</small>${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C")}</form>`
+  );
+  bind("addOpt", () => {
+    const count = $$("#answers input").length;
+    $("#answers").insertAdjacentHTML("beforeend", option(count + 1));
+    if (count === 9) $("#addOpt").hidden = true;
+  });
+  form(async ({ question }, el) => {
+    const poll2 = new FormData(el).getAll("answer").map((x) => x.trim()).filter(Boolean);
+    await send({ text: question, poll: poll2 }, false);
+    close();
+  });
+}
+async function planned() {
+  const { list: list2 } = await api("planned", { room: state.active });
+  sheet(
+    "\u041E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435",
+    list2.length ? list2.map(
+      (item) => `<div class="row">${column(day(item.due) + " \xB7 " + clock(item.due), item.body)}${circle("cancel" + item.id, "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443", "trash-2")}</div>`
+    ).join("") : showEmpty("calendar-clock", "\u041D\u0435\u0442 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439")
+  );
+  for (const item of list2)
+    bind("cancel" + item.id, async () => {
+      await api("cancelPlan", { room: state.active, id: item.id });
+      await planned();
+    });
+}
+function sendOptions() {
+  const field = $("#write");
+  const when = new Date(Date.now() + 36e5);
+  sheet(
+    "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430",
+    `<form><textarea name="text" rows="3" maxlength="4000" required placeholder="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435">${h(field.value)}</textarea>
+ <label>\u041A\u0430\u043A \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C<select name="mode" id="mode"><option value="silent">\u0411\u0435\u0437 \u0437\u0432\u0443\u043A\u0430</option><option value="schedule">\u041F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E</option><option value="60">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443</option><option value="3600">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0447\u0430\u0441</option><option value="86400">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0443\u0442\u043A\u0438</option><option value="604800">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043D\u0435\u0434\u0435\u043B\u044E</option></select></label>
+ <div id="when" hidden><label>\u041C\u0435\u0441\u0442\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F<input type="datetime-local" value="${new Date(+when - when.getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}" name="due"></label><small>\u041F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u043C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430 \u043F\u043E\u0441\u043B\u0435 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438, \u0431\u0435\u0437 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F.</small></div>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C")}</form>${btn("planned", "\u041E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435", "calendar-clock")}`
+  );
+  bind("planned", planned);
+  $("#mode").onchange = () => $("#when").hidden = $("#mode").value !== "schedule";
+  form(async ({ text, mode, due }) => {
+    if (mode === "schedule") {
+      await api("schedule", {
+        room: state.active,
+        text,
+        due: +new Date(due),
+        nonce: crypto.randomUUID()
+      });
+      field.value = "";
+      resize();
+      cancel();
+      toast("\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043E");
+    } else
+      await send({
+        text,
+        ...mode === "silent" ? { silent: true } : { ttl: +mode }
+      });
+    close();
+  });
+}
+function add() {
+  sheet(
+    "\u041F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
+    `<div class="attachGrid">${[
+      ["media", "\u0424\u043E\u0442\u043E \u0438 \u0432\u0438\u0434\u0435\u043E", "images"],
+      ["file", "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442", "file"],
+      ["voice", "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435", "mic"],
+      ["round", "\u0412\u0438\u0434\u0435\u043E\u043A\u0440\u0443\u0436\u043E\u043A", "circle-play"],
+      ["poll", "\u041E\u043F\u0440\u043E\u0441", "chart-no-axes-column"],
+      ["shareContact", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442", "contact"]
+    ].map(([id, t, icon]) => btn(id, t, icon, "attachmentButton")).join(
+      ""
+    )}</div>${entry("options", "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "clock-3", "\u0422\u0430\u0439\u043C\u0435\u0440, \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0431\u0435\u0437 \u0437\u0432\u0443\u043A\u0430 \u0438 \u043F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E")}${entry("format", "\u0424\u043E\u0440\u043C\u0430\u0442 \u0442\u0435\u043A\u0441\u0442\u0430", "type", "\u0416\u0438\u0440\u043D\u044B\u0439, \u043A\u0443\u0440\u0441\u0438\u0432, \u043A\u043E\u0434 \u0438 \u0441\u043A\u0440\u044B\u0442\u044B\u0439 \u0442\u0435\u043A\u0441\u0442")}`
+  );
+  bind("media", async () => {
+    const files = await choose("image/*,video/*", true);
+    if (files?.length) attach(files);
+  });
+  bind("file", async () => {
+    const files = await choose("", true);
+    if (files?.length) attach(files, "file");
+  });
+  bind("round", () => capture(true));
+  bind("voice", () => capture(false));
+  bind("poll", createPoll);
+  bind("options", sendOptions);
+  bind(
+    "format",
+    () => sheet(
+      "\u0424\u043E\u0440\u043C\u0430\u0442 \u0442\u0435\u043A\u0441\u0442\u0430",
+      "<p>**<b>\u0416\u0438\u0440\u043D\u044B\u0439</b>**</p><p>__<em>\u041A\u0443\u0440\u0441\u0438\u0432</em>__</p><p>~~<del>\u0417\u0430\u0447\u0451\u0440\u043A\u043D\u0443\u0442\u044B\u0439</del>~~</p><p>&#96;<code>\u041A\u043E\u0434</code>&#96;</p><p>||\u0421\u043A\u0440\u044B\u0442\u044B\u0439 \u0442\u0435\u043A\u0441\u0442||</p>"
+    )
+  );
+  bind("shareContact", async () => {
+    const { contacts: contacts2 } = await api("contacts");
+    const people = [state.me, ...contacts2];
+    sheet(
+      "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442",
+      people.map(
+        (p) => `<button class="person" id="share${p.id}">${avatar(p)}${column(p.name, "@" + p.nick)}</button>`
+      ).join("")
+    );
+    for (const p of people)
+      bind(
+        "share" + p.id,
+        () => confirmBox(
+          "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442?",
+          p.name + " \xB7 @" + p.nick,
+          "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C",
+          () => send({ text: "@" + p.nick }, false),
+          false
+        )
+      );
+  });
+}
+function attachThread(id) {
+  reply = edit = pending = null;
+  typing = 0;
+  atBottom = true;
+  state.focus = false;
+  state.older = false;
+  const thread = $(".thread");
+  thread.innerHTML = `<header class="threadHead">${circle("back", "\u041D\u0430\u0437\u0430\u0434", "arrow-left", "back")}
+ <button id="info" class="person"></button>
+ <div class="tools">${circle("searchThread", "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435", "search")}${circle("audioCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}${circle("videoCall", "\u0412\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A", "video")}${circle("details", "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F \u043E \u0447\u0430\u0442\u0435", "ellipsis-vertical")}</div></header>
+ <button id="inCall" hidden></button><button id="pinBar" hidden></button>
+ <div id="history"><div id="stream" role="log" aria-label="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"></div></div>
+ <div class="dock"><div class="dockInner">
+ ${circle("toEnd", "\u041A \u043D\u043E\u0432\u044B\u043C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u043C", "arrow-down")}
+ <div id="picker" hidden></div>
+ <div id="composerContext" hidden></div>
+ <button id="locked" class="btn" hidden></button>
+ <form id="compose">
+ ${circle("attach", "\u041F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C", "paperclip")}<div class="textField"><textarea id="write" rows="1" autocomplete="off" placeholder="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" maxlength="4000" aria-label="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435"></textarea>${circle("emoji", "\u042D\u043C\u043E\u0434\u0437\u0438 \u0438 \u0441\u0442\u0438\u043A\u0435\u0440\u044B", "smile")}</div>
+ ${circle("record", "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435", "mic", "accent")}<button id="send" class="circle accent" type="submit" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C" hidden>${I("arrow-up", 24)}</button>
+ </form></div></div>`;
+  $("#toEnd").hidden = true;
+  const field = $("#write"), el = $("#history");
+  field.value = drafts.get(draftKey()) || "";
+  resize();
+  bind("back", () => state.back());
+  bind("info", state.info);
+  bind("details", state.info);
+  bind("searchThread", () => state.search(true));
+  bind("pinBar", () => state.pin && jump(state.pin.id));
+  bind("inCall", () => state.call(state.calls.find((a) => a.room === id)?.video));
+  bind("audioCall", () => state.call(false));
+  bind("videoCall", () => state.call(true));
+  bind("toEnd", async () => {
+    state.focus = false;
+    atBottom = true;
+    state.chat = [];
+    await state.sync(true);
+  });
+  bind("attach", add);
+  bind("record", () => capture(false));
+  bind("locked", async () => {
+    const r = room();
+    if (r.blocked) return state.info();
+    await operation("preferences", { key: "muted", value: !r.muted });
+  });
+  $("#send").oncontextmenu = (e) => {
+    e.preventDefault();
+    if (!edit) sendOptions();
+  };
+  bind("emoji", () => {
+    if ($("#picker").hidden) emojis();
+    else $("#picker").hidden = true;
+  });
+  $("#compose").onsubmit = safe((e) => {
+    e.preventDefault();
+    $("#picker").hidden = true;
+    return send();
+  });
+  field.oninput = () => {
+    resize();
+    if (field.value.trim() && Date.now() - typing > 3500) {
+      typing = Date.now();
+      api("typing", { room: id, value: true }).catch(() => {
+      });
+    }
+  };
+  field.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      cancel();
+      $("#picker").hidden = true;
+    }
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !matchMedia("(pointer:coarse)").matches) {
+      e.preventDefault();
+      $("#compose").requestSubmit();
+    }
+    if (e.key === "ArrowUp" && !field.value && !reply && !edit) {
+      const last = [...state.chat].reverse().find(
+        (m) => m.sender === state.me.id && !m.poll && !m.sticker && !m.forwarded
+      );
+      if (last) {
+        e.preventDefault();
+        respond(last, true);
+      }
+    }
+  };
+  field.onpaste = safe((e) => {
+    if (e.clipboardData.files.length) {
+      e.preventDefault();
+      attach([...e.clipboardData.files]);
+    }
+  });
+  thread.ondragover = (e) => {
+    if (e.dataTransfer.types.includes("Files") && writeable(room()))
+      e.preventDefault();
+  };
+  thread.ondrop = safe((e) => {
+    e.preventDefault();
+    if (writeable(room()) && e.dataTransfer.files.length)
+      attach([...e.dataTransfer.files]);
+  });
+  el.onscroll = () => {
+    atBottom = nearEnd();
+    $("#toEnd").hidden = atBottom && !state.focus;
+  };
+  el.onclick = safe((e) => {
+    $("#picker").hidden = true;
+    return handleClick(e);
+  });
+  el.oncontextmenu = (e) => {
+    if (e.target.closest("a,video,img.photo") || window.getSelection()?.toString())
+      return;
+    const m = pick(+e.target.closest(".msg")?.dataset.id);
+    if (m) {
+      e.preventDefault();
+      messageActions(m);
+    }
+  };
+  el.ondblclick = safe((e) => {
+    if (e.target.closest("button,a,input")) return;
+    const m = pick(+e.target.closest(".msg")?.dataset.id);
+    if (m && writeable(room())) respond(m);
+  });
+  let touch;
+  el.ontouchstart = (e) => {
+    const t = e.touches[0];
+    touch = {
+      x: t.clientX,
+      y: t.clientY,
+      id: +e.target.closest(".msg")?.dataset.id
+    };
+  };
+  el.ontouchend = (e) => {
+    if (!touch) return;
+    const t = e.changedTouches[0], m = pick(touch.id);
+    if (m && writeable(room()) && touch.x - t.clientX > 72 && Math.abs(touch.y - t.clientY) < 36)
+      respond(m);
+    touch = null;
+  };
+  renderThread(true);
+}
+
+// web/main.js
+var views = {
+  chats: ["\u0427\u0430\u0442\u044B", "messages-square"],
+  people: ["\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round"],
+  calls: ["\u0417\u0432\u043E\u043D\u043A\u0438", "phone"],
+  settings: ["\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", "settings-2"]
+};
+var filters = {
+  all: "\u0412\u0441\u0435",
+  unread: "\u041D\u043E\u0432\u044B\u0435",
+  direct: "\u041B\u0438\u0447\u043D\u044B\u0435",
+  group: "\u0413\u0440\u0443\u043F\u043F\u044B",
+  channel: "\u041A\u0430\u043D\u0430\u043B\u044B",
+  archived: "\u0410\u0440\u0445\u0438\u0432"
+};
+var version = 0;
+var timer;
+var busy = false;
+var retries = 0;
+var handled = false;
+var oldSettings = "";
+var phone = new Phone();
+Object.assign(state, {
+  phone,
+  sync,
+  info,
+  search,
+  jump,
+  send,
+  person,
+  open: openRoom,
+  back,
+  list,
+  contacts,
+  refreshCalls: journal,
+  call: startCall
+});
+function nav() {
+  root.innerHTML = `<div class="app"><nav aria-label="\u041D\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044F"><a class="home" href="/" title="\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E ssait"><img width="35" height="35" src="./favicon.svg" alt="ssait"></a>
+ ${Object.entries(views).map(
+    ([key, [text, ic]]) => `<button type="button" class="navBtn" id="nav-${key}" aria-label="${text}">${I(ic, 23)}<span>${text}</span>${key === "chats" ? '<i id="total" hidden></i>' : ""}</button>`
+  ).join("")}
+ <button id="quickProfile" aria-label="\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C"></button></nav>
+ <aside><div class="sideHead"><h1 id="pageTitle">\u0427\u0430\u0442\u044B</h1><div class="tools">${circle("globalSearch", "\u041F\u043E\u0438\u0441\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", "search")}${circle("new", "\u0421\u043E\u0437\u0434\u0430\u0442\u044C", "square-pen", "accent")}</div></div>
+ <div id="status" role="status" hidden></div>
+ <div class="searchBox">${I("search", 18)}<input type="search" id="find" placeholder="\u041F\u043E\u0438\u0441\u043A" aria-label="\u041F\u043E\u0438\u0441\u043A" autocomplete="off"></div>
+ <div id="filters" class="filters"></div><div id="list"></div></aside>
+ <section class="thread" aria-label="\u041F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0430"></section></div>`;
+  for (const key of Object.keys(views)) bind("nav-" + key, () => view(key));
+  bind(
+    "new",
+    () => state.view === "people" ? addContact() : state.view === "calls" ? view("people") : create()
+  );
+  bind("globalSearch", () => search(false, $("#find").value.trim()));
+  bind("quickProfile", editProfile);
+  $("#find").oninput = list;
+  $("#find").onkeydown = safe((e) => {
+    if (e.key === "Enter" && state.view === "chats" && e.target.value.trim())
+      return search(false, e.target.value.trim());
+  });
+  $("#filters").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) {
+      state.filter = b.dataset.filter;
+      list();
+    }
+  };
+  $("#list").onclick = safe(async (e) => {
+    const el = e.target.closest("button");
+    if (!el) return;
+    const d = el.dataset;
+    if (d.open) return openRoom(+d.open);
+    if (d.contact) return contact(state.contacts.find((p) => p.id === +d.contact));
+    if (d.callRoom) {
+      await openRoom(+d.callRoom);
+      return startCall(d.video === "1");
+    }
+  });
+  $("#list").oncontextmenu = (e) => {
+    const b = e.target.closest("[data-open]");
+    if (!b) return;
+    e.preventDefault();
+    options(state.rooms.find((r) => r.id === +b.dataset.open));
+  };
+  blank();
+  view("chats");
+}
+function blank() {
+  $(".app").classList.remove("open");
+  $(".thread").innerHTML = `<div class="start"><div class="startArt"><img src="./chat.webp" width="160" alt=""></div>
+ <h2>${state.rooms.length ? "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0447\u0430\u0442" : "\u041D\u0435\u0442 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043E\u043A"}</h2><p>${state.rooms.length ? "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0443 \u0438\u0437 \u0441\u043F\u0438\u0441\u043A\u0430 \u0441\u043B\u0435\u0432\u0430." : "\u041D\u0430\u0447\u043D\u0438\u0442\u0435 \u043B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442 \u0438\u043B\u0438 \u0441\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u0433\u0440\u0443\u043F\u043F\u0443."}</p>
+ ${btn("start", "\u041D\u043E\u0432\u044B\u0439 \u0447\u0430\u0442", "plus", "btn primary")}${btn("openSaved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark", "plain")}</div>`;
+  bind("start", create);
+  bind("openSaved", saved);
+}
+function view(name) {
+  const previous = state.view;
+  state.view = name;
+  if (innerWidth <= 780 && state.active) back();
+  $("#pageTitle").textContent = views[name][0];
+  $("#find").value = "";
+  $(".searchBox").hidden = name === "settings";
+  $("#filters").hidden = name !== "chats";
+  $("#globalSearch").hidden = name !== "chats";
+  $("#new").hidden = name === "settings";
+  $("#new").innerHTML = I(
+    { people: "user-plus", chats: "square-pen", calls: "phone-call" }[name] || "plus"
+  );
+  const heading = { people: "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442", chats: "\u0421\u043E\u0437\u0434\u0430\u0442\u044C", calls: "\u041D\u043E\u0432\u044B\u0439 \u0437\u0432\u043E\u043D\u043E\u043A" }[name] || "";
+  $("#new").title = heading;
+  $("#new").setAttribute("aria-label", heading);
+  for (const key in views) {
+    const b = $("#nav-" + key);
+    b.classList.toggle("selected", key === name);
+    b.setAttribute("aria-pressed", String(key === name));
+  }
+  if (previous !== name) {
+    $("#list")._html = null;
+    $("#list").scrollTop = 0;
+    oldSettings = "";
+  }
+  list();
+  if (name === "people") return contacts();
+  if (name === "calls") return journal();
+}
+async function contacts() {
+  const { contacts: contacts2, blocked } = await api("contacts");
+  state.contacts = contacts2;
+  state.blocked = blocked;
+  if (state.view === "people") list();
+}
+async function journal() {
+  if (state.view !== "calls") return;
+  state.book = (await api("journal")).list;
+  if (state.view === "calls") list();
+}
+function filtersUI() {
+  const extra = [...new Set(state.rooms.map((x) => x.folder).filter(Boolean))].map(
+    (x) => ["folder:" + x, x]
+  );
+  const base = Object.entries(filters);
+  const choices = [...base.slice(0, 2), ...extra, ...base.slice(2)];
+  if (!choices.some(([key]) => key === state.filter)) state.filter = "all";
+  const html = choices.map(
+    ([key, label]) => `<button data-filter="${h(key)}" class="chip ${state.filter === key ? "picked" : ""}">${h(label)}</button>`
+  ).join("");
+  if ($("#filters")._html !== html) {
+    const offset = $("#filters").scrollLeft;
+    $("#filters")._html = html;
+    $("#filters").innerHTML = html;
+    $("#filters").scrollLeft = offset;
+  }
+}
+function forFilter(r) {
+  if (state.filter === "archived") return r.archived;
+  if (r.archived) return false;
+  if (state.filter === "all") return true;
+  if (state.filter === "unread") return !!r.unread;
+  if (state.filter.startsWith("folder:")) return r.folder === state.filter.slice(7);
+  return state.filter === r.kind;
+}
+function row(r) {
+  const ringing = state.calls.some((x) => x.room === r.id);
+  const sub = ringing ? "\u0418\u0434\u0451\u0442 \u0437\u0432\u043E\u043D\u043E\u043A" : r.typing ? r.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442\u2026" : r.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442\u2026" : (r.sender === state.me.id && r.preview ? "\u0412\u044B: " : "") + (r.preview || (r.nick ? "@" + r.nick : r.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r.kind === "channel" ? "\u041A\u0430\u043D\u0430\u043B" : "\u0413\u0440\u0443\u043F\u043F\u0430"));
+  return `<button data-open="${r.id}" class="chat ${r.id === state.active ? "active" : ""}">${avatar(r)}
+ <span class="column"><span class="titleLine"><b>${h(r.name)}</b>${r.muted ? I("bell-off", 14) : ""}<time>${moment(r.created)}</time></span>
+ <span class="previewLine"><small class="${r.typing || ringing ? "typing" : ""}">${h(sub)}</small>${r.unread ? `<i class="badge ${r.muted ? "silent" : ""}">${r.unread > 99 ? "99+" : r.unread}</i>` : r.favorite ? I("pin", 14) : ""}</span></span></button>`;
+}
+function list() {
+  const panel = $("#list");
+  if (!panel || !state.me) return;
+  const q = $("#find").value.toLowerCase().trim();
+  const matches = (p) => !q || (p.name + " @" + (p.nick || "") + " " + (p.preview || "")).toLowerCase().includes(q);
+  let html = "";
+  const meToken = JSON.stringify(state.me);
+  if ($("#quickProfile")._html !== meToken) {
+    $("#quickProfile")._html = meToken;
+    $("#quickProfile").innerHTML = avatar(state.me, "compact");
+  }
+  if (state.view === "settings") {
+    if (meToken !== oldSettings) {
+      settings();
+      oldSettings = meToken;
+    }
+    return;
+  }
+  if (state.view === "people") {
+    html = state.contacts.filter(matches).map(
+      (p) => `<button data-contact="${p.id}" class="chat">${avatar(p)}${column(p.name, statusLine(p))}${I("chevron-right", 17)}</button>`
+    ).join("") || showEmpty(
+      "contact-round",
+      q ? "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E" : "\u041D\u0435\u0442 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432",
+      "\u0414\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u0447\u0435\u043B\u043E\u0432\u0435\u043A\u0430 \u043F\u043E \u0442\u043E\u0447\u043D\u043E\u043C\u0443 \u043D\u0438\u043A\u0443.",
+      btn("addPerson", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C", "user-plus")
+    );
+  } else if (state.view === "calls") {
+    html = state.book.filter(matches).map((a) => {
+      const missed = !a.answered && a.host !== state.me.id && a.ended;
+      const title = missed ? "\u041F\u0440\u043E\u043F\u0443\u0449\u0435\u043D\u043D\u044B\u0439" : a.host === state.me.id ? "\u0418\u0441\u0445\u043E\u0434\u044F\u0449\u0438\u0439" : "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439";
+      const d = a.answered && a.ended ? duration(Math.max(0, (a.ended - a.answered) / 1e3)) : a.reason === "declined" ? "\u041E\u0442\u043A\u043B\u043E\u043D\u0451\u043D" : a.ended ? "\u041D\u0435\u0442 \u043E\u0442\u0432\u0435\u0442\u0430" : "\u0418\u0434\u0451\u0442 \u0437\u0432\u043E\u043D\u043E\u043A";
+      return `<button class="chat callItem" data-video="${a.video}" data-call-room="${a.room}">${avatar(a)}<span class="column"><b>${h(a.name)}</b><small class="${missed ? "negative" : ""}">${I(missed ? "phone-missed" : a.host === state.me.id ? "arrow-up-right" : "arrow-down-left", 15)}${title} \xB7 ${d}</small><small>${day(a.started)} \xB7 ${clock(a.started)}</small></span>${I(a.video ? "video" : "phone")}</button>`;
+    }).join("") || showEmpty(
+      "phone",
+      q ? "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E" : "\u0417\u0432\u043E\u043D\u043A\u043E\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",
+      "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u0438\u0437 \u0447\u0430\u0442\u0430 \u0438\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442.",
+      btn("showPeople", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round")
+    );
+  } else {
+    filtersUI();
+    html = state.rooms.filter((r) => (q || forFilter(r)) && matches(r)).map(row).join("");
+    if (q) {
+      html += entrySearch(q);
+    } else if (!html) {
+      html = state.filter === "all" ? showEmpty(
+        "message-circle-plus",
+        "\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0447\u0430\u0442\u043E\u0432",
+        "\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u0447\u0430\u0442 \u043F\u043E \u043D\u0438\u043A\u0443 \u0438\u043B\u0438 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E.",
+        btn("first", "\u0421\u043E\u0437\u0434\u0430\u0442\u044C", "plus", "btn primary")
+      ) : showEmpty(
+        state.filter === "archived" ? "archive" : "inbox",
+        state.filter === "unread" ? "\u0412\u0441\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u044B" : "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043F\u0443\u0441\u0442\u043E",
+        "",
+        btn("all", "\u0412\u0441\u0435 \u0447\u0430\u0442\u044B")
+      );
+    }
+  }
+  if (panel._html === html) return;
+  panel.innerHTML = html;
+  panel._html = html;
+  bind("first", create);
+  bind("all", () => {
+    state.filter = "all";
+    list();
+  });
+  bind("showPeople", () => view("people"));
+  bind("qSearch", () => search(false, q));
+  bind("qPerson", () => person(q.replace(/^@/, "")));
+  bind("addPerson", () => addContact(q.replace(/^@/, "")));
+}
+function entrySearch(q) {
+  return btn("qSearch", "\u0418\u0441\u043A\u0430\u0442\u044C \u0432 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u0445", "search", "menuBtn") + (/^@?[a-z][a-z0-9_]{2,23}$/.test(q) ? btn("qPerson", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043F\u043E \u043D\u0438\u043A\u0443", "at-sign", "menuBtn") : "");
+}
 function back() {
-  active = null;
+  if (!state.active) return;
+  if (history.state?.room) return history.back();
+  resetThread();
+}
+function resetThread() {
+  close();
+  state.active = null;
+  state.chat = [];
+  state.pin = null;
+  state.focus = false;
   version++;
   blank();
   list();
   sync();
 }
-async function openRoom(id) {
-  active = id;
-  limit = 60;
-  last = "";
+async function openRoom(id, writeHistory = true) {
+  if (!id) return;
+  close();
+  state.active = id;
+  state.chat = [];
+  state.pin = null;
+  state.focus = false;
+  state.older = false;
   version++;
+  if (writeHistory) {
+    const op = history.state?.room ? "replaceState" : "pushState";
+    history[op]({ room: id }, "", "#room=" + id);
+  }
   $(".app").classList.add("open");
-  $(".thread").innerHTML =
-    `<header>${btn("back", "Назад", "ArrowLeft", "circle back")}<button id="info" class="col">Подключение…</button>${btn("details", "Сведения", "Info", "circle")}</header>
- <div id="history"></div><form class="dock"><textarea id="write" rows="1" required maxlength="3000" aria-label="Сообщение" placeholder="Сообщение"></textarea><button disabled class="circle accent" aria-label="Отправить">${icon("ArrowUp")}</button></form>`;
-  bind("back", back);
-  bind("info", info);
-  bind("details", info);
-  const field = $("#write"),
-    send = $(".dock button");
-  field.value = drafts.get(id) || "";
-  field.oninput = () => {
-    drafts.set(id, field.value);
-    field.style.height = "auto";
-    field.style.height = field.scrollHeight + "px";
-  };
-  field.oninput();
-  field.onkeydown = (e) => {
-    if (
-      e.key === "Enter" &&
-      !e.shiftKey &&
-      !e.isComposing &&
-      !matchMedia("(pointer:coarse)").matches
-    ) {
-      e.preventDefault();
-      $(".dock").requestSubmit();
-    }
-  };
-  let busy = false,
-    prev,
-    nonce;
-  $(".dock").onsubmit = async (e) => {
-    e.preventDefault();
-    if (!field.value.trim() || busy || send.disabled) return;
-    const value = field.value;
-    if (value !== prev) {
-      nonce = crypto.randomUUID();
-      prev = value;
-    }
-    busy = true;
-    send.disabled = true;
-    try {
-      await request("send", { room: id, text: value, nonce });
-      prev = null;
-      if (field.value === value) {
-        field.value = "";
-        field.oninput();
-      }
-      if (active === id) {
-        await sync(true);
-        field.focus();
-      }
-    } catch (e) {
-      err(e);
-    } finally {
-      busy = false;
-      send.disabled = false;
-    }
-  };
+  attachThread(id);
+  list();
   await sync(true);
 }
-function render(force) {
+async function startCall(video) {
   const r = room();
   if (!r) return;
-  $("#info").innerHTML = col(
-    r.name,
-    r.nick ? "@" + r.nick : "Участников: " + r.count,
-  );
-  $("#write").disabled = !!r.blocked;
-  $("#write").placeholder = r.blocked
-    ? "Пользователь заблокирован"
-    : "Сообщение";
-  $(".dock button").disabled = !!r.blocked;
-  const h = $("#history"),
-    token = chat.map((m) => m.id).join(",") + ":" + limit;
-  if (last === token && !force) return;
-  const end = force || h.scrollHeight - h.scrollTop - h.clientHeight < 110,
-    old = h.scrollHeight;
-  last = token;
-  let day = "";
-  h.innerHTML =
-    (chat.length >= limit && limit < 500
-      ? btn("older", "Ранее", "ArrowUp")
-      : "") +
-    chat
-      .map((m) => {
-        const d = new Date(m.created),
-          str = d.toLocaleDateString("ru-RU", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          }),
-          mine = m.sender === me.id;
-        const mark = day === str ? "" : `<div class="day">${str}</div>`;
-        day = str;
-        return (
-          mark +
-          `<div class="bubble ${mine ? "mine" : ""}">${!r.nick && !mine ? "<b>@" + esc(m.nick) + "</b>" : ""}<p>${esc(m.body)}</p><small><time>${d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</time>${mine ? `<button aria-label="Удалить сообщение" data-del="${m.id}">${icon("Ellipsis", 18)}</button>` : ""}</small></div>`
-        );
-      })
-      .join("");
-  if (!chat.length)
-    h.innerHTML = '<div class="center muted">Сообщений пока нет</div>';
-  if (end) h.scrollTop = h.scrollHeight;
-  bind("older", async () => {
-    limit = Math.min(500, limit + 60);
-    await sync();
-    h.scrollTop = h.scrollHeight - old;
-  });
-  for (const b of h.querySelectorAll("[data-del]"))
-    b.onclick = () => {
-      pop(
-        "Удалить для всех?",
-        btn("remove", "Удалить", "Trash2", "btn primary"),
-      );
-      bind("remove", async () => {
-        await request("delete", { id: +b.dataset.del, room: r.id });
-        modal.close();
-        await sync();
-      });
-    };
+  if (phone.busy) return phone.restore();
+  const existing = state.calls.find((v) => v.room === r.id);
+  if (!prefs("callPrivacy")) {
+    confirmBox(
+      video ? "\u0412\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A" : "\u0410\u0443\u0434\u0438\u043E\u0437\u0432\u043E\u043D\u043E\u043A",
+      "\u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043C\u043E\u0433\u0443\u0442 \u0443\u0437\u043D\u0430\u0442\u044C \u0432\u0430\u0448 IP-\u0430\u0434\u0440\u0435\u0441. \u0415\u0441\u043B\u0438 \u043E\u043D\u043E \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E, \u0437\u0430\u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u043F\u043E\u0439\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0435\u0440\u0432\u0435\u0440. \u041D\u0443\u0436\u0435\u043D \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0443" + (video ? " \u0438 \u043A\u0430\u043C\u0435\u0440\u0435." : "."),
+      existing ? "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F" : "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C",
+      () => {
+        setPref("callPrivacy", true);
+        return phone.dial(r, !!video);
+      },
+      false
+    );
+    return;
+  }
+  return phone.dial(r, !!video);
+}
+async function route() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const rid = Number(hash.get("room"));
+  if (rid && state.rooms.some((r) => r.id === rid)) return openRoom(rid, false);
+  if (hash.has("join") || hash.has("u")) {
+    history.replaceState(null, "", location.pathname);
+    if (hash.has("join")) join(hash.get("join").slice(0, 20));
+    else person(hash.get("u").slice(0, 25));
+  } else if (hash.get("action") === "new") create();
+  else if (hash.get("action") === "saved") await saved();
+  else if (hash.get("action") === "calls") await view("calls");
+  else if (state.active) resetThread();
+}
+function notify(prev, out) {
+  let unread = 0, play = false;
+  for (const r of out.rooms) {
+    if (!r.muted && r.unread && !r.archived) {
+      unread += r.unread;
+      const existed = prev.find((x) => x.id === r.id);
+      if (state.me && r.lastId && r.lastId !== existed?.lastId && r.sender !== state.me.id)
+        play = true;
+    }
+  }
+  if ($("#total")) {
+    $("#total").hidden = !unread;
+    $("#total").textContent = unread > 99 ? "99+" : unread;
+  }
+  document.title = (unread ? "(" + unread + ") " : "") + "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u2014 ssait";
+  if (navigator.setAppBadge)
+    (unread ? navigator.setAppBadge(unread) : navigator.clearAppBadge()).catch(
+      () => {
+      }
+    );
+  if (play && !phone.busy && !document.hidden) chime();
+}
+function schedule() {
+  clearTimeout(timer);
+  if (state.me)
+    timer = setTimeout(
+      () => {
+        if (!busy) sync();
+        else schedule();
+      },
+      retries ? Math.min(3e4, 2e3 * 2 ** retries) : document.hidden ? 12e3 : phone.busy ? 6e3 : state.active ? 2600 : 3500
+    );
 }
 async function sync(force = false) {
-  const v = ++version;
+  clearTimeout(timer);
+  const v = ++version, active = state.active;
+  busy = true;
   try {
-    const out = await request("sync", {
+    const out = await api("sync", {
       room: active,
-      limit,
-      seen: !document.hidden,
+      seen: !!active && !state.focus && !document.hidden && (!$("#history") || nearEnd() || force),
+      online: !document.hidden
     });
     if (v !== version) return;
     if (out.login || out.register) {
-      googleId = out.clientId || "";
-      auth(out.register);
+      if (out.login && $(".auth") && !out.clientId) return;
+      login(out.register ? "register" : "login", out.clientId || "");
       return;
     }
-    if (me && me.id !== out.user.id) {
-      location.reload();
-      return;
-    }
-    me = out.user;
-    rooms = out.rooms;
-    chat = out.chat;
-    if (!loaded) {
-      shell();
-      loaded = true;
-    }
+    const first = !state.me;
+    if (!first && state.me.id !== out.user.id) return location.reload();
+    const prev = state.rooms;
+    state.rooms = out.rooms;
+    state.me = out.user;
+    state.calls = out.active || [];
+    state.pin = out.pin;
+    state.vapid = out.vapid;
+    if (first) nav();
+    notify(first ? state.rooms : prev, out);
+    state.online = true;
+    retries = 0;
     $("#status").hidden = true;
+    if (active) {
+      if (!room()) {
+        history.replaceState(null, "", location.pathname);
+        resetThread();
+        return;
+      }
+      if (!state.focus) {
+        const firstId = out.chat[0]?.id;
+        const older = firstId && !force && state.chat.length >= 50 ? state.chat.filter(
+          (m) => m.id < firstId && (!m.expires || m.expires > out.now)
+        ) : [];
+        state.chat = older.concat(out.chat);
+        state.older = older.length ? state.older : out.chat.length === 50;
+      }
+      renderThread(force);
+    }
     list();
-    if (active) render(force);
+    if (!handled) {
+      handled = true;
+      queueMicrotask(safe(route));
+    }
+    phone.signalIncoming(state.calls);
   } catch (e) {
     if (v !== version) return;
-    if (!loaded) {
-      root.innerHTML =
-        '<div class="center stack"><h2>Нет подключения</h2>' +
-        btn("retry", "Обновить", "RefreshCw") +
-        "</div>";
-      bind("retry", () => sync());
-    } else if (e.status === 403 && active) {
-      notice("Нет доступа");
-      back();
+    if (!state.me) {
+      if ($(".auth")) warn(e);
+      else {
+        root.innerHTML = showEmpty(
+          "wifi-off",
+          "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C",
+          "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+          btn("retry", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")
+        );
+        bind("retry", () => sync());
+      }
+    } else if (e.status === 403 && state.active) {
+      history.replaceState(null, "", location.pathname);
+      resetThread();
+      toast("\u041D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u0447\u0430\u0442\u0443");
     } else {
+      state.online = false;
+      retries++;
       $("#status").hidden = false;
-      $("#status").textContent = "Нет связи. Переподключение…";
+      $("#status").textContent = "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \xB7 \u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026";
+      if (force || retries === 1) warn(e);
+      if (e instanceof TypeError || e instanceof ReferenceError)
+        console.warn(e);
+    }
+  } finally {
+    if (v === version) {
+      busy = false;
+      schedule();
     }
   }
 }
-sync();
-setInterval(() => {
-  if (me && !document.hidden) sync();
-}, 4000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && me) sync();
+window.addEventListener(
+  "popstate",
+  safe(() => {
+    if (state.me) return route();
+  })
+);
+window.addEventListener("storage", (e) => {
+  if (e.key === sessionKey) location.reload();
 });
-navigator.serviceWorker?.register("./sw.js").catch(() => {});
+window.addEventListener("online", () => {
+  if (state.me) sync();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.me) sync();
+  else schedule();
+});
+document.addEventListener(
+  "keydown",
+  safe((e) => {
+    if (!state.me || modal.open || $("#call").open) return;
+    if (e.key === "Escape") {
+      if ($("#picker") && !$("#picker").hidden) {
+        $("#picker").hidden = true;
+        return;
+      }
+      if (e.target.id !== "write") back();
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      $("#find")?.focus();
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f" && state.active) {
+      e.preventDefault();
+      return search(true);
+    }
+  })
+);
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).catch(() => {
+  });
+  navigator.serviceWorker.addEventListener(
+    "message",
+    safe(async (e) => {
+      if (e.data?.room && state.me) {
+        await sync();
+        if (state.rooms.some((r) => r.id === e.data.room))
+          await openRoom(e.data.room);
+      }
+    })
+  );
+}
+if (!localStorage.getItem(sessionKey)) login();
+sync();

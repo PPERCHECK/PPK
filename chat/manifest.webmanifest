@@ -1,1 +1,20 @@
-{"name":"ssait — Сообщения","short_name":"ssait Чат","lang":"ru","start_url":"/chat/","scope":"/chat/","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"/chat/192.png","sizes":"192x192","type":"image/png"},{"src":"/chat/512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "/chat/",
+  "name": "ssait — Сообщения",
+  "short_name": "ssait Чат",
+  "lang": "ru",
+  "start_url": "/chat/",
+  "scope": "/chat/",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/chat/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/chat/512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Новый чат", "url": "/chat/#action=new" },
+    { "name": "Избранное", "url": "/chat/#action=saved" },
+    { "name": "Звонки", "url": "/chat/#action=calls" }
+  ]
+}
