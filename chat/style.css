@@ -2061,6 +2061,251 @@ aside {
     display: none;
   }
 }
+#storyStrip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+  padding: 2px 6px;
+}
+.storyThumb {
+  flex: none;
+  flex-direction: column;
+  gap: 7px;
+  width: 59px;
+  font-size: 12px;
+  padding: 4px 1px 0;
+}
+.storyThumb > span:last-child {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.storyThumb .avatar {
+  outline: 2px solid var(--stroke);
+  outline-offset: 2px;
+}
+.storyThumb.fresh .avatar {
+  outline-color: var(--accent);
+}
+.storyThumb .live:after {
+  display: none;
+}
+.addStory {
+  display: grid;
+  place-items: center;
+  background: var(--active);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--link);
+}
+.storyState,
+.swatches,
+.swatches label,
+#storyPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.storyState i {
+  flex: 1;
+  background: var(--stroke);
+  height: 4px;
+  border-radius: 4px;
+}
+.storyState .current {
+  background: var(--accent);
+}
+.storyContent {
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #111;
+  min-height: 220px;
+  max-height: 53dvh;
+  overflow: auto;
+  color: white;
+}
+.storyContent p {
+  font-size: 15px;
+  line-height: 1.35;
+  max-height: 22dvh;
+  overflow: auto;
+  width: 100%;
+  margin: auto 0;
+  padding: 16px;
+  text-align: center;
+  white-space: pre-wrap;
+}
+.storyContent.justText p {
+  font-size: 24px;
+  font-weight: 600;
+  max-height: 52dvh;
+  letter-spacing: -0.03em;
+}
+.storyContent img,
+.storyContent video {
+  width: 100%;
+  max-height: 41dvh;
+  object-fit: contain;
+  flex: 0 1 auto;
+  min-height: 90px;
+}
+.shade0 {
+  background: #bd462b;
+}
+.shade1 {
+  background: #274897;
+}
+.shade2 {
+  background: #1b6453;
+}
+.shade3 {
+  background: #682656;
+}
+.shade4 {
+  background: #282936;
+}
+.swatches label {
+  position: relative;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+}
+.swatches input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.swatches label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.swatches input:not(:checked) + svg {
+  visibility: hidden;
+}
+#storyPreview img,
+#storyPreview video {
+  height: 160px;
+  width: 75%;
+  object-fit: contain;
+}
+@media (max-height: 500px) {
+  #storyStrip {
+    display: none;
+  }
+}
+.avatar.personalized {
+  background: color-mix(in srgb, var(--tintColor) 25%, white);
+  color: color-mix(in srgb, var(--tintColor) 45%, black);
+}
+.avatar.square {
+  border-radius: 26%;
+}
+.avatar.petal {
+  border-radius: 48% 18%;
+}
+.identity {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.cover {
+  height: 110px;
+  border-radius: 20px;
+  background-color: var(--paint);
+}
+.cover.wave {
+  background-image:
+    repeating-radial-gradient(
+      ellipse at 27% 160%,
+      transparent 0 15px,
+      #ffffff40 16px 18px,
+      transparent 19px 24px
+    ),
+    linear-gradient(45deg, #0002, #fff2);
+}
+.cover.stars {
+  background-image:
+    radial-gradient(circle, #fff 1px, transparent 2px),
+    radial-gradient(circle, #fff7 2px, transparent 3px),
+    linear-gradient(130deg, #17112eaa, transparent);
+  background-size:
+    27px 29px,
+    47px 37px,
+    100% 100%;
+}
+.cover.grid {
+  background-image:
+    linear-gradient(#fff4 1px, transparent 1px),
+    linear-gradient(90deg, #fff4 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.identity .avatar {
+  margin: -52px auto 10px;
+  box-shadow: 0 0 0 5px var(--bg);
+}
+.identity h3 {
+  font-size: 23px;
+}
+.identity small {
+  display: block;
+  margin: 4px 0;
+}
+.identity p {
+  white-space: pre-line;
+  font-size: 15px;
+  margin-top: 8px;
+}
+.mood {
+  display: inline-block;
+  font-size: 14px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--paint) 16%, var(--bg));
+  margin-top: 5px;
+}
+.moods,
+.paints {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -7px;
+}
+.moods button {
+  font-size: 22px;
+  padding: 4px 1px;
+}
+.paints button,
+.paints input {
+  width: min(8vw, 32px);
+  height: min(8vw, 32px);
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+}
+.paints button.picked {
+  outline: 2px solid var(--txt);
+  outline-offset: 2px;
+}
+#personal .row label {
+  min-width: 0;
+  flex: 1;
+}
+#personal select {
+  padding-inline: 8px;
+}
+#personal .primary {
+  position: sticky;
+  bottom: 2px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
 
 #call {
   padding: 0;
