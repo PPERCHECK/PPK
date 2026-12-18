@@ -2454,6 +2454,60 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
   overflow-wrap: anywhere;
 }
 
+.staffPicker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(112px,1fr));
+  gap: 7px;
+  min-width: 0;
+  max-height: min(46dvh, 360px);
+  overflow: auto;
+  border: 0;
+  margin: 0;
+  padding: 8px 3px 4px;
+}
+.staffPicker label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  min-height: 65px;
+  padding: 6px;
+  text-align: center;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: var(--wash);
+  cursor: pointer;
+}
+.staffPicker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.staffPicker label:has(input:checked) { border-color: var(--link); background: var(--active); }
+.staffPicker label:focus-within { outline: 2px solid var(--link); outline-offset: 1px; }
+.staffPicker span { font-size: 23px; }
+.staffPicker b { font-size: 12px; }
+
+#pushOffer {
+  flex: none;
+  padding: 11px;
+  border: 1px solid var(--stroke);
+  border-radius: 15px;
+  background: var(--wash);
+}
+.pushOfferTitle, .pushOfferActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pushOfferTitle svg { color: var(--link); flex: none; }
+.pushOfferTitle small { display: block; color: var(--muted); line-height: 1.3; }
+.pushOfferActions { margin-top: 9px; }
+.pushOfferActions .btn { padding: 6px 12px; font-size: 13px; }
+
 #call {
   padding: 0;
   background: #191921;
