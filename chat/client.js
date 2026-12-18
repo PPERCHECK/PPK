@@ -5216,14 +5216,72 @@ function roomPicture(r) {
   bind("resetRoom", () => apply(""));
   for (const el of $$("[data-badge]")) el.onclick = safe(() => apply(el.dataset.badge));
 }
-function permissions(r, p) {
+async function administrators(r) {
+  sheet("\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", `${btn("backToInfo", "\u041A \u0441\u0432\u0435\u0434\u0435\u043D\u0438\u044F\u043C \u043E \u0447\u0430\u0442\u0435", "arrow-left")}
+    <div id="roomAdmins" class="stack" aria-busy="true"><p class="muted">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</p></div>`);
+  bind("backToInfo", info);
+  const list2 = $("#roomAdmins");
+  let people;
+  try {
+    ({ people } = await api("members", { room: r.id }));
+  } catch (error) {
+    if (!list2.isConnected) return;
+    list2.removeAttribute("aria-busy");
+    list2.innerHTML = btn("retryAdmins", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
+    bind("retryAdmins", () => administrators(r));
+    throw error;
+  }
+  if (!list2.isConnected) return;
+  list2.removeAttribute("aria-busy");
+  const members = people.filter((p) => !p.admin && !p.owns);
+  const item = (p) => `${avatar(p, "compact")}${column(p.name, "@" + p.nick)}`;
+  const edit2 = (p) => `<button type="button" class="person" id="adminPerson${p.id}">${item(p)}${I("chevron-right")}</button>`;
+  list2.innerHTML = `<div class="menu"><h3>\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</h3>${people.filter((p) => p.owns || p.admin).map((p) => p.owns ? `<div class="person">${item(p)}<small>\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446</small></div>` : edit2(p)).join("")}</div>
+    <h3>\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430</h3>
+    ${members.length ? '<label>\u041D\u0430\u0439\u0442\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430<input id="findAdmin" type="search" placeholder="\u0418\u043C\u044F \u0438\u043B\u0438 @\u043D\u0438\u043A" autocomplete="off"></label>' : ""}
+    <div id="adminCandidates" class="menu"></div>`;
+  const openRights = (p) => permissions(r, p, () => administrators(r));
+  for (const p of people.filter((p2) => p2.admin && !p2.owns)) bind("adminPerson" + p.id, () => openRights(p));
+  const search2 = $("#findAdmin");
+  const candidates = $("#adminCandidates");
+  candidates.innerHTML = members.length ? members.map(edit2).join("") + '<p id="noAdminMatches" class="muted" role="status" hidden>\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B</p>' : '<p class="muted">\u0412\u0441\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0443\u0436\u0435 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0442 \u0447\u0430\u0442\u043E\u043C. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u043D\u043E\u0432\u043E\u0433\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430, \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 \u0447\u0430\u0442.</p>';
+  if (!search2) return;
+  const rows = members.map((p) => {
+    const id = "adminPerson" + p.id;
+    bind(id, () => openRights(p));
+    return { element: document.getElementById(id), name: p.name.toLowerCase(), nick: p.nick.toLowerCase() };
+  });
+  search2.oninput = () => {
+    const query = search2.value.trim().toLowerCase().replace(/^@/, "");
+    for (const row2 of rows) row2.element.hidden = !row2.name.includes(query) && !row2.nick.includes(query);
+    $("#noAdminMatches").hidden = rows.some((row2) => !row2.element.hidden);
+  };
+}
+function permissions(r, p, back2) {
   const items = [[1, "\u041C\u0435\u043D\u044F\u0442\u044C \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0430\u0432\u0430\u0442\u0430\u0440"], [2, "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0438 \u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432"], [4, "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0438 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u043E\u043F\u0440\u043E\u0441\u044B"], [8, "\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u044F\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"]];
   if (r.kind === "channel") items.push([16, "\u041F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0432 \u043A\u0430\u043D\u0430\u043B\u0435"]);
-  sheet("\u041F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430", `<form><div class="row">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}</div>
+  sheet("\u041F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430", `${back2 ? btn("backToAdmins", "\u041A \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430\u043C", "arrow-left") : ""}
+    <form><div class="row">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}</div>
     ${items.map(([flag, label]) => `<label class="grant"><input type="checkbox" name="flag${flag}" ${!p.admin || p.rights & flag ? "checked" : ""}>${label}</label>`).join("")}
     ${submit(p.admin ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u043C")}</form>
     ${p.admin ? btn("revoke", "\u0421\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430", "", "btn danger") : ""}`);
-  const update = (value, rights) => setRoom("moderate", { mode: "admin", person: p.id, value, rights }, r);
+  const editor = $("form", modal);
+  let saving = false;
+  const update = async (value, rights) => {
+    if (saving) return;
+    saving = true;
+    try {
+      const fields = { mode: "admin", person: p.id, value, rights };
+      if (!back2) return await setRoom("moderate", fields, r);
+      await api("moderate", { room: r.id, ...fields });
+      if (editor.isConnected) await back2();
+    } finally {
+      saving = false;
+    }
+  };
+  if (back2) bind("backToAdmins", () => {
+    if (!saving) return back2();
+  });
   form((data) => update(true, items.reduce((mask, [flag]) => data["flag" + flag] ? mask | flag : mask, 0)));
   bind("revoke", () => update(false, 0));
 }
@@ -5448,6 +5506,7 @@ async function info() {
  ${r.nick && !r.blocked ? entry("contact", r.contact ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432" : "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", r.contact ? "user-minus" : "user-plus") : ""}
  ${r.invite ? entry("invite", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "link", "\u0421\u0441\u044B\u043B\u043A\u0430, \u043A\u043E\u0434 \u0438 QR") : ""}
  ${groupChat && manage(r, 1) ? entry("picture", "\u0410\u0432\u0430\u0442\u0430\u0440 \u0447\u0430\u0442\u0430", "camera", "\u0424\u043E\u0442\u043E \u0438\u043B\u0438 \u044D\u043C\u043E\u0434\u0437\u0438") : ""}
+ ${groupChat && r.owns ? entry("roomAdminSettings", "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", "shield", "\u041D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u0438 \u043F\u0440\u0430\u0432\u0430") : ""}
  ${groupChat && r.owns ? entry("spam", "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 " + (r.antispam ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"), "shield", "10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \xB7 \u043C\u0443\u0442 \u043D\u0430 2 \u043C\u0438\u043D\u0443\u0442\u044B") : ""}
  ${groupChat && manage(r, 1) ? entry("editGroup", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435", "pencil") : ""}
  ${entry("files", "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B", "images")}${entry("searchHere", "\u041D\u0430\u0439\u0442\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435", "search")}${entry("options", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0447\u0430\u0442\u0430", "sliders-horizontal", "\u041F\u0430\u043F\u043A\u0430, \u0437\u0432\u0443\u043A, \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435, \u0430\u0440\u0445\u0438\u0432")}
@@ -5465,6 +5524,7 @@ async function info() {
   });
   bind("invite", () => share("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", r.invite));
   bind("picture", () => roomPicture(r));
+  bind("roomAdminSettings", () => administrators(r));
   bind("spam", () => confirmBox("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C", "\u041F\u043E\u0441\u043B\u0435 10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C 2 \u043C\u0438\u043D\u0443\u0442\u044B. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u0444\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440\u044B. \u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0441\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F.", r.antispam ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C", () => setRoom("antispam", { value: !r.antispam }, r), false));
   bind("editGroup", () => group(r.kind === "channel", r));
   bind("files", library);
