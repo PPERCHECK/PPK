@@ -1,9 +1,10 @@
-const CACHE = 'ssait-chat-v5';
+const CACHE = 'ssait-chat-v6';
 const shell = [
   './',
-  './audio.js?v=5',
-  './style.css?v=5',
-  './client.js?v=5',
+  './install.html',
+  './audio.js?v=6',
+  './style.css?v=6',
+  './client.js?v=6',
   './favicon.svg',
   './icon.svg',
   './192.png',
@@ -62,7 +63,7 @@ self.addEventListener('fetch', (e) => {
         const res = await fetch(req, { cache: 'no-cache' });
         if (!page || res.ok) return res;
       } catch {}
-      return (await cache.match(page ? './' : req)) || Response.error();
+      return (await cache.match(page ? (new URL(req.url).pathname.endsWith('/install.html') ? './install.html' : './') : req)) || Response.error();
     })(),
   );
 });

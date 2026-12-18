@@ -272,22 +272,18 @@ var personInput = '<label>\u041D\u0438\u043A<input required name="nick" placehol
 function showEmpty(icon, title, text = "", extra = "") {
   return `<div class="empty"><span class="spot">${I(icon, 30)}</span><h3>${h(title)}</h3>${text ? `<p>${h(text)}</p>` : ""}${extra}</div>`;
 }
-var installEvent;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  installEvent = e;
-});
-async function install() {
-  if (installEvent) {
-    const e = installEvent;
-    installEvent = null;
-    await e.prompt();
-    return;
-  }
+function install() {
+  location.href = "./install.html" + location.hash;
+}
+function offerInstall() {
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.standalone || matchMedia("(display-mode: standalone)").matches || location.hash || modal.open || localStorage.getItem("ssait.install.seen")) return;
+  localStorage.setItem("ssait.install.seen", "1");
   sheet(
-    "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435",
-    `<img width="72" height="72" class="installLogo" src="./192.png" alt=""><p><b>iPhone \u0438 iPad</b><br>\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0432 Safari, \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F\xBB \u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u041D\u0430 \u044D\u043A\u0440\u0430\u043D \u0414\u043E\u043C\u043E\u0439\xBB.</p><p><b>Android</b><br>\u0412 \u043C\u0435\u043D\u044E Chrome \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \xAB\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D\xBB \u2192 \xAB\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C\xBB.</p><p><b>\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440</b><br>\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043C\u0435\u043D\u044E Chrome \u0438\u043B\u0438 Edge \u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043A\u0443 \u0432\u0435\u0431-\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.</p>`
+    "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C ssait \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D?",
+    '<img width="72" height="72" class="installLogo" src="./192.png" alt=""><p>\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0439\u0442\u0435 \u0447\u0430\u0442\u044B \u0441 \u0438\u043A\u043E\u043D\u043A\u0438 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435.</p>' + btn("guide", "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download", "btn primary") + btn("later", "\u041F\u043E\u0437\u0436\u0435")
   );
+  bind("guide", install);
+  bind("later", close);
 }
 
 // web/media.js
@@ -1707,6 +1703,7 @@ function login(mode = "login", id = googleId) {
  <main class="welcome">
  <div class="illustration" aria-hidden="true"><div class="orbits"></div><img src="./scene.webp" alt="" fetchpriority="high"></div>
  <div class="auth">
+ ${location.hash.startsWith("#join=") ? '<p class="muted">\u0412\u0430\u0441 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u043B\u0438 \u0432 \u0447\u0430\u0442. \u0412\u043E\u0439\u0434\u0438\u0442\u0435 \u0438\u043B\u0438 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0443\u0439\u0442\u0435\u0441\u044C, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0438 \u0440\u0435\u0448\u0438\u0442\u044C, \u0432\u0441\u0442\u0443\u043F\u0430\u0442\u044C \u043B\u0438 \u0432 \u0447\u0430\u0442.</p>' : ""}
  <h1>${profile ? "\u041F\u0440\u043E\u0444\u0438\u043B\u044C" : recover2 ? "\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"}</h1>
  ${profile ? "" : recover2 ? '<p class="muted">\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447 \u0438\u0437 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438. \u041F\u0440\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0438 \u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0442\u0441\u044F \u0432\u0441\u0435 \u0434\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0441\u044F \u0434\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430.</p>' : `<div class="segment">${btn("enter", "\u0412\u0445\u043E\u0434", "", enter ? "tab selected" : "tab")}${btn("signup", "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F", "", signup ? "tab selected" : "tab")}</div>`}
  <form>
@@ -1724,6 +1721,7 @@ function login(mode = "login", id = googleId) {
   bind("signup", () => login("signup"));
   bind("forgot", () => login("recover"));
   bind("install", install);
+  offerInstall();
   bind("theme", () => {
     setPref(
       "theme",
@@ -1912,7 +1910,7 @@ var Relay = class {
         this.buffer.splice(0, this.buffer.length - rate);
     };
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=5");
+      await ctx.audioWorklet.addModule("./audio.js?v=6");
       if (this.closed) return;
       this.tap = new AudioWorkletNode(ctx, "ssait-tap");
       this.tap.port.onmessage = (e) => sample(e.data);
@@ -3575,8 +3573,15 @@ function share(title, key, value) {
   const url = linkFor(key, value);
   sheet(
     title,
-    qr(url) + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
+    qr(url) + (navigator.share ? btn("shareLink", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F", "send") : "") + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
   );
+  bind("shareLink", async () => {
+    try {
+      await navigator.share({ title, url });
+    } catch (e) {
+      if (e.name !== "AbortError") throw e;
+    }
+  });
   bind("copyLink", () => copy(url));
   bind("copyCode", () => copy(value));
 }
@@ -3619,17 +3624,33 @@ function group(channel, r) {
     if (room()?.invite) share("\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "join", room().invite);
   });
 }
-function join(invite = "") {
+async function join(invite = "") {
+  if (!invite) {
+    sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", `<form><label>\u041A\u043E\u0434 \u0438\u043B\u0438 \u0441\u0441\u044B\u043B\u043A\u0430<input name="invite" autocapitalize="off" required maxlength="200" placeholder="\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"></label>${submit("\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C")}</form>`);
+    form((data) => join(data.invite.trim().split("#join=").pop()));
+    return;
+  }
+  sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", '<p id="checking">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0441\u0441\u044B\u043B\u043A\u0443\u2026</p>');
+  const marker = $("#checking");
+  let r;
+  try {
+    r = await api("previewInvite", { invite });
+  } catch (e) {
+    if (!marker.isConnected) return;
+    marker.textContent = "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435.";
+    throw e;
+  }
+  if (!marker.isConnected) return;
+  const group2 = r.kind === "group";
   sheet(
-    "\u041F\u0440\u0438\u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u044C\u0441\u044F",
-    `<form><label>\u041A\u043E\u0434 \u0438\u043B\u0438 \u0441\u0441\u044B\u043B\u043A\u0430<input name="invite" autocapitalize="off" required maxlength="200" value="${h(invite)}" placeholder="\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"></label>${submit("\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C")}</form>`
+    r.joined ? "\u0412\u044B \u0443\u0436\u0435 \u0443\u0447\u0430\u0441\u0442\u0432\u0443\u0435\u0442\u0435" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u0433\u0440\u0443\u043F\u043F\u0443?" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F \u043D\u0430 \u043A\u0430\u043D\u0430\u043B?",
+    showEmpty(group2 ? "users-round" : "megaphone", r.title, "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \xB7 " + r.total) + `<form>${submit(r.joined ? "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0430\u0442" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F")}</form>` + btn("decline", "\u041E\u0442\u043C\u0435\u043D\u0430")
   );
-  form(async (data) => {
-    const r = await api("join", {
-      invite: data.invite.trim().split("#join=").pop()
-    });
+  bind("decline", close);
+  form(async () => {
+    const result = r.joined ? r : await api("join", { invite });
     close();
-    await state.open(r.id);
+    await state.open(result.id);
   });
 }
 async function saved() {
@@ -4507,7 +4528,7 @@ async function route() {
   if (rid && state.rooms.some((r) => r.id === rid)) return openRoom(rid, false);
   if (hash.has("join") || hash.has("u")) {
     history.replaceState(null, "", location.pathname);
-    if (hash.has("join")) join(hash.get("join").slice(0, 20));
+    if (hash.has("join")) await join(hash.get("join"));
     else person(hash.get("u").slice(0, 25));
   } else if (hash.get("action") === "new") create();
   else if (hash.get("action") === "saved") await saved();

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Установка · ssait</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./192.png">
+<link rel="icon" href="./favicon.svg">
+<style>
+@font-face{font-family:Onest;src:url(./onest-cy.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1c1c20;font:16px/1.45 Onest,system-ui,sans-serif}
+main{width:min(100%,560px);margin:auto;padding:28px 18px 60px}a{color:inherit;text-decoration:none}
+header,nav,article,figure{display:flex;align-items:center;gap:12px}
+header{margin:32px 0 20px}img{border-radius:16px}h1{font-size:clamp(23px,6vw,32px);line-height:1.12;margin:0;letter-spacing:-.04em}
+nav{background:#e8e7e4;padding:4px;border-radius:16px;gap:2px}
+button{border:none;background:none;cursor:pointer;font:inherit;font-weight:600;flex:1;padding:12px 0;border-radius:13px;font-size:14px;color:inherit}
+[aria-pressed=true]{background:white;box-shadow:0 2px 6px #0001}
+article{background:white;border-radius:20px;margin:10px 0;padding:16px 12px;gap:14px}
+figure{margin:0;justify-content:center;flex:none;width:78px;height:76px;background:#fff0e8;color:#e7460a;border-radius:14px}
+svg{width:52px;height:52px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+small{display:block;color:#716f6b;font-size:13px;margin-bottom:4px}p{color:#555459;font-size:15px}#go{background:#ff551c;color:white;width:100%;margin-top:12px}
+</style>
+<main>
+<a id="back" href="./">← К сообщениям</a>
+<header><img width="60" height="60" src="./192.png" alt=""><h1>Установка ssait</h1></header>
+<nav aria-label="Браузер"><button>Safari</button><button>Chrome iOS</button><button>Android</button></nav>
+<p id="intro"></p>
+<section></section>
+<button id="go" hidden>Установить приложение</button>
+<p id="hint"></p>
+</main>
+<script>
+const $=q=>document.querySelector(q);
+$('#back').href='./'+location.hash;
+const icons=[
+'M16 7H8Q5 7 5 10V36Q5 39 8 39H40Q43 39 43 36V10Q43 7 40 7H32 M6 30H42 M18 35H30 M19 15L29 21L19 25Z',
+'M16 18H9V42H39V18H32 M24 29V4 M16 12L24 4L32 12',
+'M6 11H42V37H6Z M16 24H32 M24 16V32',
+'M6 24L19 37L42 11',
+'M10 4H38Q41 4 41 7V41Q41 44 38 44H10Q7 44 7 41V7Q7 4 10 4 M31 10H32 M31 16H32 M31 22H32 M15 38H33'
+];
+function show(n){
+ const android=n===2;
+ document.querySelectorAll('nav button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.onclick=()=>show(i)});
+ $('#intro').textContent=android?'На Android откройте эту страницу в Chrome.':'На iPhone откройте эту страницу в '+(n?'Chrome':'Safari')+'. Если ссылка открылась внутри мессенджера, выберите «Открыть в браузере».';
+ const steps=[
+ [android?4:1, android?'Нажмите <b>⋮</b> справа вверху в Chrome.':n?'Нажмите значок <b>«Поделиться»</b> в адресной строке Chrome.':'Нажмите <b>«Поделиться»</b> на панели Safari. Если кнопки нет, откройте меню <b>…</b>.'],
+ [2,android?'Выберите <b>«Добавить на главный экран»</b> или «Установить приложение».':'Прокрутите список действий и выберите <b>«На экран „Домой“»</b>.'],
+ [3,android?'Нажмите <b>«Установить»</b>. Если доступен только ярлык, выберите «Добавить».':'Если есть переключатель «Открывать как веб-приложение», включите его. Нажмите <b>«Добавить»</b>.']
+ ];
+ $('section').innerHTML=steps.map(([icon,text],i)=>`<article><figure><svg aria-hidden="true" viewBox="0 0 48 48"><path d="${icons[icon]}"/></svg></figure><div><small>Шаг ${i+1}</small>${text}</div></article>`).join('');
+ $('#hint').textContent=(android?'':'Если пункта нет, откройте «Изменить действия» или попробуйте Safari. ')+'После установки откройте ssait с главного экрана.'+(location.hash.startsWith('#join=')?' Чтобы принять приглашение, вернитесь к сообщениям по ссылке вверху.':'');
+}
+show(/Android/i.test(navigator.userAgent)?2:/CriOS/i.test(navigator.userAgent)?1:0);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('#go').hidden=false;$('#go').onclick=async()=>{await e.prompt();$('#go').hidden=true}});
+</script>
+</html>
