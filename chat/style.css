@@ -2446,6 +2446,14 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .suggestion { padding: 12px; border-radius: 14px; background: var(--wash); }
 .suggestion p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
 
+.assistantAnswer {
+  background: var(--wash);
+  border-radius: 15px;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 #call {
   padding: 0;
   background: #191921;
