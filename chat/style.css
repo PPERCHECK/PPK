@@ -2561,6 +2561,39 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
   .keyboard .dockInner {padding-bottom:4px}
 }
 
+.threadSections {
+  display:flex;
+  gap:5px;
+  padding-inline:12px;
+  flex:none;
+  overflow:auto;
+  scrollbar-width:none;
+}
+.threadSections:empty {display:none}
+.threadSections .btn {padding:5px 8px;font-size:12px;white-space:nowrap}
+.unreadLine span {background:var(--active);color:var(--link)}
+.albumGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:min(440px,65vw);margin-block:4px}
+.albumGrid .photo,.albumGrid .clip {width:100%;margin:0;height:100%;min-height:0;aspect-ratio:1.28;border-radius:12px}
+.albumGrid .photo img {height:100%;max-height:140px;min-height:0;object-fit:cover}
+.albumGrid .clip svg {width:28px;height:28px}
+.albumControls {justify-content:space-between}
+#outgoingStatus {padding:6px 12px;color:var(--muted);font-size:13px}
+#outgoingStatus .btn {margin-left:8px;padding:4px 10px}
+#voiceBar {
+  position:fixed;
+  z-index:12;
+  top:calc(var(--top) + 60px);
+  right:8px;
+  max-width:min(100vw - 16px,360px);
+  background:var(--bg);
+  border:1px solid var(--stroke);
+  border-radius:17px;
+  box-shadow:0 6px 24px #0002;
+}
+.voiceBarControls {display:flex;align-items:center;gap:4px;padding:4px}
+.voiceBarControls .circle {width:34px;height:34px}
+.voiceBarControls .btn {font-size:12px;padding:5px 8px}
+
 #call {
   padding: 0;
   background: #191921;
