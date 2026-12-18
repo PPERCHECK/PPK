@@ -376,88 +376,138 @@ function offerInstall() {
   bind("later", close);
 }
 
+// web/assistant-api.js
+var tasks = {
+  draft: "\u041D\u0430\u043F\u0438\u0448\u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043E\u0442\u0432\u0435\u0442\u0430 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u043F\u043E \u043F\u0440\u043E\u0441\u044C\u0431\u0435 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F.",
+  rewrite: "\u041F\u0435\u0440\u0435\u043F\u0438\u0448\u0438 \u0442\u0435\u043A\u0441\u0442 \u044F\u0441\u043D\u043E \u0438 \u0435\u0441\u0442\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u043E \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438, \u0441\u043E\u0445\u0440\u0430\u043D\u0438 \u0441\u043C\u044B\u0441\u043B.",
+  summary: "\u041A\u0440\u0430\u0442\u043A\u043E \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0436\u0438 \u0434\u0430\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438. \u041D\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0439 \u043D\u043E\u0432\u044B\u0445 \u0444\u0430\u043A\u0442\u043E\u0432."
+};
+var loading;
+function loadCloudAssistant() {
+  if (window.puter?.ai?.chat) return Promise.resolve(window.puter);
+  loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const fail = () => {
+      clearTimeout(timeout);
+      script.remove();
+      reject(new Error("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A Puter."));
+    };
+    const timeout = setTimeout(fail, 15e3);
+    script.src = "https://js.puter.com/v2/";
+    script.referrerPolicy = "no-referrer";
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (window.puter?.ai?.chat) resolve(window.puter);
+      else fail();
+    };
+    script.onerror = fail;
+    document.head.append(script);
+  }).catch((error) => {
+    loading = void 0;
+    throw error;
+  });
+  return loading;
+}
+async function cloudDraft(puter, mode, text) {
+  if (!Object.hasOwn(tasks, mode)) throw new Error("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0437\u0430\u0434\u0430\u0447\u0443.");
+  const result = await puter.ai.chat([
+    { role: "system", content: tasks[mode] + " \u0412\u044B\u0432\u0435\u0434\u0438 \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442." },
+    { role: "user", content: text.slice(0, 1800) }
+  ], false, { model: "gpt-4.1-nano", max_tokens: 300 });
+  const answer = result?.message?.content;
+  if (typeof answer !== "string" || !answer.trim())
+    throw new Error("\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u043F\u0443\u0441\u0442\u043E\u0439 \u043E\u0442\u0432\u0435\u0442. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u0435\u0440\u0435\u0444\u043E\u0440\u043C\u0443\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441.");
+  return answer.trim();
+}
+
 // web/assistant.js
-var worker;
 function assistant({ apply } = {}) {
-  let timer2;
-  let busy2 = false;
-  function reset() {
-    clearTimeout(timer2);
-    worker?.terminate();
-    worker = void 0;
-    busy2 = false;
-  }
-  sheet("\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", `
-    <form>
+  let service;
+  sheet("\u041E\u0431\u043B\u0430\u0447\u043D\u044B\u0439 \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", `
+    <p id="assistantStatus" role="status">\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C Puter\u2026</p>
+    <div id="assistantConnect"></div>
+    <form id="cloudDraft" hidden>
       <label>\u0417\u0430\u0434\u0430\u0447\u0430<select name="mode">
         <option value="draft">\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A</option>
         <option value="rewrite">\u041F\u0435\u0440\u0435\u0444\u043E\u0440\u043C\u0443\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C</option>
         <option value="summary">\u041A\u0440\u0430\u0442\u043A\u043E \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437\u0430\u0442\u044C</option>
       </select></label>
       <label>\u0422\u0435\u043A\u0441\u0442 \u0438\u043B\u0438 \u043F\u0440\u043E\u0441\u044C\u0431\u0430<textarea name="text" maxlength="1800" rows="4" required placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u043F\u043E\u043C\u043E\u0433\u0438 \u0432\u0435\u0436\u043B\u0438\u0432\u043E \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0442\u0438 \u0432\u0441\u0442\u0440\u0435\u0447\u0443"></textarea></label>
-      <small>\u041F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u043C \u0437\u0430\u043F\u0443\u0441\u043A\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u0441\u044F \u043C\u043E\u0434\u0435\u043B\u044C \xB7 \u043E\u043A\u043E\u043B\u043E 500 \u041C\u0411. \u0422\u0435\u043A\u0441\u0442 \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.</small>
+      <small>\u041F\u0440\u0438 \u0437\u0430\u043F\u0440\u043E\u0441\u0435 \u0432\u0432\u0435\u0434\u0451\u043D\u043D\u044B\u0439 \u0437\u0434\u0435\u0441\u044C \u0442\u0435\u043A\u0441\u0442 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 Puter. \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u043C\u0435\u0441\u044F\u0447\u043D\u044B\u0439 \u043B\u0438\u043C\u0438\u0442 \u0441\u0435\u0440\u0432\u0438\u0441\u0430.</small>
       ${submit("\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043E\u0442\u0432\u0435\u0442", "sparkles")}
     </form>
-    <p id="assistantStatus" role="status" hidden></p>
-    <div id="assistantResult" class="stack"></div>`, "", reset);
+    <div id="assistantResult" class="stack"></div>`);
   const result = $("#assistantResult");
   const status = $("#assistantStatus");
-  form(({ mode, text }) => {
-    if (busy2 || !text.trim()) return;
-    busy2 = true;
-    const button2 = $("form [type=submit]");
-    button2.hidden = true;
-    const setStatus = (message) => {
-      status.hidden = !message;
-      status.textContent = message;
-    };
-    result.innerHTML = btn("cancelAssistant", "\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C");
-    setStatus("\u0413\u043E\u0442\u043E\u0432\u0438\u043C \u043C\u043E\u0434\u0435\u043B\u044C\u2026");
-    bind("cancelAssistant", () => {
-      reset();
-      setStatus("\u041E\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E");
-      button2.hidden = false;
-      result.replaceChildren();
-    });
-    try {
-      worker ??= new Worker("./assistant-worker.js?v=15", { type: "module" });
-    } catch {
-      reset();
-      setStatus("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A\u0430.");
-      button2.hidden = false;
-      result.replaceChildren();
-      return;
-    }
-    const finish = (message) => {
-      clearTimeout(timer2);
-      busy2 = false;
-      setStatus(message);
-      button2.hidden = false;
-    };
-    const fail = () => {
-      reset();
-      finish("\u041C\u043E\u0434\u0435\u043B\u044C \u043D\u0435 \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0434\u0440\u0443\u0433\u0443\u044E \u0441\u0435\u0442\u044C \u0438\u043B\u0438 \u0431\u0440\u0430\u0443\u0437\u0435\u0440.");
-      result.replaceChildren();
-    };
-    timer2 = setTimeout(fail, 3e5);
-    worker.onerror = fail;
-    worker.onmessage = ({ data }) => {
-      if (!result.isConnected) return;
-      if (data.type === "progress" && Number.isFinite(data.percent))
-        setStatus("\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043C\u043E\u0434\u0435\u043B\u044C \xB7 " + Math.min(100, data.percent) + "%");
-      if (data.type === "generating") setStatus("\u0413\u043E\u0442\u043E\u0432\u0438\u043C \u043E\u0442\u0432\u0435\u0442\u2026");
-      if (data.type === "error") fail();
-      if (data.type === "result") {
-        finish("");
-        result.innerHTML = `<p class="assistantAnswer">${h(data.text)}</p>
-          ${btn("copyAssistant", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}
-          ${apply ? btn("applyAssistant", "\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u043E\u043B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", "arrow-right", "btn primary") : ""}`;
-        bind("copyAssistant", () => copy(data.text));
-        bind("applyAssistant", () => apply(data.text));
+  const connect = $("#assistantConnect");
+  const draft = $("#cloudDraft");
+  const setStatus = (message) => {
+    status.hidden = !message;
+    status.textContent = message;
+  };
+  function renderAuth(force = false) {
+    if (!status.isConnected) return;
+    const signedIn = !force && service.auth.isSignedIn();
+    draft.hidden = !signedIn;
+    connect.replaceChildren();
+    setStatus(signedIn ? "" : "\u0414\u043B\u044F \u043E\u0431\u043B\u0430\u0447\u043D\u043E\u0439 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 Puter.");
+    if (signedIn) return;
+    connect.innerHTML = btn("assistantLogin", "\u0412\u043E\u0439\u0442\u0438 \u0432 Puter", "arrow-right", "btn primary");
+    bind("assistantLogin", async () => {
+      const button2 = $("#assistantLogin");
+      button2.disabled = true;
+      try {
+        await service.auth.signIn();
+        renderAuth();
+      } catch {
+        if (status.isConnected) setStatus("\u0412\u0445\u043E\u0434 \u043D\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D. \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0432\u0441\u043F\u043B\u044B\u0432\u0430\u044E\u0449\u0435\u0435 \u043E\u043A\u043D\u043E \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.");
+      } finally {
+        button2.disabled = false;
       }
-    };
-    worker.postMessage({ mode, text: text.trim() });
-  });
+    });
+  }
+  async function connectService() {
+    connect.replaceChildren();
+    setStatus("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C Puter\u2026");
+    try {
+      service = await loadCloudAssistant();
+      renderAuth();
+    } catch (e) {
+      if (!status.isConnected) return;
+      setStatus(e.message);
+      connect.innerHTML = btn("assistantRetry", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "refresh-cw");
+      bind("assistantRetry", connectService);
+    }
+  }
+  form(async ({ mode, text }) => {
+    if (!text.trim() || !service) return;
+    result.replaceChildren();
+    setStatus("\u0416\u0434\u0451\u043C \u043E\u0442\u0432\u0435\u0442 \u043E\u0442 \u043E\u0431\u043B\u0430\u0447\u043D\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438\u2026");
+    let timer2;
+    try {
+      const answer = await Promise.race([
+        cloudDraft(service, mode, text.trim()),
+        new Promise((_, reject) => {
+          timer2 = setTimeout(() => reject(new Error("\u041E\u0442\u0432\u0435\u0442 \u0437\u0430\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435.")), 45e3);
+        })
+      ]);
+      if (!result.isConnected) return;
+      setStatus("");
+      result.innerHTML = `<p class="assistantAnswer">${h(answer)}</p>
+        ${btn("copyAssistant", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}
+        ${apply ? btn("applyAssistant", "\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u043E\u043B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", "arrow-right", "btn primary") : ""}`;
+      bind("copyAssistant", () => copy(answer));
+      bind("applyAssistant", () => apply(answer));
+    } catch (e) {
+      if (!result.isConnected) return;
+      const code = String(e?.code || e?.error?.code || "");
+      if (/(auth|401|login)/i.test(code)) renderAuth(true);
+      else setStatus(/(quota|credit|402|429|limit)/i.test(code) ? "\u041B\u0438\u043C\u0438\u0442 Puter \u0438\u0441\u0447\u0435\u0440\u043F\u0430\u043D. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435." : e instanceof Error ? e.message : "Puter \u043D\u0435 \u0441\u043C\u043E\u0433 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435.");
+    } finally {
+      clearTimeout(timer2);
+    }
+  }, "#cloudDraft");
+  void connectService();
 }
 
 // web/media.js
@@ -2421,7 +2471,7 @@ var Relay = class {
         this.buffer.splice(0, this.buffer.length - rate);
     };
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=15");
+      await ctx.audioWorklet.addModule("./audio.js?v=16");
       if (this.closed) return;
       this.tap = new AudioWorkletNode(ctx, "ssait-tap");
       this.tap.port.onmessage = (e) => sample(e.data);
@@ -4823,9 +4873,9 @@ function inviteBadge(count) {
 }
 async function referralPanel() {
   sheet("\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", '<p id="referralLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C\u2026</p>');
-  const loading = $("#referralLoading");
+  const loading2 = $("#referralLoading");
   const { code, count, profileReady } = await api("referrals");
-  if (!loading.isConnected) return;
+  if (!loading2.isConnected) return;
   const next = inviteLevels.find((level) => level > count);
   sheet("\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", `
     <div class="referralProgress"><strong>${count}</strong><span>\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439 \u043F\u043E \u0442\u0432\u043E\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435</span></div>
@@ -4926,9 +4976,9 @@ function editStaffBadge(profile) {
 }
 async function adminPanel() {
   sheet("\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", '<p id="adminLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0443\u2026</p>');
-  const loading = $("#adminLoading");
+  const loading2 = $("#adminLoading");
   const stats = await api("adminOverview");
-  if (!loading.isConnected) return;
+  if (!loading2.isConnected) return;
   const counts = [
     ["\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438", stats.users],
     ["\u041D\u043E\u0432\u044B\u0435 \u0437\u0430 24 \u0447\u0430\u0441\u0430", stats.today ?? 0],
