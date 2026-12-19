@@ -152,5 +152,10 @@ async function handle(request) {
 self.addEventListener('fetch', (event) => {
   const r = event.request;
   if (r.method !== 'GET' || !r.url.startsWith(scope) || r.headers.has('range')) return;
+  const path = new URL(r.url).pathname;
+  if (path.startsWith('/store/') && (path.endsWith('.apk') || path.endsWith('/releases.json'))) {
+    event.respondWith(fetch(r, { cache: 'no-store' }));
+    return;
+  }
   event.respondWith(handle(r));
 });
