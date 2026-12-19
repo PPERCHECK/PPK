@@ -1728,20 +1728,32 @@ function needsInstallation() {
   const apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
   return apple && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches;
 }
-async function pushRegistration() {
-  const registered = await navigator.serviceWorker.getRegistration();
-  if (registered?.active) return registered;
-  let timer2;
-  try {
-    return await Promise.race([
-      navigator.serviceWorker.ready,
-      new Promise((_, reject) => {
-        timer2 = setTimeout(() => reject(problem("\u0412\u0435\u0431-\u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0435\u0449\u0451 \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.")), 5e3);
-      })
-    ]);
-  } finally {
-    clearTimeout(timer2);
+var workerRegistration;
+function preparePushWorker() {
+  if (!workerRegistration) {
+    const scope = new URL("./", location.href);
+    workerRegistration = navigator.serviceWorker.register(new URL("sw.js", scope), {
+      scope: scope.href,
+      updateViaCache: "none"
+    }).catch((error) => {
+      workerRegistration = null;
+      throw error;
+    });
   }
+  return workerRegistration;
+}
+async function pushRegistration() {
+  const timerAt = Date.now() + 8e3;
+  const scope = new URL("./", location.href);
+  const registered = await preparePushWorker();
+  if (registered.scope === scope.href) {
+    do {
+      if (registered.active?.state === "activated") return registered;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    } while (Date.now() < timerAt);
+  }
+  workerRegistration = null;
+  throw problem("\u0421\u0435\u0440\u0432\u0438\u0441 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0447\u0430\u0442\u0430 \u0435\u0449\u0451 \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.");
 }
 async function inspectPush() {
   const reg = await pushRegistration();
@@ -1751,18 +1763,26 @@ async function inspectPush() {
   const keyMatches = actual.length === key2.length && actual.every((value, i) => value === key2[i]);
   return { reg, key: key2, existing, keyMatches };
 }
-async function enablePush(setup) {
+var preferenceKey = (id) => "pushEnabled." + id;
+async function enablePush({ renew = false } = {}) {
   if (Notification.permission !== "granted" && await Notification.requestPermission() !== "granted")
     throw problem("\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.");
-  const { reg, key: key2, existing, keyMatches } = setup || await inspectPush();
-  if (existing && !keyMatches) await existing.unsubscribe();
-  const sub = keyMatches ? existing : await reg.pushManager.subscribe({
+  const { reg, key: key2, existing, keyMatches } = await inspectPush();
+  if (existing && (!keyMatches || renew)) await existing.unsubscribe();
+  const sub = keyMatches && !renew ? existing : await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: key2
   });
   await api("subscribe", { subscription: sub.toJSON() });
+  setPref(preferenceKey(state.me.id), true);
   dismissPushOffer();
   return sub;
+}
+async function disablePush(existing) {
+  await api("unsubscribe");
+  setPref(preferenceKey(state.me.id), false);
+  dismissPushOffer();
+  if (existing) await existing.unsubscribe();
 }
 function dismissPushOffer() {
   if (state.me) setPref("pushOfferDismissed." + state.me.id, true);
@@ -1771,21 +1791,37 @@ function dismissPushOffer() {
 }
 async function offerPush(openSettings) {
   const banner = $("#pushOffer");
-  if (!banner || !state.me || !state.vapid || prefs("pushOfferDismissed." + state.me.id)) return;
+  if (!banner || !state.me || !state.vapid) return;
+  const id = state.me.id;
+  const optedIn = prefs(preferenceKey(id));
+  if (optedIn === false) return;
   const installFirst = needsInstallation();
   if (!installFirst && !pushSupported()) return;
+  let repairFailed = false;
   if (!installFirst && Notification.permission === "granted") {
     try {
       const { existing, keyMatches } = await inspectPush();
-      if (keyMatches && (await api("pushStatus", { endpoint: existing.endpoint })).enabled) return;
+      if (keyMatches && (await api("pushStatus", { endpoint: existing.endpoint })).enabled) {
+        setPref(preferenceKey(id), true);
+        return;
+      }
+      const portal = optedIn === true || existing ? null : await navigator.serviceWorker.getRegistration("/");
+      const legacySubscription = await portal?.pushManager.getSubscription();
+      const legacyEnabled = legacySubscription && (await api("pushStatus", { endpoint: legacySubscription.endpoint })).enabled;
+      if (optedIn === true || legacyEnabled) {
+        await enablePush();
+        return;
+      }
     } catch {
+      repairFailed = true;
     }
   }
+  if (!repairFailed && !optedIn && prefs("pushOfferDismissed." + id) && (installFirst || Notification.permission !== "granted")) return;
   if (!banner.isConnected) return;
   const blocked = !installFirst && Notification.permission === "denied";
   const action = installFirst ? "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C" : blocked ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" : "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C";
   banner.innerHTML = `<div class="pushOfferTitle">${I("bell", 20)}<div><b>\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F?</b>
-    <small>${installFirst ? "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 ssait \u0441 \u044D\u043A\u0440\u0430\u043D\u0430 \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0434\u043B\u044F \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439." : blocked ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u0435\u0439\u0447\u0430\u0441 \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435." : "\u0423\u0437\u043D\u0430\u0432\u0430\u0439\u0442\u0435 \u043E \u043D\u043E\u0432\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u0445 \u0438 \u0437\u0432\u043E\u043D\u043A\u0430\u0445."}</small></div></div>
+    <small>${installFirst ? "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 ssait \u0441 \u044D\u043A\u0440\u0430\u043D\u0430 \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0434\u043B\u044F \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439." : blocked ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u0435\u0439\u0447\u0430\u0441 \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435." : repairFailed ? "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435." : "\u0423\u0437\u043D\u0430\u0432\u0430\u0439\u0442\u0435 \u043E \u043D\u043E\u0432\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u0445 \u0438 \u0437\u0432\u043E\u043D\u043A\u0430\u0445."}</small></div></div>
     <div class="pushOfferActions">${btn("allowPushOffer", action, "", "btn primary")}${btn("laterPushOffer", "\u041F\u043E\u0437\u0436\u0435")}</div>`;
   banner.hidden = false;
   bind("laterPushOffer", dismissPushOffer);
@@ -6096,23 +6132,25 @@ async function notificationSettings() {
   const { existing } = setup;
   if (!status.isConnected) return;
   status.textContent = enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.";
-  actions.innerHTML = btn("push", enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "");
+  actions.innerHTML = btn("push", enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "") + (existing ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "");
   bind("push", async () => {
     const button2 = $("#push");
     if (button2.disabled) return;
     button2.disabled = true;
     try {
       if (enabled) {
-        await api("unsubscribe");
-        await existing.unsubscribe();
-        dismissPushOffer();
+        await disablePush(existing);
       } else {
-        await enablePush(setup);
+        await enablePush();
       }
       if (status.isConnected) await notificationSettings();
     } finally {
       button2.disabled = false;
     }
+  });
+  bind("repairPush", async () => {
+    await enablePush({ renew: true });
+    if (status.isConnected) await notificationSettings();
   });
   bind("pushTest", async () => {
     const button2 = $("#pushTest");
@@ -6948,7 +6986,7 @@ document.addEventListener(
   })
 );
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).catch(() => {
+  preparePushWorker().catch(() => {
   });
   navigator.serviceWorker.addEventListener(
     "message",
