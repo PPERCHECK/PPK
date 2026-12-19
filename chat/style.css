@@ -1260,7 +1260,7 @@ aside {
 }
 #pinBar {
   gap: 12px;
-  padding: 9px 22px;
+  padding: 6px 16px;
   background: var(--bg);
   border-bottom: 1px solid var(--stroke);
   color: var(--link);
@@ -1269,8 +1269,8 @@ aside {
 }
 #pinBar .column {
   gap: 1px;
-  border-left: 3px solid var(--accent);
-  padding-left: 10px;
+  border-left: 2px solid var(--accent);
+  padding-left: 8px;
 }
 #pinBar small {
   font-size: 13px;
@@ -2581,15 +2581,30 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 }
 
 .threadSections {
-  display:flex;
-  gap:5px;
-  padding-inline:12px;
-  flex:none;
-  overflow:auto;
-  scrollbar-width:none;
+  display: flex;
+  gap: 6px;
+  padding: 4px 12px;
+  flex: none;
+  overflow: auto;
+  scrollbar-width: none;
+  background: var(--bg);
+  border-bottom: 1px solid var(--stroke);
 }
-.threadSections:empty {display:none}
-.threadSections .btn {padding:5px 8px;font-size:12px;white-space:nowrap}
+.threadSections .btn {
+  min-height: 34px;
+  padding: 4px 9px;
+  gap: 5px;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.threadSections .btn svg {
+  width: 16px;
+  height: 16px;
+}
+@media (pointer: coarse) {
+  .threadSections .btn {min-height: 40px}
+}
 .unreadLine span {background:var(--active);color:var(--link)}
 .albumGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:min(440px,65vw);margin-block:4px}
 .albumGrid .photo,.albumGrid .clip {width:100%;margin:0;height:100%;min-height:0;aspect-ratio:1.28;border-radius:12px}

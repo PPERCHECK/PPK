@@ -2221,6 +2221,7 @@ var draftFor = (id) => drafts.get(state.me.id + ":" + id);
 var draftKey = () => state.me.id + ":" + state.active + (state.topic ? ":" + state.topic.id : "");
 var draftPending = /* @__PURE__ */ new Map();
 var readStart;
+var jumpToLatest = false;
 var readingPositions = /* @__PURE__ */ new Map();
 function rememberReadingPosition() {
   const timeline = $("#history");
@@ -2334,9 +2335,21 @@ function nearEnd() {
   const el = $("#history");
   return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 96;
 }
+function canMarkThreadRead() {
+  const first = state.chat[0]?.id;
+  return Boolean(first && nearEnd() && (jumpToLatest || !readStart || readStart >= first));
+}
+function updateHistoryButtons() {
+  const unread = $("#firstUnread");
+  if (unread) unread.hidden = !readStart;
+  const sections = $("#threadSections");
+  sections.hidden = ![...sections.children].some((item) => !item.hidden);
+  $("#toEnd").hidden = !state.focus && nearEnd() && (!state.chat.length || canMarkThreadRead());
+}
 function renderThread(force = false, prepend = false) {
   const r = room(), timeline = $("#history");
   if (!r || !timeline) return;
+  readStart = state.topic ? null : r.firstUnread;
   const sub = r.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r.typing ? r.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r.nick ? statusLine(r) : r.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r.kind === "channel" ? words(r.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
   const info2 = avatar(r, "compact") + column(r.name, sub, nameMarks(r));
   if ($("#info")._html !== info2) {
@@ -2381,6 +2394,7 @@ function renderThread(force = false, prepend = false) {
       bind("wave", () => send({ text: "\u041F\u0440\u0438\u0432\u0435\u0442! \u{1F44B}" }));
       bind("inviteGroup", state.info);
     }
+    updateHistoryButtons();
     return;
   }
   list2._empty = null;
@@ -2437,7 +2451,7 @@ function renderThread(force = false, prepend = false) {
   if (state.focus) bind("newer", () => more(false));
   if (prepend) timeline.scrollTop = oldTop + timeline.scrollHeight - oldH;
   else if (snap) timeline.scrollTop = timeline.scrollHeight;
-  $("#toEnd").hidden = !state.focus && nearEnd();
+  updateHistoryButtons();
 }
 async function more(back2) {
   const rid = state.active;
@@ -2460,14 +2474,15 @@ async function more(back2) {
 async function jump(id) {
   const rid = state.active;
   if (!pick(id)) {
+    const topic = state.topic?.id;
     const { chat } = await api("history", { room: rid, around: id });
-    if (rid !== state.active) return;
+    if (rid !== state.active || topic !== state.topic?.id) return;
     state.chat = chat;
     state.focus = true;
     state.older = true;
     renderThread();
   }
-  const el = $('#stream [data-id="' + id + '"]');
+  const el = $('#stream [data-id="' + id + '"]') || $('#stream [data-album-id="' + id + '"]')?.closest(".msg");
   if (el) {
     el.scrollIntoView({ block: "center", behavior: "smooth" });
     el.classList.add("flash");
@@ -3085,7 +3100,7 @@ function add() {
 }
 function attachThread(id) {
   clearStickerPreviews();
-  readStart = state.topic ? null : room()?.firstUnread;
+  jumpToLatest = false;
   const resume = state.topic ? null : readingPositions.get(id);
   reply = edit = pending2 = null;
   typing = 0;
@@ -3097,7 +3112,7 @@ function attachThread(id) {
  <button id="info" class="person"></button>
  <div class="tools">${circle("searchThread", "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435", "search")}${circle("audioCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}${circle("videoCall", "\u0412\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A", "video")}${circle("details", "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F \u043E \u0447\u0430\u0442\u0435", "ellipsis-vertical")}</div></header>
  <div id="threadSections" class="threadSections">${room()?.kind === "group" ? btn("topics", state.topic?.name || "\u0422\u0435\u043C\u044B", "hash") : ""}
- ${readStart ? btn("firstUnread", "\u041A \u043D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u043E\u043C\u0443", "arrow-down") : ""}${resume ? btn("resumeChat", "\u0413\u0434\u0435 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u043B\u0441\u044F", "bookmark") : ""}</div>
+ ${state.topic ? "" : btn("firstUnread", "\u041A \u043D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u043E\u043C\u0443", "arrow-down")}${resume ? btn("resumeChat", "\u0413\u0434\u0435 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u043B\u0441\u044F", "bookmark") : ""}</div>
  <button id="inCall" hidden></button><button id="pinBar" hidden></button>
  <div id="history"><div id="stream" role="log" aria-label="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"></div></div>
  <div class="dock"><div class="dockInner">
@@ -3117,7 +3132,7 @@ function attachThread(id) {
   field.value = drafts.get(draftKey()) || "";
   resize();
   void loadDraft(field);
-  bind("firstUnread", () => jump(readStart));
+  bind("firstUnread", () => readStart ? jump(readStart) : void 0);
   bind("resumeChat", () => jump(resume));
   bind("topics", () => topicsPanel(room(), async (topic) => {
     close();
@@ -3136,6 +3151,7 @@ function attachThread(id) {
   bind("audioCall", () => state.call(false));
   bind("videoCall", () => state.call(true));
   bind("toEnd", async () => {
+    jumpToLatest = true;
     state.focus = false;
     atBottom = true;
     state.chat = [];
@@ -3209,7 +3225,7 @@ function attachThread(id) {
   });
   el.onscroll = () => {
     atBottom = nearEnd();
-    $("#toEnd").hidden = atBottom && !state.focus;
+    updateHistoryButtons();
   };
   el.onclick = safe((e) => {
     $("#picker").hidden = true;
@@ -6860,7 +6876,7 @@ async function sync(force = false) {
     const out = await api("sync", {
       room: active,
       topic: state.topic?.id,
-      seen: !!active && !state.focus && !document.hidden && (!$("#history") || nearEnd() || force),
+      seen: !!active && !state.focus && !document.hidden && canMarkThreadRead(),
       online: !document.hidden
     });
     if (v !== version) return;
