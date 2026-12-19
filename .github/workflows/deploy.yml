@@ -27,6 +27,24 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Version offline cache
         run: sed -i "s/ssait-shell-v[0-9]\+/ssait-shell-${GITHUB_SHA}/g" sw.js
+      - name: Publish Android release metadata
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          catalog = Path('store/releases.json')
+          release = json.loads(catalog.read_text())
+          apk = Path('store/ssait-messenger.apk')
+          if hashlib.sha256(apk.read_bytes()).hexdigest() != release['sha256']:
+              raise SystemExit('Messenger APK does not match release metadata')
+          web = hashlib.sha256()
+          for name in ('index.html', 'client.js', 'style.css', 'sw.js'):
+              web.update(Path('chat', name).read_bytes())
+          release['web'] = web.hexdigest()
+          catalog.write_text(json.dumps(release, separators=(',', ':')) + '\n')
+          PY
       - name: Add snow to site pages
         run: |
           python3 - <<'PY'

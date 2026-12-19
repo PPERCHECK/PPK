@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.ssait.messenger",
+      "sha256_cert_fingerprints": [
+        "DC:2C:7E:54:98:D2:30:06:73:89:D3:81:E1:BD:5C:47:E9:F0:16:02:CD:A1:C9:63:81:A9:E4:DA:0A:17:14:A1"
+      ]
+    }
+  }
+]

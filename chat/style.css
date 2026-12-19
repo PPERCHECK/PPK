@@ -2538,6 +2538,8 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 :root[data-mode=dark][data-accent=gold] {--link:#ffdc91;--mine:#66532e;--active:#55482f}
 :root[data-mode=dark][data-accent=slate] {--link:#c9ddfa;--mine:#41536a;--active:#38475b}
 .appearanceGroup {display:grid;gap:8px;padding:12px;background:var(--wash);border-radius:16px}
+.onboardingAppearance {align-items:stretch}
+.onboardingAppearance label {flex:1;min-width:0}
 .appearance-accent .segment {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .appearance-accent .tab {padding:8px 3px;font-size:12px}
 .appearancePreview {display:grid;gap:6px;padding:13px;border-radius:20px;background:var(--room);font-size:var(--msg)}

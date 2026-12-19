@@ -29,6 +29,7 @@ small{display:block;color:#b0b1bc;font-size:13px;margin-bottom:4px}p{color:#c4c5
 <header><img width="60" height="60" src="./192.png" alt=""><h1>Установка ssait</h1></header>
 <nav aria-label="Браузер"><button>Safari</button><button>Chrome iOS</button><button>Android</button></nav>
 <p id="intro"></p>
+<p id="androidStore" hidden><a href="/store/">Открыть ssaitStore и скачать APK</a></p>
 <section></section>
 <button id="go" hidden>Установить приложение</button>
 <p id="hint"></p>
@@ -47,6 +48,7 @@ function show(n){
  const android=n===2;
  document.querySelectorAll('nav button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.onclick=()=>show(i)});
  $('#intro').textContent=android?'На Android откройте эту страницу в Chrome.':'На iPhone откройте эту страницу в '+(n?'Chrome':'Safari')+'. Если ссылка открылась внутри мессенджера, выберите «Открыть в браузере».';
+ $('#androidStore').hidden=!android;
  const steps=[
  [android?4:1, android?'Нажмите <b>⋮</b> справа вверху в Chrome.':n?'Нажмите значок <b>«Поделиться»</b> в адресной строке Chrome.':'Нажмите <b>«Поделиться»</b> на панели Safari. Если кнопки нет, откройте меню <b>…</b>.'],
  [2,android?'Выберите <b>«Добавить на главный экран»</b> или «Установить приложение».':'Прокрутите список действий и выберите <b>«На экран „Домой“»</b>.'],

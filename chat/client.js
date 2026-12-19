@@ -1143,8 +1143,8 @@ function capture(video = false) {
         $("#mirror").play().catch(() => {
         });
       }
-      const options2 = video ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
-      const mimeType = options2.find((t) => MediaRecorder.isTypeSupported(t));
+      const options3 = video ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = options3.find((t) => MediaRecorder.isTypeSupported(t));
       const parts = [];
       recorder = new MediaRecorder(stream, {
         ...mimeType ? { mimeType } : {},
@@ -1163,7 +1163,7 @@ function capture(video = false) {
       recorder.onstop = safe(() => {
         stop2();
         if (cancelled || rid !== state.active) return;
-        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options2[0].split(";")[0];
+        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options3[0].split(";")[0];
         const file = new File(
           parts,
           video ? "\u0412\u0438\u0434\u0435\u043E." + type.split("/")[1] : "\u0413\u043E\u043B\u043E\u0441." + (type === "audio/mp4" ? "m4a" : type.split("/")[1]),
@@ -1357,6 +1357,15 @@ function announcementBanner() {
 function key(name) {
   return "phoneContacts." + state.me?.id + "." + name;
 }
+function normalizePhoneNumber(value) {
+  const number = value.trim().replace(/[\s()-]/g, "");
+  if (!/^\+79\d{9}$/.test(number)) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 11 \u0446\u0438\u0444\u0440, \u043D\u0430\u0447\u0438\u043D\u0430\u044F \u0441 +7 9.");
+  return number;
+}
+function savePhoneNumber(number) {
+  setPref(key("number"), number);
+  dismissPhoneOffer();
+}
 function canPickContacts() {
   return typeof navigator.contacts?.select === "function";
 }
@@ -1388,10 +1397,7 @@ function phoneContacts() {
     ${number || contacts2.length ? btn("clearPhoneContacts", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435 \u0441 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430", "trash-2") : ""}`);
   const intact = () => state.me?.id === account && Boolean($("#phoneNumberForm"));
   form(({ phone: phone2 }) => {
-    const normalized = phone2.trim().replace(/[\s()-]/g, "");
-    if (!/^\+79\d{9}$/.test(normalized)) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 11 \u0446\u0438\u0444\u0440, \u043D\u0430\u0447\u0438\u043D\u0430\u044F \u0441 +7 9.");
-    setPref(key("number"), normalized);
-    dismissPhoneOffer();
+    savePhoneNumber(normalizePhoneNumber(phone2));
     toast("\u041D\u043E\u043C\u0435\u0440 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
     phoneContacts();
   }, "#phoneNumberForm");
@@ -1451,6 +1457,53 @@ function offerPhoneContacts() {
     phoneContacts();
   });
   bind("laterPhone", dismissPhoneOffer);
+}
+
+// web/onboarding.js
+var themes = [["auto", "\u041A\u0430\u043A \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435"], ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"], ["dark", "\u0422\u0451\u043C\u043D\u0430\u044F"]];
+var accents = [["orange", "\u041A\u043E\u0440\u0430\u043B\u043B"], ["violet", "\u0421\u0438\u0440\u0435\u043D\u0435\u0432\u044B\u0439"], ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"], ["mint", "\u041C\u044F\u0442\u043D\u044B\u0439"]];
+function isAndroidApp() {
+  if (new URLSearchParams(location.search).get("app") === "android") {
+    setPref("androidApp", true);
+    return true;
+  }
+  return Boolean(prefs("androidApp"));
+}
+function options(choices, selected2) {
+  return choices.map(([value, label]) => `<option value="${value}" ${value === selected2 ? "selected" : ""}>${label}</option>`).join("");
+}
+function offerOnboarding() {
+  const u = state.me;
+  const key2 = "onboarding." + u.id;
+  if (!isAndroidApp() || prefs(key2) || location.hash || $("#modal").open) return false;
+  sheet("\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430 ssait", `<form id="firstProfileSetup">
+    <label>\u0418\u043C\u044F \u0432 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0435<input name="name" autocomplete="nickname" maxlength="36" value="${h(u.name)}" required></label>
+    <label>\u041E \u0441\u0435\u0431\u0435<textarea name="bio" rows="2" maxlength="160" placeholder="\u041D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E">${h(u.bio)}</textarea></label>
+    <div class="row onboardingAppearance">
+      <label>\u0422\u0435\u043C\u0430<select name="theme">${options(themes, prefs("theme", "auto"))}</select></label>
+      <label>\u0426\u0432\u0435\u0442<select name="accent">${options(accents, prefs("accent", "orange"))}</select></label>
+    </div>
+    <label>\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 9XX XXX-XX-XX"></label>
+    <small>\u041D\u043E\u043C\u0435\u0440 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C. \u0415\u0441\u043B\u0438 \u0443\u043A\u0430\u0436\u0435\u0442\u0435 \u0435\u0433\u043E, \u043E\u043D \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.</small>
+    ${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>${btn("skipProfileSetup", "\u041F\u043E\u0437\u0436\u0435")}`);
+  bind("skipProfileSetup", () => {
+    setPref(key2, true);
+    close();
+  });
+  form(async ({ name, bio, theme, accent, phone: phone2 }, el) => {
+    const number = phone2.trim() ? normalizePhoneNumber(phone2) : "";
+    if (name.trim() !== u.name || bio.trim() !== u.bio)
+      await api("profile", { nick: u.nick, name, bio });
+    if (!el.isConnected || state.me?.id !== u.id) return;
+    setPref("theme", theme);
+    setPref("accent", accent);
+    if (number) savePhoneNumber(number);
+    setPref(key2, true);
+    applyTheme();
+    close();
+    await state.sync();
+  }, "#firstProfileSetup");
+  return true;
 }
 
 // web/stickers.js
@@ -3542,6 +3595,7 @@ function login(mode = "login", id = googleId) {
  ${location.hash.startsWith("#join=") ? '<p class="muted">\u0412\u0430\u0441 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u043B\u0438 \u0432 \u0447\u0430\u0442. \u0412\u043E\u0439\u0434\u0438\u0442\u0435 \u0438\u043B\u0438 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0443\u0439\u0442\u0435\u0441\u044C, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0438 \u0440\u0435\u0448\u0438\u0442\u044C, \u0432\u0441\u0442\u0443\u043F\u0430\u0442\u044C \u043B\u0438 \u0432 \u0447\u0430\u0442.</p>' : ""}
  <h1>${profile ? "\u041F\u0440\u043E\u0444\u0438\u043B\u044C" : recover2 ? "\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"}</h1>
  ${profile ? "" : recover2 ? '<p class="muted">\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447 \u0438\u0437 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438. \u041F\u0440\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0438 \u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0442\u0441\u044F \u0432\u0441\u0435 \u0434\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0441\u044F \u0434\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430.</p>' : `<div class="segment">${btn("enter", "\u0412\u0445\u043E\u0434", "", enter ? "tab selected" : "tab")}${btn("signup", "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F", "", signup ? "tab selected" : "tab")}</div>`}
+ ${(enter || signup) && (new URLSearchParams(location.search).get("app") === "android" || prefs("androidApp")) ? "<small>\u041F\u043E\u0441\u043B\u0435 \u0432\u0445\u043E\u0434\u0430 \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u043E\u0444\u0438\u043B\u044C, \u0442\u0435\u043C\u0443 \u0438 \u043D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430.</small>" : ""}
  <form>
  ${profile || signup ? `<label>\u0418\u043C\u044F<span class="field">${I("user-round", 19)}<input name="name" autocomplete="nickname" maxlength="36" placeholder="\u041A\u0430\u043A \u0432\u0430\u0441 \u043D\u0430\u0437\u044B\u0432\u0430\u0442\u044C"></span></label>` : ""}
  <label>\u041D\u0438\u043A<span class="field">${I("at-sign", 19)}<input name="nick" required value="${h(prev)}" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="25" placeholder="${enter || recover2 ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u0438\u043A" : "\u041E\u0442 3 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u043B\u0430\u0442\u0438\u043D\u0438\u0446\u0435\u0439"}"></span></label>
@@ -5642,7 +5696,7 @@ async function setRoom(action, fields, r = room()) {
   await state.sync();
   state.list();
 }
-function options(r) {
+function options2(r) {
   const toggle = (key2, on, off, icon) => btn("toggle" + key2, r[key2] ? off : on, icon, "menuBtn");
   sheet(
     r.name,
@@ -5771,7 +5825,7 @@ async function info() {
   bind("spam", () => confirmBox("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C", "\u041F\u043E\u0441\u043B\u0435 10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C 2 \u043C\u0438\u043D\u0443\u0442\u044B. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u0444\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440\u044B. \u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0441\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F.", r.antispam ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C", () => setRoom("antispam", { value: !r.antispam }, r), false));
   bind("editGroup", () => group(r.kind === "channel", r));
   bind("files", library);
-  bind("options", () => options(r));
+  bind("options", () => options2(r));
   bind("searchHere", () => search(true));
   bind("joinRequests", () => joinRequests(r));
   bind("renew", () => {
@@ -5952,7 +6006,7 @@ function editProfile() {
   });
 }
 function appearance() {
-  const select = (name, options2) => `<div class="segment">${options2.map(([value, title]) => btn(name + value, title, "", "tab " + (prefs(name, options2[0][0]) === value ? "selected" : ""))).join("")}</div>`;
+  const select = (name, options3) => `<div class="segment">${options3.map(([value, title]) => btn(name + value, title, "", "tab " + (prefs(name, options3[0][0]) === value ? "selected" : ""))).join("")}</div>`;
   const choices = {
     theme: [
       ["auto", "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u0430\u044F"],
@@ -6349,10 +6403,10 @@ async function adminInbox() {
   await load();
 }
 function editStaffBadge(profile, back2) {
-  const options2 = [["", ["\u25CB", "\u0411\u0435\u0437 \u0437\u043D\u0430\u0447\u043A\u0430"]], ...Object.entries(staffBadges)];
+  const options3 = [["", ["\u25CB", "\u0411\u0435\u0437 \u0437\u043D\u0430\u0447\u043A\u0430"]], ...Object.entries(staffBadges)];
   sheet("\u0417\u043D\u0430\u0447\u043E\u043A \u0434\u043B\u044F @" + profile.nick, `
     <form><fieldset class="staffPicker"><legend>\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A</legend>
-      ${options2.map(
+      ${options3.map(
     ([key2, [icon, label]]) => `<label><input type="radio" name="badge" value="${key2}" ${key2 === profile.staffBadge ? "checked" : ""} required>
           <span aria-hidden="true">${icon}</span><b>${h(label)}</b>
         </label>`
@@ -6668,7 +6722,7 @@ function nav() {
     const b = e.target.closest("[data-open]");
     if (!b) return;
     e.preventDefault();
-    options(state.rooms.find((r) => r.id === +b.dataset.open));
+    options2(state.rooms.find((r) => r.id === +b.dataset.open));
   };
   blank();
   view("chats");
@@ -6973,7 +7027,7 @@ async function sync(force = false) {
     if (first) {
       applyTheme();
       nav();
-      offerPhoneContacts();
+      if (!offerOnboarding()) offerPhoneContacts();
       void offerPush(notificationSettings).catch(warn);
     }
     notify(first ? state.rooms : prev, out);

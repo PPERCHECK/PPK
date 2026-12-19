@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171620">
+  <title>ssaitStore для Android</title>
+  <link rel="icon" href="/chat/icon.svg">
+  <style>
+    :root{color-scheme:dark;--text:#f8f2ff;--muted:#c7bed8;--card:#252332;--accent:#e6c6ff}
+    *{box-sizing:border-box}
+    body{margin:0;background:#171620;color:var(--text);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:680px;margin:auto;padding:38px 20px}
+    header{display:grid;gap:14px;margin-bottom:28px}
+    h1,h2,p{margin:0}
+    h1{font-size:clamp(34px,8vw,52px);line-height:1.04;letter-spacing:-.05em}
+    h2{font-size:20px}
+    p{color:var(--muted)}
+    a{color:var(--accent)}
+    .download{display:inline-flex;justify-content:center;align-items:center;width:fit-content;min-height:44px;padding:8px 18px;border-radius:12px;background:var(--accent);color:#30213d;text-decoration:none;font-weight:650}
+    .card{display:grid;gap:14px;background:var(--card);border-radius:24px;padding:18px;margin-block:14px}
+    .identity{display:flex;align-items:center;gap:14px}
+    img{border-radius:16px}
+    footer{margin-top:24px;font-size:14px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ssaitStore</h1>
+    <p>Каталог приложений ssait для Android 8 и новее.</p>
+    <a class="download" href="./ssait-store.apk" download>Скачать ssaitStore</a>
+  </header>
+  <section class="card" aria-labelledby="messenger">
+    <div class="identity">
+      <img src="/chat/192.png" width="56" height="56" alt="">
+      <div>
+        <h2 id="messenger">ssait Мессенджер</h2>
+        <p>Сообщения, звонки, группы и каналы</p>
+      </div>
+    </div>
+    <p>Изменения сайта появляются в приложении автоматически.</p>
+    <a class="download" href="./ssait-messenger.apk" download>Скачать APK мессенджера</a>
+  </section>
+  <footer>
+    Android попросит подтвердить установку APK. <a href="/chat/">Открыть веб-версию</a>
+  </footer>
+</main>
+</body>
+</html>
