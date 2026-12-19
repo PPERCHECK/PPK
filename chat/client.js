@@ -1732,7 +1732,7 @@ var workerRegistration;
 function preparePushWorker() {
   if (!workerRegistration) {
     const scope = new URL("./", location.href);
-    workerRegistration = navigator.serviceWorker.register(new URL("sw.js", scope), {
+    workerRegistration = navigator.serviceWorker.register(new URL("sw.js", scope).href, {
       scope: scope.href,
       updateViaCache: "none"
     }).catch((error) => {
@@ -1745,7 +1745,13 @@ function preparePushWorker() {
 async function pushRegistration() {
   const timerAt = Date.now() + 8e3;
   const scope = new URL("./", location.href);
-  const registered = await preparePushWorker();
+  let registered;
+  try {
+    const current = await navigator.serviceWorker.getRegistration(scope.href);
+    registered = current?.scope === scope.href && current.active ? current : await preparePushWorker();
+  } catch {
+    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u0441\u0435\u0440\u0432\u0438\u0441 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430.");
+  }
   if (registered.scope === scope.href) {
     do {
       if (registered.active?.state === "activated") return registered;
@@ -1755,32 +1761,81 @@ async function pushRegistration() {
   workerRegistration = null;
   throw problem("\u0421\u0435\u0440\u0432\u0438\u0441 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0447\u0430\u0442\u0430 \u0435\u0449\u0451 \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.");
 }
-async function inspectPush() {
+async function inspectPush({ tryWithoutExisting = false } = {}) {
   const reg = await pushRegistration();
-  const key2 = Uint8Array.from(atob(state.vapid.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
-  const existing = await reg.pushManager.getSubscription();
-  const actual = new Uint8Array(existing?.options?.applicationServerKey || []);
-  const keyMatches = actual.length === key2.length && actual.every((value, i) => value === key2[i]);
-  return { reg, key: key2, existing, keyMatches };
+  let key2;
+  try {
+    key2 = Uint8Array.from(atob(state.vapid.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+    if (key2.length !== 65 || key2[0] !== 4) throw Error();
+  } catch {
+    throw problem("\u0421\u0435\u0440\u0432\u0435\u0440 \u043F\u0435\u0440\u0435\u0434\u0430\u043B \u043D\u0435\u0432\u0435\u0440\u043D\u044B\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0438.");
+  }
+  try {
+    const existing = await reg.pushManager.getSubscription();
+    const actual = new Uint8Array(existing?.options?.applicationServerKey || []);
+    const keyMatches = actual.length === key2.length && actual.every((value, i) => value === key2[i]);
+    return { reg, key: key2, existing, keyMatches };
+  } catch {
+    if (tryWithoutExisting) return { reg, key: key2, existing: null, keyMatches: false };
+    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443 \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.");
+  }
 }
 var preferenceKey = (id) => "pushEnabled." + id;
+var fallbackKey = (id) => "pushWhileOpen." + id;
+var fallbackEnabled = () => Boolean(state.me && prefs(fallbackKey(state.me.id)));
+async function showLocalNotification(type = "test", room2) {
+  const reg = await pushRegistration();
+  try {
+    await reg.showNotification("ssait", {
+      body: type === "test" ? "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043F\u043E\u043A\u0430\u0437\u0430 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439" : type === "call" ? "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0437\u0432\u043E\u043D\u043E\u043A" : "\u041D\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435",
+      tag: type === "test" ? "ssait-local-test" : "ssait-" + type + "-" + room2,
+      icon: new URL("notification.png", reg.scope).href,
+      badge: new URL("notification-badge.png", reg.scope).href,
+      data: { room: room2 }
+    });
+  } catch {
+    throw problem("\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u043D\u0435 \u043F\u043E\u043A\u0430\u0437\u0430\u043B\u043E \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u0434\u043B\u044F ssait.");
+  }
+}
+function notifyWhileOpen(type, room2) {
+  if (document.hidden && fallbackEnabled() && window.Notification?.permission === "granted")
+    void showLocalNotification(type, room2).catch(() => {
+    });
+}
 async function enablePush({ renew = false } = {}) {
   if (Notification.permission !== "granted" && await Notification.requestPermission() !== "granted")
     throw problem("\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.");
-  const { reg, key: key2, existing, keyMatches } = await inspectPush();
-  if (existing && (!keyMatches || renew)) await existing.unsubscribe();
-  const sub = keyMatches && !renew ? existing : await reg.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: key2
-  });
-  await api("subscribe", { subscription: sub.toJSON() });
-  setPref(preferenceKey(state.me.id), true);
+  const id = state.me.id;
+  const { reg, key: key2, existing, keyMatches } = await inspectPush({ tryWithoutExisting: true });
+  setPref(preferenceKey(id), true);
+  let sub;
+  try {
+    if (existing && (!keyMatches || renew)) await existing.unsubscribe();
+    sub = keyMatches && !renew ? existing : await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: key2
+    });
+  } catch {
+    setPref(fallbackKey(id), true);
+    dismissPushOffer();
+    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043E\u0442\u043A\u043B\u043E\u043D\u0438\u043B \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. \u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442.");
+  }
+  try {
+    await api("subscribe", { subscription: sub.toJSON() });
+  } catch (error) {
+    if (error.status === 401) throw error;
+    setPref(fallbackKey(id), true);
+    dismissPushOffer();
+    throw problem((error.status ? error.message + ". " : "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. ") + "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442.");
+  }
+  setPref(fallbackKey(id), false);
   dismissPushOffer();
   return sub;
 }
 async function disablePush(existing) {
   await api("unsubscribe");
   setPref(preferenceKey(state.me.id), false);
+  setPref(fallbackKey(state.me.id), false);
   dismissPushOffer();
   if (existing) await existing.unsubscribe();
 }
@@ -1803,6 +1858,7 @@ async function offerPush(openSettings) {
       const { existing, keyMatches } = await inspectPush();
       if (keyMatches && (await api("pushStatus", { endpoint: existing.endpoint })).enabled) {
         setPref(preferenceKey(id), true);
+        setPref(fallbackKey(id), false);
         return;
       }
       const portal = optedIn === true || existing ? null : await navigator.serviceWorker.getRegistration("/");
@@ -6136,37 +6192,52 @@ async function notificationSettings() {
     status.textContent = !supported ? "\u042D\u0442\u043E\u0442 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F." : !state.vapid ? "\u0421\u0435\u0440\u0432\u0435\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D." : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B. \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0438\u0445 \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.";
     return;
   }
-  let setup;
+  let existing;
   let enabled = false;
-  try {
-    setup = await inspectPush();
-    if (setup.keyMatches) enabled = (await api("pushStatus", { endpoint: setup.existing.endpoint })).enabled;
-  } catch (e) {
-    if (status.isConnected) status.textContent = e.show ? e.message : "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0435\u0449\u0451 \u0440\u0430\u0437.";
-    return;
-  }
-  const { existing } = setup;
-  if (!status.isConnected) return;
-  status.textContent = enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.";
-  actions.innerHTML = btn("push", enabled ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "") + (existing ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "");
-  bind("push", async () => {
-    const button2 = $("#push");
-    if (button2.disabled) return;
-    button2.disabled = true;
+  let statusError;
+  if (Notification.permission === "granted") {
     try {
-      if (enabled) {
-        await disablePush(existing);
-      } else {
-        await enablePush();
-      }
-      if (status.isConnected) await notificationSettings();
-    } finally {
-      button2.disabled = false;
+      const setup = await inspectPush();
+      existing = setup.existing;
+      if (setup.keyMatches)
+        enabled = (await api("pushStatus", { endpoint: existing.endpoint })).enabled;
+    } catch (e) {
+      statusError = e.show || e.status ? e.message : "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043D\u043E\u0432\u0430.";
     }
+  }
+  if (!status.isConnected) return;
+  const fallback = fallbackEnabled();
+  status.textContent = statusError || (enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : fallback ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.");
+  actions.innerHTML = btn("push", enabled || fallback ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled || fallback ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "") + (existing || statusError || fallback ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "") + (Notification.permission === "granted" ? btn("localPushTest", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "bell") : "");
+  const reconnect = async (renew) => {
+    try {
+      await enablePush({ renew });
+      if (status.isConnected) await notificationSettings();
+    } catch (e) {
+      if (!status.isConnected) return;
+      if (fallbackEnabled() && !fallback) {
+        await notificationSettings();
+        const updatedStatus = $("#pushStatusText");
+        if (updatedStatus) updatedStatus.textContent = e.message;
+      } else {
+        status.textContent = e.message;
+      }
+    }
+  };
+  bind("push", async () => {
+    if (enabled || fallback) {
+      await disablePush(existing);
+      if (status.isConnected) await notificationSettings();
+    } else await reconnect(false);
   });
-  bind("repairPush", async () => {
-    await enablePush({ renew: true });
-    if (status.isConnected) await notificationSettings();
+  bind("repairPush", () => reconnect(true));
+  bind("localPushTest", async () => {
+    try {
+      await showLocalNotification();
+      if (status.isConnected) status.textContent = "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u043D\u043E \u0441\u0438\u0441\u0442\u0435\u043C\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0442\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439.";
+    } catch (e) {
+      if (status.isConnected) status.textContent = e.message;
+    }
   });
   bind("pushTest", async () => {
     const button2 = $("#pushTest");
@@ -6841,8 +6912,10 @@ function notify(prev, out) {
     if (!r.muted && r.notifyMode !== "none" && (r.notifyUntil || 0) <= out.now && r.unread && !r.archived) {
       unread += r.unread;
       const existed = prev.find((x) => x.id === r.id);
-      if (state.me && r.lastId && r.lastId !== existed?.lastId && r.sender !== state.me.id && (r.notifyMode !== "mentions" || r.replyToMe || (r.preview || "").toLowerCase().includes("@" + state.me.nick)))
+      if (state.me && r.lastId && r.lastId !== existed?.lastId && r.sender !== state.me.id && (r.notifyMode !== "mentions" || r.replyToMe || (r.preview || "").toLowerCase().includes("@" + state.me.nick))) {
         play = true;
+        notifyWhileOpen("message", r.id);
+      }
     }
   }
   if ($("#total")) {
@@ -6888,6 +6961,7 @@ async function sync(force = false) {
     const first = !state.me;
     if (!first && state.me.id !== out.user.id) return location.reload();
     const prev = state.rooms;
+    const previousCalls = state.calls;
     state.rooms = out.rooms;
     state.me = out.user;
     state.calls = out.active || [];
@@ -6903,6 +6977,11 @@ async function sync(force = false) {
       void offerPush(notificationSettings).catch(warn);
     }
     notify(first ? state.rooms : prev, out);
+    if (!first) for (const call2 of state.calls) {
+      const peerRoom = state.rooms.find((r) => r.id === call2.room);
+      if (call2.nick && call2.host !== state.me.id && !call2.answered && !previousCalls.some((previous) => previous.id === call2.id) && peerRoom && !peerRoom.muted && peerRoom.notifyMode !== "none" && (peerRoom.notifyUntil || 0) <= out.now)
+        notifyWhileOpen("call", call2.room);
+    }
     state.online = true;
     retries = 0;
     $("#status").hidden = true;
