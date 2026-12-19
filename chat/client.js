@@ -4,19 +4,23 @@ var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "
 
 // shared/rewards.js
 var wheelRewards = Object.freeze([
-  { key: "bear", icon: "\u{1F43B}", label: "\u041C\u0438\u0448\u043A\u0430", type: "badge", color: "#f7bc9a" },
-  { key: "star", icon: "\u2B50", label: "\u0417\u0432\u0435\u0437\u0434\u0430", type: "badge", color: "#ffe29b" },
-  { key: "green", icon: "\u2726", label: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043D\u0438\u043A", type: "color", color: "#a9e3b2" },
-  { key: "bouquet", icon: "\u{1F490}", label: "\u0411\u0443\u043A\u0435\u0442", type: "badge", color: "#f1b6d5" },
-  { key: "rocket", icon: "\u{1F680}", label: "\u0420\u0430\u043A\u0435\u0442\u0430", type: "badge", color: "#abd8ff" },
-  { key: "frog", icon: "\u{1F438}", label: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", type: "badge", color: "#d1e89b" },
-  { key: "galaxy", icon: "\u{1F30C}", label: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", type: "cover", color: "#c5b6eb" }
+  { key: "bear", icon: "\u{1F43B}", label: "\u041C\u0438\u0448\u043A\u0430", type: "badge", color: "#f7bc9a", chance: 16 },
+  { key: "star", icon: "\u2B50", label: "\u0417\u0432\u0435\u0437\u0434\u0430", type: "badge", color: "#ffe29b", chance: 16 },
+  { key: "green", icon: "\u2726", label: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043D\u0438\u043A", type: "color", color: "#a9e3b2", chance: 12 },
+  { key: "bouquet", icon: "\u{1F490}", label: "\u0411\u0443\u043A\u0435\u0442", type: "badge", color: "#f1b6d5", chance: 12 },
+  { key: "rocket", icon: "\u{1F680}", label: "\u0420\u0430\u043A\u0435\u0442\u0430", type: "badge", color: "#abd8ff", chance: 10 },
+  { key: "fox", icon: "\u{1F98A}", label: "\u041B\u0438\u0441", type: "badge", color: "#f8d2a3", chance: 10 },
+  { key: "lightning", icon: "\u26A1", label: "\u041C\u043E\u043B\u043D\u0438\u044F", type: "badge", color: "#f8eab9", chance: 9 },
+  { key: "moon", icon: "\u{1F319}", label: "\u041B\u0443\u043D\u0430", type: "badge", color: "#d6d3ff", chance: 8 },
+  { key: "frog", icon: "\u{1F438}", label: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", type: "badge", color: "#d1e89b", chance: 5 },
+  { key: "galaxy", icon: "\u{1F30C}", label: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", type: "cover", color: "#c5b6eb", chance: 2 }
 ]);
+var wheelDailyLimit = 3;
 var wheelReward = (key2) => wheelRewards.find((reward) => reward.key === key2);
 
 // shared/staff.js
-var adminRights = Object.freeze({ overview: 1, suggestions: 2, badges: 4 });
-var allAdminRights = adminRights.overview | adminRights.suggestions | adminRights.badges;
+var adminRights = Object.freeze({ overview: 1, suggestions: 2, badges: 4, announcements: 8 });
+var allAdminRights = Object.values(adminRights).reduce((mask, right) => mask | right, 0);
 var staffBadges = Object.freeze({
   helper: ["\u2726", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A"],
   creator: ["\u270D", "\u0410\u0432\u0442\u043E\u0440"],
@@ -53,7 +57,15 @@ var staffBadges = Object.freeze({
   fox: ["\u{1F98A}", "\u041B\u0438\u0441"],
   cat: ["\u{1F408}", "\u041A\u043E\u0442"],
   trophy: ["\u{1F3C6}", "\u0427\u0435\u043C\u043F\u0438\u043E\u043D"],
-  crown: ["\u{1F451}", "\u041A\u043E\u0440\u043E\u043D\u0430"]
+  crown: ["\u{1F451}", "\u041A\u043E\u0440\u043E\u043D\u0430"],
+  frog: ["\u{1F438}", "\u041B\u044F\u0433\u0443\u0448\u043A\u0430"],
+  galaxy: ["\u{1F30C}", "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430"],
+  owl: ["\u{1F989}", "\u0421\u043E\u0432\u0430"],
+  compass: ["\u{1F9ED}", "\u041D\u0430\u0432\u0438\u0433\u0430\u0442\u043E\u0440"],
+  rainbow: ["\u{1F308}", "\u0420\u0430\u0434\u0443\u0433\u0430"],
+  shield: ["\u{1F6E1}\uFE0F", "\u0417\u0430\u0449\u0438\u0442\u043D\u0438\u043A"],
+  cherry: ["\u{1F352}", "\u0412\u0438\u0448\u043D\u044F"],
+  headphones: ["\u{1F399}\uFE0F", "\u0413\u043E\u043B\u043E\u0441 \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430"]
 });
 
 // web/glyphs.json
@@ -127,7 +139,7 @@ var chatIcons = {
 var I = (name, size = 21) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${chatIcons[name] || glyphs_default[name] || ""}</svg>`;
 var btn = (id, label, icon = "", cls = "btn") => `<button type="button" class="${cls}" id="${id}" aria-label="${h(label)}" title="${h(label)}">${icon ? I(icon) : ""}${cls.includes("circle") ? "" : h(label)}</button>`;
 var circle = (id, label, icon, cls = "") => btn(id, label, icon, "circle " + cls);
-var column = (title, text) => `<span class="column"><b>${h(title)}</b><small>${h(text)}</small></span>`;
+var column = (title, text, marks = "") => `<span class="column">${marks ? `<span class="titleLine"><b>${h(title)}</b>${marks}</span>` : `<b>${h(title)}</b>`}<small>${h(text)}</small></span>`;
 var entry = (id, title, icon, sub = "", cls = "") => `<button type="button" id="${id}" class="entry ${cls}">${I(icon)}${column(title, sub)}${I("chevron-right", 17)}</button>`;
 var logo = '<a class="brand" href="/" aria-label="\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E ssait"><img width="31" height="31" src="./favicon.svg" alt="">ssait</a>';
 var root = $("#root");
@@ -181,7 +193,7 @@ var duration = (t) => [
 ].map((n) => String(n).padStart(2, "0")).join(":");
 var words = (n, a, b, c) => n + " " + (n % 100 >= 11 && n % 100 <= 14 ? c : n % 10 === 1 ? a : n % 10 >= 2 && n % 10 <= 4 ? b : c);
 var online = (p) => p.presence && Date.now() - p.presence < 78e3;
-var statusLine = (p) => online(p) ? "\u0412 \u0441\u0435\u0442\u0438" : p.presence ? "\u0411\u044B\u043B(\u0430) \u0432 \u0441\u0435\u0442\u0438 \xB7 " + moment(p.presence) : "@" + p.nick;
+var statusLine = (p) => online(p) ? "\u0412 \u0441\u0435\u0442\u0438" : p.presence ? "\u0411\u044B\u043B(\u0430) \u0432 \u0441\u0435\u0442\u0438 \xB7 " + day(p.presence).toLowerCase() + " \u0432 " + clock(p.presence) : "@" + p.nick;
 function checkmark(value) {
   if (value !== "blue" && value !== "gold") return "";
   const label = value === "gold" ? "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430" : "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C";
@@ -239,7 +251,7 @@ async function api(action, fields = {}, file = null, signal) {
       signal: ctl.signal,
       keepalive: ["hangup", "decline"].includes(action)
     });
-    if (res.ok && (action === "photo" || action === "download" || action === "storyFile" || action === "stickerPackFile" || action === "stickerFavoriteFile"))
+    if (res.ok && (action === "photo" || action === "download" || action === "storyFile" || action === "stickerPackFile" || action === "stickerFavoriteFile" || action === "announcementFile"))
       return await res.blob();
     const out = await res.json();
     if ((out.login || res.status === 401 && out.error?.startsWith("\u0421\u0435\u0430\u043D\u0441")) && state.me) {
@@ -442,6 +454,9 @@ function rewardIcon(key2, full = false) {
   if (reward?.type !== "badge") return "";
   return `<span class="rewardBadge" title="${h(reward.label)}" aria-label="${h(reward.label)}">${reward.icon}${full ? " " + h(reward.label) : ""}</span>`;
 }
+function nameMarks(p) {
+  return rewardIcon(p.rewardBadge) + checkmark(p.verification) + staffMark(p.staffBadge);
+}
 function equipped(reward) {
   if (reward.type === "badge") return state.me.rewardBadge === reward.key;
   return Boolean(reward.type === "color" ? state.me.rewardGreen : state.me.rewardGalaxy);
@@ -462,9 +477,12 @@ async function rewardWheel(back2) {
   }).join("")}
         </div><span class="wheelHub" aria-hidden="true">\u2726</span>
       </div>
-      <p class="muted wheelInfo">\u041E\u0434\u0438\u043D \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u043F\u0440\u043E\u043A\u0440\u0443\u0442 \u0432 \u0441\u0443\u0442\u043A\u0438. \u0412\u0441\u0435 \u043D\u0430\u0433\u0440\u0430\u0434\u044B \u0434\u043B\u044F \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u043F\u0440\u043E\u0444\u0438\u043B\u044F.</p>
+      <p class="muted wheelInfo">\u0414\u043E ${wheelDailyLimit} \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0445 \u043F\u0440\u043E\u043A\u0440\u0443\u0442\u043E\u043A \u0432 \u0434\u0435\u043D\u044C. \u041D\u0430\u0433\u0440\u0430\u0434\u044B \u043C\u043E\u0433\u0443\u0442 \u043F\u043E\u0432\u0442\u043E\u0440\u044F\u0442\u044C\u0441\u044F.</p>
       <div id="wheelResult" class="wheelResult" role="status"></div>
       ${btn("spinRewards", "\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u0438\u0442\u044C \u043A\u043E\u043B\u0435\u0441\u043E", "sparkles", "btn primary")}
+      <details class="rewardOdds"><summary>\u0428\u0430\u043D\u0441\u044B \u0432\u044B\u043F\u0430\u0434\u0435\u043D\u0438\u044F</summary>
+        <dl>${wheelRewards.map((p) => `<div><dt>${p.icon} ${h(p.label)}</dt><dd>${p.chance}%</dd></div>`).join("")}</dl>
+      </details>
       <div id="rewardCollection" class="rewardCollection"></div>
       ${back2 ? btn("backFromWheel", "\u041A \u043F\u0440\u043E\u0444\u0438\u043B\u044E", "arrow-left") : ""}
     </div>`);
@@ -472,6 +490,7 @@ async function rewardWheel(back2) {
   const spin = $("#spinRewards");
   const collection = $("#rewardCollection");
   const result = $("#wheelResult");
+  let request, rotation = 0, motion;
   function renderCollection() {
     collection.innerHTML = `<h3>\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F \xB7 ${status.awards.length} \u0438\u0437 ${wheelRewards.length}</h3>
       <div class="rewardTiles">${wheelRewards.map((reward) => {
@@ -489,8 +508,8 @@ async function rewardWheel(back2) {
     });
   }
   function showState() {
-    spin.hidden = Boolean(status.today) || status.awards.length === wheelRewards.length;
-    const prize = wheelReward(status.today);
+    spin.hidden = !(status.remaining ?? 0);
+    const prize = wheelReward(status.drawn || status.today);
     const reopen = status.nextAt && new Date(status.nextAt).toLocaleString("ru-RU", {
       day: "numeric",
       month: "long",
@@ -498,10 +517,9 @@ async function rewardWheel(back2) {
       minute: "2-digit"
     });
     result.innerHTML = prize ? `<strong>${prize.icon} ${h(prize.label)}</strong>` : "";
-    if (status.awards.length === wheelRewards.length)
-      result.insertAdjacentHTML("beforeend", "<small>\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F \u0441\u043E\u0431\u0440\u0430\u043D\u0430</small>");
-    else if (reopen)
+    if (reopen)
       result.insertAdjacentHTML("beforeend", `<small>\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u043F\u0440\u043E\u043A\u0440\u0443\u0442 \xB7 ${h(reopen)}</small>`);
+    else result.insertAdjacentHTML("beforeend", `<small>\u041E\u0441\u0442\u0430\u043B\u043E\u0441\u044C \u0441\u0435\u0433\u043E\u0434\u043D\u044F: ${status.remaining ?? 0} \u0438\u0437 ${wheelDailyLimit}</small>`);
     renderCollection();
   }
   showState();
@@ -509,14 +527,17 @@ async function rewardWheel(back2) {
   }));
   bind("spinRewards", async () => {
     result.textContent = "\u0412\u044B\u0431\u0438\u0440\u0430\u0435\u043C \u043D\u0430\u0433\u0440\u0430\u0434\u0443\u2026";
-    status = await api("spinReward");
+    request ||= crypto.randomUUID();
+    status = await api("spinReward", { request });
+    request = void 0;
     if (!wheel.isConnected) return;
-    const index = wheelRewards.findIndex((reward) => reward.key === status.today);
+    const index = wheelRewards.findIndex((reward) => reward.key === status.drawn);
     if (index >= 0) {
-      const angle = 360 * 4 + 360 - (index + 0.5) * sector;
+      const angle = Math.floor(rotation / 360) * 360 + 360 * 5 - (index + 0.5) * sector;
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && wheel.animate) {
-        const motion = wheel.animate(
-          [{ transform: "rotate(0deg)" }, { transform: `rotate(${angle}deg)` }],
+        motion?.cancel();
+        motion = wheel.animate(
+          [{ transform: `rotate(${rotation}deg)` }, { transform: `rotate(${angle}deg)` }],
           { duration: 2550, easing: "cubic-bezier(.14,.66,.16,1)", fill: "forwards" }
         );
         try {
@@ -526,6 +547,7 @@ async function rewardWheel(back2) {
       } else {
         wheel.style.transform = `rotate(${angle}deg)`;
       }
+      rotation = angle;
     }
     if (wheel.isConnected) showState();
   });
@@ -615,7 +637,7 @@ function attachment(m, rid = state.active) {
   if (m.kind === "voice" || m.kind === "audio")
     return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo">${m.kind === "voice" ? "" : "<b>" + label + "</b>"}<div class="track"><div class="bars" aria-hidden="true"></div><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"></div><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">${speedLabel(playbackSpeed())}</button></div>`;
   if (["round", "video"].includes(m.kind))
-    return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E"><video playsinline muted preload="auto" data-msg="${m.id}" data-room="${rid}"></video>${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
+    return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="${m.kind === "round" ? "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A" : "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E"}"><video playsinline muted preload="metadata" data-msg="${m.id}" data-room="${rid}"></video>${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
   return `<button data-media="${m.id}" class="doc">${I("file-down", 26)}<span class="column"><b>${label}</b><small>${size}</small></span></button>`;
 }
 var speeds = [1, 1.25, 1.5, 2, 0.75];
@@ -802,10 +824,16 @@ async function playRound(button2, m) {
     status.textContent = label();
   };
   v.onpause = v.onended = reset;
+  button2.ontransitionend = (event) => {
+    if (event.propertyName === "width" && button2.classList.contains("playing"))
+      button2.scrollIntoView({ block: "nearest" });
+  };
   v.onplaying = () => {
     clearTimeout(v.stall);
+    if (button2.classList.contains("playing")) return;
     button2.classList.add("playing");
     button2.setAttribute("aria-label", "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C");
+    button2.scrollIntoView({ block: "nearest" });
   };
   v.onwaiting = () => {
     clearTimeout(v.stall);
@@ -826,7 +854,7 @@ async function playRound(button2, m) {
   try {
     if (!v.src || v.error) {
       status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026";
-      cache.delete(rid + ":" + m.id);
+      if (v.error) cache.delete(rid + ":" + m.id);
       const url = await urlFor(rid, m.id);
       if (!button2.isConnected || rid !== state.active) return;
       v.src = url;
@@ -837,7 +865,11 @@ async function playRound(button2, m) {
     await v.play();
   } catch (e) {
     reset();
-    if (button2.isConnected) await showFile(m);
+    if (button2.isConnected) {
+      v.removeAttribute("src");
+      v.load();
+      toast("\u041A\u0440\u0443\u0436\u043E\u043A \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043B\u0441\u044F. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437");
+    }
   } finally {
     button2.disabled = false;
   }
@@ -1215,6 +1247,110 @@ function capture(video = false) {
       }
     }
   })();
+}
+
+// web/community.js
+async function support() {
+  sheet("\u0411\u043E\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", '<p id="supportPeople" class="muted" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043A\u043E\u043C\u0430\u043D\u0434\u0443\u2026</p>');
+  const marker = $("#supportPeople");
+  const { members } = await api("supportTeam");
+  if (!marker.isConnected) return;
+  const available = members.filter((p) => p.nick !== state.me.nick);
+  sheet("\u0411\u043E\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", available.length ? `<p>\u041A\u043E\u043C\u0443 \u043D\u0430\u043F\u0438\u0441\u0430\u0442\u044C?</p><div class="menu">${available.map((p, i) => entry("supportPerson" + i, p.name, "headphones", "@" + p.nick)).join("")}</div>` : '<p class="muted">\u0421\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438.</p>');
+  available.forEach((p, i) => bind("supportPerson" + i, () => state.person(p.nick)));
+}
+async function editSupport(back2) {
+  const marker = $("#modalTitle");
+  const { members } = await api("supportTeam");
+  if (!marker.isConnected) return;
+  sheet("\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", `<form>
+    ${[0, 1, 2].map((i) => `<label>\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A ${i + 1}<input name="support${i}" value="${h(members[i]?.nick)}"
+      placeholder="@\u043D\u0438\u043A" autocapitalize="off" autocomplete="off" maxlength="25"></label>`).join("")}
+    ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u0443")}</form>${btn("backCommunity", "\u0412 \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C")}`);
+  bind("backCommunity", back2);
+  form(async (fields) => {
+    await api("adminSupport", { members: Object.values(fields).map((n) => n.trim()).filter(Boolean) });
+    toast("\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430");
+    await back2();
+  });
+}
+function editAnnouncement(back2) {
+  const current = state.announcement;
+  let photo, url;
+  const ctl = new AbortController();
+  sheet("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", `<form>
+    <label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input name="title" value="${h(current?.title)}" maxlength="80" required></label>
+    <label>\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435<textarea name="body" rows="5" maxlength="1200" required>${h(current?.body)}</textarea></label>
+    <label class="check" ${current?.file ? "" : "hidden"}><input name="keepPhoto" type="checkbox" checked>\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0435\u0435 \u0444\u043E\u0442\u043E</label>
+    <p id="announcementPreview" hidden></p>${btn("addAnnouncementPhoto", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "image")}
+    ${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0434\u043B\u044F \u0432\u0441\u0435\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439")}</form>
+    ${current ? btn("unpublishAnnouncement", "\u0421\u043D\u044F\u0442\u044C \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "", "btn danger") : ""}
+    ${btn("backCommunity", "\u0412 \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C")}`, "", () => {
+    ctl.abort();
+    if (url) URL.revokeObjectURL(url);
+  });
+  bind("backCommunity", back2);
+  bind("addAnnouncementPhoto", async () => {
+    const file = await choose("image/*");
+    if (!file || ctl.signal.aborted) return;
+    photo = await photoFile(file, true);
+    if (ctl.signal.aborted) return;
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(photo);
+    const preview = $("#announcementPreview");
+    preview.hidden = false;
+    preview.innerHTML = `<img src="${url}" alt="\u0424\u043E\u0442\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F">`;
+  });
+  form(async ({ title, body, keepPhoto }) => {
+    const file = photo ? (await api("adminAnnouncementMedia", {}, photo, ctl.signal)).file : null;
+    if (ctl.signal.aborted) return;
+    await api("adminAnnouncement", { title, body, file, keepPhoto: !file && Boolean(keepPhoto) });
+    if (ctl.signal.aborted) return;
+    await state.sync();
+    toast("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E");
+    if (!ctl.signal.aborted) await back2();
+  });
+  bind("unpublishAnnouncement", async () => {
+    await api("adminAnnouncement", { remove: true });
+    if (ctl.signal.aborted) return;
+    await state.sync();
+    if (!ctl.signal.aborted) await back2();
+  });
+}
+async function viewAnnouncement() {
+  const notice = state.announcement;
+  if (!notice) {
+    sheet("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", '<p class="muted">\u0421\u0435\u0439\u0447\u0430\u0441 \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0439 \u043D\u0435\u0442.</p>');
+    return;
+  }
+  let url;
+  const ctl = new AbortController();
+  sheet(notice.title, `<div id="announcementImage" hidden></div><p class="announcementBody">${h(notice.body)}</p>`, "", () => {
+    ctl.abort();
+    if (url) URL.revokeObjectURL(url);
+  });
+  const image = $("#announcementImage");
+  if (!notice.file) return;
+  const blob = await api("announcementFile", { published: notice.published }, null, ctl.signal);
+  if (ctl.signal.aborted) return;
+  url = URL.createObjectURL(blob);
+  image.innerHTML = `<img src="${url}" alt="\u0424\u043E\u0442\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F">`;
+  image.hidden = false;
+}
+function announcementBanner() {
+  const el = $("#announcementBanner");
+  if (!el) return;
+  const notice = state.announcement;
+  const key2 = "announcement." + state.me.id;
+  el.hidden = !notice || state.view !== "chats" || prefs(key2) === notice.published;
+  if (el.hidden || el.dataset.published === String(notice.published)) return;
+  el.dataset.published = notice.published;
+  el.innerHTML = entry("readAnnouncement", notice.title, "megaphone", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435") + btn("dismissAnnouncement", "\u0421\u043A\u0440\u044B\u0442\u044C", "x", "circle");
+  bind("readAnnouncement", viewAnnouncement);
+  bind("dismissAnnouncement", () => {
+    setPref(key2, notice.published);
+    el.hidden = true;
+  });
 }
 
 // web/phone-contacts.js
@@ -2137,7 +2273,7 @@ function bubble(m, r, album = []) {
   return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : m.kind === "round" ? "roundMsg" : ""}" data-id="${m.id}">
  ${group2 ? avatar(m, "mini") : ""}
  <div class="bubble">
- ${group2 ? `<button class="author tone${nickColor(m)} ${m.rewardGreen ? "greenNick" : m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? " \u2726" : ""}${staffMark(m.staffBadge)}${checkmark(m.verification)}${rewardIcon(m.rewardBadge)}</button>` : ""}
+ ${group2 ? `<button class="author tone${nickColor(m)} ${m.rewardGreen ? "greenNick" : m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? " \u2726" : ""}${nameMarks(m)}</button>` : ""}
  ${m.forwarded ? `<div class="fwd">${I("forward", 14)} \u041E\u0442 ${h(m.forwarded)}</div>` : ""}
  ${m.reply ? `<button class="quote" data-quote="${m.quote == null ? "" : m.reply}">${column(m.quoteName || "\u041E\u0442\u0432\u0435\u0442", m.quote || "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0443\u0434\u0430\u043B\u0435\u043D\u043E")}</button>` : ""}
  ${sticker ? `<img class="stickerImg" src="./face${Number(m.sticker)}.webp" alt="${labels[+m.sticker - 1]}">` : ""}
@@ -2166,7 +2302,7 @@ function renderThread(force = false, prepend = false) {
   const r = room(), timeline = $("#history");
   if (!r || !timeline) return;
   const sub = r.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r.typing ? r.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r.nick ? statusLine(r) : r.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r.kind === "channel" ? words(r.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
-  const info2 = avatar(r, "compact") + column(r.name, sub);
+  const info2 = avatar(r, "compact") + column(r.name, sub, nameMarks(r));
   if ($("#info")._html !== info2) {
     $("#info").innerHTML = info2;
     $("#info")._html = info2;
@@ -3140,17 +3276,11 @@ function storyStrip() {
   el.innerHTML = html;
   el._html = html;
   bind("newStory", createStory);
-  for (const [owner, items2] of groups)
-    bind(
-      "story" + owner,
-      () => showStory(
-        items2,
-        Math.max(
-          0,
-          items2.findIndex((v) => !v.seen)
-        )
-      )
-    );
+  for (const owner of groups.keys()) bind("story" + owner, () => openStory(owner));
+}
+function openStory(owner) {
+  const items = reel().get(owner);
+  if (items?.length) return showStory(items, Math.max(0, items.findIndex((v) => !v.seen)));
 }
 async function showStory(items, idx) {
   const p = items[idx], own = p.owner === state.me.id;
@@ -3218,8 +3348,13 @@ function createStory() {
   const ctl = new AbortController();
   sheet(
     "\u041D\u043E\u0432\u0430\u044F \u0438\u0441\u0442\u043E\u0440\u0438\u044F",
-    `<p class="muted">\u041D\u0430 24 \u0447\u0430\u0441\u0430. \u0418\u0441\u0442\u043E\u0440\u0438\u044E \u0443\u0432\u0438\u0434\u044F\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0442\u0435, \u0441 \u043A\u0435\u043C \u0432\u044B \u0434\u043E\u0431\u0430\u0432\u0438\u043B\u0438 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430 \u0432 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B. \u0410\u0432\u0442\u043E\u0440 \u0432\u0438\u0434\u0438\u0442 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u044B.</p>
+    `<p class="muted">\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0432\u0438\u0434\u043D\u0430 24 \u0447\u0430\u0441\u0430. \u0410\u0432\u0442\u043E\u0440 \u0432\u0438\u0434\u0438\u0442 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u044B.</p>
  <form><div id="storyPreview" hidden></div>
+ <label>\u041A\u0442\u043E \u0443\u0432\u0438\u0434\u0438\u0442 \u0438\u0441\u0442\u043E\u0440\u0438\u044E<select name="audience">
+   <option value="conversations">\u041C\u043E\u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438 \u0442\u0435, \u043A\u043E\u043C\u0443 \u044F \u043F\u0438\u0441\u0430\u043B</option>
+   <option value="mutual">\u0412\u0437\u0430\u0438\u043C\u043D\u044B\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B</option>
+   <option value="private">\u0422\u043E\u043B\u044C\u043A\u043E \u044F</option>
+ </select></label>
  <textarea maxlength="360" name="caption" rows="4" placeholder="\u0422\u0435\u043A\u0441\u0442 \u0438\u0441\u0442\u043E\u0440\u0438\u0438" aria-label="\u0422\u0435\u043A\u0441\u0442 \u0438\u0441\u0442\u043E\u0440\u0438\u0438"></textarea>
  <div class="swatches">${["\u041A\u043E\u0440\u0430\u043B\u043B", "\u041C\u043E\u0440\u0435", "\u041B\u0435\u0441", "\u0421\u043B\u0438\u0432\u0430", "\u0413\u0440\u0430\u0444\u0438\u0442"].map((name, i) => `<label class="shade${i}" title="${name}"><input type="radio" name="shade" value="${i}" aria-label="${name}" ${i ? "" : "checked"}>${I("check")}</label>`).join("")}</div>
  ${btn("storyUpload", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0444\u043E\u0442\u043E \u0438\u043B\u0438 \u0432\u0438\u0434\u0435\u043E", "image")}<small>\u0414\u043E 20 \u041C\u0411</small>${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C")}</form>`,
@@ -3250,12 +3385,12 @@ function createStory() {
       URL.revokeObjectURL(url);
     });
   });
-  form(async ({ caption, shade }) => {
+  form(async ({ caption, shade, audience }) => {
     let key2 = null;
     if (file)
       key2 = (await api("storyMedia", { kind: mediaKind(file) }, file, ctl.signal)).file;
     if (ctl.signal.aborted) return;
-    await api("postStory", { caption, shade: +shade, file: key2 });
+    await api("postStory", { caption, shade: +shade, file: key2, audience });
     close();
     await state.sync();
     toast("\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u0430");
@@ -3264,11 +3399,11 @@ function createStory() {
 document.addEventListener("click", (event) => {
   const target = event.target.closest?.("[data-story-owner]");
   if (!target || target.closest(".storyThumb") || target.closest("#previewProfile")) return;
-  const stories = reel().get(Number(target.dataset.storyOwner));
-  if (!stories?.length) return;
+  const viewer = openStory(Number(target.dataset.storyOwner));
+  if (!viewer) return;
   event.preventDefault();
   event.stopPropagation();
-  showStory(stories, Math.max(0, stories.findIndex((story) => !story.seen))).catch(warn);
+  viewer.catch(warn);
 }, true);
 
 // web/auth.js
@@ -5618,10 +5753,11 @@ function profileCard(p) {
   const theme = p.rewardGalaxy ? "galaxyReward" : h(p.motif || "wave");
   return `<div class="identity richProfile" style="--paint:${tint}">
     <div class="cover ${theme}"></div>${avatar(p, "huge")}
-    <h3>${h(p.name)}${checkmark(p.verification)}</h3>
-    <small class="${p.rewardGreen ? "greenNick" : p.referrals >= 10 ? "goldNick" : ""}">@${h(p.nick)}${p.referrals >= 10 ? " \u2726" : ""}</small>
+    <h3>${h(p.name)}</h3>
+    <small class="profileNick ${p.rewardGreen ? "greenNick" : p.referrals >= 10 ? "goldNick" : ""}">@${h(p.nick)}${p.referrals >= 10 ? " \u2726" : ""}${nameMarks(p)}</small>
+    ${p.presence ? `<small>${h(statusLine(p))}</small>` : ""}
     <div class="profileMarks">
-      ${rewardIcon(p.rewardBadge, true)}${staffMark(p.staffBadge, true)}${p.referrals ? inviteBadge(p.referrals) : ""}
+      ${p.referrals ? inviteBadge(p.referrals) : ""}
       ${p.avatar && p.bio?.trim() ? '<span class="inviteBadge">\u2713 \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0437\u0430\u043F\u043E\u043B\u043D\u0435\u043D</span>' : ""}
     </div>
     ${p.mood ? `<span class="mood">${h(p.mood)}</span>` : ""}
@@ -5807,9 +5943,9 @@ async function privacy() {
     "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C",
     `<form>
  <label>\u041A\u0442\u043E \u043C\u043E\u0436\u0435\u0442 \u0437\u0432\u043E\u043D\u0438\u0442\u044C<select name="calls">${["\u041D\u0438\u043A\u0442\u043E", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438 \u0442\u0435, \u043A\u043E\u043C\u0443 \u044F \u043F\u0438\u0441\u0430\u043B", "\u0412\u0441\u0435"].map((x, i) => `<option value="${i}" ${u.calls === i ? "selected" : ""}>${x}</option>`).join("")}</select></label>
- <label class="check"><input name="visible" type="checkbox" ${u.visible ? "checked" : ""}>\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C, \u043A\u043E\u0433\u0434\u0430 \u044F \u0432 \u0441\u0435\u0442\u0438</label>
+ <label class="check"><input name="visible" type="checkbox" ${u.visible ? "checked" : ""}>\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0441\u0442\u0430\u0442\u0443\u0441 \u0438 \u0432\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0433\u043E \u0432\u0445\u043E\u0434\u0430</label>
  <label class="check"><input name="requests" type="checkbox" ${u.requests ? "checked" : ""}>\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043E\u0442 \u043D\u0435\u0437\u043D\u0430\u043A\u043E\u043C\u044B\u0445</label>
- <small>\u0427\u0430\u0442\u044B \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u0431\u0435\u0437 \u0441\u043A\u0432\u043E\u0437\u043D\u043E\u0433\u043E \u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u044F. \u0417\u0432\u043E\u043D\u043A\u0438 \u0438\u0434\u0443\u0442 \u043D\u0430\u043F\u0440\u044F\u043C\u0443\u044E \u0447\u0435\u0440\u0435\u0437 WebRTC. \u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043C\u043E\u0433\u0443\u0442 \u0443\u0437\u043D\u0430\u0442\u044C IP-\u0430\u0434\u0440\u0435\u0441 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430.</small>
+ <small>HTTPS \u0437\u0430\u0449\u0438\u0449\u0430\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C. \u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435. \u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0437\u0432\u043E\u043D\u043A\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043C\u043E\u0433\u0443\u0442 \u0443\u0437\u043D\u0430\u0442\u044C IP-\u0430\u0434\u0440\u0435\u0441 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430.</small>
  ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>
  <h3>\u0427\u0451\u0440\u043D\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A</h3>${blocked.length ? blocked.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("unblock" + p.id, "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C")}</div>`).join("") : "<small>\u041D\u0435\u0442 \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439</small>"}`
   );
@@ -6123,7 +6259,8 @@ function editStaffRights(profile) {
   const flags = [
     ["overview", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u043F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432", "\u0412\u043A\u043B\u044E\u0447\u0430\u044F \u0441\u043F\u0438\u0441\u043E\u043A \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0445 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439"],
     ["suggestions", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0438 \u043E\u0442\u043C\u0435\u0442\u043A\u0430 \xAB\u0420\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043E\xBB"],
-    ["badges", "\u0417\u043D\u0430\u0447\u043A\u0438", "\u041F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432, \u0432\u044B\u0434\u0430\u0447\u0430 \u0438 \u0441\u043D\u044F\u0442\u0438\u0435 \u0437\u043D\u0430\u0447\u043A\u043E\u0432"]
+    ["badges", "\u0417\u043D\u0430\u0447\u043A\u0438", "\u041F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432, \u0432\u044B\u0434\u0430\u0447\u0430 \u0438 \u0441\u043D\u044F\u0442\u0438\u0435 \u0437\u043D\u0430\u0447\u043A\u043E\u0432"],
+    ["announcements", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F", "\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u044F \u0434\u043B\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430"]
   ];
   const back2 = () => adminPanel(profile.nick);
   const current = profile.siteAdmin ? profile.siteRights : adminRights.overview;
@@ -6209,6 +6346,8 @@ async function adminPanel(selected2 = "") {
     ([label, count]) => `<div><dt>${label}</dt><dd>${Number(count).toLocaleString("ru-RU")}</dd></div>`
   ).join("")}</dl>` : ""}
     ${rights & adminRights.suggestions ? entry("adminInbox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", "message-circle", "\u0418\u0434\u0435\u0438 \u0438 \u0437\u0430\u043C\u0435\u0447\u0430\u043D\u0438\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439") : ""}
+    ${rights & adminRights.announcements ? entry("adminAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone", "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0444\u043E\u0442\u043E \u0438 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435") : ""}
+    ${state.me.siteOwner ? entry("adminSupport", "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", "headphones", "\u0414\u043E \u0442\u0440\u0451\u0445 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432") : ""}
     ${state.me.siteOwner ? entry("deletionLog", "\u0416\u0443\u0440\u043D\u0430\u043B \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0439", "trash-2") : ""}
     ${state.me.siteOwner ? entry("grantAdmin", "\u0412\u044B\u0434\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043F\u0430\u043D\u0435\u043B\u0438", "user-plus", "\u041D\u0430\u0439\u0442\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u0438 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u043F\u0440\u0430\u0432\u0430") : ""}
     ${overview ? `<h3>\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B</h3>
@@ -6228,6 +6367,8 @@ async function adminPanel(selected2 = "") {
   ).join("") || '<p class="muted">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u043B\u0438\u0447\u043D\u044B\u0445 \u0447\u0430\u0442\u043E\u0432.</p>'}</div>`);
   const result = $("#adminResult");
   bind("adminInbox", adminInbox);
+  bind("adminAnnouncement", () => editAnnouncement(adminPanel));
+  bind("adminSupport", () => editSupport(adminPanel));
   bind("deletionLog", deletionLog);
   bind("grantAdmin", () => {
     const field = $("#adminSearch [name=nick]");
@@ -6243,10 +6384,9 @@ async function adminPanel(selected2 = "") {
       return;
     }
     const created = new Date(profile.created).toLocaleDateString("ru-RU");
-    result.innerHTML = `<div class="adminAccount">${column(profile.name, "@" + profile.nick)}
+    result.innerHTML = `<div class="adminAccount">${column(profile.name, "@" + profile.nick, nameMarks(profile))}
       ${profile.created ? "<small>\u0414\u0430\u0442\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \xB7 " + h(created) + "</small>" : ""}
       ${profile.siteOwner ? "<small>\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446</small>" : profile.siteAdmin ? "<small>\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440</small>" : ""}
-      ${checkmark(profile.verification)}${staffMark(profile.staffBadge, true)}
       ${state.me.siteOwner ? btn("staffVerification", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0433\u0430\u043B\u043E\u0447\u043A\u0443", "check") : ""}
       ${badges ? btn("staffBadge", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A", "star") : ""}
       ${state.me.siteOwner && !profile.siteOwner ? btn("staffRole", profile.siteAdmin ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0414\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438", "shield-check") : ""}
@@ -6274,10 +6414,10 @@ async function adminPanel(selected2 = "") {
 }
 function settings() {
   const u = state.me;
-  $("#list").innerHTML = `<div class="settings"><button id="profile" class="person">${avatar(u, "big")}${column(u.name, "@" + u.nick)}${I("pencil", 18)}</button>
+  $("#list").innerHTML = `<div class="settings"><button id="profile" class="person">${avatar(u, "big")}${column(u.name, "@" + u.nick, nameMarks(u))}${I("pencil", 18)}</button>
  ${entry("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${entry("shareApp", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u043E\u043C", "send", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430")}${entry("referrals", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", "star")}${entry("openWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}${entry("bookmarks", "\u041D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark")}${entry("stickerPacks", "\u041C\u043E\u0438 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", "star")}
  <hr>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("phoneContacts", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}
- <hr>${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C @ppk")}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
+ <hr>${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("latestAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone")}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u043E\u0442\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438")}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
   bind("profile", editProfile);
   bind("saved", saved2);
   bind("bookmarks", bookmarksPanel);
@@ -6286,13 +6426,8 @@ function settings() {
   bind("shareApp", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", u.referral));
   bind("referrals", referralPanel);
   bind("openWheel", () => rewardWheel(editProfile));
-  bind("support", async () => {
-    if (state.me.nick === "ppk") return toast("\u0412\u044B \u0432\u043E\u0448\u043B\u0438 \u043A\u0430\u043A @ppk");
-    const known = state.rooms.find((r) => r.nick === "ppk");
-    const target = known || await api("direct", { nick: "ppk" });
-    close();
-    await state.open(target.id);
-  });
+  bind("support", support);
+  bind("latestAnnouncement", viewAnnouncement);
   bind("style", appearance);
   bind("notifications", notificationSettings);
   bind("privacy", privacy);
@@ -6369,6 +6504,7 @@ function nav() {
  <div id="status" role="status" hidden></div>
  <section id="pushOffer" aria-label="\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" hidden></section>
  <section id="phoneContactsOffer" aria-label="\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B" hidden></section>
+ <section id="announcementBanner" aria-label="\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435" hidden></section>
  <div id="storyStrip" hidden></div>
  <div class="searchBox">${I("search", 18)}<input type="search" id="find" placeholder="\u041F\u043E\u0438\u0441\u043A" aria-label="\u041F\u043E\u0438\u0441\u043A" autocomplete="off"></div>
  <div id="filters" class="filters"></div><div id="list"></div></aside>
@@ -6491,13 +6627,14 @@ function row(r) {
   const draft = r.id !== state.active && draftFor(r.id);
   const sub = ringing ? "\u0418\u0434\u0451\u0442 \u0437\u0432\u043E\u043D\u043E\u043A" : draft ? "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \xB7 " + draft : r.typing ? r.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : (r.sender === state.me.id && r.preview ? "\u0412\u044B: " : "") + (r.preview || (r.nick ? "@" + r.nick : r.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r.kind === "channel" ? "\u041A\u0430\u043D\u0430\u043B" : "\u0413\u0440\u0443\u043F\u043F\u0430"));
   return `<button data-open="${r.id}" class="chat ${r.id === state.active ? "active" : ""}">${avatar(r)}
- <span class="column"><span class="titleLine"><b class="${r.rewardGreen ? "greenNick" : ""}">${h(r.name)}</b>${rewardIcon(r.rewardBadge)}${checkmark(r.verification)}${staffMark(r.staffBadge)}${r.muted ? I("bell-off", 14) : ""}<time>${moment(r.created)}</time></span>
+ <span class="column"><span class="titleLine"><b class="${r.rewardGreen ? "greenNick" : ""}">${h(r.name)}</b>${nameMarks(r)}${r.muted ? I("bell-off", 14) : ""}<time>${moment(r.created)}</time></span>
  <span class="previewLine"><small class="${r.typing && !ringing && !draft ? "typing typingDots" : ringing || draft ? "typing" : ""}">${h(sub)}</small>${r.unread ? `<i class="badge ${r.muted ? "silent" : ""}">${r.unread > 99 ? "99+" : r.unread}</i>` : r.favorite ? I("pin", 14) : ""}</span></span></button>`;
 }
 function list() {
   const panel = $("#list");
   storyStrip();
   if (!panel || !state.me) return;
+  announcementBanner();
   const q = $("#find").value.toLowerCase().trim();
   const matches = (p) => !q || (p.name + " @" + (p.nick || "") + " " + (p.preview || "")).toLowerCase().includes(q);
   let html = "";
@@ -6515,7 +6652,7 @@ function list() {
   }
   if (state.view === "people") {
     html = state.contacts.filter(matches).map(
-      (p) => `<button data-contact="${p.id}" class="chat">${avatar(p)}${column(p.name, statusLine(p))}${I("chevron-right", 17)}</button>`
+      (p) => `<button data-contact="${p.id}" class="chat">${avatar(p)}${column(p.name, statusLine(p), nameMarks(p))}${I("chevron-right", 17)}</button>`
     ).join("") || showEmpty(
       "contact-round",
       q ? "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E" : "\u041D\u0435\u0442 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432",
@@ -6701,6 +6838,7 @@ async function sync(force = false) {
     state.me = out.user;
     state.calls = out.active || [];
     state.stories = out.stories || [];
+    state.announcement = out.announcement || null;
     state.clockOffset = out.now - Date.now();
     state.pin = out.pin;
     state.vapid = out.vapid;
