@@ -1,10 +1,11 @@
-const CACHE = 'ssait-chat-v27';
+const CACHE = 'ssait-chat-v28';
 const shell = [
   './',
   './install.html',
   './audio.js?v=22',
   './style.css?v=26',
   './client.js?v=27',
+  '../shared/snow.js?v=1',
   './favicon.svg',
   './icon.svg',
   './192.png',
@@ -54,9 +55,10 @@ self.addEventListener('activate', (e) =>
 );
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope))
+  const inside = req.url.startsWith(self.registration.scope);
+  if (req.method !== 'GET' || (!inside && !allowed.has(req.url)))
     return;
-  const page = req.mode === 'navigate';
+  const page = inside && req.mode === 'navigate';
   if (!page && !allowed.has(req.url)) return;
   e.respondWith(
     (async () => {

@@ -27,6 +27,23 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Version offline cache
         run: sed -i "s/ssait-shell-v[0-9]\+/ssait-shell-${GITHUB_SHA}/g" sw.js
+      - name: Add snow to site pages
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          tag = b'    <script defer src="/shared/snow.js?v=1"></script>\n'
+          for page in Path('.').rglob('*.html'):
+              if any(part.startswith('.') for part in page.parts):
+                  continue
+              html = page.read_bytes()
+              if b'/shared/snow.js' in html:
+                  continue
+              anchor = re.search(rb'</head\s*>|<body\b', html, re.IGNORECASE)
+              offset = anchor.start() if anchor else len(html)
+              page.write_bytes(html[:offset] + tag + html[offset:])
+          PY
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
