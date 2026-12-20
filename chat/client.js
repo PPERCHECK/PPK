@@ -27027,6 +27027,7 @@ var Phone = class {
       };
       $("#callTime").textContent = "\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435\u2026";
       this.preview(s);
+      if (tone?.state !== "running") $("#enableSound").hidden = false;
       const out = await api(a ? "callJoin" : "callStart", {
         room: r2.id,
         video,
@@ -27087,8 +27088,11 @@ var Phone = class {
       this.poll(s);
     } catch (e2) {
       if (this.current === s) {
+        if (s.id)
+          api("hangup", { call: s.id, room: r2.id, client }).catch(() => {
+          });
         this.finish(s, errorText(e2));
-        if (a)
+        if (a && !s.id)
           api("decline", { call: a.id, room: r2.id, client }).catch(() => {
           });
       }
@@ -27207,6 +27211,11 @@ var Phone = class {
     if (!btn2) return;
     btn2.hidden = true;
     unlock();
+    tone?.resume().then(() => {
+      if (this.current && tone.state !== "running") btn2.hidden = false;
+    }).catch(() => {
+      if (this.current) btn2.hidden = false;
+    });
     this.current?.livekit?.startAudio().catch(() => {
       btn2.hidden = false;
     });
