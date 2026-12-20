@@ -28779,7 +28779,7 @@ function contact(p) {
   sheet(
     p.name,
     `${profileCard(p)}
- ${btn("contactChat", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle", "btn primary")}${btn("contactCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}${btn("removeContact", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "user-minus")}`
+ <div class="profileActions">${btn("contactChat", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle", "btn primary")}${btn("contactCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}</div>${btn("removeContact", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "user-minus")}`
   );
   const open = async () => {
     const { id } = await api("direct", { nick: p.nick });
@@ -28911,14 +28911,15 @@ async function info() {
   sheet(
     "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F",
     `${r2.nick ? profileCard(r2) : `<div class="profileHeader">${avatar(r2, "huge")}<h3>${h(r2.name)}</h3><span>${h(sub)}</span><small>${h(r2.about || r2.bio)}</small></div>`}
- <div class="menu">
+ <div class="profileActions">${btn("files", "\u041C\u0435\u0434\u0438\u0430", "images")}${btn("searchHere", "\u041F\u043E\u0438\u0441\u043A", "search")}${btn("options", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", "sliders-horizontal")}</div>
+ <div class="menu roomDetails">
  ${r2.nick && !r2.blocked ? entry("contact", r2.contact ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432" : "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", r2.contact ? "user-minus" : "user-plus") : ""}
  ${r2.invite ? entry("invite", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "link", "\u0421\u0441\u044B\u043B\u043A\u0430, \u043A\u043E\u0434 \u0438 QR") : ""}
  ${groupChat && manage(r2, 1) ? entry("picture", "\u0410\u0432\u0430\u0442\u0430\u0440 \u0447\u0430\u0442\u0430", "camera", "\u0424\u043E\u0442\u043E \u0438\u043B\u0438 \u044D\u043C\u043E\u0434\u0437\u0438") : ""}
  ${groupChat && r2.owns ? entry("roomAdminSettings", "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", "shield", "\u041D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u0438 \u043F\u0440\u0430\u0432\u0430") : ""}
  ${groupChat && r2.owns ? entry("spam", "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 " + (r2.antispam ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"), "shield", "10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \xB7 \u043C\u0443\u0442 \u043D\u0430 2 \u043C\u0438\u043D\u0443\u0442\u044B") : ""}
  ${groupChat && manage(r2, 1) ? entry("editGroup", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435", "pencil") : ""}
- ${entry("files", "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B", "images")}${entry("searchHere", "\u041D\u0430\u0439\u0442\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435", "search")}${entry("options", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0447\u0430\u0442\u0430", "sliders-horizontal", "\u041F\u0430\u043F\u043A\u0430, \u0437\u0432\u0443\u043A, \u0437\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u0435, \u0430\u0440\u0445\u0438\u0432")}
+ 
  ${r2.invite ? entry("joinRequests", "\u0417\u0430\u044F\u0432\u043A\u0438 \u043D\u0430 \u0432\u0441\u0442\u0443\u043F\u043B\u0435\u043D\u0438\u0435", "user-plus") : ""}
  ${r2.invite ? entry("renew", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "refresh-cw") : ""}
  ${r2.nick ? entry("block", r2.blocked ? "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C" : "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "ban", "", r2.blocked ? "" : "negative") : ""}
@@ -29705,11 +29706,20 @@ async function adminPanel(selected2 = "") {
 }
 function settings() {
   const u = state.me;
-  $("#list").innerHTML = `<div class="settings"><button id="profile" class="person">${avatar(u, "big")}${column(u.name, "@" + u.nick, nameMarks(u))}${I("pencil", 18)}</button>
- ${entry("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${entry("shareApp", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u043E\u043C", "send", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430")}${entry("referrals", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", "star")}${entry("openWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}${entry("bookmarks", "\u041D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark")}${entry("stickerPacks", "\u041C\u043E\u0438 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", "star")}
- <hr>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("phoneContacts", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}
- <hr>${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("latestAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone")}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u043E\u0442\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438")}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div>`;
+  $("#list").innerHTML = `<div class="settings"><div class="accountTop"><div class="accountTools">${circle("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${btn("profile", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C", "pencil", "plain")}</div>${avatar(u, "big")}<h2>${h(u.name)} ${nameMarks(u)}</h2><small>@${h(u.nick)}</small></div>
+    ${entry("accountPhoto", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044E", "camera")}
+    <section class="settingsGroup"><h2>\u041C\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442</h2><div>${entry("phoneContacts", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}${entry("bookmarks", "\u041D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark")}${entry("stickerPacks", "\u041C\u043E\u0438 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", "star")}</div></section>
+    <section class="settingsGroup"><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0438 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><div>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}</div></section>
+    <section class="settingsGroup"><h2>\u041D\u0430\u0433\u0440\u0430\u0434\u044B</h2><div>${entry("openWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles")}${entry("referrals", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", "star")}${entry("shareApp", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u043E\u043C", "send", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430")}</div></section>
+    <section class="settingsGroup"><h2>\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F</h2><div>${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}</div></section>
+    <section class="settingsGroup"><h2>\u0421\u0435\u0440\u0432\u0438\u0441\u044B SSAIT</h2><div>${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("latestAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone")}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u043E\u0442\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438")}${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div></section></div>`;
   bind("profile", editProfile);
+  bind("accountPhoto", async () => {
+    const file = await choose("image/*");
+    if (!file) return;
+    await api("avatar", {}, await photoFile(file, true));
+    await state.sync();
+  });
   bind("saved", saved2);
   bind("bookmarks", bookmarksPanel);
   bind("stickerPacks", stickerPacks);
@@ -29753,7 +29763,7 @@ var views = {
   chats: ["\u0427\u0430\u0442\u044B", "messages-square"],
   people: ["\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round"],
   calls: ["\u0417\u0432\u043E\u043D\u043A\u0438", "phone"],
-  settings: ["\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", "settings-2"]
+  settings: ["\u041F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round"]
 };
 var filters = {
   all: "\u0412\u0441\u0435",
@@ -29933,6 +29943,9 @@ function list() {
   if ($("#quickProfile")._html !== meToken) {
     $("#quickProfile")._html = meToken;
     $("#quickProfile").innerHTML = avatar(state.me, "compact");
+    const tab = $("#nav-settings");
+    tab.querySelector("svg, .avatar")?.remove();
+    tab.insertAdjacentHTML("afterbegin", avatar(state.me, "compact"));
   }
   if (state.view === "settings") {
     if (meToken !== oldSettings) {
