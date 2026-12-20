@@ -2734,6 +2734,30 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .rewardTile .btn {min-height:26px;padding:2px 7px}
 @media (prefers-reduced-motion:reduce){.identity .cover.galaxyReward{animation:none}}
 
+/* The lights have their own space above the controls, including when a chat is open. */
+.app { position:relative; padding-top:40px }
+.garland {
+  position:absolute; top:var(--top); left:0; right:0; height:40px;
+  display:flex; overflow:hidden; pointer-events:none; z-index:4;
+  background:radial-gradient(ellipse 80px 20px at 80px 0,transparent 97%,#44665c 98% 100%,transparent 101%) 0 0/160px 26px repeat-x;
+}
+.garlandLamp {position:relative; flex:0 0 40px; height:40px}
+.garlandLamp i {
+  position:absolute; top:var(--drop); left:16px; width:8px; height:12px;
+  border-radius:3px 3px 6px 6px; transform:rotate(var(--tilt)); transform-origin:50% 0;
+  background:radial-gradient(ellipse at 38% 30%,#fffdf3 0 12%,var(--light) 45%,color-mix(in srgb,var(--light) 70%,#745f58) 100%);
+  box-shadow:0 1px 5px var(--light),0 0 15px 3px color-mix(in srgb,var(--light) 25%,transparent);
+  animation:garlandGlow 3.8s ease-in-out var(--delay) infinite alternate;
+}
+.garlandLamp i::before {content:'';position:absolute;top:-3px;left:1px;width:6px;height:4px;background:#48685f;border-radius:1px}
+@keyframes garlandGlow {from{opacity:.63;filter:saturate(.8)}to{opacity:1;filter:saturate(1.15) brightness(1.12)}}
+.keyboard .app {padding-top:25px}
+.keyboard .garland {transform:scaleY(.65);transform-origin:top}
+.deletingMessage {position:fixed!important;margin:0!important;z-index:1000;pointer-events:none;transform-origin:center;overflow:hidden}
+.deletingMessage > .bubble {max-width:none;width:100%;height:100%}
+.deleteBin {position:fixed;z-index:1001;width:48px;height:48px;border-radius:17px;background:var(--wash);color:var(--link);box-shadow:0 6px 25px #10121e30;display:grid;place-items:center;pointer-events:none}
+@media(prefers-reduced-motion:reduce) {.garlandLamp i {animation:none;opacity:.85}}
+
 #call {
   padding: 0;
   background: #191921;

@@ -553,6 +553,87 @@ async function rewardWheel(back2) {
   });
 }
 
+// web/festive.js
+function garland() {
+  const drops = [13, 20, 20, 13];
+  const angles = [-16, -6, 6, 16];
+  const colors = ["#ffc78b", "#a8e8d2", "#f3a5bd", "#b6d6ff"];
+  return `<div class="garland" aria-hidden="true">${Array.from(
+    { length: 64 },
+    (_2, i) => `<span class="garlandLamp" style="--drop:${drops[i % 4]}px;--tilt:${angles[i % 4]}deg;--light:${colors[i % 4]};--delay:${-(i % 7) * 0.63}s"><i></i></span>`
+  ).join("")}</div>`;
+}
+function captureRemoval(element) {
+  if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  const rect = element.getBoundingClientRect();
+  if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > innerHeight) return null;
+  const clone = document.createElement("div");
+  clone.className = element.closest(".msg")?.className || "msg";
+  clone.append(element.cloneNode(true));
+  clone.inert = true;
+  clone.setAttribute("aria-hidden", "true");
+  clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+  clone.querySelectorAll("[data-msg],[data-photo]").forEach((node) => {
+    node.removeAttribute("data-msg");
+    node.removeAttribute("data-photo");
+  });
+  clone.querySelectorAll("video,audio").forEach((node) => {
+    node.removeAttribute("autoplay");
+    node.muted = true;
+  });
+  return { clone, rect, element };
+}
+function animateRemoval(snapshot) {
+  if (!snapshot) return;
+  const { clone, rect, element } = snapshot;
+  const thread = document.querySelector(".thread")?.getBoundingClientRect();
+  const right = Math.min(innerWidth, thread?.right || innerWidth);
+  const targetX = right - 40;
+  const targetY = Math.max(72, innerHeight - 108);
+  const bin = document.createElement("div");
+  bin.className = "deleteBin";
+  bin.setAttribute("aria-hidden", "true");
+  bin.innerHTML = I("trash-2", 25);
+  bin.style.left = `${targetX - 24}px`;
+  bin.style.top = `${targetY - 24}px`;
+  clone.classList.add("deletingMessage");
+  Object.assign(clone.style, {
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`
+  });
+  if (element.isConnected) element.style.visibility = "hidden";
+  document.body.append(bin, clone);
+  const dx = targetX - rect.left - rect.width / 2;
+  const dy = targetY - rect.top - rect.height / 2;
+  const flight = clone.animate([
+    { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0 },
+    { transform: "translate(0,-8px) scale(.8)", opacity: 1, offset: 0.18 },
+    { transform: `translate(${dx * 0.42}px,${Math.min(-50, dy * 0.35)}px) rotate(-12deg) scale(.3)`, opacity: 0.95, offset: 0.52 },
+    { transform: `translate(${dx}px,${dy}px) rotate(12deg) scale(.03)`, opacity: 0, offset: 1 }
+  ], { duration: 620, easing: "cubic-bezier(.35,0,.4,1)", fill: "forwards" });
+  const catchAnimation = bin.animate([
+    { transform: "translateY(12px) scale(.6)", opacity: 0, offset: 0 },
+    { transform: "translateY(0) scale(1)", opacity: 1, offset: 0.24 },
+    { transform: "translateY(0) rotate(0) scale(1)", opacity: 1, offset: 0.7 },
+    { transform: "translateY(0) rotate(-9deg) scale(1.13)", opacity: 1, offset: 0.83 },
+    { transform: "translateY(4px) rotate(0) scale(.8)", opacity: 0, offset: 1 }
+  ], { duration: 850, easing: "ease-out", fill: "forwards" });
+  const cleanup2 = () => {
+    flight.cancel();
+    catchAnimation.cancel();
+    clone.remove();
+    bin.remove();
+  };
+  const timeout = setTimeout(cleanup2, 1800);
+  catchAnimation.finished.catch(() => {
+  }).finally(() => {
+    clearTimeout(timeout);
+    cleanup2();
+  });
+}
+
 // web/media.js
 var voiceBlobs = /* @__PURE__ */ new Map();
 var cache = /* @__PURE__ */ new Map();
@@ -2646,9 +2727,15 @@ function respond(m, asEdit = false) {
 }
 async function operation(action, data = {}) {
   const rid = state.active;
+  const removing = action === "delete" || action === "hide";
+  const snapshot = removing ? captureRemoval($(`.msg[data-id="${data.id}"] .bubble`)) : null;
   await api(action, { room: rid, ...data });
-  if (action === "delete" || action === "hide")
+  if (removing && state.active === rid) {
+    close();
+    animateRemoval(snapshot);
     state.chat = state.chat.filter((m) => m.id !== data.id);
+    renderThread();
+  }
   if (state.active === rid) {
     if (state.focus && data.id && pick(data.id)) {
       state.chat = (await api("history", { room: rid, around: data.id })).chat;
@@ -29699,7 +29786,7 @@ Object.assign(state, {
   call: startCall
 });
 function nav() {
-  root.innerHTML = `<div class="app"><nav aria-label="\u041D\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044F"><a class="home" href="/" title="\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E ssait"><img width="35" height="35" src="./favicon.svg" alt="ssait"></a>
+  root.innerHTML = `<div class="app">${garland()}<nav aria-label="\u041D\u0430\u0432\u0438\u0433\u0430\u0446\u0438\u044F"><a class="home" href="/" title="\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E ssait"><img width="35" height="35" src="./favicon.svg" alt="ssait"></a>
  ${Object.entries(views).map(
     ([key2, [text, ic]]) => `<button type="button" class="navBtn" id="nav-${key2}" aria-label="${text}">${I(ic, 23)}<span>${text}</span>${key2 === "chats" ? '<i id="total" hidden></i>' : ""}</button>`
   ).join("")}
