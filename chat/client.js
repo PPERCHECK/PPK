@@ -30188,13 +30188,14 @@ async function sync(force = false) {
     phone.signalIncoming(state.calls);
   } catch (e2) {
     if (v !== version2) return;
+    const vpnHint = (!e2.status || e2.status >= 500) && navigator.onLine !== false ? " \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u044C VPN." : "";
     if (!state.me) {
-      if ($(".auth")) warn(e2);
+      if ($(".auth")) warn(vpnHint ? new Error((e2.message || "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C.") + vpnHint) : e2);
       else {
         root.innerHTML = showEmpty(
           "wifi-off",
           "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C",
-          "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+          "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." + vpnHint,
           btn("retry", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")
         );
         bind("retry", () => sync());
@@ -30207,7 +30208,7 @@ async function sync(force = false) {
       state.online = false;
       retries++;
       $("#status").hidden = false;
-      $("#status").textContent = "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \xB7 \u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026";
+      $("#status").textContent = "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \xB7 \u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026" + vpnHint;
       if (force || retries === 1) warn(e2);
       if (e2 instanceof TypeError || e2 instanceof ReferenceError)
         console.warn(e2);

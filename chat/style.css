@@ -864,6 +864,22 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+.connecting {
+  background: radial-gradient(ellipse at center, var(--softWarm), var(--bg) 62%);
+  gap: 22px;
+}
+.connectionOrbit {
+  position: relative; display: grid; place-items: center;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: var(--bg); box-shadow: 0 8px 36px color-mix(in srgb,var(--accent) 15%,transparent);
+}
+.connectionOrbit::after {
+  content: ''; position: absolute; inset: -5px; border-radius: inherit;
+  border: 2px solid var(--stroke); border-top-color: var(--accent);
+  animation: connectionSpin 1.8s linear infinite;
+}
+@keyframes connectionSpin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .connectionOrbit::after { animation: none; } }
 
 .app {
   height: 100%;
