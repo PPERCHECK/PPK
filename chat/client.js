@@ -1614,12 +1614,13 @@ var memeStickers = [
   ["\u26A1", "\u0411\u044B\u0441\u0442\u0440\u043E \u0438 \u0441\u0442\u0440\u0430\u043D\u043D\u043E", "#e1d3ff"],
   ["\u{1F32E}", "\u041F\u0435\u0440\u0435\u0440\u044B\u0432 \u043D\u0430 \u043C\u0435\u043C\u044B", "#ffe5bb"]
 ];
+var reactions = { r0: "\u0421\u043C\u0443\u0449\u0435\u043D\u0438\u0435", r1: "YOU!!", r2: "\u041A\u043B\u0430\u0441\u0441", r3: "\u041D\u0430 \u0442\u0440\u0435\u043D\u0438\u0440\u043E\u0432\u043A\u0435" };
 var storage = () => "stickers." + state.me?.id;
 var saved = () => prefs(storage() + ".favorites", []);
 var recent = () => prefs(storage() + ".recent", []);
 var isFavorite = (key2) => saved().includes(key2);
 function stickerKeys(tab) {
-  return tab === "favorites" ? saved() : tab === "recent" ? recent() : [...memeStickers.map((_2, i) => "m" + i), ...Array.from({ length: 12 }, (_2, i) => "s" + (i + 1))];
+  return tab === "favorites" ? saved() : tab === "recent" ? recent() : [...Object.keys(reactions), ...Array.from({ length: 12 }, (_2, i) => "s" + (i + 1))];
 }
 function setList(key2, value) {
   setPref(key2, value);
@@ -1697,8 +1698,9 @@ async function stickerFile(key2) {
     if (!file) throw problem("\u042D\u0442\u043E\u0442 \u0441\u0442\u0438\u043A\u0435\u0440 \u0431\u044B\u043B \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435");
     return file;
   }
-  if (key2.startsWith("s")) {
-    const response = await fetch("./face" + Number(key2.slice(1)) + ".webp");
+  if (Object.hasOwn(reactions, key2) || key2.startsWith("s")) {
+    const prefix = Object.hasOwn(reactions, key2) ? "reaction-" : "face";
+    const response = await fetch("./" + prefix + Number(key2.slice(1)) + ".webp");
     if (!response.ok) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440");
     return new File([await response.blob()], "ssait-sticker.webp", { type: "image/webp" });
   }
@@ -2075,7 +2077,7 @@ async function showComments(message, room2) {
 }
 
 // shared/reactions.js
-var reactions = [
+var reactions2 = [
   "\u2764\uFE0F",
   "\u{1F44D}",
   "\u{1F525}",
@@ -2536,7 +2538,7 @@ function renderThread(force = false, prepend = false) {
   const r2 = room(), timeline = $("#history");
   if (!r2 || !timeline) return;
   readStart = state.topic ? null : r2.firstUnread;
-  const sub = r2.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r2.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r2.typing ? r2.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.nick ? r2.presence ? statusLine(r2) : "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E" : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? words(r2.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r2.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
+  const sub = r2.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r2.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r2.typing ? r2.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.nick ? statusLine(r2) : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? words(r2.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r2.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
   const info2 = avatar(r2, "compact") + column(r2.name, sub, nameMarks(r2));
   if ($("#info")._html !== info2) {
     $("#info").innerHTML = info2;
@@ -2832,7 +2834,7 @@ function messageActions(m) {
   ].filter((entry2) => entry2[3]);
   sheet(
     "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435",
-    `<div class="reactions">${reactions.map((x) => `<button class="${m.reacts.some((y) => y.mine && x === y.value) ? "chosen" : ""}" data-r="${x}">${x}</button>`).join("")}</div><div class="menu">${items.map(([id, text, ic]) => btn(id, text, ic, id === "delete" ? "menuBtn negative" : "menuBtn")).join("")}</div>`,
+    `<div class="reactions">${reactions2.map((x) => `<button class="${m.reacts.some((y) => y.mine && x === y.value) ? "chosen" : ""}" data-r="${x}">${x}</button>`).join("")}</div><div class="menu">${items.map(([id, text, ic]) => btn(id, text, ic, id === "delete" ? "menuBtn negative" : "menuBtn")).join("")}</div>`,
     "actions"
   );
   for (const [id, , , , fn] of items)
@@ -3050,6 +3052,7 @@ var pickerTabs = [
   ["favorites", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435"]
 ];
 function stickerCard(key2) {
+  if (Object.hasOwn(reactions, key2)) return `<img width="66" height="66" src="./reaction-${Number(key2.slice(1))}.webp" alt="${h(reactions[key2])}">`;
   if (key2.startsWith("s")) {
     const number = +key2.slice(1);
     return `<img width="66" height="66" src="./face${number}.webp" alt="${labels[number - 1]}">`;
@@ -3142,7 +3145,8 @@ function emojis(stickers = false) {
     bind("stickerOpts" + i, () => {
       sheet("\u0421\u0442\u0438\u043A\u0435\u0440", btn("favoriteSticker", isFavorite(key2) ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E" : "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "star") + btn("exportSticker", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "download"));
       bind("favoriteSticker", async () => {
-        await toggleFavorite(key2);
+        if (Object.hasOwn(reactions, key2)) await keepSticker(await stickerFile(key2));
+        else await toggleFavorite(key2);
         close();
         emojis(true);
       });
