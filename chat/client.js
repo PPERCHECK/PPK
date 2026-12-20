@@ -193,7 +193,7 @@ var duration = (t) => [
 ].map((n) => String(n).padStart(2, "0")).join(":");
 var words = (n, a, b, c) => n + " " + (n % 100 >= 11 && n % 100 <= 14 ? c : n % 10 === 1 ? a : n % 10 >= 2 && n % 10 <= 4 ? b : c);
 var online = (p) => p.presence && Date.now() - p.presence < 78e3;
-var statusLine = (p) => online(p) ? "\u0412 \u0441\u0435\u0442\u0438" : p.presence ? "\u0411\u044B\u043B(\u0430) \u0432 \u0441\u0435\u0442\u0438 \xB7 " + day(p.presence).toLowerCase() + " \u0432 " + clock(p.presence) : "@" + p.nick;
+var statusLine = (p) => online(p) ? "\u0412 \u0441\u0435\u0442\u0438" : p.presence ? "\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0432\u0438\u0437\u0438\u0442: " + day(p.presence).toLowerCase() + " \u0432 " + clock(p.presence) : "@" + p.nick;
 function checkmark(value) {
   if (value !== "blue" && value !== "gold") return "";
   const label = value === "gold" ? "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430" : "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C";
@@ -2540,7 +2540,7 @@ function renderThread(force = false, prepend = false) {
   const r2 = room(), timeline = $("#history");
   if (!r2 || !timeline) return;
   readStart = state.topic ? null : r2.firstUnread;
-  const sub = r2.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r2.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r2.typing ? r2.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.nick ? statusLine(r2) : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? words(r2.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r2.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
+  const sub = r2.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r2.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r2.typing ? r2.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.nick ? r2.presence ? statusLine(r2) : "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E" : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? words(r2.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r2.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
   const info2 = avatar(r2, "compact") + column(r2.name, sub, nameMarks(r2));
   if ($("#info")._html !== info2) {
     $("#info").innerHTML = info2;
