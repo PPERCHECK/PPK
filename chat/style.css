@@ -3146,3 +3146,18 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
   .threadHead .column { gap:0; }
   #compose .textField { background:var(--panel-tint); }
 }
+#modal:is(.storyViewer,.gallery)[open] {
+  position:fixed; inset:0; margin:0; width:100%; max-width:none;
+  height:100dvh; max-height:none; border:0; border-radius:0;
+  display:flex; flex-direction:column; padding:var(--top) 0 var(--bottom);
+}
+#modal:is(.storyViewer,.gallery) .sheetBody {flex:1; min-height:0; max-height:none;}
+#modal:is(.storyViewer,.gallery) :is(.storyContent,.viewer) {
+  flex:1; min-height:0; height:auto; max-height:none; width:100%;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+}
+#modal:is(.storyViewer,.gallery) :is(.storyContent,.viewer) :is(img,video) {
+  width:100%; height:0; flex:1; min-height:0; max-height:none; object-fit:contain;
+}
+#storyLike[aria-pressed=true] {color:var(--link);background:var(--active)}
+#storyLike[aria-pressed=true] svg {fill:currentColor}

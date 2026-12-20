@@ -3538,7 +3538,7 @@ async function showStory(items, idx) {
     `<div class="storyState">${items.map((_2, i) => `<i class="${idx === i ? "current" : ""}"></i>`).join("")}</div>
  <div id="storyContent" class="storyContent"><span>\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026</span></div>
  <div class="row">${circle("prevStory", "\u041D\u0430\u0437\u0430\u0434", "chevron-left")}<small>${day(p.created)} \xB7 ${clock(p.created)}</small>${circle("nextStory", "\u0414\u0430\u043B\u044C\u0448\u0435", "chevron-right")}</div>
- ${own ? `<div class="row">${btn("viewers", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u044B", "eye")}${circle("deleteStory", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0441\u0442\u043E\u0440\u0438\u044E", "trash-2")}</div>` : btn("respondStory", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}`,
+ ${own ? `<div class="row">${btn("viewers", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u044B", "eye")}${circle("deleteStory", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0441\u0442\u043E\u0440\u0438\u044E", "trash-2")}</div>` : `<div class="row">${btn("respondStory", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}${btn("storyLike", "\u041D\u0440\u0430\u0432\u0438\u0442\u0441\u044F", "heart")}</div>`}`,
     "storyViewer",
     () => {
       if (url) URL.revokeObjectURL(url);
@@ -3568,8 +3568,24 @@ async function showStory(items, idx) {
     )
   );
   bind("respondStory", () => state.person(p.nick));
+  if (!own) {
+    let updateLike = function(result) {
+      button2.setAttribute("aria-pressed", String(Boolean(result.liked)));
+      button2.innerHTML = I("heart") + " " + result.total;
+    };
+    const button2 = $("#storyLike");
+    updateLike(story);
+    bind("storyLike", async () => {
+      button2.disabled = true;
+      try {
+        updateLike(await api("likeStory", { id: p.id, value: button2.getAttribute("aria-pressed") !== "true" }));
+      } finally {
+        button2.disabled = false;
+      }
+    });
+  }
   if (own) {
-    $("#viewers").innerHTML = I("eye") + " " + story.viewers.length;
+    $("#viewers").innerHTML = I("eye") + " " + story.viewers.length + " \xB7 " + I("heart") + " " + story.total;
     bind(
       "viewers",
       () => sheet(
@@ -29711,7 +29727,7 @@ function settings() {
     <section class="settingsGroup"><h2>\u041C\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442</h2><div>${entry("phoneContacts", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}${entry("bookmarks", "\u041D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark")}${entry("stickerPacks", "\u041C\u043E\u0438 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", "star")}</div></section>
     <section class="settingsGroup"><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0438 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><div>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}</div></section>
     <section class="settingsGroup"><h2>\u041D\u0430\u0433\u0440\u0430\u0434\u044B</h2><div>${entry("openWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles")}${entry("referrals", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", "star")}${entry("shareApp", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u043E\u043C", "send", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430")}</div></section>
-    <section class="settingsGroup"><h2>\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F</h2><div>${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}</div></section>
+    <section class="settingsGroup"><h2>\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F</h2><div>${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye", u.visible && !u.ghost ? "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0432\u0438\u0434\u043D\u043E" : "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442\u043E")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}</div></section>
     <section class="settingsGroup"><h2>\u0421\u0435\u0440\u0432\u0438\u0441\u044B SSAIT</h2><div>${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("latestAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone")}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u043E\u0442\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438")}${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div></section></div>`;
   bind("profile", editProfile);
   bind("accountPhoto", async () => {
