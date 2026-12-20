@@ -1,10 +1,10 @@
-const CACHE = 'ssait-chat-v41';
+const CACHE = 'ssait-chat-v42';
 const shell = [
   './',
   './install.html',
   './audio.js?v=22',
   './style.css?v=40',
-  './client.js?v=41',
+  './client.js?v=42',
   '../shared/snow.js?v=1',
   './favicon.svg',
   './icon.svg',
@@ -79,13 +79,13 @@ self.addEventListener('push', (e) =>
   e.waitUntil(
     (async () => {
       if (!e.data) return;
-      const { room, type, time } = e.data.json();
+      const { room, type, time, sender } = e.data.json();
       if (
         (type !== 'test' && !Number.isSafeInteger(room)) ||
         (type === 'call' && Date.now() - time > 45000)
       )
         return;
-      await self.registration.showNotification('ssait', {
+      await self.registration.showNotification(typeof sender === 'string' && sender.trim() ? sender : 'ssait', {
         body: type === 'test' ? 'Тестовое уведомление ssait' : type === 'call' ? 'Входящий звонок' : 'Новое сообщение',
         tag: type === 'test' ? 'ssait-test' : 'ssait-' + type + '-' + room,
         icon: new URL('notification.png', self.registration.scope).href,

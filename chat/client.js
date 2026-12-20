@@ -1917,10 +1917,10 @@ async function inspectPush({ tryWithoutExisting = false } = {}) {
 var preferenceKey = (id) => "pushEnabled." + id;
 var fallbackKey = (id) => "pushWhileOpen." + id;
 var fallbackEnabled = () => Boolean(state.me && prefs(fallbackKey(state.me.id)));
-async function showLocalNotification(type = "test", room2) {
+async function showLocalNotification(type = "test", room2, sender) {
   const reg = await pushRegistration();
   try {
-    await reg.showNotification("ssait", {
+    await reg.showNotification(sender || "ssait", {
       body: type === "test" ? "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u043F\u043E\u043A\u0430\u0437\u0430 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439" : type === "call" ? "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0437\u0432\u043E\u043D\u043E\u043A" : "\u041D\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435",
       tag: type === "test" ? "ssait-local-test" : "ssait-" + type + "-" + room2,
       icon: new URL("notification.png", reg.scope).href,
@@ -1931,9 +1931,9 @@ async function showLocalNotification(type = "test", room2) {
     throw problem("\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E \u043D\u0435 \u043F\u043E\u043A\u0430\u0437\u0430\u043B\u043E \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u0434\u043B\u044F ssait.");
   }
 }
-function notifyWhileOpen(type, room2) {
+function notifyWhileOpen(type, room2, sender) {
   if (document.hidden && fallbackEnabled() && window.Notification?.permission === "granted")
-    void showLocalNotification(type, room2).catch(() => {
+    void showLocalNotification(type, room2, sender).catch(() => {
     });
 }
 async function enablePush({ renew = false } = {}) {
@@ -1989,28 +1989,24 @@ async function offerPush(openSettings) {
   let repairFailed = false;
   if (!installFirst && Notification.permission === "granted") {
     try {
-      const { existing, keyMatches } = await inspectPush();
+      const { existing, keyMatches } = await inspectPush({ tryWithoutExisting: true });
       if (keyMatches && (await api("pushStatus", { endpoint: existing.endpoint })).enabled) {
         setPref(preferenceKey(id), true);
         setPref(fallbackKey(id), false);
         return;
       }
-      const portal = optedIn === true || existing ? null : await navigator.serviceWorker.getRegistration("/");
-      const legacySubscription = await portal?.pushManager.getSubscription();
-      const legacyEnabled = legacySubscription && (await api("pushStatus", { endpoint: legacySubscription.endpoint })).enabled;
-      if (optedIn === true || legacyEnabled) {
-        await enablePush();
-        return;
-      }
+      await enablePush();
+      return;
     } catch {
       repairFailed = true;
+      setPref(fallbackKey(id), true);
     }
   }
   if (!repairFailed && !optedIn && prefs("pushOfferDismissed." + id) && (installFirst || Notification.permission !== "granted")) return;
   if (!banner.isConnected) return;
   const blocked = !installFirst && Notification.permission === "denied";
-  const action = installFirst ? "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C" : blocked ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" : "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C";
-  banner.innerHTML = `<div class="pushOfferTitle">${I("bell", 20)}<div><b>\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F?</b>
+  const action = installFirst ? "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C" : blocked ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" : repairFailed ? "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C";
+  banner.innerHTML = `<div class="pushOfferTitle">${I("bell", 20)}<div><b>${repairFailed ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u044B" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F?"}</b>
     <small>${installFirst ? "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 ssait \u0441 \u044D\u043A\u0440\u0430\u043D\u0430 \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0434\u043B\u044F \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439." : blocked ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u0435\u0439\u0447\u0430\u0441 \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435." : repairFailed ? "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435." : "\u0423\u0437\u043D\u0430\u0432\u0430\u0439\u0442\u0435 \u043E \u043D\u043E\u0432\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u0445 \u0438 \u0437\u0432\u043E\u043D\u043A\u0430\u0445."}</small></div></div>
     <div class="pushOfferActions">${btn("allowPushOffer", action, "", "btn primary")}${btn("laterPushOffer", "\u041F\u043E\u0437\u0436\u0435")}</div>`;
   banner.hidden = false;
@@ -29343,7 +29339,7 @@ async function notificationSettings() {
   const supported = pushSupported();
   sheet("\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", `
     <label class="check"><input type="checkbox" id="sound" ${prefs("sound", true) ? "checked" : ""}>\u0417\u0432\u0443\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438</label>
-    <small>\u0412 push \u0443\u043A\u0430\u0437\u0430\u043D\u043E \u0441\u043E\u0431\u044B\u0442\u0438\u0435. \u0418\u043C\u0435\u043D\u0430 \u0438 \u0442\u0435\u043A\u0441\u0442 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438 \u0441\u043A\u0440\u044B\u0442\u044B.</small>
+    <small>\u0412 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0438 \u0432\u0438\u0434\u043D\u044B \u0438\u043C\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u0435\u043B\u044F \u0438 \u0442\u0438\u043F \u0441\u043E\u0431\u044B\u0442\u0438\u044F. \u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442.</small>
     <p id="pushStatusText" role="status">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438\u2026</p>
     <div id="pushActions" class="stack"></div>`);
   $("#sound").onchange = (e2) => setPref("sound", e2.target.checked);
@@ -29374,7 +29370,7 @@ async function notificationSettings() {
   }
   if (!status.isConnected) return;
   const fallback2 = fallbackEnabled();
-  status.textContent = statusError || (enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : fallback2 ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.");
+  status.textContent = statusError || (enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : fallback2 ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442." : Notification.permission === "granted" ? "\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043E. \u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u043D\u0435 \u0430\u043A\u0442\u0438\u0432\u043D\u0430." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.");
   actions.innerHTML = btn("push", enabled || fallback2 ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled || fallback2 ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "") + (existing || statusError || fallback2 ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "") + (Notification.permission === "granted" ? btn("localPushTest", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "bell") : "");
   const reconnect = async (renew) => {
     try {
@@ -30093,7 +30089,7 @@ function notify(prev, out) {
       const existed = prev.find((x) => x.id === r2.id);
       if (state.me && r2.lastId && r2.lastId !== existed?.lastId && r2.sender !== state.me.id && (r2.notifyMode !== "mentions" || r2.replyToMe || (r2.preview || "").toLowerCase().includes("@" + state.me.nick))) {
         play = true;
-        notifyWhileOpen("message", r2.id);
+        notifyWhileOpen("message", r2.id, r2.senderName || r2.nick && r2.name);
       }
     }
   }
@@ -30159,7 +30155,7 @@ async function sync(force = false) {
     if (!first) for (const call2 of state.calls) {
       const peerRoom = state.rooms.find((r2) => r2.id === call2.room);
       if (call2.nick && call2.host !== state.me.id && !call2.answered && !previousCalls.some((previous) => previous.id === call2.id) && peerRoom && !peerRoom.muted && peerRoom.notifyMode !== "none" && (peerRoom.notifyUntil || 0) <= out.now)
-        notifyWhileOpen("call", call2.room);
+        notifyWhileOpen("call", call2.room, call2.name || call2.nick);
     }
     state.online = true;
     retries = 0;
