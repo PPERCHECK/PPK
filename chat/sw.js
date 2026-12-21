@@ -1,10 +1,10 @@
-const CACHE = 'ssait-chat-v49';
+const CACHE = 'ssait-chat-v50';
 const shell = [
   './',
   './install.html',
   './audio.js?v=22',
   './style.css?v=47',
-  './client.js?v=49',
+  './client.js?v=50',
   '../shared/snow.js?v=2',
   './winter.webp',
   './favicon.svg',

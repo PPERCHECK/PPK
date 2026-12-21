@@ -29271,9 +29271,10 @@ function securityAction(action, totp) {
   }[action];
   sheet(
     label,
-    `<p>${help}</p><form>${passField("\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u043F\u0430\u0440\u043E\u043B\u044C")}${action === "password" ? passField("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "newPassword", false) : ""}${totp ? otpField : ""}${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>`
+    `<p>${help}</p><form>${["password", "backup"].includes(action) ? "" : passField("\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u043F\u0430\u0440\u043E\u043B\u044C")}${action === "password" ? passField("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "newPassword", false) + passField("\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "confirmPassword", false) : ""}${totp ? otpField : ""}${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>`
   );
   form(async (fields) => {
+    if (action === "password" && fields.newPassword !== fields.confirmPassword) throw problem("\u041F\u0430\u0440\u043E\u043B\u0438 \u043D\u0435 \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442");
     const out = await api(action, fields);
     if (out.key) {
       sheet(
