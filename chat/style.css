@@ -3179,3 +3179,12 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
   border:0;box-shadow:none;
 }
 :root[data-mode=dark] .app .chat::after {display:none}
+.authPage .auth { width:min(440px,100%); padding:28px; border:0; background:var(--bg); border-radius:28px; box-shadow:0 20px 70px #00000025; gap:20px; }
+.authPage .auth h1 { font-size:clamp(28px,5vw,36px); letter-spacing:-.04em; }
+.authPage .auth .segment { padding:4px; background:var(--wash); border-radius:16px; }
+.authPage .auth .tab { flex:1; border-radius:12px; }
+.authPage .auth .tab.selected { background:var(--active);color:var(--link); }
+.authPage .auth form { gap:16px; }
+.authSecondStep #otpSlot { padding:16px; border-radius:18px; background:var(--wash); }
+.authSecondStep #otpSlot input { font-size:26px; letter-spacing:.3em; text-align:center; }
+@media(max-width:780px){.authPage .auth {padding:24px 20px;} .authPage .welcome {width:calc(100% - 24px);}}
