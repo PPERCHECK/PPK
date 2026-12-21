@@ -3188,3 +3188,98 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .authSecondStep #otpSlot { padding:16px; border-radius:18px; background:var(--wash); }
 .authSecondStep #otpSlot input { font-size:26px; letter-spacing:.3em; text-align:center; }
 @media(max-width:780px){.authPage .auth {padding:24px 20px;} .authPage .welcome {width:calc(100% - 24px);}}
+
+/* Glass surface adapted from https://github.com/kevinbism/liquid-glass-effect.
+ * Copyright (c) 2025 Kevin Ramirez, MIT. See LIQUID-GLASS-LICENSE.txt.
+ * The layer remains behind content and does not intercept pointer events. */
+:root {
+  --glass-base: #ffffffdc;
+  --glass-edge: #ffffffd4;
+  --glass-shadow: #14324b18;
+  --glass-sheen: #ffffff9e;
+  --glass-inner: #ffffffb8;
+}
+:root[data-mode=dark] {
+  --glass-base: #0e1c32cc;
+  --glass-edge: #d3f0ff52;
+  --glass-shadow: #000a1d35;
+  --glass-sheen: #e2f6ff1c;
+  --glass-inner: #e4f7ff47;
+}
+/* Rim and reflection are static. Only the backdrop is filtered. */
+:root .app :is(nav,.threadHead,.searchBox,.settingsGroup > div,.appearanceGroup,.identity,.accountTop),
+:root :is(.authPage .auth,#modal:not(.gallery,.storyViewer),#picker,#pushOffer,#announcementBanner),
+:root .app :is(.btn,.circle,.chip,.chat.active,.profileEdit),
+:root #modal :is(.btn,.circle,.appearanceGroup,.profileActions > button),
+:root .app #compose .textField {
+  background: linear-gradient(135deg,var(--glass-sheen),transparent 42%,#8bc9e20a 75%,var(--glass-sheen)), var(--glass-base);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-inner), inset 0 -1px 0 #83b9d21a, 0 5px 18px var(--glass-shadow);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+:root .msg:not(.roundMsg,.sticker) .bubble {
+  background: linear-gradient(145deg,var(--glass-sheen),transparent 43%,#8dc6dd0b 78%,var(--glass-sheen)),var(--glass-base);
+  border:1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-inner), inset 0 -1px 0 #b6e2fc1c, 0 4px 14px var(--glass-shadow);
+  -webkit-backdrop-filter:blur(8px) saturate(140%);
+  backdrop-filter:blur(8px) saturate(140%);
+}
+:root .mine:not(.roundMsg,.sticker) .bubble {
+  background: linear-gradient(145deg,var(--glass-sheen),transparent 50%,var(--glass-sheen)),
+    color-mix(in srgb,var(--customMine,var(--mine)) 78%,var(--glass-base));
+}
+:root .app :is(.chip.picked,.navBtn.selected),
+:root .app #compose :is(#record,#send),
+:root .app .btn.primary {
+  background:linear-gradient(145deg,var(--glass-sheen),transparent 60%),var(--active);
+  border-color:color-mix(in srgb,var(--link) 40%,var(--glass-edge));
+  color:var(--link);
+}
+:root .app :is(.chat.active,.settingsGroup > div,.accountTop) {border-radius:20px}
+:root .app .settingsGroup .entry {background:transparent;border-radius:0}
+:root .app .settingsGroup .entry + .entry {border-top:1px solid color-mix(in srgb,var(--glass-edge) 45%,transparent)}
+:root .app .navBtn.selected {box-shadow:inset 0 1px 0 var(--glass-inner);border-radius:16px}
+:root .app .filters {padding-block:5px}
+:root .app .chip {border-radius:18px}
+:root .app .accountTop {margin:8px 3px;padding-top:44px}
+:root .app .accountTop .accountTools {top:5px;left:4px;right:4px}
+:root .app .searchBox {border-radius:20px}
+:root .app .circle {border-radius:50%}
+:root .app .msg :is(.author,.quote) {position:relative}
+@media (hover:hover) {
+  :root .app :is(.btn,.circle,.chip):hover {box-shadow:inset 0 1px 0 var(--glass-inner),0 0 0 1px var(--glass-edge),0 6px 20px var(--glass-shadow)}
+}
+/* Keep scrolling affordable on small screens by limiting nested filters. */
+@media(max-width:780px) {
+  :root .app :is(.btn,.circle,.chip,.profileEdit) {-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root .msg:not(.roundMsg,.sticker) .bubble {-webkit-backdrop-filter:blur(5px) saturate(130%);backdrop-filter:blur(5px) saturate(130%)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root .msg:not(.roundMsg,.sticker) .bubble,
+  :root .app :is(nav,.threadHead,.settingsGroup > div,.accountTop,.searchBox),
+  :root #modal:not(.gallery,.storyViewer) {background-color:var(--bg)}
+}
+@media (prefers-reduced-transparency:reduce) {
+  :root .msg .bubble,:root .app :is(nav,.threadHead,.settingsGroup > div,.accountTop,.searchBox,.btn,.circle,.chip),:root #modal {
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg);
+  }
+  :root .mine:not(.roundMsg,.sticker) .bubble {background:var(--customMine,var(--mine))}
+}
+@media(forced-colors:active) {
+  :root .msg .bubble,:root .app :is(nav,.threadHead,.settingsGroup > div,.accountTop,.searchBox,.btn,.circle,.chip),:root #modal {
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;background:Canvas;border:1px solid CanvasText;
+  }
+}
+:root .app .settings > .entry {
+  background:linear-gradient(135deg,var(--glass-sheen),transparent 65%),var(--glass-base);
+  border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-inner),0 4px 14px var(--glass-shadow);
+  margin:2px 3px;width:calc(100% - 6px);border-radius:18px;
+}
+:root .app .settings .accountTop,
+:root .app .settingsGroup > div {
+  border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-inner),0 5px 18px var(--glass-shadow);
+}
+:root .app .chat:not(.active) {box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--glass-edge) 30%,transparent)}
