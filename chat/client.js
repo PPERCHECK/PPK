@@ -73,8 +73,8 @@ var glyphs_default = { archive: '<rect width="20" height="5" x="2" y="3" rx="1" 
 
 // web/connection.js
 var hosts = [
-  "https://api.ssait.ru/api",
-  "https://ssait-chat.neighborlybush64.chatgpt.site/api"
+  "https://ssait-chat.neighborlybush64.chatgpt.site/api",
+  "https://api.ssait.ru/api"
 ];
 var selected;
 var pending;
