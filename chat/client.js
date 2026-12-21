@@ -291,10 +291,10 @@ var setPref = (key2, value) => {
   }
 };
 function applyTheme() {
-  const mode = prefs("theme", "auto");
+  const mode = prefs("theme", "dark");
   const dark = mode === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : mode === "dark";
   document.documentElement.dataset.mode = dark ? "dark" : "light";
-  document.documentElement.dataset.accent = prefs("accent", "orange");
+  document.documentElement.dataset.accent = prefs("accent", "mint");
   const root2 = document.documentElement;
   const image = state.me && prefs("background." + state.me.id);
   root2.dataset.bubbles = prefs("bubbles", "round");

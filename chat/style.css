@@ -3161,3 +3161,21 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 }
 #storyLike[aria-pressed=true] {color:var(--link);background:var(--active)}
 #storyLike[aria-pressed=true] svg {fill:currentColor}
+
+:root[data-mode=dark] .app,
+:root[data-mode=dark] #modal:not(.gallery,.storyViewer) {
+  background: linear-gradient(#06102388,#09152864), url('./winter.webp') center/cover no-repeat;
+  box-shadow:none; border:0;
+}
+:root[data-mode=dark] .app :is(aside,aside:has(.settings),nav,.threadHead) {
+  background: #0a162b99; border:0;
+}
+:root[data-mode=dark][data-wall=pattern] .thread { background:transparent; }
+:root[data-mode=dark][data-wall=pattern] .thread::before { background:none; }
+:root[data-mode=dark] :is(.settingsGroup > div,.settingsGroup .entry,.sheetHead,.searchBox) {
+  background:#101f36a6; box-shadow:none; border:0;
+}
+:root[data-mode=dark] :is(.chat.active,.accountTop,.identity,.navBtn.selected,.filters .picked) {
+  border:0;box-shadow:none;
+}
+:root[data-mode=dark] .app .chat::after {display:none}

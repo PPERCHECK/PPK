@@ -31,7 +31,7 @@
         const duration = 8500 + Math.random() * 9500;
         flake.textContent = symbols[i % symbols.length];
         Object.assign(flake.style, {
-          position: 'absolute', top: '-26px', left: Math.random() * 100 + '%',
+          position: 'absolute', top: '-26px', left: (i + Math.random()) / count * 100 + '%',
           color: '#f7fbff', fontSize: size + 'px', lineHeight: '1',
           opacity: .46 + Math.random() * .43,
           textShadow: '0 1px 3px #29466c80',
@@ -55,7 +55,14 @@
   }
 
   if (!Element.prototype.animate) return;
+  function syncSurface() {
+    if (!layer) return;
+    const dialogs = [...document.querySelectorAll('dialog[open]')];
+    const surface = dialogs.at(-1) || document.body;
+    if (layer.parentNode !== surface) surface.append(layer);
+  }
   syncMotion();
+  new MutationObserver(syncSurface).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open'],childList:true});
   document.addEventListener('visibilitychange', syncMotion);
   motion.addEventListener?.('change', syncMotion);
 })();
