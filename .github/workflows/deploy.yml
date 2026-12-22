@@ -51,7 +51,7 @@ jobs:
           import re
           from pathlib import Path
 
-          tag = b'    <script defer src="/shared/snow.js?v=3"></script>\n'
+          tag = b'    <script defer src="/shared/snow.js?v=4"></script>\n'
           for page in Path('.').rglob('*.html'):
               if any(part.startswith('.') for part in page.parts):
                   continue

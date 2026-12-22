@@ -24,7 +24,7 @@ const required = [
   ].map((name) => 'studio/' + name + '.js'),
 ];
 const optional = [
-  'shared/snow.js?v=1',
+  'shared/snow.js?v=4',
   'favicon.svg',
   'manifest.webmanifest',
   'studio/font/onest-cy.woff2',

@@ -2555,7 +2555,8 @@ function bubble(m, r2, album = []) {
   const mine = m.sender === state.me.id, group2 = isGroup(r2) && !mine;
   const receipt = mine && r2.kind === "direct";
   const sticker = m.sticker && Number(m.sticker) >= 1 && Number(m.sticker) <= 12;
-  return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : m.kind === "round" ? "roundMsg" : ""}" data-id="${m.id}">
+  const media = m.file && !m.sticker && ["photo", "video"].includes(m.kind);
+  return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : m.kind === "round" ? "roundMsg" : media ? "mediaMsg" : ""}" data-id="${m.id}">
  ${group2 ? avatar(m, "mini") : ""}
  <div class="bubble">
  ${group2 ? `<button class="author tone${nickColor(m)} ${m.rewardGreen ? "greenNick" : m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? " \u2726" : ""}${nameMarks(m)}</button>` : ""}
@@ -3656,14 +3657,14 @@ async function showStory(items, idx) {
       )
     );
   }
-  content.classList.add("shade" + story.shade);
   if (story.file) {
+    content.classList.add("hasMedia");
     const blob = await api("storyFile", { id: p.id });
     if (!content.isConnected) return;
     url = URL.createObjectURL(blob);
     content.innerHTML = (story.kind === "video" ? `<video src="${url}" controls playsinline></video>` : `<img src="${url}" alt="\u0424\u043E\u0442\u043E \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u0438">`) + (story.caption ? `<p>${h(story.caption)}</p>` : "");
   } else {
-    content.classList.add("justText");
+    content.classList.add("justText", "shade" + story.shade);
     content.innerHTML = "<p>" + h(story.caption) + "</p>";
   }
 }
