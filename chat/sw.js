@@ -1,10 +1,10 @@
-const CACHE = 'ssait-chat-v53';
+const CACHE = 'ssait-chat-v54';
 const shell = [
   './',
   './install.html',
   './audio.js?v=22',
-  './style.css?v=53',
-  './client.js?v=53',
+  './style.css?v=54',
+  './client.js?v=54',
   '../shared/snow.js?v=3',
   './winter.webp',
   './LIQUID-GLASS-LICENSE.txt',
@@ -82,14 +82,19 @@ self.addEventListener('push', (e) =>
   e.waitUntil(
     (async () => {
       if (!e.data) return;
-      const { room, type, time, sender } = e.data.json();
+      const { room, type, time, sender, senderNick, chat } = e.data.json();
       if (
         (type !== 'test' && !Number.isSafeInteger(room)) ||
         (type === 'call' && Date.now() - time > 45000)
       )
         return;
-      await self.registration.showNotification(typeof sender === 'string' && sender.trim() ? sender : 'ssait', {
-        body: type === 'test' ? 'Тестовое уведомление ssait' : type === 'call' ? 'Входящий звонок' : 'Новое сообщение',
+      const author = typeof sender === 'string' && sender.trim() ? sender.trim().slice(0,80) :
+        typeof senderNick === 'string' && senderNick.trim() ? '@' + senderNick.trim().slice(0,24) : '';
+      const body = type === 'test' ? 'Тестовое уведомление ssait' :
+        type === 'call' ? (author ? author + ' звонит' : 'Входящий звонок') :
+        author ? author + ': новое сообщение' + (typeof chat==='string' && chat.trim()?' · '+chat.trim().slice(0,48):'') : 'Новое сообщение';
+      await self.registration.showNotification(type==='test'?'ssait':author || 'ssait', {
+        body,
         tag: type === 'test' ? 'ssait-test' : 'ssait-' + type + '-' + room,
         icon: new URL('notification.png', self.registration.scope).href,
         badge: new URL('notification-badge.png', self.registration.scope).href,

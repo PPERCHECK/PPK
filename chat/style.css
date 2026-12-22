@@ -3188,6 +3188,8 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 .authSecondStep #otpSlot { padding:16px; border-radius:18px; background:var(--wash); }
 .authSecondStep #otpSlot input { font-size:26px; letter-spacing:.3em; text-align:center; }
 @media(max-width:780px){.authPage .auth {padding:24px 20px;} .authPage .welcome {width:calc(100% - 24px);}}
+.profilePhone {display:block;margin:8px auto 0;color:var(--accent);font-size:16px;text-decoration:none}
+.accountPhone {display:block;margin-top:6px;font-size:16px;font-variant-numeric:tabular-nums}
 
 /* Glass surface adapted from https://github.com/kevinbism/liquid-glass-effect.
  * Copyright (c) 2025 Kevin Ramirez, MIT. See LIQUID-GLASS-LICENSE.txt.
