@@ -26813,23 +26813,36 @@ var Relay = class {
     this.canvas = document.createElement("canvas");
   }
   async request(p, key2) {
-    if (this.closed || p.relay || p.removed) return;
+    if (this.closed || p.removed) return;
+    p.relayAttemptAt ||= Date.now();
     if (!p.keyPromise) {
-      p.keyPromise = crypto.subtle.generateKey(alg, false, ["deriveKey"]);
+      p.keyPromise = crypto.subtle.generateKey(alg, false, ["deriveKey"]).catch((error) => {
+        p.keyPromise = null;
+        throw error;
+      });
     }
     const pair = await p.keyPromise;
     if (this.closed || p.removed) return;
-    if (!p.keySent) {
-      p.keySent = true;
-      const pub = pack(await crypto.subtle.exportKey("raw", pair.publicKey));
+    if (!p.keySending && (!p.keySentAt || Date.now() - p.keySentAt >= 2500)) {
+      p.keySending = true;
       try {
+        const pub = pack(await crypto.subtle.exportKey("raw", pair.publicKey));
         await p.signal({ type: "relay", key: pub });
+        p.keySent = true;
+        p.keySentAt = Date.now();
       } catch (e2) {
         p.keySent = false;
+        p.keySentAt = 0;
         throw e2;
+      } finally {
+        p.keySending = false;
       }
     }
-    if (!key2 || p.relay) return;
+    if (p.relay) {
+      await this.begin();
+      return;
+    }
+    if (!key2) return;
     const publicKey = await crypto.subtle.importKey(
       "raw",
       raw(key2),
@@ -26856,33 +26869,52 @@ var Relay = class {
   }
   async begin() {
     if (this.running || this.closed) return;
-    this.running = true;
     const ctx = this.ctx;
     if (!ctx) throw problem("\u0414\u043B\u044F \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u043E\u0439 \u0441\u0432\u044F\u0437\u0438 \u043D\u0443\u0436\u0435\u043D Web Audio");
-    if (ctx.state === "suspended") ctx.resume().catch(() => {
-    });
-    this.source = ctx.createMediaStreamSource(new MediaStream([this.s.audio]));
-    const sample = (chunk) => {
-      if (this.closed || this.s.muted) return;
-      const ratio = ctx.sampleRate / rate;
-      for (; this.index < chunk.length; this.index += ratio)
-        this.buffer.push(encode(chunk[Math.floor(this.index)]));
-      this.index -= chunk.length;
-      if (this.buffer.length > rate * 2)
-        this.buffer.splice(0, this.buffer.length - rate);
-    };
+    this.running = true;
     try {
-      await ctx.audioWorklet.addModule("./audio.js?v=22");
-      if (this.closed) return;
-      this.tap = new AudioWorkletNode(ctx, "ssait-tap");
-      this.tap.port.onmessage = (e2) => sample(e2.data);
-    } catch {
-      this.tap = ctx.createScriptProcessor(2048, 1, 1);
-      this.tap.onaudioprocess = (e2) => sample(e2.inputBuffer.getChannelData(0));
+      if (ctx.state !== "running") ctx.resume().catch(() => {
+      });
+      this.source = ctx.createMediaStreamSource(new MediaStream([this.s.audio]));
+      const sample = (chunk) => {
+        if (this.closed || this.s.muted) return;
+        const ratio = ctx.sampleRate / rate;
+        for (; this.index < chunk.length; this.index += ratio)
+          this.buffer.push(encode(chunk[Math.floor(this.index)]));
+        this.index -= chunk.length;
+        if (this.buffer.length > rate * 2)
+          this.buffer.splice(0, this.buffer.length - rate);
+      };
+      let loading2;
+      try {
+        await Promise.race([
+          ctx.audioWorklet.addModule("./audio.js?v=22"),
+          new Promise((_2, reject) => {
+            loading2 = setTimeout(() => reject(Error("Audio module timeout")), 3e3);
+          })
+        ]);
+        if (this.closed) return;
+        this.tap = new AudioWorkletNode(ctx, "ssait-tap");
+        this.tap.port.onmessage = (e2) => sample(e2.data);
+      } catch {
+        if (this.closed) return;
+        this.tap = ctx.createScriptProcessor(2048, 1, 1);
+        this.tap.onaudioprocess = (e2) => sample(e2.inputBuffer.getChannelData(0));
+      } finally {
+        clearTimeout(loading2);
+      }
+      this.source.connect(this.tap);
+      this.tap.connect(ctx.destination);
+      this.loop();
+    } catch (error) {
+      this.running = false;
+      this.source?.disconnect();
+      this.tap?.disconnect();
+      if (this.tap?.port) this.tap.port.close();
+      this.source = null;
+      this.tap = null;
+      throw error;
     }
-    this.source.connect(this.tap);
-    this.tap.connect(ctx.destination);
-    this.loop();
   }
   async image() {
     const view2 = $("#selfView");
@@ -27008,8 +27040,9 @@ var sound = (hz, ms, delay = 0) => {
 var tone;
 function unlock() {
   try {
-    tone ||= new AudioContext();
-    if (tone.state === "suspended") tone.resume().catch(() => {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    tone ||= new Context();
+    if (tone.state !== "running") tone.resume().catch(() => {
     });
   } catch {
   }
@@ -27383,6 +27416,7 @@ var Phone = class {
     if (!btn2) return;
     btn2.hidden = true;
     unlock();
+    if (this.current?.relay && !this.current.relay.ctx) this.current.relay.ctx = tone;
     tone?.resume().then(() => {
       if (this.current && tone.state !== "running") btn2.hidden = false;
     }).catch(() => {
@@ -27431,9 +27465,18 @@ var Phone = class {
         p.lastGood = Date.now();
         continue;
       }
-      if (!p.relay && !p.keySent && Date.now() - p.lastGood > s.relayAfter) {
-        $("#callError").textContent = "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0443\u044E \u0441\u0432\u044F\u0437\u044C\u2026";
-        s.relay.request(p).catch(() => {
+      if ((!p.relay || !p.live || Date.now() - p.live > 4500) && Date.now() - p.lastGood > s.relayAfter) {
+        const waitingSince = p.live || p.relayAttemptAt;
+        if (!active && waitingSince && Date.now() - waitingSince > 2e4) {
+          this.end("\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B\u0430. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A.");
+          return;
+        }
+        if (!p.relayAttemptAt) $("#callError").textContent = "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0443\u044E \u0441\u0432\u044F\u0437\u044C\u2026";
+        s.relay.request(p).catch((error) => {
+          if (this.current === s) {
+            $("#callError").textContent = "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C \u0435\u0449\u0451 \u043D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u0432\u0442\u043E\u0440\u044F\u044E\u2026";
+            $("#enableSound").hidden = false;
+          }
         });
       }
     }
