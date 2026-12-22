@@ -27212,6 +27212,7 @@ var Phone = class {
       }
       s.id = out.id;
       s.ice = out.iceServers;
+      s.relayAfter = Math.max(1e3, Math.min(1e4, Number(out.relayAfter) || 2200));
       s.livekitConfig = out.livekit;
       s.last = Date.now();
       for (const el of $$(".callRow button", call)) el.disabled = false;
@@ -27430,7 +27431,7 @@ var Phone = class {
         p.lastGood = Date.now();
         continue;
       }
-      if (!p.relay && !p.keySent && Date.now() - p.lastGood > 6200) {
+      if (!p.relay && !p.keySent && Date.now() - p.lastGood > s.relayAfter) {
         $("#callError").textContent = "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0443\u044E \u0441\u0432\u044F\u0437\u044C\u2026";
         s.relay.request(p).catch(() => {
         });
