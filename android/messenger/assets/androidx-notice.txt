@@ -1,0 +1,5 @@
+Includes AndroidX Browser, Core, Collections, Annotation, Concurrent Futures
+and Interpolator, copyright The Android Open Source Project.
+Includes Guava ListenableFuture, copyright Google LLC.
+These components are licensed under the Apache License, Version 2.0.
+See androidx-license.txt.
