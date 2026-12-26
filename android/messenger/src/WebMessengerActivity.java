@@ -16,7 +16,7 @@ import org.json.*;
 
 public final class WebMessengerActivity extends Activity {
     private static final String HOME="https://ssait.ru/chat/";
-    private static final String VERSION="1.7.0";
+    private static final String VERSION="1.7.1";
     private WebView web;
     private FrameLayout stage;
     private View video;
@@ -31,6 +31,38 @@ public final class WebMessengerActivity extends Activity {
     private boolean callService;
     private long releaseChecked;
     private boolean destroyed;
+    private BundledSite bundled;
+    private TextView bootStatus;
+    private LinearLayout bootActions;
+    private long loadStarted;
+    private int pageGeneration;
+    private String webComponent="";
+    private boolean oldWebView;
+    private final Runnable loadWatchdog=()->{
+        if(!destroyed&&offline!=null){
+            if(bootStatus!=null)bootStatus.setText("Интерфейс не ответил. Откройте встроенную версию или включите режим совместимости.");
+            if(bootActions!=null)bootActions.setVisibility(View.VISIBLE);
+        }
+    };
+    private final Runnable checkReady=new Runnable(){public void run(){
+        if(destroyed||web==null||offline==null)return;
+        final int generation=pageGeneration;
+        web.evaluateJavascript("!!document.querySelector('#root .authPage,#root .app,#root > .empty')",value->{
+            if(destroyed||generation!=pageGeneration)return;
+            if(SystemClock.uptimeMillis()-loadStarted>18000){
+                if(bootStatus!=null)bootStatus.setText("Интерфейс не ответил. Откройте встроенную версию или включите режим совместимости.");
+                if(bootActions!=null)bootActions.setVisibility(View.VISIBLE);
+            }
+            if("true".equals(value)){
+                web.postVisualStateCallback(generation,new WebView.VisualStateCallback(){@Override public void onComplete(long id){
+                    if(destroyed||generation!=pageGeneration)return;
+                    if(offline!=null)stage.removeView(offline);offline=null;
+                }});
+                timer.postDelayed(this,1500);return;
+            }
+            timer.postDelayed(this,800);
+        });
+    }};
     private final Runnable saveSession=new Runnable(){public void run(){
         syncSession();if(started)timer.postDelayed(this,2500);
     }};
@@ -47,8 +79,16 @@ public final class WebMessengerActivity extends Activity {
         getWindow().setNavigationBarColor(0xff081323);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         stage=new FrameLayout(this);
-        web=new WebView(this);
+        setContentView(stage);
+        showBoot("Открываем SSAIT…",false);
+        try{web=new WebView(this);}catch(RuntimeException missing){showBoot("Android WebView недоступен. Обновите компонент отображения.",true);return;}
+        try{android.content.pm.PackageInfo provider=WebView.getCurrentWebViewPackage();if(provider!=null){webComponent=provider.versionName==null?"":provider.versionName;int major=Integer.parseInt(webComponent.split("\\.")[0]);oldWebView=major<100&&(provider.packageName.equals("com.android.webview")||provider.packageName.equals("com.google.android.webview")||provider.packageName.equals("com.android.chrome"));}}catch(Exception ignored){}
         web.setBackgroundColor(0xff081323);
+        if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+        bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
+        if(prefs.getInt("bundledInterfaceBuild",0)<18){
+            prefs.edit().putInt("bundledInterfaceBuild",18).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
+        }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -61,6 +101,7 @@ public final class WebMessengerActivity extends Activity {
         settings.setUserAgentString(settings.getUserAgentString()+" SSAITApp/"+VERSION);
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient(){
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){return bundled.intercept(request);}
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request) {
                 String url=request.getUrl().toString();
                 if(trusted(url))return false;
@@ -76,7 +117,8 @@ public final class WebMessengerActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icon) {
-                if(offline!=null){stage.removeView(offline);offline=null;}
+                pageGeneration++;loadStarted=SystemClock.uptimeMillis();showBoot("Открываем SSAIT…",false);
+                timer.removeCallbacks(checkReady);timer.postDelayed(checkReady,250);
             }
             @Override public void onPageFinished(WebView view,String url) {
                 if(!trusted(url))return;
@@ -88,9 +130,16 @@ public final class WebMessengerActivity extends Activity {
                 syncSession();
                 web.evaluateJavascript("window.ssaitApp=Object.freeze({version:"+JSONObject.quote(VERSION)+",refresh:function(){location.href='ssait-app://refresh'}})",null);
                 installDownloads();
+                web.evaluateJavascript("if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.indexOf('https://ssait.ru/chat/')===0)r.unregister()})}).catch(function(){})}",null);
+                timer.removeCallbacks(checkReady);timer.post(checkReady);
             }
             @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error) {
                 if(request.isForMainFrame())showOffline();
+            }
+            @Override public void onReceivedHttpError(WebView view,WebResourceRequest request,WebResourceResponse response){if(request.isForMainFrame()&&response.getStatusCode()>=400)showOffline();}
+            @Override public boolean onRenderProcessGone(WebView view,RenderProcessGoneDetail detail){
+                timer.removeCallbacks(checkReady);if(video!=null)hideVideo();stage.removeView(view);view.destroy();web=null;
+                prefs.edit().putBoolean("softwareRendering",true).apply();showBoot("Компонент отображения остановился. Перезапустите интерфейс.",true);return true;
             }
             @Override public void onReceivedSslError(WebView v,android.webkit.SslErrorHandler h,android.net.http.SslError e){h.cancel();}
         });
@@ -129,10 +178,9 @@ public final class WebMessengerActivity extends Activity {
                 return true;
             }
         });
-        stage.addView(web,new FrameLayout.LayoutParams(-1,-1));
-        setContentView(stage);
+        stage.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
         String url=getIntent().getDataString();
-        if(state==null || web.restoreState(state)==null)web.loadUrl(trusted(url)?url:HOME+"?app=android&build=17");
+        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=18");
         MessageJob.schedule(this);
     }
     private void refreshInterface(boolean ask) {
@@ -147,7 +195,7 @@ public final class WebMessengerActivity extends Activity {
             } else reloadInterface();
         });
     }
-    private void reloadInterface(){if(web!=null&&!destroyed){prefs.edit().putBoolean("pendingInterfaceUpdate",false).apply();web.clearCache(true);web.reload();}}
+    private void reloadInterface(){if(web==null){recreate();return;}if(!destroyed){prefs.edit().putBoolean("pendingInterfaceUpdate",false).apply();bundled.setRemote(prefs.getBoolean("preferRemoteInterface",false));web.clearCache(true);web.reload();}}
     private void checkWebRelease(){
         if(System.currentTimeMillis()-releaseChecked<60000)return;
         releaseChecked=System.currentTimeMillis();
@@ -163,22 +211,30 @@ public final class WebMessengerActivity extends Activity {
                 if(!fingerprint.matches("[a-f0-9]{64}")||fingerprint.matches("0{64}"))return;
                 String old=prefs.getString("webFingerprint","");
                 prefs.edit().putString("webFingerprint",fingerprint).putBoolean("pendingInterfaceUpdate",!old.isEmpty()&&!old.equals(fingerprint)||prefs.getBoolean("pendingInterfaceUpdate",false)).apply();
-                if(!old.isEmpty()&&!old.equals(fingerprint))runOnUiThread(()->{if(started&&!destroyed)refreshInterface(false);});
+                if(!old.isEmpty()&&!old.equals(fingerprint)){prefs.edit().putBoolean("preferRemoteInterface",true).apply();runOnUiThread(()->{if(started&&!destroyed)refreshInterface(false);});}
             }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();}
         },"ssait-interface-updates").start();
     }
-    private void showOffline() {
+    private Button bootButton(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextColor(Color.WHITE);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff263c54));b.setOnClickListener(v->action.run());return b;}
+    private void showBoot(String message,boolean failed) {
+        if(oldWebView&&!failed){message="В Android устаревший WebView. Обновите компонент отображения, чтобы открыть SSAIT.";failed=true;}
         if(offline!=null)stage.removeView(offline);
         LinearLayout panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);panel.setGravity(Gravity.CENTER);
         panel.setPadding(32,32,32,32);panel.setBackgroundColor(0xff081323);
-        TextView text=new TextView(this);text.setTextColor(Color.WHITE);text.setTextSize(18);
-        text.setGravity(Gravity.CENTER);text.setText("Нет связи с SSAIT. Проверьте интернет или попробуйте включить VPN.");
-        panel.addView(text);
-        Button retry=new Button(this);retry.setText("Попробовать снова");
-        retry.setOnClickListener(v->web.loadUrl(HOME+"?app=android&build=17"));panel.addView(retry);
+        ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.app_icon);panel.addView(mark,new LinearLayout.LayoutParams(72,72));
+        TextView heading=new TextView(this);heading.setText("SSAIT");heading.setTextSize(28);heading.setTextColor(Color.WHITE);heading.setGravity(Gravity.CENTER);heading.setPadding(0,20,0,15);panel.addView(heading);
+        bootStatus=new TextView(this);bootStatus.setTextColor(0xffc7d8ed);bootStatus.setTextSize(16);bootStatus.setGravity(Gravity.CENTER);bootStatus.setText(message);panel.addView(bootStatus);
+        TextView version=new TextView(this);version.setText("Мессенджер "+VERSION+(webComponent.isEmpty()?"":" · WebView "+webComponent));version.setTextSize(13);version.setTextColor(0xff8198b5);version.setGravity(Gravity.CENTER);version.setPadding(0,15,0,20);panel.addView(version);
+        bootActions=new LinearLayout(this);bootActions.setOrientation(LinearLayout.VERTICAL);bootActions.setVisibility(failed?View.VISIBLE:View.GONE);
+        bootActions.addView(bootButton("Открыть встроенный интерфейс",()->{prefs.edit().putBoolean("preferRemoteInterface",false).apply();if(bundled!=null)bundled.setRemote(false);reloadInterface();}));
+        bootActions.addView(bootButton("Режим совместимости",()->{prefs.edit().putBoolean("softwareRendering",true).putBoolean("preferRemoteInterface",false).apply();if(web!=null)web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);if(bundled!=null)bundled.setRemote(false);reloadInterface();}));
+        bootActions.addView(bootButton("Обновить Android WebView",()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("market://details?id=com.google.android.webview")));}catch(Exception e){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")));}catch(Exception ignored){}}}));
+        panel.addView(bootActions);
         offline=panel;stage.addView(panel,new FrameLayout.LayoutParams(-1,-1));
+        timer.removeCallbacks(loadWatchdog);if(!failed)timer.postDelayed(loadWatchdog,18000);
     }
+    private void showOffline(){showBoot("Не удалось загрузить страницу. Откройте встроенный интерфейс. Для связи с сервером проверьте интернет или попробуйте VPN.",true);}
     private void notificationPermission() {
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},204);
@@ -243,8 +299,8 @@ public final class WebMessengerActivity extends Activity {
     private void hideVideo(){if(video==null)return;stage.removeView(video);video=null;web.setVisibility(View.VISIBLE);getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);videoCallback.onCustomViewHidden();videoCallback=null;}
     @Override protected void onStart(){super.onStart();started=true;if(web!=null)web.onResume();timer.post(saveSession);if(prefs.getBoolean("pendingInterfaceUpdate",false))refreshInterface(false);checkWebRelease();}
     @Override protected void onStop(){started=false;timer.removeCallbacks(saveSession);syncSession();super.onStop();}
-    @Override protected void onSaveInstanceState(Bundle state){web.saveState(state);super.onSaveInstanceState(state);}
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);String url=intent.getDataString();if(trusted(url))web.loadUrl(url);}
+    @Override protected void onSaveInstanceState(Bundle state){if(web!=null)web.saveState(state);super.onSaveInstanceState(state);}
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);String url=intent.getDataString();if(trusted(url)){if(web!=null)web.loadUrl(url);else recreate();}}
     @Override protected void onActivityResult(int request,int result,Intent intent) {
         super.onActivityResult(request,result,intent);
         if(request==201 && chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,intent));chooser=null;}

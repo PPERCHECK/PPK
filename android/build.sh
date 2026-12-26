@@ -20,12 +20,22 @@ fi
 
 for app in messenger store; do
     work=$(mktemp -d "$toolchain/build.$app.XXXXXXXX")
-    mkdir -p "$work/gen" "$work/classes" "$work/dex"
+    mkdir -p "$work/gen" "$work/classes" "$work/dex" "$work/assets"
+    if [[ -d "$root/$app/assets" ]]; then cp -R "$root/$app/assets/." "$work/assets/"; fi
     cp -R "$root/$app/res" "$work/res"
     resources="$work/res"
     mkdir -p "$resources/raw"
     if [[ "$app" == messenger ]]; then
         node "$root/messenger/rtc/build.mjs" "$resources/raw/call_engine.html"
+        python3 - "$root/../chat" "$root/../shared/snow.js" "$work/assets" <<'PYTHON'
+from pathlib import Path
+import sys,shutil,hashlib,json
+site=Path(sys.argv[1]);assets=Path(sys.argv[3]);shutil.copytree(site,assets/'site')
+(assets/'site-shared').mkdir();shutil.copyfile(sys.argv[2],assets/'site-shared/snow.js')
+web=hashlib.sha256()
+for name in ['index.html','client.js','style.css','sw.js']:web.update((site/name).read_bytes())
+(assets/'native-ui.json').write_text(json.dumps({'web':web.hexdigest()}))
+PYTHON
     else
         cp "$out/ssait-messenger.apk" "$resources/raw/messenger_apk.bin"
         python3 - "$root/messenger/AndroidManifest.xml" "$out/ssait-messenger.apk" "$resources/raw/catalog.json" <<'PYTHON'
@@ -40,7 +50,7 @@ PYTHON
     fi
     "$buildtools/aapt2" compile --dir "$resources" -o "$work/resources.zip"
     "$buildtools/aapt2" link -I "$platform" --manifest "$root/$app/AndroidManifest.xml" \
-      --java "$work/gen" -o "$work/unsigned.apk" "$work/resources.zip"
+      --java "$work/gen" -A "$work/assets" -o "$work/unsigned.apk" "$work/resources.zip"
     classpath=""
     jars=()
     mapfile -d '' -t sources < <(find "$root/$app/src" "$work/gen" -name '*.java' -print0)

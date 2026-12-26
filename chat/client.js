@@ -31201,7 +31201,7 @@ document.addEventListener(
     }
   })
 );
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !navigator.userAgent.includes("SSAITApp/")) {
   preparePushWorker().catch(() => {
   });
   navigator.serviceWorker.addEventListener(
