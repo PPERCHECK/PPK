@@ -28,6 +28,9 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+};
 var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
@@ -48,6 +51,115 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/style.js
+function pageNonce(doc) {
+  if (nonces.has(doc)) {
+    return nonces.get(doc);
+  }
+  let meta;
+  for (let at = doc; at && !meta; at = at.defaultView?.frameElement?.ownerDocument) {
+    meta = at.head?.querySelector('meta[property="csp-nonce"]');
+  }
+  const nonce = meta ? meta.nonce || meta.getAttribute("nonce") || "" : null;
+  nonces.set(doc, nonce);
+  return nonce;
+}
+function writeStyle(doc, id, css) {
+  if (!doc.head) {
+    return;
+  }
+  const view3 = doc.defaultView;
+  if (pageNonce(doc) === "" && view3 && "adoptedStyleSheets" in doc) {
+    adoptStyle(doc, view3, id, css);
+  } else {
+    appendStyle(doc, id, css);
+  }
+}
+function appendStyle(doc, id, css) {
+  const existing = doc.getElementById(id);
+  if (existing) {
+    if (styleText.get(existing) === css) {
+      return;
+    }
+    if (existing.textContent !== css) {
+      existing.textContent = css;
+    }
+    styleText.set(existing, css);
+    return;
+  }
+  const style = doc.createElement("style");
+  style.id = id;
+  const nonce = pageNonce(doc);
+  if (nonce) {
+    style.nonce = nonce;
+  }
+  style.textContent = css;
+  styleText.set(style, css);
+  const ours = doc.head.querySelectorAll(':scope > style[id^="ui-sdk-"]');
+  if (ours.length) {
+    ours[ours.length - 1].after(style);
+  } else {
+    doc.head.prepend(style);
+  }
+}
+function adoptStyle(doc, view3, id, css) {
+  let sheets = adopted().get(doc);
+  if (!sheets) {
+    adopted().set(doc, sheets = /* @__PURE__ */ new Map());
+  }
+  let entry2 = sheets.get(id);
+  if (!entry2) {
+    sheets.set(id, entry2 = { sheet: new view3.CSSStyleSheet(), css: "" });
+  }
+  if (entry2.css !== css) {
+    entry2.sheet.replaceSync(css);
+    entry2.css = css;
+  }
+  if (!doc.adoptedStyleSheets.includes(entry2.sheet)) {
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, entry2.sheet];
+  }
+}
+function enforceHidden(doc) {
+  writeStyle(
+    doc,
+    "ui-sdk-hidden",
+    '@layer ui-sdk { :where([data-slot][hidden]:not([hidden="until-found"])) { display: none !important } }'
+  );
+}
+var adopted, nonces, styleText;
+var init_style = __esm({
+  "node_modules/@ui-sdk/core/dist/foundation/platform/style.js"() {
+    adopted = () => globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.styles@1")] ??= /* @__PURE__ */ new WeakMap();
+    nonces = /* @__PURE__ */ new WeakMap();
+    styleText = /* @__PURE__ */ new WeakMap();
+  }
+});
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/events.js
+function on(target, type, listener, options3) {
+  target.addEventListener(type, listener, options3);
+  return () => target.removeEventListener(type, listener, options3);
+}
+function isComposing(event) {
+  const key2 = "nativeEvent" in event ? event.nativeEvent : event;
+  return key2.isComposing === true || key2.keyCode === 229;
+}
+var init_events = __esm({
+  "node_modules/@ui-sdk/core/dist/foundation/kernel/events.js"() {
+  }
+});
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/env.js
+function isRTL(el) {
+  return !!el && isBrowser && getComputedStyle(el).direction === "rtl";
+}
+var isBrowser;
+var init_env = __esm({
+  "node_modules/@ui-sdk/core/dist/foundation/platform/env.js"() {
+    isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
+  }
+});
 
 // node_modules/react/cjs/react.production.js
 var require_react_production = __commonJS({
@@ -94,9 +206,9 @@ var require_react_production = __commonJS({
     };
     var assign = Object.assign;
     var emptyObject = {};
-    function Component(props, context, updater) {
+    function Component(props, context2, updater) {
       this.props = props;
-      this.context = context;
+      this.context = context2;
       this.refs = emptyObject;
       this.updater = updater || ReactNoopUpdateQueue;
     }
@@ -114,9 +226,9 @@ var require_react_production = __commonJS({
     function ComponentDummy() {
     }
     ComponentDummy.prototype = Component.prototype;
-    function PureComponent(props, context, updater) {
+    function PureComponent(props, context2, updater) {
       this.props = props;
-      this.context = context;
+      this.context = context2;
       this.refs = emptyObject;
       this.updater = updater || ReactNoopUpdateQueue;
     }
@@ -142,7 +254,7 @@ var require_react_production = __commonJS({
     function cloneAndReplaceKey(oldElement, newKey) {
       return ReactElement(oldElement.type, newKey, oldElement.props);
     }
-    function isValidElement2(object) {
+    function isValidElement3(object) {
       return "object" === typeof object && null !== object && object.$$typeof === REACT_ELEMENT_TYPE;
     }
     function escape(key2) {
@@ -209,7 +321,7 @@ var require_react_production = __commonJS({
       if (invokeCallback)
         return callback = callback(children), invokeCallback = "" === nameSoFar ? "." + getElementKey(children, 0) : nameSoFar, isArrayImpl(callback) ? (escapedPrefix = "", null != invokeCallback && (escapedPrefix = invokeCallback.replace(userProvidedKeyEscapeRegex, "$&/") + "/"), mapIntoArray(callback, array, escapedPrefix, "", function(c) {
           return c;
-        })) : null != callback && (isValidElement2(callback) && (callback = cloneAndReplaceKey(
+        })) : null != callback && (isValidElement3(callback) && (callback = cloneAndReplaceKey(
           callback,
           escapedPrefix + (null == callback.key || children && children.key === callback.key ? "" : ("" + callback.key).replace(
             userProvidedKeyEscapeRegex,
@@ -252,11 +364,11 @@ var require_react_production = __commonJS({
       }
       return invokeCallback;
     }
-    function mapChildren(children, func, context) {
+    function mapChildren(children, func, context2) {
       if (null == children) return children;
       var result = [], count = 0;
       mapIntoArray(children, result, "", "", function(child) {
-        return func.call(context, child, count++);
+        return func.call(context2, child, count++);
       });
       return result;
     }
@@ -338,7 +450,7 @@ var require_react_production = __commonJS({
         }) || [];
       },
       only: function(children) {
-        if (!isValidElement2(children))
+        if (!isValidElement3(children))
           throw Error(
             "React.Children.only expected to receive a single React element child."
           );
@@ -427,7 +539,7 @@ var require_react_production = __commonJS({
     exports.forwardRef = function(render) {
       return { $$typeof: REACT_FORWARD_REF_TYPE, render };
     };
-    exports.isValidElement = isValidElement2;
+    exports.isValidElement = isValidElement3;
     exports.lazy = function(ctor) {
       return {
         $$typeof: REACT_LAZY_TYPE,
@@ -472,8 +584,8 @@ var require_react_production = __commonJS({
     exports.useId = function() {
       return ReactSharedInternals.H.useId();
     };
-    exports.useImperativeHandle = function(ref, create2, deps) {
-      return ReactSharedInternals.H.useImperativeHandle(ref, create2, deps);
+    exports.useImperativeHandle = function(ref2, create2, deps) {
+      return ReactSharedInternals.H.useImperativeHandle(ref2, create2, deps);
     };
     exports.useInsertionEffect = function(create2, deps) {
       return ReactSharedInternals.H.useInsertionEffect(create2, deps);
@@ -496,9 +608,9 @@ var require_react_production = __commonJS({
     exports.useState = function(initialState) {
       return ReactSharedInternals.H.useState(initialState);
     };
-    exports.useSyncExternalStore = function(subscribe, getSnapshot, getServerSnapshot) {
+    exports.useSyncExternalStore = function(subscribe2, getSnapshot, getServerSnapshot) {
       return ReactSharedInternals.H.useSyncExternalStore(
-        subscribe,
+        subscribe2,
         getSnapshot,
         getServerSnapshot
       );
@@ -516,6 +628,57 @@ var require_react = __commonJS({
     "use strict";
     if (true) {
       module.exports = require_react_production();
+    } else {
+      module.exports = null;
+    }
+  }
+});
+
+// node_modules/react/cjs/react-jsx-runtime.production.js
+var require_react_jsx_runtime_production = __commonJS({
+  "node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
+    "use strict";
+    /**
+     * @license React
+     * react-jsx-runtime.production.js
+     *
+     * Copyright (c) Meta Platforms, Inc. and affiliates.
+     *
+     * This source code is licensed under the MIT license found in the
+     * LICENSE file in the root directory of this source tree.
+     */
+    var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
+    var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
+    function jsxProd(type, config, maybeKey) {
+      var key2 = null;
+      void 0 !== maybeKey && (key2 = "" + maybeKey);
+      void 0 !== config.key && (key2 = "" + config.key);
+      if ("key" in config) {
+        maybeKey = {};
+        for (var propName in config)
+          "key" !== propName && (maybeKey[propName] = config[propName]);
+      } else maybeKey = config;
+      config = maybeKey.ref;
+      return {
+        $$typeof: REACT_ELEMENT_TYPE,
+        type,
+        key: key2,
+        ref: void 0 !== config ? config : null,
+        props: maybeKey
+      };
+    }
+    exports.Fragment = REACT_FRAGMENT_TYPE;
+    exports.jsx = jsxProd;
+    exports.jsxs = jsxProd;
+  }
+});
+
+// node_modules/react/jsx-runtime.js
+var require_jsx_runtime = __commonJS({
+  "node_modules/react/jsx-runtime.js"(exports, module) {
+    "use strict";
+    if (true) {
+      module.exports = require_react_jsx_runtime_production();
     } else {
       module.exports = null;
     }
@@ -829,7 +992,7 @@ var require_react_dom_production = __commonJS({
      * This source code is licensed under the MIT license found in the
      * LICENSE file in the root directory of this source tree.
      */
-    var React = require_react();
+    var React3 = require_react();
     function formatProdErrorMessage(code) {
       var url = "https://react.dev/errors/" + code;
       if (1 < arguments.length) {
@@ -871,7 +1034,7 @@ var require_react_dom_production = __commonJS({
         implementation
       };
     }
-    var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+    var ReactSharedInternals = React3.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
     function getCrossOriginStringAs(as, input) {
       if ("font" === as) return "";
       if ("string" === typeof input)
@@ -1022,7 +1185,7 @@ var require_react_dom_client_production = __commonJS({
      * LICENSE file in the root directory of this source tree.
      */
     var Scheduler = require_scheduler();
-    var React = require_react();
+    var React3 = require_react();
     var ReactDOM = require_react_dom();
     function formatProdErrorMessage(code) {
       var url = "https://react.dev/errors/" + code;
@@ -1315,7 +1478,7 @@ var require_react_dom_client_production = __commonJS({
       return null;
     }
     var isArrayImpl = Array.isArray;
-    var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+    var ReactSharedInternals = React3.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
     var ReactDOMSharedInternals = ReactDOM.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
     var sharedNotPendingObject = {
       pending: false,
@@ -2134,18 +2297,18 @@ var require_react_dom_client_production = __commonJS({
       var isCustomProperty = 0 === styleName.indexOf("--");
       null == value || "boolean" === typeof value || "" === value ? isCustomProperty ? style2.setProperty(styleName, "") : "float" === styleName ? style2.cssFloat = "" : style2[styleName] = "" : isCustomProperty ? style2.setProperty(styleName, value) : "number" !== typeof value || 0 === value || unitlessNumbers.has(styleName) ? "float" === styleName ? style2.cssFloat = value : style2[styleName] = ("" + value).trim() : style2[styleName] = value + "px";
     }
-    function setValueForStyles(node, styles, prevStyles) {
-      if (null != styles && "object" !== typeof styles)
+    function setValueForStyles(node, styles2, prevStyles) {
+      if (null != styles2 && "object" !== typeof styles2)
         throw Error(formatProdErrorMessage(62));
       node = node.style;
       if (null != prevStyles) {
         for (var styleName in prevStyles)
-          !prevStyles.hasOwnProperty(styleName) || null != styles && styles.hasOwnProperty(styleName) || (0 === styleName.indexOf("--") ? node.setProperty(styleName, "") : "float" === styleName ? node.cssFloat = "" : node[styleName] = "", viewTransitionMutationContext = true);
-        for (var styleName$16 in styles)
-          styleName = styles[styleName$16], styles.hasOwnProperty(styleName$16) && prevStyles[styleName$16] !== styleName && (setValueForStyle(node, styleName$16, styleName), viewTransitionMutationContext = true);
+          !prevStyles.hasOwnProperty(styleName) || null != styles2 && styles2.hasOwnProperty(styleName) || (0 === styleName.indexOf("--") ? node.setProperty(styleName, "") : "float" === styleName ? node.cssFloat = "" : node[styleName] = "", viewTransitionMutationContext = true);
+        for (var styleName$16 in styles2)
+          styleName = styles2[styleName$16], styles2.hasOwnProperty(styleName$16) && prevStyles[styleName$16] !== styleName && (setValueForStyle(node, styleName$16, styleName), viewTransitionMutationContext = true);
       } else
-        for (var styleName$17 in styles)
-          styles.hasOwnProperty(styleName$17) && setValueForStyle(node, styleName$17, styles[styleName$17]);
+        for (var styleName$17 in styles2)
+          styles2.hasOwnProperty(styleName$17) && setValueForStyle(node, styleName$17, styles2[styleName$17]);
     }
     function isCustomElement(tagName) {
       if (-1 === tagName.indexOf("-")) return false;
@@ -2654,7 +2817,7 @@ var require_react_dom_client_production = __commonJS({
       nativeEvent = nativeEvent.detail;
       return "object" === typeof nativeEvent && "data" in nativeEvent ? nativeEvent.data : null;
     }
-    var isComposing = false;
+    var isComposing2 = false;
     function getNativeBeforeInputChars(domEventName, nativeEvent) {
       switch (domEventName) {
         case "compositionend":
@@ -2670,8 +2833,8 @@ var require_react_dom_client_production = __commonJS({
       }
     }
     function getFallbackBeforeInputChars(domEventName, nativeEvent) {
-      if (isComposing)
-        return "compositionend" === domEventName || !canUseCompositionEvent && isFallbackCompositionEnd(domEventName, nativeEvent) ? (domEventName = getData(), fallbackText = startText = root2 = null, isComposing = false, domEventName) : null;
+      if (isComposing2)
+        return "compositionend" === domEventName || !canUseCompositionEvent && isFallbackCompositionEnd(domEventName, nativeEvent) ? (domEventName = getData(), fallbackText = startText = root2 = null, isComposing2 = false, domEventName) : null;
       switch (domEventName) {
         case "paste":
           return null;
@@ -2972,8 +3135,8 @@ var require_react_dom_client_production = __commonJS({
         var lane = concurrentQueues[i];
         concurrentQueues[i++] = null;
         if (null !== queue2 && null !== update) {
-          var pending3 = queue2.pending;
-          null === pending3 ? update.next = update : (update.next = pending3.next, pending3.next = update);
+          var pending4 = queue2.pending;
+          null === pending4 ? update.next = update : (update.next = pending4.next, pending4.next = update);
           queue2.pending = update;
         }
         0 !== lane && markUpdateLaneFromFiberToRoot(fiber, update, lane);
@@ -3364,12 +3527,12 @@ var require_react_dom_client_production = __commonJS({
     var valueCursor = createCursor(null);
     var currentlyRenderingFiber$1 = null;
     var lastContextDependency = null;
-    function pushProvider(providerFiber, context, nextValue) {
-      push(valueCursor, context._currentValue);
-      context._currentValue = nextValue;
+    function pushProvider(providerFiber, context2, nextValue) {
+      push(valueCursor, context2._currentValue);
+      context2._currentValue = nextValue;
     }
-    function popProvider(context) {
-      context._currentValue = valueCursor.current;
+    function popProvider(context2) {
+      context2._currentValue = valueCursor.current;
       pop(valueCursor);
     }
     function scheduleContextWorkOnParentPath(parent, renderLanes2, propagationRoot) {
@@ -3450,8 +3613,8 @@ var require_react_dom_client_production = __commonJS({
           if (null === currentParent) throw Error(formatProdErrorMessage(387));
           currentParent = currentParent.memoizedProps;
           if (null !== currentParent) {
-            var context = parent.type;
-            objectIs(parent.pendingProps.value, currentParent.value) || (null !== current ? current.push(context) : current = [context]);
+            var context2 = parent.type;
+            objectIs(parent.pendingProps.value, currentParent.value) || (null !== current ? current.push(context2) : current = [context2]);
           }
         } else if (parent === hostTransitionProviderCursor.current) {
           currentParent = parent.alternate;
@@ -3486,22 +3649,22 @@ var require_react_dom_client_production = __commonJS({
       workInProgress2 = workInProgress2.dependencies;
       null !== workInProgress2 && (workInProgress2.firstContext = null);
     }
-    function readContext(context) {
-      return readContextForConsumer(currentlyRenderingFiber$1, context);
+    function readContext(context2) {
+      return readContextForConsumer(currentlyRenderingFiber$1, context2);
     }
-    function readContextDuringReconciliation(consumer, context) {
+    function readContextDuringReconciliation(consumer, context2) {
       null === currentlyRenderingFiber$1 && prepareToReadContext(consumer);
-      return readContextForConsumer(consumer, context);
+      return readContextForConsumer(consumer, context2);
     }
-    function readContextForConsumer(consumer, context) {
-      var value = context._currentValue;
-      context = { context, memoizedValue: value, next: null };
+    function readContextForConsumer(consumer, context2) {
+      var value = context2._currentValue;
+      context2 = { context: context2, memoizedValue: value, next: null };
       if (null === lastContextDependency) {
         if (null === consumer) throw Error(formatProdErrorMessage(308));
-        lastContextDependency = context;
-        consumer.dependencies = { lanes: 0, firstContext: context };
+        lastContextDependency = context2;
+        consumer.dependencies = { lanes: 0, firstContext: context2 };
         consumer.flags |= 524288;
-      } else lastContextDependency = lastContextDependency.next = context;
+      } else lastContextDependency = lastContextDependency.next = context2;
       return value;
     }
     var AbortControllerLocal = "undefined" !== typeof AbortController ? AbortController : function() {
@@ -3702,7 +3865,7 @@ var require_react_dom_client_production = __commonJS({
           throw SuspenseException;
       }
     }
-    function resolveLazy(lazyType) {
+    function resolveLazy2(lazyType) {
       try {
         var init = lazyType._init;
         return init(lazyType._payload);
@@ -3801,7 +3964,7 @@ var require_react_dom_client_production = __commonJS({
             lanes,
             element.key
           ), coerceRef(returnFiber, element), returnFiber;
-        if (null !== current && (current.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy(elementType) === current.type))
+        if (null !== current && (current.elementType === elementType || "object" === typeof elementType && null !== elementType && elementType.$$typeof === REACT_LAZY_TYPE && resolveLazy2(elementType) === current.type))
           return current = useFiber(current, element.props), coerceRef(current, element), current.return = returnFiber, current;
         current = createFiberFromTypeAndProps(
           element.type,
@@ -3859,7 +4022,7 @@ var require_react_dom_client_production = __commonJS({
                 lanes
               ), newChild.return = returnFiber, newChild;
             case REACT_LAZY_TYPE:
-              return newChild = resolveLazy(newChild), createChild(returnFiber, newChild, lanes);
+              return newChild = resolveLazy2(newChild), createChild(returnFiber, newChild, lanes);
           }
           if (isArrayImpl(newChild) || getIteratorFn(newChild))
             return newChild = createFiberFromFragment(
@@ -3891,7 +4054,7 @@ var require_react_dom_client_production = __commonJS({
             case REACT_PORTAL_TYPE:
               return newChild.key === key2 ? updatePortal(returnFiber, oldFiber, newChild, lanes) : null;
             case REACT_LAZY_TYPE:
-              return newChild = resolveLazy(newChild), updateSlot(returnFiber, oldFiber, newChild, lanes);
+              return newChild = resolveLazy2(newChild), updateSlot(returnFiber, oldFiber, newChild, lanes);
           }
           if (isArrayImpl(newChild) || getIteratorFn(newChild))
             return null !== key2 ? null : updateFragment(returnFiber, oldFiber, newChild, lanes, null);
@@ -3927,7 +4090,7 @@ var require_react_dom_client_production = __commonJS({
                 null === newChild.key ? newIdx : newChild.key
               ) || null, updatePortal(returnFiber, existingChildren, newChild, lanes);
             case REACT_LAZY_TYPE:
-              return newChild = resolveLazy(newChild), updateFromMap(
+              return newChild = resolveLazy2(newChild), updateFromMap(
                 existingChildren,
                 returnFiber,
                 newIdx,
@@ -4008,9 +4171,9 @@ var require_react_dom_client_production = __commonJS({
       }
       function reconcileChildrenIterator(returnFiber, currentFirstChild, newChildren, lanes) {
         if (null == newChildren) throw Error(formatProdErrorMessage(151));
-        for (var resultingFirstChild = null, previousNewFiber = null, oldFiber = currentFirstChild, newIdx = currentFirstChild = 0, nextOldFiber = null, step = newChildren.next(); null !== oldFiber && !step.done; newIdx++, step = newChildren.next()) {
+        for (var resultingFirstChild = null, previousNewFiber = null, oldFiber = currentFirstChild, newIdx = currentFirstChild = 0, nextOldFiber = null, step2 = newChildren.next(); null !== oldFiber && !step2.done; newIdx++, step2 = newChildren.next()) {
           oldFiber.index > newIdx ? (nextOldFiber = oldFiber, oldFiber = null) : nextOldFiber = oldFiber.sibling;
-          var newFiber = updateSlot(returnFiber, oldFiber, step.value, lanes);
+          var newFiber = updateSlot(returnFiber, oldFiber, step2.value, lanes);
           if (null === newFiber) {
             null === oldFiber && (oldFiber = nextOldFiber);
             break;
@@ -4021,18 +4184,18 @@ var require_react_dom_client_production = __commonJS({
           previousNewFiber = newFiber;
           oldFiber = nextOldFiber;
         }
-        if (step.done)
+        if (step2.done)
           return deleteRemainingChildren(returnFiber, oldFiber), isHydrating && pushTreeFork(returnFiber, newIdx), resultingFirstChild;
         if (null === oldFiber) {
-          for (; !step.done; newIdx++, step = newChildren.next())
-            step = createChild(returnFiber, step.value, lanes), null !== step && (currentFirstChild = placeChild(step, currentFirstChild, newIdx), null === previousNewFiber ? resultingFirstChild = step : previousNewFiber.sibling = step, previousNewFiber = step);
+          for (; !step2.done; newIdx++, step2 = newChildren.next())
+            step2 = createChild(returnFiber, step2.value, lanes), null !== step2 && (currentFirstChild = placeChild(step2, currentFirstChild, newIdx), null === previousNewFiber ? resultingFirstChild = step2 : previousNewFiber.sibling = step2, previousNewFiber = step2);
           isHydrating && pushTreeFork(returnFiber, newIdx);
           return resultingFirstChild;
         }
-        for (oldFiber = mapRemainingChildren(oldFiber); !step.done; newIdx++, step = newChildren.next())
-          step = updateFromMap(oldFiber, returnFiber, newIdx, step.value, lanes), null !== step && (shouldTrackSideEffects && (nextOldFiber = step.alternate, null !== nextOldFiber && oldFiber.delete(
+        for (oldFiber = mapRemainingChildren(oldFiber); !step2.done; newIdx++, step2 = newChildren.next())
+          step2 = updateFromMap(oldFiber, returnFiber, newIdx, step2.value, lanes), null !== step2 && (shouldTrackSideEffects && (nextOldFiber = step2.alternate, null !== nextOldFiber && oldFiber.delete(
             null === nextOldFiber.key ? newIdx : nextOldFiber.key
-          )), currentFirstChild = placeChild(step, currentFirstChild, newIdx), null === previousNewFiber ? resultingFirstChild = step : previousNewFiber.sibling = step, previousNewFiber = step);
+          )), currentFirstChild = placeChild(step2, currentFirstChild, newIdx), null === previousNewFiber ? resultingFirstChild = step2 : previousNewFiber.sibling = step2, previousNewFiber = step2);
         shouldTrackSideEffects && oldFiber.forEach(function(child) {
           return deleteChild(returnFiber, child);
         });
@@ -4063,7 +4226,7 @@ var require_react_dom_client_production = __commonJS({
                         returnFiber = lanes;
                         break a;
                       }
-                    } else if (currentFirstChild.elementType === key2 || "object" === typeof key2 && null !== key2 && key2.$$typeof === REACT_LAZY_TYPE && resolveLazy(key2) === currentFirstChild.type) {
+                    } else if (currentFirstChild.elementType === key2 || "object" === typeof key2 && null !== key2 && key2.$$typeof === REACT_LAZY_TYPE && resolveLazy2(key2) === currentFirstChild.type) {
                       deleteRemainingChildren(
                         returnFiber,
                         currentFirstChild.sibling
@@ -4120,7 +4283,7 @@ var require_react_dom_client_production = __commonJS({
               }
               return placeSingleChild(returnFiber);
             case REACT_LAZY_TYPE:
-              return newChild = resolveLazy(newChild), reconcileChildFibersImpl(
+              return newChild = resolveLazy2(newChild), reconcileChildFibersImpl(
                 returnFiber,
                 currentFirstChild,
                 newChild,
@@ -4214,8 +4377,8 @@ var require_react_dom_client_production = __commonJS({
       if (null === updateQueue) return null;
       updateQueue = updateQueue.shared;
       if (0 !== (executionContext & 2)) {
-        var pending3 = updateQueue.pending;
-        null === pending3 ? update.next = update : (update.next = pending3.next, pending3.next = update);
+        var pending4 = updateQueue.pending;
+        null === pending4 ? update.next = update : (update.next = pending4.next, pending4.next = update);
         updateQueue.pending = update;
         update = getRootForUpdatedFiber(fiber);
         markUpdateLaneFromFiberToRoot(fiber, null, lane);
@@ -4356,24 +4519,24 @@ var require_react_dom_client_production = __commonJS({
         workInProgress$jscomp$0.memoizedState = newState;
       }
     }
-    function callCallback(callback, context) {
+    function callCallback(callback, context2) {
       if ("function" !== typeof callback)
         throw Error(formatProdErrorMessage(191, callback));
-      callback.call(context);
+      callback.call(context2);
     }
-    function commitCallbacks(updateQueue, context) {
+    function commitCallbacks(updateQueue, context2) {
       var callbacks = updateQueue.callbacks;
       if (null !== callbacks)
         for (updateQueue.callbacks = null, updateQueue = 0; updateQueue < callbacks.length; updateQueue++)
-          callCallback(callbacks[updateQueue], context);
+          callCallback(callbacks[updateQueue], context2);
     }
     var currentTreeHiddenStackCursor = createCursor(null);
     var prevEntangledRenderLanesCursor = createCursor(0);
-    function pushHiddenContext(fiber, context) {
+    function pushHiddenContext(fiber, context2) {
       fiber = entangledRenderLanes;
       push(prevEntangledRenderLanesCursor, fiber);
-      push(currentTreeHiddenStackCursor, context);
-      entangledRenderLanes = fiber | context.baseLanes;
+      push(currentTreeHiddenStackCursor, context2);
+      entangledRenderLanes = fiber | context2.baseLanes;
     }
     function reuseHiddenContextOnStack() {
       push(prevEntangledRenderLanesCursor, entangledRenderLanes);
@@ -4723,7 +4886,7 @@ var require_react_dom_client_production = __commonJS({
       }
       return [newState, dispatch];
     }
-    function updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot) {
+    function updateSyncExternalStore(subscribe2, getSnapshot, getServerSnapshot) {
       var fiber = currentlyRenderingFiber, hook = updateWorkInProgressHook(), isHydrating$jscomp$0 = isHydrating;
       if (isHydrating$jscomp$0) {
         if (void 0 === getServerSnapshot) throw Error(formatProdErrorMessage(407));
@@ -4735,17 +4898,17 @@ var require_react_dom_client_production = __commonJS({
       );
       snapshotChanged && (hook.memoizedState = getServerSnapshot, didReceiveUpdate = true);
       hook = hook.queue;
-      updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe), [
-        subscribe
+      updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe2), [
+        subscribe2
       ]);
-      subscribe = hook.getSnapshot !== getSnapshot || snapshotChanged || null !== workInProgressHook && 0 !== (workInProgressHook.memoizedState.tag & 1);
+      subscribe2 = hook.getSnapshot !== getSnapshot || snapshotChanged || null !== workInProgressHook && 0 !== (workInProgressHook.memoizedState.tag & 1);
       pushSimpleEffect(
-        subscribe ? 9 : 8,
+        subscribe2 ? 9 : 8,
         { destroy: void 0 },
         updateStoreInstance.bind(null, fiber, hook, getServerSnapshot, getSnapshot),
         null
       );
-      if (subscribe) {
+      if (subscribe2) {
         fiber.flags |= 2048;
         if (null === workInProgressRoot) throw Error(formatProdErrorMessage(349));
         isHydrating$jscomp$0 || 0 !== (renderLanes & 127) || pushStoreConsistencyCheck(fiber, getSnapshot, getServerSnapshot);
@@ -4763,8 +4926,8 @@ var require_react_dom_client_production = __commonJS({
       inst.getSnapshot = getSnapshot;
       checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
     }
-    function subscribeToStore(fiber, inst, subscribe) {
-      return subscribe(function() {
+    function subscribeToStore(fiber, inst, subscribe2) {
+      return subscribe2(function() {
         checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
       });
     }
@@ -5070,11 +5233,11 @@ var require_react_dom_client_production = __commonJS({
       }
     }
     function updateEvent(callback) {
-      var ref = updateWorkInProgressHook().memoizedState;
-      useEffectEventImpl({ ref, nextImpl: callback });
+      var ref2 = updateWorkInProgressHook().memoizedState;
+      useEffectEventImpl({ ref: ref2, nextImpl: callback });
       return function() {
         if (0 !== (executionContext & 2)) throw Error(formatProdErrorMessage(440));
-        return ref.impl.apply(void 0, arguments);
+        return ref2.impl.apply(void 0, arguments);
       };
     }
     function updateInsertionEffect(create2, deps) {
@@ -5083,22 +5246,22 @@ var require_react_dom_client_production = __commonJS({
     function updateLayoutEffect(create2, deps) {
       return updateEffectImpl(4, 4, create2, deps);
     }
-    function imperativeHandleEffect(create2, ref) {
-      if ("function" === typeof ref) {
+    function imperativeHandleEffect(create2, ref2) {
+      if ("function" === typeof ref2) {
         create2 = create2();
-        var refCleanup = ref(create2);
+        var refCleanup = ref2(create2);
         return function() {
-          "function" === typeof refCleanup ? refCleanup() : ref(null);
+          "function" === typeof refCleanup ? refCleanup() : ref2(null);
         };
       }
-      if (null !== ref && void 0 !== ref)
-        return create2 = create2(), ref.current = create2, function() {
-          ref.current = null;
+      if (null !== ref2 && void 0 !== ref2)
+        return create2 = create2(), ref2.current = create2, function() {
+          ref2.current = null;
         };
     }
-    function updateImperativeHandle(ref, create2, deps) {
-      deps = null !== deps && void 0 !== deps ? deps.concat([ref]) : null;
-      updateEffectImpl(4, 4, imperativeHandleEffect.bind(null, create2, ref), deps);
+    function updateImperativeHandle(ref2, create2, deps) {
+      deps = null !== deps && void 0 !== deps ? deps.concat([ref2]) : null;
+      updateEffectImpl(4, 4, imperativeHandleEffect.bind(null, create2, ref2), deps);
     }
     function mountDebugValue() {
     }
@@ -5347,8 +5510,8 @@ var require_react_dom_client_production = __commonJS({
     }
     function enqueueRenderPhaseUpdate(queue2, update) {
       didScheduleRenderPhaseUpdateDuringThisPass = didScheduleRenderPhaseUpdate = true;
-      var pending3 = queue2.pending;
-      null === pending3 ? update.next = update : (update.next = pending3.next, pending3.next = update);
+      var pending4 = queue2.pending;
+      null === pending4 ? update.next = update : (update.next = pending4.next, pending4.next = update);
       queue2.pending = update;
     }
     function entangleTransitionUpdate(root3, queue2, lane) {
@@ -5398,12 +5561,12 @@ var require_react_dom_client_production = __commonJS({
       },
       useContext: readContext,
       useEffect: mountEffect,
-      useImperativeHandle: function(ref, create2, deps) {
-        deps = null !== deps && void 0 !== deps ? deps.concat([ref]) : null;
+      useImperativeHandle: function(ref2, create2, deps) {
+        deps = null !== deps && void 0 !== deps ? deps.concat([ref2]) : null;
         mountEffectImpl(
           4194308,
           4,
-          imperativeHandleEffect.bind(null, create2, ref),
+          imperativeHandleEffect.bind(null, create2, ref2),
           deps
         );
       },
@@ -5485,7 +5648,7 @@ var require_react_dom_client_production = __commonJS({
         mountWorkInProgressHook().memoizedState = stateHook;
         return [false, stateHook];
       },
-      useSyncExternalStore: function(subscribe, getSnapshot, getServerSnapshot) {
+      useSyncExternalStore: function(subscribe2, getSnapshot, getServerSnapshot) {
         var fiber = currentlyRenderingFiber, hook = mountWorkInProgressHook();
         if (isHydrating) {
           if (void 0 === getServerSnapshot)
@@ -5500,8 +5663,8 @@ var require_react_dom_client_production = __commonJS({
         hook.memoizedState = getServerSnapshot;
         var inst = { value: getServerSnapshot, getSnapshot };
         hook.queue = inst;
-        mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [
-          subscribe
+        mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe2), [
+          subscribe2
         ]);
         fiber.flags |= 2048;
         pushSimpleEffect(
@@ -5563,12 +5726,12 @@ var require_react_dom_client_production = __commonJS({
         );
       },
       useEffectEvent: function(callback) {
-        var hook = mountWorkInProgressHook(), ref = { impl: callback };
-        hook.memoizedState = ref;
+        var hook = mountWorkInProgressHook(), ref2 = { impl: callback };
+        hook.memoizedState = ref2;
         return function() {
           if (0 !== (executionContext & 2))
             throw Error(formatProdErrorMessage(440));
-          return ref.impl.apply(void 0, arguments);
+          return ref2.impl.apply(void 0, arguments);
         };
       }
     };
@@ -5872,7 +6035,7 @@ var require_react_dom_client_production = __commonJS({
     }
     function updateForwardRef(current, workInProgress2, Component, nextProps, renderLanes2) {
       Component = Component.render;
-      var ref = workInProgress2.ref;
+      var ref2 = workInProgress2.ref;
       if ("ref" in nextProps) {
         var propsWithoutRef = {};
         for (var key2 in nextProps)
@@ -5884,7 +6047,7 @@ var require_react_dom_client_production = __commonJS({
         workInProgress2,
         Component,
         propsWithoutRef,
-        ref,
+        ref2,
         renderLanes2
       );
       key2 = checkDidRenderIdHook();
@@ -6096,13 +6259,13 @@ var require_react_dom_client_production = __commonJS({
       return current;
     }
     function markRef(current, workInProgress2) {
-      var ref = workInProgress2.ref;
-      if (null === ref)
+      var ref2 = workInProgress2.ref;
+      if (null === ref2)
         null !== current && null !== current.ref && (workInProgress2.flags |= 4194816);
       else {
-        if ("function" !== typeof ref && "object" !== typeof ref)
+        if ("function" !== typeof ref2 && "object" !== typeof ref2)
           throw Error(formatProdErrorMessage(284));
-        if (null === current || current.ref !== ref)
+        if (null === current || current.ref !== ref2)
           workInProgress2.flags |= 4194816;
       }
     }
@@ -6145,51 +6308,51 @@ var require_react_dom_client_production = __commonJS({
     function updateClassComponent(current, workInProgress2, Component, nextProps, renderLanes2) {
       prepareToReadContext(workInProgress2);
       if (null === workInProgress2.stateNode) {
-        var context = emptyContextObject, contextType = Component.contextType;
-        "object" === typeof contextType && null !== contextType && (context = readContext(contextType));
-        context = new Component(nextProps, context);
-        workInProgress2.memoizedState = null !== context.state && void 0 !== context.state ? context.state : null;
-        context.updater = classComponentUpdater;
-        workInProgress2.stateNode = context;
-        context._reactInternals = workInProgress2;
-        context = workInProgress2.stateNode;
-        context.props = nextProps;
-        context.state = workInProgress2.memoizedState;
-        context.refs = {};
+        var context2 = emptyContextObject, contextType = Component.contextType;
+        "object" === typeof contextType && null !== contextType && (context2 = readContext(contextType));
+        context2 = new Component(nextProps, context2);
+        workInProgress2.memoizedState = null !== context2.state && void 0 !== context2.state ? context2.state : null;
+        context2.updater = classComponentUpdater;
+        workInProgress2.stateNode = context2;
+        context2._reactInternals = workInProgress2;
+        context2 = workInProgress2.stateNode;
+        context2.props = nextProps;
+        context2.state = workInProgress2.memoizedState;
+        context2.refs = {};
         initializeUpdateQueue(workInProgress2);
         contextType = Component.contextType;
-        context.context = "object" === typeof contextType && null !== contextType ? readContext(contextType) : emptyContextObject;
-        context.state = workInProgress2.memoizedState;
+        context2.context = "object" === typeof contextType && null !== contextType ? readContext(contextType) : emptyContextObject;
+        context2.state = workInProgress2.memoizedState;
         contextType = Component.getDerivedStateFromProps;
         "function" === typeof contextType && (applyDerivedStateFromProps(
           workInProgress2,
           Component,
           contextType,
           nextProps
-        ), context.state = workInProgress2.memoizedState);
-        "function" === typeof Component.getDerivedStateFromProps || "function" === typeof context.getSnapshotBeforeUpdate || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || (contextType = context.state, "function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount(), contextType !== context.state && classComponentUpdater.enqueueReplaceState(context, context.state, null), processUpdateQueue(workInProgress2, nextProps, context, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction(), context.state = workInProgress2.memoizedState);
-        "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308);
+        ), context2.state = workInProgress2.memoizedState);
+        "function" === typeof Component.getDerivedStateFromProps || "function" === typeof context2.getSnapshotBeforeUpdate || "function" !== typeof context2.UNSAFE_componentWillMount && "function" !== typeof context2.componentWillMount || (contextType = context2.state, "function" === typeof context2.componentWillMount && context2.componentWillMount(), "function" === typeof context2.UNSAFE_componentWillMount && context2.UNSAFE_componentWillMount(), contextType !== context2.state && classComponentUpdater.enqueueReplaceState(context2, context2.state, null), processUpdateQueue(workInProgress2, nextProps, context2, renderLanes2), suspendIfUpdateReadFromEntangledAsyncAction(), context2.state = workInProgress2.memoizedState);
+        "function" === typeof context2.componentDidMount && (workInProgress2.flags |= 4194308);
         nextProps = true;
       } else if (null === current) {
-        context = workInProgress2.stateNode;
+        context2 = workInProgress2.stateNode;
         var unresolvedOldProps = workInProgress2.memoizedProps, oldProps = resolveClassComponentProps(Component, unresolvedOldProps);
-        context.props = oldProps;
-        var oldContext = context.context, contextType$jscomp$0 = Component.contextType;
+        context2.props = oldProps;
+        var oldContext = context2.context, contextType$jscomp$0 = Component.contextType;
         contextType = emptyContextObject;
         "object" === typeof contextType$jscomp$0 && null !== contextType$jscomp$0 && (contextType = readContext(contextType$jscomp$0));
         var getDerivedStateFromProps = Component.getDerivedStateFromProps;
-        contextType$jscomp$0 = "function" === typeof getDerivedStateFromProps || "function" === typeof context.getSnapshotBeforeUpdate;
+        contextType$jscomp$0 = "function" === typeof getDerivedStateFromProps || "function" === typeof context2.getSnapshotBeforeUpdate;
         unresolvedOldProps = workInProgress2.pendingProps !== unresolvedOldProps;
-        contextType$jscomp$0 || "function" !== typeof context.UNSAFE_componentWillReceiveProps && "function" !== typeof context.componentWillReceiveProps || (unresolvedOldProps || oldContext !== contextType) && callComponentWillReceiveProps(
+        contextType$jscomp$0 || "function" !== typeof context2.UNSAFE_componentWillReceiveProps && "function" !== typeof context2.componentWillReceiveProps || (unresolvedOldProps || oldContext !== contextType) && callComponentWillReceiveProps(
           workInProgress2,
-          context,
+          context2,
           nextProps,
           contextType
         );
         hasForceUpdate = false;
         var oldState = workInProgress2.memoizedState;
-        context.state = oldState;
-        processUpdateQueue(workInProgress2, nextProps, context, renderLanes2);
+        context2.state = oldState;
+        processUpdateQueue(workInProgress2, nextProps, context2, renderLanes2);
         suspendIfUpdateReadFromEntangledAsyncAction();
         oldContext = workInProgress2.memoizedState;
         unresolvedOldProps || oldState !== oldContext || hasForceUpdate ? ("function" === typeof getDerivedStateFromProps && (applyDerivedStateFromProps(
@@ -6205,29 +6368,29 @@ var require_react_dom_client_production = __commonJS({
           oldState,
           oldContext,
           contextType
-        )) ? (contextType$jscomp$0 || "function" !== typeof context.UNSAFE_componentWillMount && "function" !== typeof context.componentWillMount || ("function" === typeof context.componentWillMount && context.componentWillMount(), "function" === typeof context.UNSAFE_componentWillMount && context.UNSAFE_componentWillMount()), "function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308)) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = oldContext), context.props = nextProps, context.state = oldContext, context.context = contextType, nextProps = oldProps) : ("function" === typeof context.componentDidMount && (workInProgress2.flags |= 4194308), nextProps = false);
+        )) ? (contextType$jscomp$0 || "function" !== typeof context2.UNSAFE_componentWillMount && "function" !== typeof context2.componentWillMount || ("function" === typeof context2.componentWillMount && context2.componentWillMount(), "function" === typeof context2.UNSAFE_componentWillMount && context2.UNSAFE_componentWillMount()), "function" === typeof context2.componentDidMount && (workInProgress2.flags |= 4194308)) : ("function" === typeof context2.componentDidMount && (workInProgress2.flags |= 4194308), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = oldContext), context2.props = nextProps, context2.state = oldContext, context2.context = contextType, nextProps = oldProps) : ("function" === typeof context2.componentDidMount && (workInProgress2.flags |= 4194308), nextProps = false);
       } else {
-        context = workInProgress2.stateNode;
+        context2 = workInProgress2.stateNode;
         cloneUpdateQueue(current, workInProgress2);
         contextType = workInProgress2.memoizedProps;
         contextType$jscomp$0 = resolveClassComponentProps(Component, contextType);
-        context.props = contextType$jscomp$0;
+        context2.props = contextType$jscomp$0;
         getDerivedStateFromProps = workInProgress2.pendingProps;
-        oldState = context.context;
+        oldState = context2.context;
         oldContext = Component.contextType;
         oldProps = emptyContextObject;
         "object" === typeof oldContext && null !== oldContext && (oldProps = readContext(oldContext));
         unresolvedOldProps = Component.getDerivedStateFromProps;
-        (oldContext = "function" === typeof unresolvedOldProps || "function" === typeof context.getSnapshotBeforeUpdate) || "function" !== typeof context.UNSAFE_componentWillReceiveProps && "function" !== typeof context.componentWillReceiveProps || (contextType !== getDerivedStateFromProps || oldState !== oldProps) && callComponentWillReceiveProps(
+        (oldContext = "function" === typeof unresolvedOldProps || "function" === typeof context2.getSnapshotBeforeUpdate) || "function" !== typeof context2.UNSAFE_componentWillReceiveProps && "function" !== typeof context2.componentWillReceiveProps || (contextType !== getDerivedStateFromProps || oldState !== oldProps) && callComponentWillReceiveProps(
           workInProgress2,
-          context,
+          context2,
           nextProps,
           oldProps
         );
         hasForceUpdate = false;
         oldState = workInProgress2.memoizedState;
-        context.state = oldState;
-        processUpdateQueue(workInProgress2, nextProps, context, renderLanes2);
+        context2.state = oldState;
+        processUpdateQueue(workInProgress2, nextProps, context2, renderLanes2);
         suspendIfUpdateReadFromEntangledAsyncAction();
         var newState = workInProgress2.memoizedState;
         contextType !== getDerivedStateFromProps || oldState !== newState || hasForceUpdate || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies) ? ("function" === typeof unresolvedOldProps && (applyDerivedStateFromProps(
@@ -6243,16 +6406,16 @@ var require_react_dom_client_production = __commonJS({
           oldState,
           newState,
           oldProps
-        ) || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies)) ? (oldContext || "function" !== typeof context.UNSAFE_componentWillUpdate && "function" !== typeof context.componentWillUpdate || ("function" === typeof context.componentWillUpdate && context.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context.UNSAFE_componentWillUpdate && context.UNSAFE_componentWillUpdate(
+        ) || null !== current && null !== current.dependencies && checkIfContextChanged(current.dependencies)) ? (oldContext || "function" !== typeof context2.UNSAFE_componentWillUpdate && "function" !== typeof context2.componentWillUpdate || ("function" === typeof context2.componentWillUpdate && context2.componentWillUpdate(nextProps, newState, oldProps), "function" === typeof context2.UNSAFE_componentWillUpdate && context2.UNSAFE_componentWillUpdate(
           nextProps,
           newState,
           oldProps
-        )), "function" === typeof context.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context.props = nextProps, context.state = newState, context.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
+        )), "function" === typeof context2.componentDidUpdate && (workInProgress2.flags |= 4), "function" === typeof context2.getSnapshotBeforeUpdate && (workInProgress2.flags |= 1024)) : ("function" !== typeof context2.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context2.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), workInProgress2.memoizedProps = nextProps, workInProgress2.memoizedState = newState), context2.props = nextProps, context2.state = newState, context2.context = oldProps, nextProps = contextType$jscomp$0) : ("function" !== typeof context2.componentDidUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 4), "function" !== typeof context2.getSnapshotBeforeUpdate || contextType === current.memoizedProps && oldState === current.memoizedState || (workInProgress2.flags |= 1024), nextProps = false);
       }
-      context = nextProps;
+      context2 = nextProps;
       markRef(current, workInProgress2);
       nextProps = 0 !== (workInProgress2.flags & 128);
-      context || nextProps ? (context = workInProgress2.stateNode, Component = nextProps && "function" !== typeof Component.getDerivedStateFromError ? null : context.render(), workInProgress2.flags |= 1, null !== current && nextProps ? (workInProgress2.child = reconcileChildFibers(
+      context2 || nextProps ? (context2 = workInProgress2.stateNode, Component = nextProps && "function" !== typeof Component.getDerivedStateFromError ? null : context2.render(), workInProgress2.flags |= 1, null !== current && nextProps ? (workInProgress2.child = reconcileChildFibers(
         workInProgress2,
         current.child,
         null,
@@ -6262,7 +6425,7 @@ var require_react_dom_client_production = __commonJS({
         null,
         Component,
         renderLanes2
-      )) : reconcileChildren(current, workInProgress2, Component, renderLanes2), workInProgress2.memoizedState = context.state, current = workInProgress2.child) : current = bailoutOnAlreadyFinishedWork(
+      )) : reconcileChildren(current, workInProgress2, Component, renderLanes2), workInProgress2.memoizedState = context2.state, current = workInProgress2.child) : current = bailoutOnAlreadyFinishedWork(
         current,
         workInProgress2,
         renderLanes2
@@ -6761,7 +6924,7 @@ var require_react_dom_client_production = __commonJS({
         case 16:
           a: {
             var props = workInProgress2.pendingProps;
-            current = resolveLazy(workInProgress2.elementType);
+            current = resolveLazy2(workInProgress2.elementType);
             workInProgress2.type = current;
             if ("function" === typeof current)
               shouldConstruct(current) ? (props = resolveClassComponentProps(current, props), workInProgress2.tag = 1, workInProgress2 = updateClassComponent(
@@ -7642,8 +7805,8 @@ var require_react_dom_client_production = __commonJS({
     }
     function safelyAttachRef(current, nearestMountedAncestor) {
       try {
-        var ref = current.ref;
-        if (null !== ref) {
+        var ref2 = current.ref;
+        if (null !== ref2) {
           switch (current.tag) {
             case 26:
             case 27:
@@ -7674,15 +7837,15 @@ var require_react_dom_client_production = __commonJS({
             default:
               instanceToUse = current.stateNode;
           }
-          "function" === typeof ref ? current.refCleanup = ref(instanceToUse) : ref.current = instanceToUse;
+          "function" === typeof ref2 ? current.refCleanup = ref2(instanceToUse) : ref2.current = instanceToUse;
         }
       } catch (error) {
         captureCommitPhaseError(current, nearestMountedAncestor, error);
       }
     }
     function safelyDetachRef(current, nearestMountedAncestor) {
-      var ref = current.ref, refCleanup = current.refCleanup;
-      if (null !== ref)
+      var ref2 = current.ref, refCleanup = current.refCleanup;
+      if (null !== ref2)
         if ("function" === typeof refCleanup)
           try {
             refCleanup();
@@ -7691,13 +7854,13 @@ var require_react_dom_client_production = __commonJS({
           } finally {
             current.refCleanup = null, current = current.alternate, null != current && (current.refCleanup = null);
           }
-        else if ("function" === typeof ref)
+        else if ("function" === typeof ref2)
           try {
-            ref(null);
+            ref2(null);
           } catch (error$148) {
             captureCommitPhaseError(current, nearestMountedAncestor, error$148);
           }
-        else ref.current = null;
+        else ref2.current = null;
     }
     function commitNewChildToFragmentInstances(fiber, parentFragmentInstances) {
       if ((5 === fiber.tag || 27 === fiber.tag || 6 === fiber.tag) && null === fiber.alternate && null !== parentFragmentInstances)
@@ -11404,8 +11567,8 @@ var require_react_dom_client_production = __commonJS({
               eventType = void 0;
             }
           else
-            isComposing ? isFallbackCompositionEnd(domEventName, nativeEvent) && (eventType = "onCompositionEnd") : "keydown" === domEventName && 229 === nativeEvent.keyCode && (eventType = "onCompositionStart");
-          eventType && (useFallbackCompositionData && "ko" !== nativeEvent.locale && (isComposing || "onCompositionStart" !== eventType ? "onCompositionEnd" === eventType && isComposing && (fallbackData = getData()) : (root2 = nativeEventTarget, startText = "value" in root2 ? root2.value : root2.textContent, isComposing = true)), handleEventFunc = accumulateTwoPhaseListeners(targetInst, eventType), 0 < handleEventFunc.length && (eventType = new SyntheticCompositionEvent(
+            isComposing2 ? isFallbackCompositionEnd(domEventName, nativeEvent) && (eventType = "onCompositionEnd") : "keydown" === domEventName && 229 === nativeEvent.keyCode && (eventType = "onCompositionStart");
+          eventType && (useFallbackCompositionData && "ko" !== nativeEvent.locale && (isComposing2 || "onCompositionStart" !== eventType ? "onCompositionEnd" === eventType && isComposing2 && (fallbackData = getData()) : (root2 = nativeEventTarget, startText = "value" in root2 ? root2.value : root2.textContent, isComposing2 = true)), handleEventFunc = accumulateTwoPhaseListeners(targetInst, eventType), 0 < handleEventFunc.length && (eventType = new SyntheticCompositionEvent(
             eventType,
             domEventName,
             null,
@@ -12827,8 +12990,8 @@ var require_react_dom_client_production = __commonJS({
           void 0
         );
         for (var i = observers = 0; i < pendingIntersectionUnobserves.length; i++) {
-          var pending3 = pendingIntersectionUnobserves[i];
-          pending3.fragmentInstance === this && pending3.observer === observer ? observer.unobserve(pending3.instance) : pendingIntersectionUnobserves[observers++] = pending3;
+          var pending4 = pendingIntersectionUnobserves[i];
+          pending4.fragmentInstance === this && pending4.observer === observer ? observer.unobserve(pending4.instance) : pendingIntersectionUnobserves[observers++] = pending4;
         }
         pendingIntersectionUnobserves.length = observers;
       }
@@ -12849,10 +13012,10 @@ var require_react_dom_client_production = __commonJS({
       });
       intersectionUnobserveScheduled || (intersectionUnobserveScheduled = true, requestPostPaintCallback(function() {
         intersectionUnobserveScheduled = false;
-        var pending3 = pendingIntersectionUnobserves;
+        var pending4 = pendingIntersectionUnobserves;
         pendingIntersectionUnobserves = [];
-        for (var i = 0; i < pending3.length; i++) {
-          var item = pending3[i];
+        for (var i = 0; i < pending4.length; i++) {
+          var item = pending4[i];
           item.observer.unobserve(item.instance);
         }
       }));
@@ -13066,9 +13229,9 @@ var require_react_dom_client_production = __commonJS({
         }
       3 !== childInstance.nodeType && (eventListeners = fragmentInstance._observers, null !== eventListeners && eventListeners.forEach(function(observer) {
         for (var writeIdx = 0, i = 0; i < pendingIntersectionUnobserves.length; i++) {
-          var pending3 = pendingIntersectionUnobserves[i];
-          if (pending3.fragmentInstance !== fragmentInstance || pending3.observer !== observer || pending3.instance !== childInstance)
-            pendingIntersectionUnobserves[writeIdx++] = pending3;
+          var pending4 = pendingIntersectionUnobserves[i];
+          if (pending4.fragmentInstance !== fragmentInstance || pending4.observer !== observer || pending4.instance !== childInstance)
+            pendingIntersectionUnobserves[writeIdx++] = pending4;
         }
         pendingIntersectionUnobserves.length = writeIdx;
         observer.observe(childInstance);
@@ -13410,9 +13573,9 @@ var require_react_dom_client_production = __commonJS({
       previousDispatcher.S(href, precedence, options4);
       var ownerDocument = globalDocument;
       if (ownerDocument && href) {
-        var styles = getResourcesFromRoot(ownerDocument).hoistableStyles, key2 = getStyleKey(href);
+        var styles2 = getResourcesFromRoot(ownerDocument).hoistableStyles, key2 = getStyleKey(href);
         precedence = precedence || "default";
-        var resource = styles.get(key2);
+        var resource = styles2.get(key2);
         if (!resource) {
           var state2 = { loading: 0, preload: null };
           if (resource = ownerDocument.querySelector(
@@ -13447,7 +13610,7 @@ var require_react_dom_client_production = __commonJS({
             count: 1,
             state: state2
           };
-          styles.set(key2, resource);
+          styles2.set(key2, resource);
         }
       }
     }
@@ -13765,7 +13928,7 @@ var require_react_dom_client_production = __commonJS({
     var estimatedBytesWithinLimit = 0;
     function waitForCommitToBeReady(state2, timeoutOffset) {
       state2.stylesheets && 0 === state2.count && insertSuspendedStylesheets(state2, state2.stylesheets);
-      return 0 < state2.count || 0 < state2.imgCount ? function(commit) {
+      return 0 < state2.count || 0 < state2.imgCount ? function(commit2) {
         var stylesheetTimer = setTimeout(function() {
           state2.stylesheets && insertSuspendedStylesheets(state2, state2.stylesheets);
           if (state2.unsuspend) {
@@ -13786,7 +13949,7 @@ var require_react_dom_client_production = __commonJS({
           },
           (state2.imgBytes > estimatedBytesWithinLimit ? 50 : 800) + timeoutOffset
         );
-        state2.unsuspend = commit;
+        state2.unsuspend = commit2;
         return function() {
           state2.unsuspend = null;
           clearTimeout(stylesheetTimer);
@@ -14464,7 +14627,7 @@ var require_react_dom_client_production = __commonJS({
         0 === i && attemptExplicitHydrationTarget(target);
       }
     };
-    var isomorphicReactPackageVersion$jscomp$inline_2043 = React.version;
+    var isomorphicReactPackageVersion$jscomp$inline_2043 = React3.version;
     if ("19.3.1" !== isomorphicReactPackageVersion$jscomp$inline_2043)
       throw Error(
         formatProdErrorMessage(
@@ -14589,63 +14752,4031 @@ var require_client = __commonJS({
   }
 });
 
-// node_modules/react/cjs/react-jsx-runtime.production.js
-var require_react_jsx_runtime_production = __commonJS({
-  "node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
-    "use strict";
+// node_modules/@ui-sdk/core/dist/foundation/focus/collection.js
+var orientationOf = (value, fallback2) => value === "horizontal" || value === "vertical" ? value : fallback2;
+function stepFor(key2, orientation, rtl) {
+  if (orientation === "both") {
+    return radioStep(key2, rtl) ?? (key2 === "Home" ? "first" : key2 === "End" ? "last" : void 0);
+  }
+  const forward2 = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+  const backward = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+  if (key2 === forward2) {
+    return 1;
+  }
+  if (key2 === backward) {
+    return -1;
+  }
+  if (key2 === "Home") {
+    return "first";
+  }
+  if (key2 === "End") {
+    return "last";
+  }
+}
+function radioStep(key2, rtl) {
+  if (key2 === "ArrowDown" || key2 === (rtl ? "ArrowLeft" : "ArrowRight")) {
+    return 1;
+  }
+  if (key2 === "ArrowUp" || key2 === (rtl ? "ArrowRight" : "ArrowLeft")) {
+    return -1;
+  }
+}
+function rovingStop(items, remembered = null) {
+  const focusable = items.filter((item) => item.focusable);
+  if (remembered !== null && focusable.some((item) => item.key === remembered)) {
+    return remembered;
+  }
+  const enabled = focusable.filter((item) => !item.disabled);
+  return (enabled.find((item) => item.preferred) ?? enabled[0] ?? focusable[0])?.key ?? null;
+}
+function moveIndex(index, step2, count, loop) {
+  if (step2 === "first") {
+    return 0;
+  }
+  if (step2 === "last") {
+    return count - 1;
+  }
+  const next = index + step2;
+  if (loop) {
+    return (next % count + count) % count;
+  }
+  return Math.max(0, Math.min(count - 1, next));
+}
+function scrollToShow(scroll, viewport, start, size, before = 0, after = 0) {
+  if (start - before < scroll) {
+    return Math.max(0, start - before);
+  }
+  if (start + size + after > scroll + viewport) {
+    return Math.max(0, start + size + after - viewport);
+  }
+  return scroll;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/after-bind.js
+var pending = /* @__PURE__ */ new Set();
+function afterBind(write) {
+  pending.add(write);
+  queueMicrotask(() => {
+    if (pending.delete(write)) {
+      write();
+    }
+  });
+}
+function runBindWrites() {
+  for (const write of pending) {
+    pending.delete(write);
+    write();
+  }
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/dev-stub.js
+var dev = false;
+function emit(_event) {
+}
+function warn(_message, _from, _detail) {
+}
+function warnMissing(slots, _from) {
+  return slots;
+}
+function checkRoles(_slots, _from) {
+}
+function checkRole(_definition, _slot, _own, _role, _from, _live) {
+}
+function checkFocus(_focus, _slot, _el, _from) {
+}
+function expectControlled(_instance, _info, _current) {
+}
+function forgetControlled(_instance) {
+}
+function heardControlled(_instance, _options) {
+}
+function measured(read) {
+  read();
+}
+var isMeasuring = () => false;
+function checkEvent(_reason, _event, _from) {
+}
+function checkPrevented(_name, _prevented, _details, _from) {
+}
+function checkControlled(_from, _keys, _options) {
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
+init_style();
+init_events();
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/store.js
+var changedInPlace = /* @__PURE__ */ new WeakSet();
+function sameValue(a, b) {
+  if (Object.is(a, b)) {
+    return true;
+  }
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+    return false;
+  }
+  if (changedInPlace.has(a) || changedInPlace.has(b)) {
+    return false;
+  }
+  return a.every((item, index) => Object.is(item, b[index]));
+}
+var isPlainObject = (value) => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+};
+function sameSlotState(a, b) {
+  return sameWithin(a, b, void 0);
+}
+function sameWithin(a, b, open) {
+  if (Object.is(a, b)) {
+    return true;
+  }
+  const arrays = Array.isArray(a) && Array.isArray(b);
+  if (!arrays && !(isPlainObject(a) && isPlainObject(b))) {
+    return false;
+  }
+  if (open) {
+    for (let index = 0; index < open.length; index += 2) {
+      if (open[index] === a && open[index + 1] === b) {
+        return true;
+      }
+    }
+  }
+  const within2 = open ?? [];
+  within2.push(a, b);
+  try {
+    if (arrays) {
+      const left2 = a;
+      const right2 = b;
+      if (left2.length !== right2.length || changedInPlace.has(left2) || changedInPlace.has(right2)) {
+        return false;
+      }
+      for (let index = 0; index < left2.length; index++) {
+        if (!sameWithin(left2[index], right2[index], within2)) {
+          return false;
+        }
+      }
+      return true;
+    }
+    const left = a;
+    const right = b;
+    const keys = Object.keys(left);
+    if (keys.length !== Object.keys(right).length) {
+      return false;
+    }
+    for (const key2 of keys) {
+      if (!(key2 in right) || !sameWithin(left[key2], right[key2], within2)) {
+        return false;
+      }
+    }
+    return true;
+  } finally {
+    within2.length -= 2;
+  }
+}
+function createStore(initial, live2) {
+  let state2 = initial;
+  let renders2 = 0;
+  let writes2 = 0;
+  let followed2;
+  let merged;
+  let reading = false;
+  let viewed;
+  const listeners = /* @__PURE__ */ new Set();
+  const skipping = /* @__PURE__ */ new Map();
+  let fanout;
+  const store = {
+    get() {
+      return viewed ?? withFollowed();
+    },
+    // `delivered` marks keys `follow` already delivers, which parts that read
+    // them through the framework skip.
+    set(patch, delivered = false) {
+      if (followed2 && !delivered && !reading) {
+        const over = withFollowed();
+        if (over !== state2) {
+          const rest = { ...over };
+          for (const key2 in patch) {
+            delete rest[key2];
+          }
+          store.set(rest, true);
+        }
+      }
+      const changed = [];
+      for (const key2 in patch) {
+        if (!sameValue(state2[key2], patch[key2])) {
+          changed.push(key2);
+        }
+      }
+      if (!changed.length) {
+        return;
+      }
+      const previous = state2;
+      state2 = { ...state2, ...patch };
+      const liveOnly = changed.every((key2) => live2.includes(key2));
+      notify2(changed, previous, liveOnly, delivered);
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    // The listeners of parts that select values, which `kernel/selects.ts` installs once.
+    setFanout(next) {
+      fanout = next;
+    },
+    // Keys `get()` reads from `read` from now on, ahead of `set`, like a
+    // framework's props it hands over from an effect. `read` gets the state
+    // the store holds.
+    follow(read) {
+      followed2 = read;
+    },
+    // Runs `read` with `get()` returning `next`, for state derived from state
+    // the store doesn't hold yet, like what the framework is rendering.
+    view(next, read) {
+      const before = viewed;
+      viewed = next;
+      try {
+        return read();
+      } finally {
+        viewed = before;
+      }
+    }
+  };
+  function withFollowed() {
+    if (!followed2 || reading) {
+      return state2;
+    }
+    reading = true;
+    let over;
+    try {
+      over = followed2(state2);
+    } finally {
+      reading = false;
+    }
+    if (!over) {
+      return state2;
+    }
+    if (merged?.state === state2 && merged.over === over) {
+      return merged.result;
+    }
+    let result = state2;
+    for (const key2 in over) {
+      if (!sameValue(state2[key2], over[key2])) {
+        result = { ...state2, ...over };
+        break;
+      }
+    }
+    merged = { state: state2, over, result };
+    return result;
+  }
+  function notify2(changed, previous, liveOnly, delivered) {
+    if (!liveOnly) {
+      renders2++;
+    }
+    if (!delivered) {
+      writes2++;
+    }
+    const run = (listener) => listener(liveOnly, delivered, changed);
+    listeners.forEach(run);
+    for (const [skip, group2] of skipping) {
+      if (!changed.length || changed.some((key2) => !Object.hasOwn(skip, key2))) {
+        group2.forEach(run);
+      }
+    }
+    fanout?.(changed, previous, run);
+  }
+  held.set(store, {
+    state: () => state2,
+    renders: () => renders2,
+    writes: () => writes2,
+    touch: () => notify2([], state2, false, false),
+    skipping
+  });
+  return store;
+}
+var held = /* @__PURE__ */ new WeakMap();
+function subscribeSkipping(store, skip, listener) {
+  return join(held.get(store).skipping, skip, listener);
+}
+function join(groups, group2, listener) {
+  let members = groups.get(group2);
+  if (!members) {
+    groups.set(group2, members = /* @__PURE__ */ new Set());
+  }
+  members.add(listener);
+  return () => {
+    members.delete(listener);
+    if (!members.size && groups.get(group2) === members) {
+      groups.delete(group2);
+    }
+  };
+}
+var heldState = (store) => held.get(store).state();
+var renders = (store) => held.get(store).renders();
+var standFor = (owner, store) => {
+  held.set(owner, held.get(store));
+};
+var touch = (store) => held.get(store).touch();
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/selects.js
+var isReader = (values) => typeof values === "object" && values !== null && !Array.isArray(values);
+var narrowedStores = /* @__PURE__ */ new WeakMap();
+function narrowedOf(store) {
+  const found2 = narrowedStores.get(store);
+  if (found2) {
+    return found2;
+  }
+  const narrowed = {
+    selectors: /* @__PURE__ */ new Map(),
+    selecting: /* @__PURE__ */ new Map()
+  };
+  narrowedStores.set(store, narrowed);
+  store.setFanout((changed, previous, run) => {
+    const state2 = store.get();
+    for (const key2 of changed) {
+      const movers = narrowed.selecting.get(key2);
+      if (!movers) {
+        continue;
+      }
+      const notify2 = (value) => narrowed.selectors.get(`${String(key2)}:${value}`)?.forEach(run);
+      const before = previous[key2];
+      for (const [moved, naming] of movers) {
+        if (moved(before, state2[key2], notify2) === true) {
+          naming.forEach(run);
+        }
+      }
+    }
+  });
+  return narrowed;
+}
+function selects(reads) {
+  const narrowing = Object.entries(reads).filter(
+    ([, values]) => isReader(values) || typeof values === "function" || values.length > 0
+  );
+  const valuesOf = (values, partView) => isReader(values) ? values.values(partView) : typeof values === "function" ? values(partView) : values;
+  const selected2 = (part, props) => {
+    const partView = view(part, props);
+    return narrowing.map(
+      ([key2, values]) => [key2, valuesOf(values, partView)]
+    );
+  };
+  return {
     /**
-     * @license React
-     * react-jsx-runtime.production.js
-     *
-     * Copyright (c) Meta Platforms, Inc. and affiliates.
-     *
-     * This source code is licensed under the MIT license found in the
-     * LICENSE file in the root directory of this source tree.
+     * The values a part reads each key it lists by, an empty list for a key it
+     * never reads. A key it doesn't list, it reads whole.
      */
-    var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-    var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
-    function jsxProd(type, config, maybeKey) {
-      var key2 = null;
-      void 0 !== maybeKey && (key2 = "" + maybeKey);
-      void 0 !== config.key && (key2 = "" + config.key);
-      if ("key" in config) {
-        maybeKey = {};
-        for (var propName in config)
-          "key" !== propName && (maybeKey[propName] = config[propName]);
-      } else maybeKey = config;
-      config = maybeKey.ref;
-      return {
-        $$typeof: REACT_ELEMENT_TYPE,
-        type,
-        key: key2,
-        ref: void 0 !== config ? config : null,
-        props: maybeKey
+    reading(part, props) {
+      const partView = view(part, props);
+      return new Map(
+        Object.entries(reads).flatMap(
+          ([key2, values]) => isReader(values) ? [] : [[key2, valuesOf(values, partView)]]
+        )
+      );
+    },
+    /** The values a part selects on, which it subscribes again for when they change. */
+    selection(part, props) {
+      const values = selected2(part, props);
+      return values.length ? JSON.stringify(values) : "";
+    },
+    /**
+     * Runs `listener` when a change can affect the part: a key it selects on
+     * took or left one of its values, or any other key changed. Every part of
+     * the slot skips the listed keys as one group.
+     */
+    subscribe(part, listener, props) {
+      const cleanups = [subscribeSkipping(part.store, reads, listener)];
+      for (const [key2, values] of selected2(part, props)) {
+        const reader2 = reads[key2];
+        const moved = isReader(reader2) ? reader2.moved : eachMoved;
+        cleanups.push(
+          ...values.map(
+            (value) => select(part.store, key2, value, listener, moved)
+          )
+        );
+        if (moved !== eachMoved) {
+          cleanups.push(joinMover(part.store, key2, moved, listener));
+        }
+      }
+      return () => cleanups.forEach((cleanup2) => cleanup2());
+    }
+  };
+}
+function select(store, key2, value, listener, moved = eachMoved) {
+  const leaveMover = joinMover(store, key2, moved, () => {
+  });
+  const leave = join(
+    narrowedOf(store).selectors,
+    `${String(key2)}:${value}`,
+    listener
+  );
+  return () => {
+    leave();
+    leaveMover();
+  };
+}
+function joinMover(store, key2, moved, listener) {
+  const { selecting } = narrowedOf(store);
+  let movers = selecting.get(key2);
+  if (!movers) {
+    selecting.set(key2, movers = /* @__PURE__ */ new Map());
+  }
+  const leave = join(movers, moved, listener);
+  return () => {
+    leave();
+    if (!movers.size && selecting.get(key2) === movers) {
+      selecting.delete(key2);
+    }
+  };
+}
+function eachMoved(before, after, notify2) {
+  if (before == null) {
+    before = emptyLike(after, before);
+  } else if (after == null) {
+    after = emptyLike(before, after);
+  }
+  if (isRecord(before) && isRecord(after)) {
+    for (const name in before) {
+      if (!Object.hasOwn(after, name) || !Object.is(before[name], after[name])) {
+        notify2(name);
+      }
+    }
+    for (const name in after) {
+      if (!Object.hasOwn(before, name)) {
+        notify2(name);
+      }
+    }
+    return;
+  }
+  if (!Array.isArray(before) || !Array.isArray(after)) {
+    return [before, after].forEach(notify2);
+  }
+  let start = 0;
+  let end = 0;
+  while (start < before.length && before[start] === after[start]) {
+    start++;
+  }
+  while (end < before.length - start && end < after.length - start && before[before.length - 1 - end] === after[after.length - 1 - end]) {
+    end++;
+  }
+  for (const values of [before, after]) {
+    for (let index = start; index < values.length - end; index++) {
+      notify2(values[index]);
+    }
+  }
+}
+var isRecord = (value) => !!value && Object.getPrototypeOf(value) === Object.prototype;
+var noItems = [];
+var noEntries = {};
+var emptyLike = (other, missing) => Array.isArray(other) ? noItems : isRecord(other) ? noEntries : missing;
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
+var ownerOf = (part) => part.owner;
+var definitionOf = (part) => ownerOf(part).slots[part.slot];
+var view = (part, props) => ({
+  id: part.id,
+  key: part.key,
+  props,
+  api: part.api
+});
+var context = (part, props = part.props) => ({
+  el: part.el,
+  id: part.id,
+  key: part.key,
+  props,
+  store: part.store,
+  api: part.api
+});
+function lease(part) {
+  const { parts: parts2 } = part.owner;
+  const mapKey = `${part.slot}:${part.key}`;
+  if (!parts2.has(mapKey)) {
+    parts2.set(mapKey, part);
+  }
+  part.leases++;
+  let held2 = true;
+  return () => {
+    if (!held2) {
+      return;
+    }
+    held2 = false;
+    if (--part.leases) {
+      return;
+    }
+    const { owner } = part;
+    if (!owner.released.length) {
+      queueMicrotask(() => sweep(owner));
+    }
+    owner.released.push(part);
+  };
+}
+function provisional(part) {
+  const { owner } = part;
+  if (!owner.released.length) {
+    queueMicrotask(() => sweep(owner));
+  }
+  owner.released.push(part);
+}
+function sweep(owner) {
+  for (const part of owner.released) {
+    const mapKey = `${part.slot}:${part.key}`;
+    if (!part.leases && owner.parts.get(mapKey) === part) {
+      owner.parts.delete(mapKey);
+    }
+  }
+  owner.released = [];
+}
+function attrs(part, props = part.props, state2 = part.store.get()) {
+  const definition = definitionOf(part);
+  const context2 = view(part, props);
+  const own = definition.attrs?.(state2, context2);
+  const declared = definition.role;
+  const role2 = typeof declared === "function" ? declared(state2, context2) : declared;
+  if (dev) {
+    checkRole(
+      definition,
+      part.slot,
+      own,
+      role2,
+      { component: ownerOf(part).label, id: part.id },
+      definition.live?.read(state2, context2)
+    );
+  }
+  const { name } = ownerOf(part);
+  const result = {
+    "data-slot": part.slot === "root" ? name : `${name}-${part.slot}`,
+    ...declared === void 0 ? void 0 : { role: role2 },
+    ...own
+  };
+  if (declared !== void 0) {
+    result.role = role2;
+  }
+  return aliased(part, result);
+}
+var authorOwned = /* @__PURE__ */ new Set([
+  "aria-label",
+  "aria-labelledby",
+  "aria-description",
+  "title",
+  "autocomplete",
+  "autocapitalize",
+  "autocorrect",
+  "spellcheck",
+  "inputmode",
+  "enterkeyhint"
+]);
+function yieldToAuthor(attrs2, given) {
+  let result;
+  for (const name in attrs2) {
+    if (attrs2[name] !== void 0 && authorOwned.has(name) && given(name)) {
+      ;
+      (result ??= { ...attrs2 })[name] = void 0;
+    }
+  }
+  return result ?? attrs2;
+}
+var madeLabel = (value) => typeof value === "string" && value.split(/\s+/).every((id) => id.startsWith("ui-sdk-"));
+function partState(part, props = part.props, state2 = part.store.get()) {
+  return definitionOf(part).state?.(state2, view(part, props)) ?? {};
+}
+function present(part, props = part.props, state2 = part.store.get()) {
+  return definitionOf(part).present?.(state2, view(part, props)) ?? true;
+}
+function liveAttrs(part, props = part.props) {
+  return aliased(
+    part,
+    definitionOf(part).live?.read(part.store.get(), view(part, props)) ?? {}
+  );
+}
+var directNames = (part) => definitionOf(part).direct?.names;
+var selectedKeys = (part, props = part.props) => definitionOf(part).selects?.selection(part, props) ?? "";
+var skipNone = {};
+function subscribe(part, listener, props = part.props) {
+  const narrowed = definitionOf(part).selects;
+  const cleanups = [
+    lease(part),
+    narrowed ? narrowed.subscribe(part, listener, props) : subscribeSkipping(part.store, skipNone, listener)
+  ];
+  return () => cleanups.forEach((cleanup2) => cleanup2());
+}
+function handlers(part) {
+  const { on: events2, press: activate } = definitionOf(part);
+  const result = {};
+  for (const type in events2) {
+    const handler = events2[type];
+    result[type] = (event) => {
+      if (event.defaultPrevented || composing(event)) {
+        return;
+      }
+      ownerOf(part).sleeping?.wake();
+      handler(event, context(part));
+    };
+  }
+  if (typeof activate === "function" && !result.click) {
+    result.click = (event) => {
+      if (!event.defaultPrevented) {
+        ownerOf(part).sleeping?.wake();
+        activate(context(part), event);
+      }
+    };
+  }
+  return result;
+}
+function commit(part, props) {
+  if (part.props === props) {
+    return;
+  }
+  part.props = props;
+  propsRendered(part);
+}
+function propsRendered(part) {
+  part.propsListeners?.forEach((listener) => listener());
+}
+function onProps(part, listener) {
+  const listeners = part.propsListeners ??= /* @__PURE__ */ new Set();
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+var hidingSlots = /* @__PURE__ */ new WeakMap();
+function canHide(part) {
+  const definition = definitionOf(part);
+  let hides = hidingSlots.get(definition);
+  if (hides === void 0) {
+    hides = !!definition.attrs && "hidden" in definition.attrs(part.store.get(), view(part, part.props));
+    hidingSlots.set(definition, hides);
+  }
+  return hides;
+}
+function bind(part, el, host2 = { by: "core" }) {
+  const kept = part;
+  const { parts: parts2 } = kept.owner;
+  const mapKey = `${part.slot}:${part.key}`;
+  if (!part.el && (parts2.get(mapKey) ?? kept) === kept) {
+    parts2.delete(mapKey);
+    parts2.set(mapKey, kept);
+  }
+  if (dev) {
+    checkShared(part, part.el, el);
+    const { focus } = definitionOf(part);
+    checkFocus(
+      typeof focus === "function" ? focus(part.store.get(), view(part, part.props)) : focus,
+      part.slot,
+      el,
+      {
+        component: ownerOf(part).label,
+        id: part.id
+      }
+    );
+  }
+  const binding = {};
+  part.el = el;
+  kept.binding = binding;
+  const cleanups = [lease(kept)];
+  if (canHide(part)) {
+    enforceHidden(el.ownerDocument);
+  }
+  for (const [type, handler] of Object.entries(handlers(part))) {
+    if (host2.by === "core" || host2.attaches !== "all" && !host2.attaches.includes(type)) {
+      cleanups.push(on(el, type, handler));
+    }
+  }
+  const definition = definitionOf(part);
+  if (definition.live) {
+    cleanups.push(definition.live.attach(part, el));
+  }
+  if (host2.by === "framework" && definition.direct) {
+    cleanups.push(definition.direct.attach(part, el));
+  }
+  const early = definition.asleep?.(el, part);
+  if (early) {
+    cleanups.push(early);
+  }
+  const late = () => {
+    const cleanup2 = definition.bind?.(el, part);
+    if (cleanup2) {
+      cleanups.push(cleanup2);
+    }
+  };
+  const { sleeping } = kept.owner;
+  if (sleeping && definition.bind) {
+    sleeping.binds.add(late);
+    cleanups.push(() => sleeping.binds.delete(late));
+  } else {
+    late();
+  }
+  if (definition.attrs && typeof MutationObserver !== "undefined") {
+    cleanups.push(followId(kept, el));
+  }
+  return () => {
+    cleanups.forEach((cleanup2) => cleanup2());
+    if (kept.binding !== binding) {
+      return;
+    }
+    part.el = kept.binding = void 0;
+    if (kept.own !== void 0) {
+      readIdLater(kept);
+    }
+  };
+}
+function checkShared(part, bound, el) {
+  if (!part.key || !bound || bound === el) {
+    return;
+  }
+  queueMicrotask(() => {
+    if (part.el !== el || !bound.isConnected || !el.isConnected) {
+      return;
+    }
+    const { parts: parts2, label } = ownerOf(part);
+    for (const other of parts2.values()) {
+      if (other.el === bound) {
+        return;
+      }
+    }
+    warn(
+      `two "${part.slot}" parts share the key "${part.key}". Give each an id or a unique value.`,
+      {
+        component: label,
+        id: part.id
+      }
+    );
+  });
+}
+function ref(part, host2) {
+  const kept = part;
+  if (kept.ref) {
+    return kept.ref;
+  }
+  let current = null;
+  let unbind = () => {
+  };
+  return kept.ref = (el) => {
+    if (el === current) {
+      return;
+    }
+    if (dev && el) {
+      checkShared(part, current, el);
+    }
+    unbind();
+    current = el;
+    unbind = el ? bind(part, el, host2) : () => {
+    };
+  };
+}
+var references = [
+  "aria-activedescendant",
+  "aria-controls",
+  "aria-describedby",
+  "aria-details",
+  "aria-errormessage",
+  "aria-flowto",
+  "aria-labelledby",
+  "aria-owns",
+  "for",
+  "headers"
+];
+var madeId = (part) => definitionOf(part).attrs?.(
+  part.store.get(),
+  view(part, { ...part.props, id: void 0 })
+).id;
+function aliased(part, attrs2) {
+  const { owner } = part;
+  if (!owner.named?.size || !references.some((name) => attrs2[name])) {
+    return attrs2;
+  }
+  const aliases = aliasesOf(owner, part.store);
+  if (!aliases.size) {
+    return attrs2;
+  }
+  const result = { ...attrs2 };
+  for (const name of references) {
+    const ids = result[name];
+    if (ids) {
+      result[name] = ids.split(" ").map((id) => aliases.get(id) ?? id).join(" ");
+    }
+  }
+  return result;
+}
+function aliasesOf(owner, store) {
+  const version3 = renders(store);
+  if (owner.aliases?.version === version3) {
+    return owner.aliases.map;
+  }
+  const map = /* @__PURE__ */ new Map();
+  for (const part of owner.named) {
+    const made = madeId(part);
+    if (made !== void 0 && made !== part.own) {
+      map.set(made, part.own);
+    }
+  }
+  owner.aliases = { version: version3, map };
+  return map;
+}
+function followId(part, el) {
+  if (el.hasAttribute("id") || part.own !== void 0) {
+    readIdLater(part);
+  }
+  const observer = new MutationObserver(() => readIdLater(part));
+  observer.observe(el, { attributeFilter: ["id"] });
+  return () => observer.disconnect();
+}
+function readIdLater(part) {
+  const { owner } = part;
+  if (!owner.unread) {
+    owner.unread = /* @__PURE__ */ new Set();
+    afterBind(() => readIds(owner, part.store));
+  }
+  owner.unread.add(part);
+}
+function readIds(owner, store) {
+  const parts2 = owner.unread;
+  owner.unread = void 0;
+  let renamed = owner.renamed === true;
+  owner.renamed = void 0;
+  for (const part of parts2) {
+    renamed = rename(part, part.el && idOf(part.el)) || renamed;
+  }
+  if (renamed) {
+    touch(store);
+  }
+}
+var idOf = (el) => el.localName === "form" ? el.getAttribute("id") : el.id;
+function takeOwnId(part, id) {
+  if (part.el || typeof id !== "string" || !definitionOf(part).attrs) {
+    return;
+  }
+  if (rename(part, id)) {
+    ownerOf(part).renamed = true;
+  }
+}
+function rename(part, id) {
+  const made = madeId(part);
+  const own = id && id !== made ? id : void 0;
+  if (own === part.own) {
+    return false;
+  }
+  const { owner } = part;
+  part.own = own;
+  owner.named ??= /* @__PURE__ */ new Set();
+  if (own === void 0) {
+    owner.named.delete(part);
+  } else {
+    owner.named.add(part);
+  }
+  owner.aliases = void 0;
+  return made !== void 0;
+}
+function composing(event) {
+  return (event.type === "keydown" || event.type === "keyup") && isComposing(event);
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/motion/presence.js
+var pendingResets = /* @__PURE__ */ new WeakMap();
+function animateIn(el, done) {
+  pendingResets.get(el)?.();
+  const running = el.getAnimations?.({ subtree: true }).filter(isTransition);
+  const settled2 = running?.every((animation) => targetOf(animation) !== el);
+  el.setAttribute("data-starting-style", "");
+  if (running && settled2) {
+    for (const animation of el.getAnimations({ subtree: true })) {
+      if (isTransition(animation) && !running.some((moving) => continues(animation, moving))) {
+        animation.finish();
+      }
+    }
+  }
+  let stopWaiting;
+  let timer2;
+  const frame = requestAnimationFrame(
+    () => timer2 = setTimeout(() => {
+      el.removeAttribute("data-starting-style");
+      if (done) {
+        stopWaiting = whenFinished(el, done);
+      }
+    })
+  );
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer2);
+    stopWaiting?.();
+    el.removeAttribute("data-starting-style");
+  };
+}
+var isTransition = (animation) => "transitionProperty" in animation;
+var targetOf = (animation) => animation.effect?.target;
+var continues = (animation, moving) => targetOf(animation) === targetOf(moving) && animation.transitionProperty === moving.transitionProperty;
+function seconds(value) {
+  return value.split(",").map((part) => {
+    const number = parseFloat(part) || 0;
+    return part.trim().endsWith("ms") ? number / 1e3 : number;
+  });
+}
+function longest(el) {
+  return Math.max(
+    durationOf(getComputedStyle(el)),
+    durationOf(getComputedStyle(el, "::backdrop"))
+  );
+}
+function durationOf(style) {
+  const pairs = (durations, delays, iterations = "1") => {
+    const d = seconds(durations);
+    const l = seconds(delays);
+    const n = iterations.split(",").map((part) => part.trim() === "infinite" ? 1 : parseFloat(part) || 1);
+    return d.map(
+      (duration2, index) => (duration2 * (n[index % n.length] ?? 1) + (l[index % l.length] ?? 0)) * 1e3
+    );
+  };
+  return Math.max(
+    0,
+    ...pairs(style.transitionDuration, style.transitionDelay),
+    ...pairs(
+      style.animationDuration,
+      style.animationDelay,
+      style.animationIterationCount
+    )
+  );
+}
+function remaining(animations) {
+  let longestLeft = 0;
+  for (const animation of animations) {
+    const timing = animation.effect?.getComputedTiming();
+    const end = Number(timing?.endTime);
+    if (!timing || !Number.isFinite(end)) {
+      continue;
+    }
+    longestLeft = Math.max(longestLeft, end - (Number(timing.localTime) || 0));
+  }
+  return longestLeft;
+}
+function whenFinished(el, done) {
+  let finished = false;
+  const animations = el.getAnimations({ subtree: true });
+  const finish = () => {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    clearTimeout(timer2);
+    done();
+  };
+  const timer2 = animations.length ? setTimeout(finish, Math.max(longest(el), remaining(animations)) + 50) : void 0;
+  if (!animations.length) {
+    measured(finish);
+  } else {
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(
+      finish
+    );
+  }
+  return () => {
+    finished = true;
+    clearTimeout(timer2);
+  };
+}
+function animateOut(el, done) {
+  pendingResets.get(el)?.();
+  el.removeAttribute("data-starting-style");
+  el.setAttribute("data-ending-style", "");
+  const wasInert = el.hasAttribute("inert");
+  el.setAttribute("inert", "");
+  const Observer = el.ownerDocument?.defaultView?.MutationObserver;
+  let written = false;
+  const owner = Observer && new Observer(() => written = true);
+  owner?.observe(el, { attributeFilter: ["inert"] });
+  let frame = 0;
+  const reset = () => {
+    cancelAnimationFrame(frame);
+    pendingResets.delete(el);
+    el.removeAttribute("data-ending-style");
+    written ||= !!owner?.takeRecords().length;
+    owner?.disconnect();
+    if (!written) {
+      el.toggleAttribute("inert", wasInert);
+    }
+  };
+  let isAnimating = false;
+  const stop2 = whenFinished(el, () => {
+    if (!isAnimating) {
+      reset();
+      return done();
+    }
+    pendingResets.set(el, reset);
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(reset);
+    });
+    done();
+  });
+  isAnimating = true;
+  return () => {
+    stop2();
+    reset();
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/motion/panel.js
+function hiddenAttrs(shown, findable2) {
+  return { hidden: shown ? void 0 : findable2 ? "until-found" : "" };
+}
+function bindFindable(el, panel) {
+  const keep2 = () => {
+    if (panel.shown()) {
+      return;
+    }
+    const hidden2 = el.getAttribute("hidden");
+    if (panel.findable()) {
+      if (hidden2 !== "until-found") {
+        el.setAttribute("hidden", "until-found");
+      }
+    } else if (hidden2 === "until-found") {
+      el.setAttribute("hidden", "");
+    }
+  };
+  keep2();
+  const observer = typeof MutationObserver === "undefined" ? void 0 : new MutationObserver(keep2);
+  observer?.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+  el.addEventListener("beforematch", panel.reveal);
+  return Object.assign(
+    () => {
+      observer?.disconnect();
+      el.removeEventListener("beforematch", panel.reveal);
+    },
+    // Call when the panel's state changes.
+    { check: keep2 }
+  );
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/attrs.js
+function idPart(value) {
+  return value.replace(/[\s%]/g, encodeURIComponent);
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/details.js
+var programmaticReasons = /* @__PURE__ */ new Set([
+  "image-load",
+  "image-error",
+  "imperative",
+  "item-removed",
+  "unmount",
+  "reset",
+  "restore",
+  "timeout",
+  "resize",
+  "page-hide"
+]);
+var cause;
+function resolveSource(reason, eventSource) {
+  if (cause === "agent") {
+    return cause;
+  }
+  if (programmaticReasons.has(reason)) {
+    return "programmatic";
+  }
+  if (eventSource) {
+    const source = eventSource();
+    return source === "programmatic" && cause ? cause : source;
+  }
+  return cause ?? "programmatic";
+}
+function withSource(source, run) {
+  const outer = cause;
+  cause = source;
+  try {
+    return run();
+  } finally {
+    cause = outer;
+  }
+}
+function createDetails(given, source, cancelable = true) {
+  if (!cancelable) {
+    return { ...given, source };
+  }
+  let canceled = false;
+  return {
+    ...given,
+    source,
+    cancel: () => {
+      canceled = true;
+    },
+    get canceled() {
+      return canceled;
+    }
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/trusted.js
+var trusted = (event) => event.isTrusted;
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/button.js
+function buttonElement(el) {
+  if (el.tagName === "BUTTON") {
+    return "button";
+  }
+  if (el.matches("a[href]")) {
+    return "link";
+  }
+  return "other";
+}
+function opensElsewhere(event, el) {
+  if (!event || !el || !(event instanceof MouseEvent) || !el.matches("a[href]")) {
+    return false;
+  }
+  const target = el.getAttribute("target");
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0 || el.hasAttribute("download") || !!target && target !== "_self";
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/layout.js
+var isTransformed = (style) => style.transform !== "none" || style.translate !== "none" || style.scale !== "none" || style.rotate !== "none";
+function movesRects(node, parent) {
+  for (let el = node; el && el !== parent; ) {
+    const scrolled = el !== node && (el.scrollLeft || el.scrollTop);
+    if (scrolled || isTransformed(getComputedStyle(el))) {
+      return true;
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+function offsetIn(node, parent) {
+  const offset = {
+    x: node.offsetLeft + parent.clientLeft,
+    y: node.offsetTop + parent.clientTop
+  };
+  if (parent === node.ownerDocument.body || movesRects(node, parent)) {
+    return offset;
+  }
+  const rect = node.getBoundingClientRect();
+  const parentRect = parent.getBoundingClientRect();
+  const size = layoutSize(parent);
+  const x = (rect.left - parentRect.left) * size.width / parentRect.width + parent.scrollLeft;
+  const y = (rect.top - parentRect.top) * size.height / parentRect.height + parent.scrollTop;
+  return {
+    x: Math.abs(x - offset.x) < 1 ? x : offset.x,
+    y: Math.abs(y - offset.y) < 1 ? y : offset.y
+  };
+}
+function layoutOrigin(el) {
+  let x = 0;
+  let y = 0;
+  for (let node = el; node; node = node.offsetParent) {
+    const parent = node.offsetParent;
+    if (!parent) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      continue;
+    }
+    const offset = offsetIn(node, parent);
+    x += offset.x;
+    y += offset.y;
+  }
+  return { x, y };
+}
+function layoutSize(el) {
+  const style = getComputedStyle(el);
+  const total = (...names2) => names2.reduce(
+    (sum, name) => sum + (parseFloat(style.getPropertyValue(name)) || 0),
+    0
+  );
+  const contentBox = style.boxSizing !== "border-box";
+  const width = parseFloat(style.width) + (contentBox ? total(
+    "padding-left",
+    "padding-right",
+    "border-left-width",
+    "border-right-width"
+  ) : 0);
+  const height = parseFloat(style.height) + (contentBox ? total(
+    "padding-top",
+    "padding-bottom",
+    "border-top-width",
+    "border-bottom-width"
+  ) : 0);
+  return {
+    width: Number.isFinite(width) ? width : el.offsetWidth,
+    height: Number.isFinite(height) ? height : el.offsetHeight
+  };
+}
+function layoutBox(el, container) {
+  const at = layoutOrigin(el);
+  const origin = layoutOrigin(container);
+  const left = at.x - origin.x - container.clientLeft;
+  const top = at.y - origin.y - container.clientTop;
+  const { width, height } = layoutSize(el);
+  const area = { width: container.scrollWidth, height: container.scrollHeight };
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: area.width - (left + width),
+    bottom: area.height - (top + height)
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/selection/indicator.js
+function bindIndicator(options3) {
+  const update = () => {
+    const list2 = options3.list();
+    const item = options3.active();
+    options3.write(item && list2 ? layoutBox(item, list2) : void 0);
+  };
+  const observer = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(update);
+  const observed = /* @__PURE__ */ new Set();
+  const remeasure = () => {
+    const list2 = options3.list();
+    const targets2 = new Set(
+      list2 ? [list2, ...list2.querySelectorAll(options3.itemSelector)] : []
+    );
+    for (const target of observed) {
+      if (!targets2.has(target)) {
+        observed.delete(target);
+        observer?.unobserve(target);
+      }
+    }
+    for (const target of targets2) {
+      if (observed.has(target)) {
+        continue;
+      }
+      observed.add(target);
+      observer?.observe(target);
+    }
+    update();
+  };
+  const unsubscribe = options3.subscribe(remeasure);
+  queueMicrotask(remeasure);
+  return () => {
+    unsubscribe();
+    observer?.disconnect();
+  };
+}
+function directionBetween(from, to, orientation) {
+  if (!from || !to) {
+    return "none";
+  }
+  const [a, b] = orientation === "vertical" ? [from.top, to.top] : [from.left, to.left];
+  if (b === a) {
+    return "none";
+  }
+  if (orientation === "vertical") {
+    return b > a ? "down" : "up";
+  }
+  return b > a ? "right" : "left";
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/text/name-check-stub.js
+function checkName(_el, _part, _from) {
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/lists/item-icon.js
+init_style();
+var marks = /* @__PURE__ */ new WeakMap();
+function mark(el, attribute) {
+  let counts = marks.get(el);
+  if (!counts) {
+    marks.set(el, counts = {});
+  }
+  counts[attribute] = (counts[attribute] ?? 0) + 1;
+  if (counts[attribute] === 1) {
+    el.setAttribute(attribute, "");
+  }
+  return () => {
+    counts[attribute]--;
+    if (counts[attribute] === 0) {
+      el.removeAttribute(attribute);
+    }
+  };
+}
+function addMirrorRule(doc) {
+  writeStyle(
+    doc,
+    "ui-sdk-mirror",
+    "@layer ui-sdk{:where([data-mirror][aria-hidden]){display:inline-block}:where([data-mirror][aria-hidden]:dir(rtl)){scale:-1 1}}"
+  );
+}
+function placeIcon(el, placement, subscribe2, found2) {
+  let unmarkItem;
+  let unmarkList;
+  let unsubscribe;
+  let active = true;
+  const place = () => {
+    const item = el.parentElement?.closest(placement.item);
+    if (!item) {
+      return false;
+    }
+    if (!unmarkItem) {
+      unmarkItem = mark(item, "data-has-icon");
+      found2(item);
+    }
+    if (!placement.list) {
+      return true;
+    }
+    const list2 = item.parentElement?.closest(placement.list);
+    if (list2) {
+      unmarkList = mark(list2, "data-has-icons");
+    }
+    return !!list2;
+  };
+  const placeOnChange = () => {
+    if (!place()) {
+      return;
+    }
+    unsubscribe?.();
+    unsubscribe = void 0;
+  };
+  if (!place()) {
+    queueMicrotask(() => {
+      if (active && !place()) {
+        unsubscribe = subscribe2(placeOnChange);
+      }
+    });
+  }
+  return () => {
+    active = false;
+    unsubscribe?.();
+    unmarkItem?.();
+    unmarkList?.();
+  };
+}
+function itemIconPart(placement) {
+  return {
+    // An icon's id is made for it, and its item is the one it's inside.
+    props: {
+      mirror: "boolean",
+      id: "id",
+      item: { kind: "string", from: "item.value" }
+    },
+    state: (state2, { props }) => ({ mirror: !!props.mirror }),
+    attrs: (state2, { props }) => ({
+      "aria-hidden": "true",
+      "data-mirror": props.mirror ? "" : void 0
+    }),
+    bind(el, { api: api2, props, id, store }) {
+      addMirrorRule(el.ownerDocument);
+      const found2 = (item) => dev && queueMicrotask(() => {
+        if (item.isConnected) {
+          checkName(item, "An item with only an icon", {
+            component: placement.component,
+            id
+          });
+        }
+      });
+      const unplace = placeIcon(el, placement, store.subscribe, found2);
+      const unregister = placement.register?.(el, { api: api2, props });
+      return () => {
+        unplace();
+        unregister?.();
       };
     }
-    exports.Fragment = REACT_FRAGMENT_TYPE;
-    exports.jsx = jsxProd;
-    exports.jsxs = jsxProd;
-  }
-});
+  };
+}
 
-// node_modules/react/jsx-runtime.js
-var require_jsx_runtime = __commonJS({
-  "node_modules/react/jsx-runtime.js"(exports, module) {
-    "use strict";
-    if (true) {
-      module.exports = require_react_jsx_runtime_production();
-    } else {
-      module.exports = null;
+// node_modules/@ui-sdk/core/dist/foundation/focus/roving-focus.js
+init_env();
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/order.js
+var following = 4;
+var isAfter = (node, later) => !!(node.compareDocumentPosition(later) & following);
+var documentOrder = (a, b) => isAfter(a, b) ? -1 : 1;
+var walkFrom = 16;
+var walkPerEntry = 32;
+function inDocumentOrder(entries) {
+  let container = entries.length < walkFrom ? null : entries[0].el.parentNode;
+  while (container && !entries.every(({ el }) => container.contains(el))) {
+    container = container.parentNode;
+  }
+  if (container) {
+    const byElement = new Map(
+      entries.map((entry2) => [entry2.el, entry2])
+    );
+    const sorted = [];
+    const walker = entries[0].el.ownerDocument.createTreeWalker(container, 1);
+    let budget = entries.length * walkPerEntry;
+    for (let node = container; node && budget--; node = walker.nextNode()) {
+      const entry2 = byElement.get(node);
+      if (entry2 && sorted.push(entry2) === entries.length) {
+        return sorted;
+      }
     }
   }
+  return entries.sort((a, b) => documentOrder(a.el, b.el));
+}
+function createOrder() {
+  const entries = /* @__PURE__ */ new Map();
+  let order;
+  let joined = [];
+  let left = false;
+  let moves;
+  const watched = /* @__PURE__ */ new Set();
+  const current = (entry2) => entries.get(entry2.key) === entry2;
+  function watch2(added, list2) {
+    moves ??= new MutationObserver(() => order = void 0);
+    const last = list2[list2.length - 1]?.el;
+    for (const { el } of added) {
+      for (let node = el.parentNode; node && !watched.has(node); node = node.parentNode) {
+        watched.add(node);
+        moves.observe(node, { childList: true });
+        if (node.contains(last)) {
+          break;
+        }
+      }
+    }
+  }
+  function sorted() {
+    const all = [...entries.values()];
+    const list2 = inDocumentOrder(all.filter((entry2) => entry2.el.isConnected));
+    if (list2.length < all.length) {
+      return list2;
+    }
+    if (typeof MutationObserver !== "undefined") {
+      moves?.disconnect();
+      watched.clear();
+      watch2(list2, list2);
+    }
+    return order = list2;
+  }
+  function updated(kept) {
+    const added = joined.filter(current);
+    if (added.some((entry2) => !entry2.el.isConnected)) {
+      return;
+    }
+    const list2 = kept.filter(current);
+    if (added.length * Math.log2(list2.length + 2) > list2.length) {
+      return;
+    }
+    for (const entry2 of added) {
+      let low = 0;
+      let high = list2.length;
+      while (low < high) {
+        const middle = low + high >> 1;
+        if (isAfter(list2[middle].el, entry2.el)) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+      list2.splice(low, 0, entry2);
+    }
+    if (moves) {
+      watch2(added, list2);
+    }
+    return list2;
+  }
+  return {
+    /** The entries in the page, in document order. Shared until one is added, removed or moved. */
+    list() {
+      if (moves?.takeRecords().length) {
+        order = void 0;
+      }
+      if (order && (joined.length || left)) {
+        order = updated(order);
+      }
+      joined = [];
+      left = false;
+      return order ?? sorted();
+    },
+    /** Adds an entry, or replaces the one with its key. Returns its removal. */
+    add(entry2) {
+      if (order && entries.has(entry2.key)) {
+        left = true;
+      }
+      entries.set(entry2.key, entry2);
+      if (order) {
+        joined.push(entry2);
+      }
+      return () => {
+        if (!current(entry2)) {
+          return;
+        }
+        entries.delete(entry2.key);
+        left = true;
+        if (!entries.size) {
+          moves?.disconnect();
+          watched.clear();
+          order = void 0;
+        }
+      };
+    },
+    get: (key2) => entries.get(key2),
+    size: () => entries.size
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/focus/roving-focus.js
+function createClaim() {
+  let claimed;
+  return (key2, eligible) => {
+    if (claimed === void 0 && eligible) {
+      claimed = key2;
+    }
+    return claimed === key2;
+  };
+}
+function createRovingFocus(context2, options3) {
+  const { store } = context2;
+  const key2 = options3.key;
+  const remember2 = options3.remember ?? true;
+  const order = createOrder();
+  const claim = createClaim();
+  let remembered = null;
+  let moving = false;
+  const setStop = (itemKey) => {
+    moving = true;
+    store.set({ [key2]: itemKey });
+    moving = false;
+  };
+  let pending4 = null;
+  let holder = null;
+  const orientation = () => options3.orientation?.() ?? "vertical";
+  const isDisabled = (item) => options3.disabled?.(item) ?? false;
+  const isFocusable = (item) => options3.focusable?.(item) ?? true;
+  const isPreferred = (item) => options3.preferred?.(item) ?? false;
+  function stopFor(preferred = isPreferred) {
+    const list2 = order.list();
+    if (!list2.length) {
+      return;
+    }
+    if (pending4 && !list2.some(({ part }) => part.key === pending4.key && isFocusable(part))) {
+      return;
+    }
+    const candidates2 = list2.map(({ part }) => ({
+      key: part.key,
+      disabled: isDisabled(part),
+      focusable: isFocusable(part),
+      preferred: preferred(part)
+    }));
+    return rovingStop(candidates2, remembered);
+  }
+  function check() {
+    const stop22 = stopFor();
+    if (stop22 !== void 0) {
+      setStop(stop22);
+    }
+  }
+  let queued2 = false;
+  let joined = false;
+  function queue2(joinedOrLeft) {
+    joined ||= joinedOrLeft;
+    if (queued2) {
+      return;
+    }
+    queued2 = true;
+    afterBind(() => {
+      queued2 = false;
+      check();
+      focusPending();
+      if (joined) {
+        options3.onItemsChange?.();
+      }
+      joined = false;
+    });
+  }
+  function moveTo(itemKey, from) {
+    const move = pending4 = { key: itemKey, from };
+    const before = remembered;
+    if (remember2) {
+      remembered = itemKey;
+    }
+    setStop(itemKey);
+    setTimeout(() => {
+      focusPending();
+      if (pending4 !== move) {
+        return;
+      }
+      pending4 = null;
+      if (remembered === itemKey) {
+        remembered = before;
+      }
+      queue2(false);
+    });
+  }
+  const focusOn = (el) => {
+    el.focus();
+    return el.ownerDocument.activeElement === el;
+  };
+  function focusPending() {
+    if (!pending4) {
+      return;
+    }
+    const item = order.list().find(({ part }) => part.key === pending4.key);
+    if (!item || !isFocusable(item.part)) {
+      return;
+    }
+    const active = item.el.ownerDocument.activeElement;
+    const untouched = active === pending4.from || active === null || active === item.el.ownerDocument.body;
+    if (!untouched || focusOn(item.el)) {
+      pending4 = null;
+    }
+  }
+  let stop2 = store.get()[key2];
+  context2.onDestroy(
+    store.subscribe(() => {
+      const was = stop2;
+      stop2 = store.get()[key2];
+      if (stop2 === null && was !== null && !moving) {
+        remembered = null;
+      }
+      if (stop2 === was && order.size()) {
+        queue2(false);
+      }
+    })
+  );
+  function focusables2() {
+    return order.list().filter(({ part }) => isFocusable(part)).map(({ part, el }) => ({ key: part.key, props: part.props, el }));
+  }
+  const roving = {
+    /** Joins a bound part to the group. Call it from the item slot's `bind` and return its cleanup. */
+    bind(el, part) {
+      const leave = order.add({ key: part.key, el, part });
+      if (pending4?.left && pending4.from === el) {
+        const was = pending4.key;
+        pending4.key = part.key;
+        if (remembered === was) {
+          remembered = part.key;
+        }
+        if (store.get()[key2] === was) {
+          setStop(part.key);
+        }
+        if (el.ownerDocument.activeElement === el) {
+          holder = el;
+        }
+      }
+      const focused = () => {
+        holder = el;
+        if (remember2) {
+          roving.remember(part.key);
+        }
+      };
+      const blurred = () => {
+        if (holder === el) {
+          holder = null;
+        }
+      };
+      el.addEventListener("focus", focused);
+      el.addEventListener("blur", blurred);
+      let wasDisabled = isDisabled(part);
+      let wasPreferred = isPreferred(part);
+      const unwatch = onProps(part, () => {
+        if (isDisabled(part) === wasDisabled && isPreferred(part) === wasPreferred) {
+          return;
+        }
+        wasDisabled = isDisabled(part);
+        wasPreferred = isPreferred(part);
+        queue2(false);
+      });
+      queue2(true);
+      return () => {
+        unwatch();
+        el.removeEventListener("focus", focused);
+        el.removeEventListener("blur", blurred);
+        const doc = el.ownerDocument;
+        const had = !!doc && (doc.activeElement === el || holder === el && doc.activeElement === doc.body);
+        if (holder === el) {
+          holder = null;
+        }
+        leave();
+        if (had && !pending4 && store.get()[key2] === part.key) {
+          const wait = pending4 = { key: part.key, from: el, left: true };
+          setTimeout(() => {
+            if (pending4 !== wait) {
+              return;
+            }
+            pending4 = null;
+            queue2(false);
+          });
+        }
+        queue2(true);
+      };
+    },
+    /** The item's `tabindex`: `"0"` for the item with the stop, `"-1"` for the rest. Pure, so `attrs` can call it. */
+    tabIndex(state2, part) {
+      const stop22 = state2[key2] ?? null;
+      if (stop22 !== null) {
+        return stop22 === part.key ? "0" : "-1";
+      }
+      const eligible = options3.claims ? options3.claims(state2, part) : !isDisabled(part) && isFocusable(part);
+      return claim(part.key, eligible) ? "0" : "-1";
+    },
+    /**
+     * Moves focus for a key pressed on an item's element. Returns the key it
+     * moved to, the key it moved from and whether Shift was held, so the
+     * caller can extend a selection, or `undefined` when the key isn't the
+     * group's. At either end without `loop`, `key` is `from`.
+     */
+    keydown(event, el) {
+      if (event.defaultPrevented || event.altKey) {
+        return;
+      }
+      const list2 = focusables2();
+      const from = list2.find((item) => item.el === el);
+      if (!from) {
+        return;
+      }
+      const rtl = isRTL(el);
+      let to;
+      if (options3.move) {
+        to = options3.move(event, { from, items: list2, rtl });
+      } else if (!event.ctrlKey && !event.metaKey) {
+        const step2 = stepFor(event.key, orientation(), rtl);
+        if (step2 !== void 0) {
+          to = list2[moveIndex(
+            list2.indexOf(from),
+            step2,
+            list2.length,
+            options3.loop?.() ?? false
+          )]?.key;
+        }
+      }
+      if (to === void 0) {
+        return;
+      }
+      event.preventDefault();
+      const next = list2.find((item) => item.key === to);
+      if (!next || next !== from && !focusOn(next.el)) {
+        moveTo(to, el);
+      }
+      return { key: to, from: from.key, shift: event.shiftKey };
+    },
+    /** The items that can take focus now, in document order, with their elements. */
+    items: focusables2,
+    /**
+     * Focuses an item, or the one with the stop, or the first. An item that
+     * isn't rendered or focusable yet takes the stop now and focus once it can.
+     */
+    focus(itemKey) {
+      if (itemKey !== void 0) {
+        const item = order.list().find(({ part }) => part.key === itemKey);
+        if (item && isFocusable(item.part) && focusOn(item.el)) {
+          return;
+        }
+        moveTo(
+          itemKey,
+          typeof document === "undefined" ? null : document.activeElement
+        );
+        return;
+      }
+      const list2 = order.list();
+      (list2.find((item) => item.key === stop2) ?? list2[0])?.el.focus();
+    },
+    /**
+     * Moves the stop to an item as if focus had landed on it, for an item
+     * whose focus went elsewhere, like a menubar trigger whose menu took it.
+     * A group that doesn't `remember` ignores it, since its stop follows the
+     * preferred item.
+     */
+    remember(itemKey) {
+      if (!remember2) {
+        return;
+      }
+      remembered = itemKey;
+      setStop(itemKey);
+    },
+    /** Moves the stop to where the group's rules put it now. It also runs on its own after items join or leave and after state changes. */
+    check,
+    /**
+     * Where the group's rules would put the stop if `preferred` said which
+     * items are preferred, like the tab a value from options selects, without
+     * moving it. Undefined while the bound items can't decide it, like when
+     * none is preferred yet: the item may be about to bind, as when its value
+     * changed, and the group decides once it has.
+     */
+    stopFor: (preferred) => order.list().some(({ part }) => preferred(part)) ? stopFor(preferred) : void 0
+  };
+  return roving;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/focus/tabbable.js
+var candidates = [
+  "a[href]",
+  "area[href]",
+  "button",
+  "input:not([type='hidden'])",
+  "select",
+  "textarea",
+  "iframe",
+  "summary",
+  "audio[controls]",
+  "video[controls]",
+  "[contenteditable]:not([contenteditable='false'])",
+  "[tabindex]"
+].join(",");
+var focusables = 'a[href],button,input:not([type="hidden"]),select,textarea,iframe,summary,[contenteditable]:not([contenteditable="false"]),[tabindex]';
+var ownTabStops = /* @__PURE__ */ new WeakSet();
+function takesFocus(node, root2) {
+  const inert = node.closest("[inert]");
+  return node.tabIndex >= 0 && !node.matches(":disabled") && !(inert !== root2 && root2.contains(inert));
+}
+function holdsFocusableNode(node, root2) {
+  if (!(node instanceof Element)) {
+    return false;
+  }
+  return node.matches(focusables) && takesFocus(node, root2) || holdsFocusable(node, root2);
+}
+function holdsFocusable(el, root2 = el) {
+  return Array.from(el.querySelectorAll(focusables)).some(
+    (node) => takesFocus(node, root2)
+  );
+}
+function bindTabStop(el, wanted, {
+  skipWhenHolding = false
+} = {}) {
+  const authored = el.hasAttribute("tabindex") && !ownTabStops.has(el);
+  let holds = holdsFocusable(el);
+  const check = () => {
+    if (authored) {
+      return;
+    }
+    const stop2 = wanted() && !holds ? "0" : skipWhenHolding ? "-1" : null;
+    if (el.getAttribute("tabindex") === stop2) {
+      return;
+    }
+    if (stop2 === null) {
+      el.removeAttribute("tabindex");
+      ownTabStops.delete(el);
+    } else {
+      el.setAttribute("tabindex", stop2);
+      ownTabStops.add(el);
+    }
+  };
+  check();
+  if (typeof MutationObserver === "undefined") {
+    return { check, stop: () => {
+    } };
+  }
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.target === el && record.type === "attributes") {
+        continue;
+      }
+      if (record.type === "attributes" || holds && record.removedNodes.length) {
+        holds = holdsFocusable(el);
+        break;
+      }
+      if (!holds) {
+        holds = Array.from(record.addedNodes).some(
+          (node) => holdsFocusableNode(node, el)
+        );
+      }
+    }
+    check();
+  });
+  observer.observe(el, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: [
+      "tabindex",
+      "disabled",
+      "href",
+      "contenteditable",
+      "inert"
+    ]
+  });
+  return { check, stop: () => observer.disconnect() };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/keep.js
+var lifecycles = /* @__PURE__ */ new WeakMap();
+var making;
+var deferring = false;
+var destroying = 0;
+function whileDestroying(run) {
+  destroying++;
+  try {
+    run();
+  } finally {
+    destroying--;
+  }
+}
+function withLifecycle(make) {
+  const outer = making;
+  const lifecycle = { starts: [] };
+  making = lifecycle;
+  let instance;
+  try {
+    instance = make();
+  } finally {
+    making = outer;
+  }
+  lifecycles.set(instance, lifecycle);
+  if (outer) {
+    outer.starts.push(() => {
+      keep(instance);
+      return () => release(instance);
+    });
+  } else if (!deferring && typeof document !== "undefined") {
+    keep(instance);
+  }
+  return instance;
+}
+function unwatched(make) {
+  const outer = deferring;
+  deferring = true;
+  try {
+    return make();
+  } finally {
+    deferring = outer;
+  }
+}
+function whenKept(start) {
+  if (making) {
+    making.starts.push(start);
+  } else if (dev) {
+    warn(
+      "`whenKept` runs only while an instance is made, so this work never starts."
+    );
+  }
+}
+function extendLifecycle(instance, run) {
+  const outer = making;
+  const added = { starts: [] };
+  making = added;
+  try {
+    run();
+  } finally {
+    making = outer;
+  }
+  const lifecycle = lifecycles.get(instance);
+  if (!lifecycle) {
+    return;
+  }
+  lifecycle.starts.push(...added.starts);
+  for (const start of lifecycle.stops ? added.starts : []) {
+    const stop2 = start();
+    if (stop2) {
+      lifecycle.stops.push(stop2);
+    }
+  }
+}
+function keep(instance) {
+  const lifecycle = lifecycles.get(instance);
+  if (!lifecycle || lifecycle.stops) {
+    return;
+  }
+  const stops2 = lifecycle.stops = [];
+  for (const start of lifecycle.starts) {
+    const stop2 = start();
+    if (stop2) {
+      stops2.push(stop2);
+    }
+  }
+}
+function release(instance) {
+  const lifecycle = lifecycles.get(instance);
+  const stops2 = lifecycle?.stops;
+  if (!stops2) {
+    return;
+  }
+  lifecycle.stops = void 0;
+  stops2.forEach((stop2) => stop2());
+}
+function discard(instance) {
+  release(instance);
+  lifecycles.delete(instance);
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/controller.js
+var attach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.attach");
+var detach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.detach");
+function attachController(controller, api2) {
+  ;
+  controller?.[attach]?.(api2);
+}
+function detachController(controller, api2) {
+  ;
+  controller?.[detach]?.(api2);
+}
+function connectController(context2, api2) {
+  let current = context2.options().controller;
+  let kept = false;
+  whenKept(() => {
+    kept = true;
+    attachController(current, api2);
+    return () => {
+      kept = false;
+      detachController(current, api2);
+    };
+  });
+  context2.onOptions(({ controller }) => {
+    if (controller === current) {
+      return;
+    }
+    detachController(current, api2);
+    current = controller;
+    if (kept) {
+      attachController(controller, api2);
+    }
+  });
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/derive.js
+var derivations = /* @__PURE__ */ new WeakMap();
+function register(store, derivation) {
+  let list2 = derivations.get(store);
+  if (!list2) {
+    derivations.set(store, list2 = []);
+  }
+  list2.push(derivation);
+}
+function deriveFromOptions(context2, keys, derive) {
+  register(context2.store, {
+    from: "options",
+    keys,
+    derive
+  });
+}
+function withDerived(store, options3, synced, state2) {
+  const list2 = derivations.get(store);
+  if (!list2) {
+    return synced;
+  }
+  let result = synced ?? {};
+  for (const derivation of list2) {
+    if (!synced && derivation.from === "state") {
+      continue;
+    }
+    const next = { ...state2, ...result };
+    const derived = derivation.from === "state" ? store.view(next, () => derivation.derive(next)) : derivation.derive(result, state2, options3);
+    result = { ...result };
+    for (const key2 of derivation.keys) {
+      if (derived && key2 in derived) {
+        result[key2] = derived[key2];
+      } else if (derivation.from === "state") {
+        result[key2] = next[key2];
+      }
+    }
+  }
+  return synced || Object.keys(result).length ? result : void 0;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/watchers.js
+var watchers = {};
+var earlier = /* @__PURE__ */ new Set();
+var watchLater = /* @__PURE__ */ new WeakMap();
+function watchWhileKept(instance, parts2, definition) {
+  let unwatch;
+  let waiting2;
+  const untrack = () => {
+    unwatch?.();
+    unwatch = void 0;
+    if (waiting2) {
+      earlier.delete(waiting2);
+    }
+    waiting2 = void 0;
+  };
+  whenKept(() => {
+    if (watchers.add) {
+      unwatch = watchers.add(instance, parts2, definition);
+    } else if (typeof document !== "undefined") {
+      earlier.add(waiting2 = new WeakRef(instance));
+      watchLater.set(
+        instance,
+        () => unwatch = watchers.add?.(instance, parts2, definition)
+      );
+      if (earlier.size % 1e3 === 0) {
+        for (const old of earlier) {
+          if (!old.deref()) {
+            earlier.delete(old);
+          }
+        }
+      }
+    }
+    return untrack;
+  });
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/primitive.js
+function definePrimitive(definition) {
+  const slots = definition.slots((slot) => slot);
+  const name = definition.name;
+  const label = definition.label ?? name;
+  if (dev) {
+    checkRoles(slots, { component: label });
+  }
+  const make = (initialOptions) => {
+    let options3 = initialOptions;
+    const id = initialOptions.id;
+    const store = createStore(
+      { ...definition.state(options3), ...definition.sync?.(options3) },
+      definition.live ?? []
+    );
+    const destroys = [];
+    const optionsListeners = [];
+    const from = { component: label, id };
+    const controlled = dev ? (definition.controlled ?? ["open", "value", "checked"]).filter(
+      (key2) => key2 in store.get()
+    ) : [];
+    if (dev) {
+      checkControlled(from, controlled, options3);
+    }
+    const own = Object.create(
+      dev ? warnMissing(slots, from) : slots
+    );
+    const used = /* @__PURE__ */ new Set();
+    function use(feature2) {
+      if (used.has(feature2)) {
+        return;
+      }
+      used.add(feature2);
+      Object.assign(own, feature2.slots);
+      wake();
+      feature2.extend?.(api2);
+    }
+    const owner = {
+      name,
+      label,
+      slots: own,
+      parts: /* @__PURE__ */ new Map(),
+      released: []
+    };
+    const { parts: parts2 } = owner;
+    function keyOf(props = {}) {
+      return props.id ?? (props.value == null ? "" : String(props.value));
+    }
+    let viewedParts;
+    function part(slot, props = {}, rendering = false) {
+      const key2 = keyOf(props);
+      const mapKey = `${slot}:${key2}`;
+      let found2 = parts2.get(mapKey);
+      if (!found2) {
+        parts2.set(
+          mapKey,
+          found2 = {
+            slot,
+            key: key2,
+            id,
+            // Read when used, since an asleep instance builds its api later.
+            get api() {
+              return api2;
+            },
+            store,
+            props,
+            el: void 0,
+            owner,
+            leases: 0
+          }
+        );
+        if (rendering) {
+          provisional(found2);
+        }
+      } else if (rendering) {
+        return found2;
+      }
+      found2.props = props;
+      propsRendered(found2);
+      return found2;
+    }
+    function element(slot, key2) {
+      if (key2 === void 0) {
+        for (const part2 of parts2.values()) {
+          if (part2.slot === slot && part2.el?.isConnected) {
+            return part2.el;
+          }
+        }
+        return;
+      }
+      const el = parts2.get(`${slot}:${key2}`)?.el;
+      return el?.isConnected ? el : void 0;
+    }
+    const context2 = {
+      id,
+      label,
+      store,
+      options: () => options3,
+      onOptions: (listener) => optionsListeners.push(listener),
+      onDestroy: (cleanup2) => destroys.push(cleanup2),
+      parts: () => parts2.values(),
+      element,
+      props: (slot, key2 = "") => {
+        const shown = viewedParts?.[slot];
+        return shown && keyOf(shown) === key2 ? shown : parts2.get(`${slot}:${key2}`)?.props;
+      }
+    };
+    let api2 = void 0;
+    function build() {
+      api2 = definition.api(context2);
+      connectController(context2, api2);
+      if (dev) {
+        for (const action of definition.agent?.actions ?? []) {
+          if (typeof api2[action] !== "function") {
+            warn(
+              `lists \`${action}\` in \`agent.actions\`, but its api has no such method.`,
+              from
+            );
+          }
+        }
+      }
+    }
+    function wake() {
+      const { sleeping } = owner;
+      if (!sleeping) {
+        return;
+      }
+      owner.sleeping = void 0;
+      extendLifecycle(instance, build);
+      for (const bind3 of [...sleeping.binds]) {
+        bind3();
+      }
+    }
+    if (definition.asleep?.(options3)) {
+      owner.sleeping = { wake, binds: /* @__PURE__ */ new Set() };
+    } else {
+      build();
+    }
+    let handing2 = false;
+    let following2 = false;
+    let destroyed = false;
+    const syncFrom = (options22, state2) => withDerived(store, options22, definition.sync?.(options22), state2);
+    const instance = {
+      // Type-only. Lets adapters read slot props, state and api types.
+      types: void 0,
+      name,
+      id,
+      get: store.get,
+      subscribe: store.subscribe,
+      get api() {
+        wake();
+        return api2;
+      },
+      part,
+      use,
+      // The state `next` would make, or undefined when it makes none new, so
+      // a framework can render a controlled value before it commits it.
+      preview(next) {
+        const synced = syncFrom({ ...next, id }, store.get());
+        const current = store.get();
+        for (const key2 in synced) {
+          if (!sameValue(current[key2], synced[key2])) {
+            return { ...current, ...synced };
+          }
+        }
+      },
+      // Runs `read` with `get()` returning `state`, and the api reading the
+      // parts in `around` with the props given there, so a framework that
+      // renders a preview reads the api, like a list's items or a radio
+      // group's value, from it too.
+      view(state2, read, around) {
+        const outer = viewedParts;
+        viewedParts = around;
+        try {
+          return store.view(state2, read);
+        } finally {
+          viewedParts = outer;
+        }
+      },
+      setOptions(next) {
+        const held2 = heldState(store);
+        const arriving = next.id === id ? next : { ...next, id };
+        const shown = dev && following2 ? syncFrom(arriving, held2) : void 0;
+        options3 = arriving;
+        if (dev) {
+          checkControlled(from, controlled, options3);
+        }
+        if (owner.sleeping && !definition.asleep(options3)) {
+          wake();
+        }
+        const synced = syncFrom(options3, held2);
+        if (dev && shown) {
+          const torn = tornKeys(shown, synced);
+          if (torn.length) {
+            emit({ type: "relay", ...from, keys: torn });
+          }
+        }
+        let source;
+        handing2 = true;
+        try {
+          for (const listener of optionsListeners) {
+            source = listener(options3, synced) ?? source;
+          }
+          const landing = heldState(store) === held2 ? synced : syncFrom(options3, heldState(store));
+          if (landing) {
+            withSource(source, () => store.set(landing, true));
+          }
+        } finally {
+          handing2 = false;
+        }
+      },
+      // The state a new instance with `next` would start at. The web adapter
+      // reads a form reset's defaults from it when properties set before
+      // connecting started an element elsewhere.
+      startState: (next) => definition.state({ ...next, id }),
+      // Reads the keys `sync` makes from `current`, a framework's props, from
+      // now on: state has them the moment the props change, before
+      // `setOptions` hands them over from an effect, and parts the framework
+      // renders read them through it rather than hear the store. Pass the same
+      // object while the props stay the same. Returns a read of what `sync`
+      // makes of them. Given the options an earlier read had as `before`, it
+      // reads what those make of the same state, so a framework tells what
+      // the props changed from what state did.
+      follow(current) {
+        following2 = true;
+        let last;
+        let synced;
+        const read = (state2 = heldState(store), before) => {
+          if (before) {
+            return syncFrom({ ...before, id }, state2);
+          }
+          if (destroyed) {
+            return synced;
+          }
+          const options22 = current();
+          if (last?.options !== options22 || last.state !== state2) {
+            last = { options: options22, state: state2 };
+            synced = syncFrom({ ...options22, id }, state2);
+          }
+          return synced;
+        };
+        store.follow(read);
+        if (dev) {
+          store.subscribe((_2, delivered, keys) => {
+            if (handing2 && !delivered && !isMeasuring()) {
+              emit({ type: "relay", ...from, keys: [...keys] });
+            }
+          });
+        }
+        return read;
+      },
+      // The instance left the page. Stops what it started outside itself for
+      // good, then runs its `onDestroy` callbacks, which settle what waits on
+      // it, like a popup's pending `open()`. Adapters call it once the
+      // component unmounts, and a second call does nothing.
+      destroy() {
+        if (destroyed) {
+          return;
+        }
+        destroyed = true;
+        discard(instance);
+        whileDestroying(() => destroys.forEach((cleanup2) => cleanup2()));
+        if (dev) {
+          emit({ type: "instance", action: "destroy", ...from, controlled });
+        }
+      }
+    };
+    standFor(instance, store);
+    watchWhileKept(instance, parts2, definition);
+    if (dev) {
+      emit({ type: "instance", action: "create", ...from, controlled });
+    }
+    return instance;
+  };
+  const create2 = (initialOptions) => withLifecycle(() => make(initialOptions));
+  Object.defineProperty(create2, "name", { value: name });
+  return Object.assign(create2, {
+    options: definition.options,
+    slots
+  });
+}
+function tornKeys(shown, landed) {
+  const before = shown;
+  const after = landed ?? {};
+  const keys = /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)]);
+  return [...keys].filter((key2) => !sameValue(before[key2], after[key2]));
+}
+var schemas = /* @__PURE__ */ new WeakMap();
+function schemaOf(primitive) {
+  let schema = schemas.get(primitive);
+  if (!schema) {
+    const { options: options3, slots = {} } = primitive;
+    schema = {
+      options: { debug: "boolean", ...options3 },
+      slots: Object.fromEntries(
+        Object.entries(slots).map(([slot, def]) => [
+          slot,
+          def.props ?? {}
+        ])
+      )
+    };
+    schemas.set(primitive, schema);
+  }
+  return schema;
+}
+var renderVersion = (instance) => renders(instance);
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/live.js
+function live(read) {
+  return {
+    read,
+    /**
+     * Writes the attributes to `el` now and on every change the part hears.
+     * Returns the cleanup, which removes them again.
+     */
+    attach(part, el) {
+      const channel = `live:${part.id}`;
+      const write = () => applyAttrs(el, liveAttrs(part), channel);
+      write();
+      const unsubscribe = subscribe(part, write);
+      return () => {
+        unsubscribe();
+        applyAttrs(el, {}, channel);
+      };
+    }
+  };
+}
+var applied = /* @__PURE__ */ new WeakMap();
+var found = /* @__PURE__ */ new WeakMap();
+var writing;
+function applyAttrs(el, attrs2, channel = "render") {
+  writeAttrs(el, attrs2, channel, false);
+}
+function writeAttrs(el, attrs2, channel, release2) {
+  const outer = writing;
+  writing = el;
+  try {
+    writeChannel(el, attrs2, channel, release2);
+  } finally {
+    writing = outer;
+  }
+}
+function writeChannel(el, attrs2, channel, release2) {
+  const channels = applied.get(el) ?? {};
+  const previous = channels[channel] ?? /* @__PURE__ */ new Map();
+  const written = /* @__PURE__ */ new Map();
+  const styles2 = attrs2.style === void 0 ? [] : styleDeclarations(attrs2.style);
+  for (const [property, value] of styles2) {
+    written.set(`style:${property}`, value);
+  }
+  for (const [name, value] of Object.entries(attrs2)) {
+    if (value !== void 0 && name !== "style") {
+      written.set(name, value);
+    }
+  }
+  const id = written.has("id") || previous.has("id") ? el.getAttribute("id") : null;
+  const keeps = keepsId(id, channels, channel);
+  if (keeps) {
+    written.delete("id");
+  }
+  const authors = /* @__PURE__ */ new Set();
+  const read = /* @__PURE__ */ new Map();
+  for (const name of /* @__PURE__ */ new Set([...written.keys(), ...previous.keys()])) {
+    if (!authorOwned.has(name)) {
+      continue;
+    }
+    const current = el.getAttribute(name);
+    read.set(name, current);
+    if (current === null || current === written.get(name) || name === "aria-labelledby" && madeLabel(current)) {
+      continue;
+    }
+    if (!Object.values(channels).some((wrote) => wrote.get(name) === current)) {
+      authors.add(name);
+    }
+  }
+  for (const name of authors) {
+    written.delete(name);
+  }
+  for (const name of previous.keys()) {
+    if (written.has(name) || authors.has(name) || name === "id" && keeps) {
+      continue;
+    }
+    if (name.startsWith("style:")) {
+      el.style.removeProperty(name.slice(6));
+      continue;
+    }
+    if (!release2) {
+      el.removeAttribute(name);
+      keepFound(el, channel, name, null);
+      continue;
+    }
+    const current = el.getAttribute(name);
+    if (current !== previous.get(name)) {
+      continue;
+    }
+    const original = found.get(el)?.[channel]?.get(name);
+    if (original === void 0) {
+      el.removeAttribute(name);
+    } else if (current !== original) {
+      el.setAttribute(name, original);
+    }
+  }
+  for (const [property, value] of styles2) {
+    if (el.style.getPropertyValue(property) !== value) {
+      el.style.setProperty(property, value);
+    }
+  }
+  for (const [name, value] of Object.entries(attrs2)) {
+    if (value === void 0 || !written.has(name)) {
+      continue;
+    }
+    const current = name === "id" ? id : read.has(name) ? read.get(name) : el.getAttribute(name);
+    if (current !== (previous.get(name) ?? null)) {
+      keepFound(el, channel, name, current);
+    }
+    if (current === value) {
+      continue;
+    }
+    if (name === "value" && isTextField(el) && el.value !== value) {
+      el.value = value;
+    }
+    el.setAttribute(name, value);
+  }
+  channels[channel] = written;
+  applied.set(el, channels);
+  if (release2) {
+    delete found.get(el)?.[channel];
+  }
+}
+function keepFound(el, channel, name, value) {
+  const kept = value == null || name === "id" ? void 0 : references.includes(name) ? authoredIds(value) : value;
+  if (kept === void 0) {
+    return void found.get(el)?.[channel]?.delete(name);
+  }
+  let channels = found.get(el);
+  if (!channels) {
+    found.set(el, channels = {});
+  }
+  ;
+  (channels[channel] ??= /* @__PURE__ */ new Map()).set(name, kept);
+}
+var authoredIds = (ids) => ids.split(/\s+/).filter((id) => id && !id.startsWith("ui-sdk-")).join(" ") || void 0;
+function keepsId(id, channels, channel) {
+  if (id === null || id === channels[channel]?.get("id")) {
+    return false;
+  }
+  return !id.startsWith("ui-sdk-") || Object.values(channels).some((written) => written.get("id") === id);
+}
+var isTextField = (el) => el.localName === "textarea" || el.localName === "input" && el.type !== "file";
+function styleDeclarations(css) {
+  const declarations = [];
+  for (const declaration of css.split(";")) {
+    const index = declaration.indexOf(":");
+    if (index > 0) {
+      declarations.push([
+        declaration.slice(0, index).trim(),
+        declaration.slice(index + 1).trim()
+      ]);
+    }
+  }
+  return declarations;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/modality.js
+var modality = "pointer";
+var installed = false;
+var scheduled = false;
+var windowLeft = false;
+var lastPointer = "mouse";
+var pointerPressed = false;
+var forgetPointerPress = () => pointerPressed = false;
+var keyTarget = null;
+var forgetKeyTarget = () => keyTarget = null;
+function noteKey(event) {
+  if (event.key !== "Enter" && event.key !== " ") {
+    return;
+  }
+  keyTarget = event.target;
+  setTimeout(forgetKeyTarget);
+}
+function noteKeydown(event) {
+  noteKey(event);
+  windowLeft = false;
+  const modifierOnly = event.metaKey || event.ctrlKey || event.altKey || /^(Meta|Control|Alt|Shift)$/.test(event.key);
+  if (event.key === "Tab" || !modifierOnly) {
+    modality = "keyboard";
+  }
+}
+function notePress(event) {
+  modality = "pointer";
+  windowLeft = false;
+  if (!("pointerType" in event)) {
+    if (!pointerPressed) {
+      lastPointer = "touch";
+    }
+    return;
+  }
+  pointerPressed = true;
+  setTimeout(forgetPointerPress);
+  const type = event.pointerType;
+  lastPointer = isSyntheticPointer(event) ? "virtual" : type === "touch" || type === "pen" ? type : "mouse";
+}
+function install() {
+  if (installed || typeof document === "undefined") {
+    return;
+  }
+  installed = true;
+  document.addEventListener("keydown", noteKeydown, true);
+  document.addEventListener("keyup", noteKey, true);
+  document.addEventListener("pointerdown", notePress, true);
+  document.addEventListener("touchstart", notePress, {
+    capture: true,
+    passive: true
+  });
+  window.addEventListener("blur", (event) => {
+    if (event.target === window) {
+      windowLeft = true;
+    }
+  });
+}
+function trackInput() {
+  if (installed || scheduled) {
+    return;
+  }
+  scheduled = true;
+  queueMicrotask(install);
+}
+function isSyntheticPointer(event) {
+  if (event.type === "pointermove") {
+    return false;
+  }
+  if (event.width === 0 && event.height === 0 && event.pressure === 0) {
+    return true;
+  }
+  return event.pointerType === "mouse" && event.width === 1 && event.height === 1 && event.pressure === 0 && event.detail === 0;
+}
+function clickSource(event) {
+  if (event.detail > 0) {
+    return lastPointer;
+  }
+  const fromKey = !!keyTarget && keyTarget.contains(event.target);
+  return fromKey ? "keyboard" : "virtual";
+}
+var currentSource = () => modality === "keyboard" ? "keyboard" : lastPointer;
+function sourceOf(event) {
+  install();
+  if (!event) {
+    return currentSource();
+  }
+  if (!trusted(event)) {
+    return "programmatic";
+  }
+  if (event.type.startsWith("key")) {
+    return "keyboard";
+  }
+  if (event.type.startsWith("touch")) {
+    return "touch";
+  }
+  if (event.type === "click") {
+    return clickSource(event);
+  }
+  const pointerType = event.pointerType;
+  if (pointerType === "mouse" || pointerType === "touch" || pointerType === "pen") {
+    return isSyntheticPointer(event) ? "virtual" : pointerType;
+  }
+  if ("button" in event) {
+    return lastPointer;
+  }
+  return currentSource();
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/option-names.js
+var capitalized = (key2) => `${key2[0].toUpperCase()}${key2.slice(1)}`;
+var callbackName = (key2, kind) => `on${capitalized(key2)}${kind}`;
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/change.js
+function debug(context2, key2, value, reason, source) {
+  if (dev && context2.options().debug) {
+    console.debug(
+      `[ui-sdk] ${context2.label}#${context2.id} ${key2}: ${String(value)} (${reason}, ${source})`
+    );
+  }
+}
+function changeFrom(context2, source) {
+  const { store, options: options3 } = context2;
+  const requested = /* @__PURE__ */ new Map();
+  const asked = /* @__PURE__ */ new Map();
+  const changing = /* @__PURE__ */ new Map();
+  context2.onOptions((next, synced) => {
+    if (dev) {
+      heardControlled(requested, next);
+    }
+    if (!synced) {
+      return;
+    }
+    let source2;
+    for (const [key2, entry2] of requested) {
+      if (!(key2 in synced)) {
+        continue;
+      }
+      if (sameValue(synced[key2], entry2.value)) {
+        source2 = entry2.source;
+      }
+      requested.delete(key2);
+    }
+    return source2;
+  });
+  if (dev) {
+    context2.onDestroy(() => forgetControlled(requested));
+  }
+  return (key2, value, details) => {
+    if (changing.has(key2) && sameValue(changing.get(key2), value)) {
+      return false;
+    }
+    const ask = (asked.get(key2) ?? 0) + 1;
+    asked.set(key2, ask);
+    const previous = store.get()[key2];
+    if (sameValue(previous, value)) {
+      return false;
+    }
+    const { reason, event } = details;
+    const callbackDetails = createDetails(
+      details,
+      details.source ?? source(reason, event)
+    );
+    if (dev) {
+      checkEvent(reason, event, { component: context2.label, id: context2.id });
+    }
+    debug(context2, key2, value, reason, callbackDetails.source);
+    const current = options3();
+    const isControlled = current[key2] !== void 0;
+    const outer = changing.has(key2);
+    const outerValue = changing.get(key2);
+    changing.set(key2, value);
+    try {
+      withSource(callbackDetails.source, () => {
+        const name = callbackName(key2, "Change");
+        const callback = current[name];
+        if (typeof callback === "function") {
+          const prevented2 = dev && !!event?.defaultPrevented;
+          callback(value, callbackDetails);
+          if (dev) {
+            checkPrevented(name, prevented2, callbackDetails, {
+              component: context2.label,
+              id: context2.id
+            });
+          }
+        }
+        const askedInside = asked.get(key2) !== ask;
+        if (!callbackDetails.canceled && !isControlled && !askedInside) {
+          store.set({ [key2]: value });
+        }
+      });
+    } finally {
+      if (outer) {
+        changing.set(key2, outerValue);
+      } else {
+        changing.delete(key2);
+      }
+    }
+    if (dev) {
+      emit({
+        type: "change",
+        component: context2.label,
+        id: context2.id,
+        key: key2,
+        value,
+        reason,
+        source: callbackDetails.source,
+        canceled: callbackDetails.canceled,
+        controlled: isControlled
+      });
+    }
+    if (callbackDetails.canceled) {
+      return false;
+    }
+    watchers.change?.(context2.id, key2, value, callbackDetails, previous);
+    if (isControlled) {
+      requested.set(key2, { value, source: callbackDetails.source });
+      if (dev) {
+        expectControlled(
+          requested,
+          {
+            component: context2.label,
+            id: context2.id,
+            key: key2,
+            value,
+            reason,
+            source: callbackDetails.source
+          },
+          () => options3()[key2]
+        );
+      }
+    }
+    return true;
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/input-source.js
+var changeSource = (reason, event) => resolveSource(reason, event && (() => sourceOf(event)));
+function inputSource() {
+  trackInput();
+  return changeSource;
+}
+function createChange(context2, source = inputSource()) {
+  return changeFrom(context2, source);
+}
+
+// node_modules/@ui-sdk/core/dist/components/tabs/tabs.js
+var indicatorVariables = [
+  "left",
+  "right",
+  "top",
+  "bottom",
+  "width",
+  "height"
+];
+function writeIndicator(el, rect) {
+  for (const name of indicatorVariables) {
+    if (rect) {
+      el.style.setProperty(`--active-tab-${name}`, `${rect[name]}px`);
+    } else {
+      el.style.removeProperty(`--active-tab-${name}`);
+    }
+  }
+}
+function tabsApiBody(context2) {
+  const { id, store, options: options3, element, props } = context2;
+  const change = createChange(context2);
+  const panels = /* @__PURE__ */ new Set();
+  let changed = false;
+  let checked = false;
+  let awaited = options3().defaultValue ?? null;
+  let standIn = null;
+  const tabsChanged = /* @__PURE__ */ new Set();
+  const orientation = () => store.get().orientation;
+  const controlled = () => options3().value !== void 0;
+  const enabled = (tab) => !tab.props?.disabled;
+  const roving = createRovingFocus(context2, {
+    slot: "tab",
+    key: "stop",
+    orientation,
+    loop: () => options3().loop ?? true,
+    remember: false,
+    disabled: (tab) => !enabled(tab),
+    preferred: (tab) => store.get().value === tab.key,
+    claims: (state2, tab) => state2.value === null ? enabled(tab) : state2.value === tab.key,
+    onItemsChange: check
+  });
+  let navigation2;
+  const tabs22 = roving.items;
+  function check() {
+    const list2 = tabs22();
+    if (list2.length) {
+      const initial = !checked;
+      checked = true;
+      const has = (key2) => list2.some((tab) => tab.key === key2);
+      let { value } = store.get();
+      if (controlled()) {
+        awaited = null;
+      }
+      if (awaited !== null && has(awaited)) {
+        const from = value;
+        value = awaited;
+        awaited = standIn = null;
+        if (from !== value) {
+          store.set({ value });
+        }
+      }
+      const streamed = awaited !== null && value === awaited && !!list2[0].el.ownerDocument.getElementById(
+        `${id}-tab-${idPart(awaited)}`
+      );
+      if (!controlled() && !has(value) && !streamed) {
+        const first = list2.find(enabled);
+        if (first && initial) {
+          standIn = awaited === null ? null : first.key;
+          store.set({ value: first.key });
+        } else if (first) {
+          change("value", first.key, { reason: "item-removed" });
+        }
+      }
+    }
+    for (const listener of tabsChanged) {
+      listener();
+    }
+  }
+  function shows(state2, key2) {
+    if (checked || state2.value !== null || controlled()) {
+      return state2.value === key2;
+    }
+    const tab = props("tab", key2);
+    return !!tab && roving.tabIndex(state2, { key: key2, props: tab }) === "0";
+  }
+  function reveal(value) {
+    const list2 = element("list");
+    const tab = value === null ? void 0 : element("tab", value);
+    if (!list2 || !tab || tab.contains(document.activeElement)) {
+      return;
+    }
+    if (list2.scrollWidth <= list2.clientWidth && list2.scrollHeight <= list2.clientHeight) {
+      return;
+    }
+    const rect = layoutBox(tab, list2);
+    list2.scrollLeft = scrollToShow(
+      list2.scrollLeft,
+      list2.clientWidth,
+      rect.left,
+      rect.width
+    );
+    list2.scrollTop = scrollToShow(
+      list2.scrollTop,
+      list2.clientHeight,
+      rect.top,
+      rect.height
+    );
+  }
+  function selecting(state2, value) {
+    const from = state2.value;
+    const rect = (key2) => key2 === null ? void 0 : element("tab", key2)?.getBoundingClientRect();
+    return {
+      direction: directionBetween(
+        rect(from),
+        rect(value),
+        state2.orientation
+      ),
+      exiting: [
+        ...state2.exiting.filter((key2) => key2 !== value),
+        ...from !== null && panels.has(from) && !state2.exiting.includes(from) ? [from] : []
+      ]
+    };
+  }
+  deriveFromOptions(
+    context2,
+    ["direction", "exiting", "stop"],
+    (synced, state2) => {
+      if (!("value" in synced) || synced.value === state2.value) {
+        return;
+      }
+      const value = synced.value ?? null;
+      const stop2 = roving.stopFor((tab) => tab.key === value);
+      return { ...selecting(state2, value), ...stop2 !== void 0 && { stop: stop2 } };
+    }
+  );
+  let previous = store.get().value;
+  store.subscribe(() => {
+    const state2 = store.get();
+    if (state2.value === previous) {
+      return;
+    }
+    const from = previous;
+    previous = state2.value;
+    if (state2.value !== standIn) {
+      awaited = null;
+    }
+    changed = true;
+    store.set(selecting({ ...state2, value: from }, state2.value));
+    roving.check();
+    reveal(state2.value);
+  });
+  function select2(value, { reason = "imperative", event } = {}) {
+    if (value !== null && props("tab", value)?.disabled) {
+      return false;
+    }
+    return change("value", value, { reason, event });
+  }
+  const api2 = {
+    getValue: () => store.get().value,
+    setValue: select2,
+    select: select2,
+    // Moves focus to the tab that holds the tab stop, the selected one unless it left.
+    focus: () => roving.focus(),
+    internal: {
+      id,
+      options: options3,
+      orientation,
+      shows,
+      isChanged: () => changed,
+      listElement: () => element("list"),
+      tabElement: (value) => element("tab", value),
+      onTabsChange(listener) {
+        tabsChanged.add(listener);
+        return () => tabsChanged.delete(listener);
+      },
+      roving,
+      registerPanel(key2) {
+        panels.add(key2);
+        store.set({ panels: [...panels] });
+        return () => {
+          panels.delete(key2);
+          const { exiting } = store.get();
+          store.set({
+            panels: [...panels],
+            exiting: exiting.filter((value) => value !== key2)
+          });
+        };
+      },
+      setElement(key2, el) {
+        const element2 = buttonElement(el);
+        const { elements } = store.get();
+        if ((elements[key2] ?? "button") !== element2) {
+          store.set({ elements: { ...elements, [key2]: element2 } });
+        }
+      },
+      finishExit(key2) {
+        store.set({
+          exiting: store.get().exiting.filter((value) => value !== key2)
+        });
+      },
+      // How a press selects: as a press, or as the arrow key that clicked a link tab.
+      pressDetails: (event) => navigation2 ? { reason: "list-navigation", event: navigation2 } : { reason: "item-press", event },
+      onKeyDown(event) {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+          return;
+        }
+        const current = tabs22().find((tab) => tab.el === event.target);
+        if (!current) {
+          return;
+        }
+        const el = current.el;
+        if (event.key === "Enter" || event.key === " ") {
+          const native = el.tagName === "BUTTON" || event.key === "Enter" && el.matches("a[href]");
+          if (native) {
+            return;
+          }
+          event.preventDefault();
+          if (el.matches("a[href]")) {
+            el.click();
+          } else if (enabled(current)) {
+            select2(current.key, { reason: "item-press", event });
+          }
+          return;
+        }
+        const moved = roving.keydown(event, el);
+        const next = moved && moved.key !== moved.from ? tabs22().find((tab) => tab.key === moved.key) : void 0;
+        if (!next || options3().activation === "manual" || !enabled(next)) {
+          return;
+        }
+        if (next.el.matches("a[href]")) {
+          navigation2 = event;
+          try {
+            next.el.click();
+          } finally {
+            navigation2 = void 0;
+          }
+        } else {
+          select2(next.key, { reason: "list-navigation", event });
+        }
+      }
+    }
+  };
+  return api2;
+}
+var tabsApi = tabsApiBody;
+var findable = (state2, props) => props.hiddenUntilFound ?? state2.hiddenUntilFound;
+var tabsPrimitive = /* @__PURE__ */ definePrimitive({
+  name: "tabs",
+  options: {
+    value: "string",
+    defaultValue: "string",
+    onValueChange: "callback",
+    orientation: "string",
+    activation: "string",
+    loop: "boolean",
+    hiddenUntilFound: "boolean",
+    controller: "value"
+  },
+  state: (options3) => ({
+    value: options3.defaultValue ?? null,
+    orientation: orientationOf(options3.orientation, "horizontal"),
+    hiddenUntilFound: options3.hiddenUntilFound ?? false,
+    direction: "none",
+    exiting: [],
+    stop: null,
+    panels: [],
+    elements: {}
+  }),
+  live: ["panels"],
+  sync: (options3) => ({
+    orientation: orientationOf(options3.orientation, "horizontal"),
+    hiddenUntilFound: options3.hiddenUntilFound ?? false,
+    ...options3.value === void 0 ? {} : { value: options3.value }
+  }),
+  api: tabsApi,
+  slots: (slot) => ({
+    root: slot({
+      state: (state2, { api: api2 }) => ({
+        value: state2.value,
+        orientation: api2.internal.orientation(),
+        direction: state2.direction
+      }),
+      attrs: (state2, { api: api2 }) => ({
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      })
+    }),
+    list: slot({
+      role: "tablist",
+      keys: (state2) => [
+        ...state2.orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"],
+        "Home",
+        "End",
+        "Enter",
+        " "
+      ],
+      state: (state2, { api: api2 }) => ({ orientation: api2.internal.orientation() }),
+      attrs: (state2, { api: api2 }) => ({
+        "aria-orientation": api2.internal.orientation() === "vertical" ? "vertical" : void 0,
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      }),
+      on: {
+        keydown: (event, { api: api2 }) => api2.internal.onKeyDown(event)
+      }
+    }),
+    tab: slot({
+      role: "tab",
+      focus: "roving",
+      props: { value: "string", disabled: "boolean" },
+      // Until there's a stop, the selected tab holds it, or with nothing
+      // selected, the first enabled one claims it: those hear a change to null.
+      // Tabs never read which panels are exiting, which changes on every
+      // switch, and point only at their own panel.
+      selects: selects({
+        value: ({ key: key2 }) => [key2, null],
+        stop: ({ key: key2 }) => [key2, null],
+        exiting: [],
+        panels: ({ key: key2 }) => [key2],
+        elements: ({ key: key2 }) => [key2]
+      }),
+      state: (state2, { key: key2, props, api: api2 }) => ({
+        selected: api2.internal.shows(state2, key2),
+        disabled: !!props.disabled
+      }),
+      attrs: (state2, { id, key: key2, props, api: api2 }) => {
+        const selected2 = api2.internal.shows(state2, key2);
+        return {
+          id: `${id}-tab-${idPart(key2)}`,
+          // On a link, `type` names the linked file's kind, so only a button gets one.
+          type: (state2.elements[key2] ?? "button") === "button" ? "button" : void 0,
+          tabindex: api2.internal.roving.tabIndex(state2, { key: key2, props }),
+          "aria-selected": String(selected2),
+          "aria-disabled": props.disabled ? "true" : void 0,
+          "data-selected": selected2 ? "" : void 0,
+          "data-disabled": props.disabled ? "" : void 0,
+          "data-orientation": api2.internal.orientation(),
+          "data-activation-direction": state2.direction
+        };
+      },
+      // Only panels in the page can be pointed at.
+      live: live((state2, { id, key: key2 }) => ({
+        "aria-controls": state2.panels.includes(key2) ? `${id}-panel-${idPart(key2)}` : void 0
+      })),
+      press({ api: api2, el, key: key2, props }, event) {
+        if (props.disabled) {
+          event?.preventDefault();
+          return;
+        }
+        if (opensElsewhere(event, el)) {
+          return;
+        }
+        if (el && document.activeElement !== el) {
+          el.focus({ preventScroll: true });
+        }
+        api2.select(key2, api2.internal.pressDetails(event));
+      },
+      bind(el, part) {
+        part.api.internal.setElement(part.key, el);
+        return part.api.internal.roving.bind(el, part);
+      }
+    }),
+    "tab-icon": slot(
+      itemIconPart({
+        component: "tabs",
+        item: '[role="tab"]',
+        list: '[role="tablist"]'
+      })
+    ),
+    indicator: slot({
+      role: "presentation",
+      state: (state2, { api: api2 }) => ({
+        orientation: api2.internal.orientation(),
+        direction: state2.direction
+      }),
+      attrs: (state2, { api: api2 }) => ({
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      }),
+      bind(el, { api: api2, store }) {
+        let value = store.get().value;
+        return bindIndicator({
+          list: () => api2.internal.listElement() ?? el.parentElement,
+          active: () => {
+            const { value: value2 } = store.get();
+            return value2 === null ? void 0 : api2.internal.tabElement(value2);
+          },
+          itemSelector: '[role="tab"]',
+          subscribe(remeasure) {
+            const unsubscribe = store.subscribe(() => {
+              if (store.get().value === value) {
+                return;
+              }
+              value = store.get().value;
+              el.setAttribute(
+                "data-activation-direction",
+                store.get().direction
+              );
+              remeasure();
+            });
+            const offTabsChange = api2.internal.onTabsChange(remeasure);
+            return () => {
+              unsubscribe();
+              offTabsChange();
+            };
+          },
+          write: (box) => writeIndicator(el, box)
+        });
+      }
+    }),
+    panel: slot({
+      role: "tabpanel",
+      props: {
+        value: "string",
+        keepMounted: "boolean",
+        hiddenUntilFound: "boolean"
+      },
+      // Panels never read the tab stop, which moves with every arrow key, or
+      // which panels are in the page, and only ask whether they're exiting.
+      // The one showing through the claim hears a change to or from null.
+      selects: selects({
+        value: ({ key: key2 }) => [key2, null],
+        stop: [],
+        exiting: ({ key: key2 }) => [key2],
+        panels: [],
+        elements: []
+      }),
+      present: (state2, { key: key2, props, api: api2 }) => !!props.keepMounted || findable(state2, props) || api2.internal.shows(state2, key2) || state2.exiting.includes(key2),
+      state: (state2, { key: key2, api: api2 }) => ({
+        selected: api2.internal.shows(state2, key2)
+      }),
+      attrs: (state2, { id, key: key2, props, api: api2 }) => ({
+        id: `${id}-panel-${idPart(key2)}`,
+        "aria-labelledby": `${id}-tab-${idPart(key2)}`,
+        ...hiddenAttrs(
+          api2.internal.shows(state2, key2) || state2.exiting.includes(key2),
+          findable(state2, props)
+        ),
+        "data-selected": api2.internal.shows(state2, key2) ? "" : void 0,
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      }),
+      bind(el, part) {
+        const { api: api2, key: key2, store } = part;
+        const cleanups = [api2.internal.registerPanel(key2)];
+        const found2 = bindFindable(el, {
+          shown: () => api2.internal.shows(store.get(), key2) || store.get().exiting.includes(key2),
+          findable: () => findable(store.get(), part.props),
+          reveal: (event) => api2.select(key2, { reason: "find-in-page", event })
+        });
+        cleanups.push(
+          found2,
+          subscribe(part, found2.check),
+          onProps(part, found2.check)
+        );
+        const tabStop = bindTabStop(el, () => true);
+        cleanups.push(tabStop.stop);
+        let stop2;
+        let selected2 = api2.internal.shows(store.get(), key2);
+        if (selected2 && api2.internal.isChanged()) {
+          stop2 = animateIn(el);
+        }
+        cleanups.push(
+          subscribe(part, () => {
+            const { exiting } = store.get();
+            if (api2.internal.shows(store.get(), key2) === selected2) {
+              return;
+            }
+            selected2 = !selected2;
+            stop2?.();
+            stop2 = void 0;
+            el.toggleAttribute("data-selected", selected2);
+            if (selected2) {
+              stop2 = animateIn(el);
+            } else if (exiting.includes(key2)) {
+              stop2 = animateOut(el, () => {
+                stop2 = void 0;
+                api2.internal.finishExit(key2);
+              });
+            }
+          })
+        );
+        cleanups.push(() => stop2?.());
+        return () => cleanups.forEach((cleanup2) => cleanup2());
+      }
+    })
+  }),
+  agent: { actions: ["setValue"], closed: true, reveals: true }
 });
+var tabs = tabsPrimitive;
 
-// web/lens.js
-var import_react3 = __toESM(require_react(), 1);
-var import_client = __toESM(require_client(), 1);
+// node_modules/@ui-sdk/react/dist/use-primitive.js
+var React2 = __toESM(require_react(), 1);
 
-// web/vendor/liquid-glass/glass-layer.tsx
-var import_react2 = __toESM(require_react(), 1);
+// node_modules/@ui-sdk/react/dist/render-element.js
+var React = __toESM(require_react(), 1);
+function prevented(event) {
+  const handled2 = event;
+  return !!(handled2?.isDefaultPrevented?.() ?? handled2?.defaultPrevented);
+}
+function mergeProps(...sources) {
+  const result = {};
+  for (const source of sources) {
+    for (const key2 in source) {
+      const value = source[key2];
+      if (value === void 0) {
+        continue;
+      }
+      const earlier2 = result[key2];
+      if (earlier2 === void 0) {
+        result[key2] = value;
+      } else if (key2 === "className" && earlier2) {
+        result.className = `${earlier2} ${value}`;
+      } else if (key2 === "style" && earlier2) {
+        result.style = mergeStyles(earlier2, value);
+      } else if (key2 === "ref" && earlier2) {
+        result.ref = mergeRefs(earlier2, value);
+      } else if (/^on[A-Z]/.test(key2) && typeof earlier2 === "function" && typeof value === "function") {
+        result[key2] = (...args) => {
+          value(...args);
+          if (!prevented(args[0])) {
+            earlier2(...args);
+          }
+        };
+      } else {
+        result[key2] = value;
+      }
+    }
+  }
+  return result;
+}
+function mergeStyles(earlier2, later) {
+  if (typeof earlier2 !== "function" && typeof later !== "function") {
+    return { ...earlier2, ...later };
+  }
+  const resolve = (style, state2) => typeof style === "function" ? style(state2) : style;
+  return (state2) => ({
+    ...resolve(earlier2, state2),
+    ...resolve(later, state2)
+  });
+}
+var mergedRefs = /* @__PURE__ */ new WeakMap();
+function setRef(ref2, el) {
+  if (typeof ref2 === "function") {
+    return ref2(el);
+  }
+  if (ref2) {
+    ;
+    ref2.current = el;
+  }
+}
+function mergeRefs(a, b) {
+  if (!a || !b) {
+    return a ?? b;
+  }
+  let inner = mergedRefs.get(a);
+  if (!inner) {
+    mergedRefs.set(a, inner = /* @__PURE__ */ new WeakMap());
+  }
+  let merged = inner.get(b);
+  if (!merged) {
+    merged = (el) => {
+      const cleanups = [setRef(a, el), setRef(b, el)];
+      return () => cleanups.forEach(
+        (cleanup2, index) => typeof cleanup2 === "function" ? cleanup2() : setRef(index ? b : a, null)
+      );
+    };
+    inner.set(b, merged);
+  }
+  return merged;
+}
+function resolveLazy(render) {
+  let value = render;
+  let lazy2 = value;
+  while (lazy2?.$$typeof === /* @__PURE__ */ Symbol.for("react.lazy")) {
+    value = lazy2._init(lazy2._payload);
+    lazy2 = value;
+  }
+  return value;
+}
+function renderElement(tag, props, render, state2 = {}) {
+  if (typeof props.className === "function") {
+    props = { ...props, className: props.className(state2) };
+  }
+  if (typeof props.style === "function") {
+    props = { ...props, style: props.style(state2) };
+  }
+  if (typeof props.children === "function") {
+    props = { ...props, children: props.children(state2) };
+  }
+  if (typeof render === "function") {
+    return render(props, state2);
+  }
+  const element = resolveLazy(render);
+  if (element) {
+    return React.cloneElement(
+      element,
+      mergeProps(props, element.props)
+    );
+  }
+  return React.createElement(tag, props);
+}
+
+// node_modules/@ui-sdk/react/dist/use-primitive.js
+var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
+var camelCase = (names2, prefix = "") => Object.fromEntries(
+  names2.split(" ").map((name) => [name.toLowerCase(), prefix + name])
+);
+var propNames = {
+  class: "className",
+  for: "htmlFor",
+  checked: "defaultChecked",
+  .../* @__PURE__ */ camelCase(
+    "tabIndex readOnly inputMode enterKeyHint autoComplete autoCapitalize autoCorrect spellCheck contentEditable maxLength minLength"
+  )
+};
+var booleans = /* @__PURE__ */ new Set([
+  "hidden",
+  "disabled",
+  "readonly",
+  "required",
+  "inert",
+  "checked",
+  "multiple"
+]);
+var styles = /* @__PURE__ */ new Map();
+function styleObject(css) {
+  let style = styles.get(css);
+  if (style) {
+    return style;
+  }
+  style = {};
+  for (const declaration of css.split(";")) {
+    const index = declaration.indexOf(":");
+    if (index === -1) {
+      continue;
+    }
+    const name = declaration.slice(0, index).trim();
+    style[name.startsWith("--") ? name : name.replace(/-(\w)/g, (_2, char) => char.toUpperCase())] = declaration.slice(index + 1).trim();
+  }
+  if (styles.size >= 500) {
+    styles.clear();
+  }
+  styles.set(css, style);
+  return style;
+}
+var eventProps = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ camelCase(
+    "Click KeyDown KeyUp ContextMenu PointerDown MouseDown PointerUp PointerMove",
+    "on"
+  ),
+  {
+    dblclick: "onDoubleClick",
+    focusin: "onFocus",
+    focusout: "onBlur",
+    input: "onChange",
+    submit: "onSubmit"
+  }
+);
+var host = {
+  by: "framework",
+  attaches: /* @__PURE__ */ Object.keys(eventProps)
+};
+function toReactProps(attrs2) {
+  const props = {};
+  for (const name in attrs2) {
+    const value = attrs2[name];
+    if (value === void 0) {
+      continue;
+    }
+    props[propNames[name] ?? name] = booleans.has(name) ? true : name === "style" ? styleObject(value) : value;
+  }
+  return props;
+}
+function usePrimitive(primitive, options3) {
+  const id = `ui-sdk-${React2.useId()}`;
+  const create2 = (from = {}) => unwatched(
+    () => primitive({
+      ...options3,
+      ...from,
+      controller: void 0,
+      id
+    })
+  );
+  const [instance, setInstance] = React2.useState(() => create2());
+  React2.useLayoutEffect(() => keep(instance), [instance]);
+  const next = { ...options3, id };
+  const outers = outersOf(options3);
+  const base = instance.get();
+  const state2 = within(outers, () => instance.preview(next));
+  const preview = state2 && {
+    options: next,
+    outers,
+    base,
+    state: state2,
+    handed: false,
+    pending: /* @__PURE__ */ new Set()
+  };
+  React2.useLayoutEffect(() => {
+    handOver(instance, next, preview, outers);
+  });
+  const life = React2.useRef({ mounted: 0, destroyed: false });
+  React2.useEffect(() => {
+    const own = life.current;
+    own.mounted++;
+    hidden.delete(instance);
+    owners?.unregister(own);
+    if (own.destroyed) {
+      own.destroyed = false;
+      setInstance(create2(carried(primitive, instance, options3)));
+    }
+    return () => {
+      own.mounted--;
+      queueMicrotask(() => {
+        if (own.mounted || own.destroyed) {
+          return;
+        }
+        release(instance);
+        const leave = () => {
+          own.destroyed = true;
+          instance.destroy();
+        };
+        if (!anchors.has(instance)) {
+          owners?.register(own, instance, own);
+        } else if (inPage(instance)) {
+          hide(instance, leave);
+        } else {
+          leave();
+        }
+      });
+    };
+  }, [instance]);
+  React2.useEffect(() => runBindWrites());
+  const stable = React2.useMemo(() => {
+    const handle = {
+      primitive,
+      instance,
+      get state() {
+        return stateIn(this);
+      },
+      // Read when used, since reading it wakes an asleep instance.
+      get api() {
+        return instance.api;
+      }
+    };
+    return handle;
+  }, [instance]);
+  if (!preview) {
+    return stable;
+  }
+  const previewing = extendHandle(stable, {});
+  previews.set(previewing, preview);
+  return previewing;
+}
+var previews = /* @__PURE__ */ new WeakMap();
+var handing;
+function handOver(instance, options3, preview, outers) {
+  if (preview) {
+    preview.handed = true;
+  }
+  const outer = handing;
+  handing = preview;
+  try {
+    within(outers, () => instance.setOptions(options3));
+  } finally {
+    handing = outer;
+  }
+}
+var readers = /* @__PURE__ */ new WeakMap();
+function outersOf(options3) {
+  let outers;
+  for (const key2 in options3) {
+    const outer = readers.get(options3[key2]);
+    if (outer) {
+      ;
+      (outers ??= []).push(outer);
+    }
+  }
+  return outers;
+}
+function within(outers, read) {
+  if (!outers) {
+    return read();
+  }
+  let run = read;
+  for (const outer of outers) {
+    const inner = run;
+    run = () => readIn(outer, inner);
+  }
+  return run();
+}
+function extendHandle(handle, extra) {
+  const copy2 = Object.defineProperties({}, {
+    ...Object.getOwnPropertyDescriptors(handle),
+    ...Object.getOwnPropertyDescriptors(extra),
+    state: { get: () => stateIn(copy2), enumerable: true }
+  });
+  const preview = previews.get(handle);
+  if (preview) {
+    previews.set(copy2, preview);
+  }
+  return copy2;
+}
+function stateIn(handle) {
+  const { instance } = handle;
+  const current = instance.get();
+  const preview = previews.get(handle);
+  if (!preview || preview.handed) {
+    return current;
+  }
+  if (preview.base !== current) {
+    preview.base = current;
+    preview.state = within(
+      preview.outers,
+      () => instance.preview(preview.options)
+    );
+  }
+  return preview.state ?? current;
+}
+function readIn(handle, read, around) {
+  const state2 = stateIn(handle);
+  if (state2 === handle.instance.get() && !around) {
+    return read(state2);
+  }
+  return handle.instance.view(state2, () => read(state2), around);
+}
+var anchors = /* @__PURE__ */ new WeakMap();
+var inPage = (instance) => !!anchors.get(instance)?.isConnected;
+var owners = typeof FinalizationRegistry === "undefined" ? void 0 : new FinalizationRegistry(
+  (instance) => instance.destroy()
+);
+var hidden = /* @__PURE__ */ new Map();
+var sweeping;
+function hide(instance, leave) {
+  hidden.set(instance, leave);
+  sweeping ??= setInterval(() => {
+    for (const [instance2, leave2] of hidden) {
+      if (inPage(instance2)) {
+        continue;
+      }
+      hidden.delete(instance2);
+      leave2();
+    }
+    if (hidden.size) {
+      return;
+    }
+    clearInterval(sweeping);
+    sweeping = void 0;
+  }, 1e3);
+}
+function carried(primitive, instance, options3) {
+  const schema = schemaOf(primitive).options;
+  const state2 = instance.get();
+  const defaults = {};
+  for (const key2 in state2) {
+    const fallback2 = `default${key2[0].toUpperCase()}${key2.slice(1)}`;
+    if (fallback2 in schema && options3[key2] === void 0) {
+      defaults[fallback2] = state2[key2];
+    }
+  }
+  return defaults;
+}
+var heldRefs = /* @__PURE__ */ new WeakMap();
+function heldRef(part) {
+  let held2 = heldRefs.get(part);
+  if (held2) {
+    return held2;
+  }
+  const bindTo = ref(part, host);
+  let releasing = false;
+  held2 = (el) => {
+    releasing = !el;
+    if (el) {
+      return bindTo(el);
+    }
+    queueMicrotask(() => {
+      if (releasing) {
+        bindTo(null);
+      }
+    });
+  };
+  heldRefs.set(part, held2);
+  return held2;
+}
+function elementProps(part, props, user, state2) {
+  takeOwnId(part, user.id);
+  const handlers2 = {};
+  for (const [type, handler] of Object.entries(handlers(part))) {
+    const prop = eventProps[type];
+    if (!prop) {
+      continue;
+    }
+    handlers2[prop] = (event) => {
+      handler(event.nativeEvent);
+      if (event.nativeEvent.defaultPrevented && !event.isDefaultPrevented()) {
+        event.preventDefault();
+      }
+    };
+  }
+  const own = yieldToAuthor(
+    attrs(part, props, state2),
+    (name) => user[propNames[name] ?? name] != null
+  );
+  return mergeProps(handlers2, user, toReactProps(own), {
+    id: user.id,
+    ref: heldRef(part)
+  });
+}
+function sameAttrs(a, b, skip = []) {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key2) => a[key2] === b[key2] || skip.includes(key2));
+}
+var rechecks = /* @__PURE__ */ new WeakMap();
+function changesValues(before, after) {
+  for (const key2 in { ...before, ...after }) {
+    if (typeof before[key2] === "function" && typeof after[key2] === "function") {
+      continue;
+    }
+    if (!sameValue(before[key2], after[key2])) {
+      return true;
+    }
+  }
+  return false;
+}
+function usePartState(handle, name, props, around) {
+  const { instance } = handle;
+  const [, rerender] = React2.useReducer((count) => count + 1, 0);
+  const part = instance.part(name, props, true);
+  const rendered = readIn(
+    handle,
+    (showing) => ({
+      handle,
+      around,
+      props,
+      snapshot: partState(part, props, showing),
+      // The keys this render read, filled in as it reads them.
+      read: /* @__PURE__ */ new Set(),
+      attrs: attrs(part, props, showing),
+      present: present(part, props, showing),
+      version: renderVersion(instance)
+    }),
+    around
+  );
+  const state2 = new Proxy(rendered.snapshot, {
+    get(target, key2) {
+      if (typeof key2 === "string") {
+        rendered.read.add(key2);
+      }
+      return target[key2];
+    }
+  });
+  const last = React2.useRef(rendered);
+  const preview = previews.get(handle);
+  if (preview && !preview.handed) {
+    preview.pending.add(last);
+  }
+  const check = React2.useCallback(
+    (full, props2 = false) => {
+      const shown = last.current;
+      const outdated = readIn(
+        shown.handle,
+        (now) => {
+          if (shown.read.size) {
+            const next = partState(
+              part,
+              shown.props,
+              now
+            );
+            for (const key2 of shown.read) {
+              if (sameSlotState(next[key2], shown.snapshot[key2])) {
+                continue;
+              }
+              shown.snapshot = next;
+              return true;
+            }
+          }
+          const shows = present(part, shown.props, now);
+          if (shows !== shown.present) {
+            return true;
+          }
+          if (renderVersion(instance) === shown.version && !props2) {
+            return false;
+          }
+          shown.version = renderVersion(instance);
+          return shows && !sameAttrs(
+            attrs(part, shown.props, now),
+            shown.attrs,
+            full ? void 0 : directNames(part)
+          );
+        },
+        shown.around
+      );
+      if (outdated) {
+        rerender();
+      }
+    },
+    [instance, part]
+  );
+  React2.useLayoutEffect(() => {
+    const changed = part.props !== props && changesValues(part.props, props);
+    commit(part, props);
+    preview?.pending.delete(last);
+    if (part.el && !inPage(instance)) {
+      anchors.set(instance, part.el);
+    }
+    last.current = rendered;
+    check(true);
+    if (changed) {
+      rechecks.get(instance)?.forEach((recheck) => recheck());
+    }
+  });
+  const selected2 = selectedKeys(part, props);
+  React2.useLayoutEffect(() => {
+    const recheck = () => check(true, true);
+    let all = rechecks.get(instance);
+    if (!all) {
+      rechecks.set(instance, all = /* @__PURE__ */ new Set());
+    }
+    all.add(recheck);
+    const unsubscribe = subscribe(
+      part,
+      () => {
+        if (!handing?.pending.has(last)) {
+          check(false);
+        }
+      },
+      last.current.props
+    );
+    return () => {
+      all.delete(recheck);
+      unsubscribe();
+    };
+  }, [part, selected2, check]);
+  return state2;
+}
+var kindOf = (spec) => typeof spec === "object" ? spec.kind : spec;
+var fromOf = (spec, key2) => {
+  if (typeof spec !== "object") {
+    return void 0;
+  }
+  const [slot, prop = key2] = spec.from.split(".");
+  return { slot, prop };
+};
+var pascal = (name) => name.replace(/(^|-)(\w)/g, (_2, _dash, char) => char.toUpperCase());
+function split(props, schema) {
+  const named = {};
+  const rest = {};
+  for (const key2 in props) {
+    ;
+    (key2 in schema ? named : rest)[key2] = props[key2];
+  }
+  return [named, rest];
+}
+var scopes = /* @__PURE__ */ new WeakMap();
+function scopeOf(primitive) {
+  let scope = scopes.get(primitive);
+  if (!scope) {
+    scopes.set(
+      primitive,
+      scope = {
+        context: React2.createContext(null),
+        provides: /* @__PURE__ */ new Set(),
+        keyed: /* @__PURE__ */ new Set()
+      }
+    );
+  }
+  return scope;
+}
+function HandleScope({
+  handle,
+  children
+}) {
+  const { context: context2 } = scopeOf(handle.primitive);
+  const scope = React2.useMemo(() => ({ handle, around: {} }), [handle]);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(context2.Provider, { value: scope, children });
+}
+function usePart(handle, slot, slotProps, props = {}, tag = "div") {
+  const primitive = typeof handle === "function" ? handle : handle.primitive;
+  const { context: context2, provides, keyed } = scopeOf(primitive);
+  const scope = React2.useContext(context2);
+  const owner = typeof handle === "function" ? scope?.handle : handle;
+  if (!owner) {
+    throw new Error(
+      `The ${primitive.name} ${slot} part must be used inside its root.`
+    );
+  }
+  const { render, ...rest } = props;
+  const own = React2.useMemo(
+    () => ({ handle: owner, around: {} }),
+    [owner]
+  );
+  const inside = scope?.handle === owner ? scope : own;
+  const around = keyed.has(slot) ? { ...slotProps, value: slotProps.id } : slotProps;
+  const provided = provides.has(slot) ? {
+    handle: owner,
+    around: { ...inside.around, [slot]: around },
+    shown: { ...inside.shown, [slot]: slotProps }
+  } : inside;
+  const state2 = usePartState(
+    owner,
+    slot,
+    slotProps,
+    provided.shown
+  );
+  const part = owner.instance.part(slot, slotProps, true);
+  React2.useLayoutEffect(() => () => ref(part, host)(null), [part]);
+  const merged = readIn(
+    owner,
+    (showing) => {
+      if (!present(part, slotProps, showing)) {
+        return void 0;
+      }
+      const rendered = resolveLazy(render);
+      const renderId = React2.isValidElement(rendered) ? rendered.props.id : void 0;
+      const user = renderId === void 0 ? rest : { ...rest, id: renderId };
+      return elementProps(part, slotProps, user, showing);
+    },
+    provided.shown
+  );
+  const element = merged ? renderElement(tag, merged, render, state2) : null;
+  if (provided === scope) {
+    return element;
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(context2.Provider, { value: provided, children: element });
+}
+function createParts(primitive, tags) {
+  const schema = schemaOf(primitive);
+  const { context: context2, provides, keyed } = scopeOf(primitive);
+  for (const [slot, props] of Object.entries(schema.slots)) {
+    for (const key2 in props) {
+      const from = fromOf(props[key2], key2);
+      if (from) {
+        provides.add(from.slot);
+      }
+      if (kindOf(props[key2]) === "key") {
+        keyed.add(slot);
+      }
+    }
+  }
+  const name = pascal(primitive.name ?? "");
+  const parts2 = {};
+  function Root(props) {
+    const [options3, rest] = split(props, schema.options);
+    const handle = usePrimitive(
+      primitive,
+      options3
+    );
+    if (tags.root) {
+      return usePart(
+        handle,
+        "root",
+        ...split(rest, schema.slots.root ?? {}),
+        tags.root
+      );
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HandleScope, { handle, children: props.children });
+  }
+  Root.displayName = name;
+  parts2.Root = Root;
+  for (const [slot, tag] of Object.entries(tags)) {
+    if (slot === "root") {
+      continue;
+    }
+    const own = schema.slots[slot] ?? {};
+    const ids = Object.keys(own).filter((key22) => kindOf(own[key22]) === "id");
+    const key2 = Object.keys(own).find((key22) => kindOf(own[key22]) === "key");
+    const Part = (props) => {
+      const [slotProps, rest] = split(props, own);
+      if (props.id !== void 0) {
+        rest.id = props.id;
+      }
+      for (const key22 of ids) {
+        const id = React2.useId();
+        slotProps[key22] ??= id;
+      }
+      const scope = React2.useContext(context2);
+      if (key2) {
+        slotProps.id ??= scope?.handle.api?.internal.keyOf(slotProps[key2]);
+      }
+      for (const prop in own) {
+        const spec = own[prop];
+        const from = fromOf(spec, prop);
+        if (!from || slotProps[prop] !== void 0) {
+          continue;
+        }
+        const around = scope?.around[from.slot];
+        if (!around && spec.required) {
+          throw new Error(
+            `<${Part.displayName}> must be used inside <${name}${pascal(from.slot)}>.`
+          );
+        }
+        slotProps[prop] = around?.[from.prop];
+      }
+      return usePart(
+        primitive,
+        slot,
+        slotProps,
+        rest,
+        tag
+      );
+    };
+    Part.displayName = name + pascal(slot);
+    parts2[pascal(slot)] = Part;
+  }
+  return parts2;
+}
+
+// node_modules/@ui-sdk/react/dist/tabs.js
+var parts = createParts(tabs, {
+  root: "div",
+  list: "div",
+  tab: "button",
+  "tab-icon": "span",
+  indicator: "span",
+  panel: "div"
+});
+var Tabs = parts.Root;
+var TabsList = parts.List;
+var TabsTab = parts.Tab;
+var TabsTabIcon = parts.TabIcon;
+var TabsIndicator = parts.Indicator;
+var TabsPanel = parts.Panel;
+
+// web/vendor/liquid-glass/glass-tab-bar.tsx
+var import_react4 = __toESM(require_react(), 1);
 
 // web/vendor/liquid-glass/dom-snapshot.ts
 var CORNERS = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"];
@@ -14664,7 +18795,7 @@ var isRounded = (radius) => typeof radius === "number" ? radius > 0 : radius.som
 var insetRadius = (radius, by) => typeof radius === "number" ? Math.max(0, radius - by) : radius.map((corner) => ({ x: Math.max(0, corner.x - by), y: Math.max(0, corner.y - by) }));
 var isVisibleColor = (color) => !!color && color !== "transparent" && !/rgba\(.*,\s*0\)$/.test(color) && !/\/\s*0\)$/.test(color);
 function splitTop(text, separator2) {
-  const parts = [];
+  const parts2 = [];
   let depth = 0;
   let start = 0;
   for (let i = 0; i < text.length; i++) {
@@ -14672,12 +18803,12 @@ function splitTop(text, separator2) {
     if (ch === "(") depth++;
     else if (ch === ")") depth--;
     else if (ch === separator2 && depth === 0) {
-      parts.push(text.slice(start, i));
+      parts2.push(text.slice(start, i));
       start = i + 1;
     }
   }
-  parts.push(text.slice(start));
-  return parts.map((part) => part.trim()).filter(Boolean);
+  parts2.push(text.slice(start));
+  return parts2.map((part) => part.trim()).filter(Boolean);
 }
 var lengthOf = (token, span) => token.endsWith("%") ? span * parseFloat(token) / 100 : parseFloat(token) || 0;
 function along(token, free) {
@@ -14718,13 +18849,13 @@ function isLoaded(image, onStale) {
   if (!onStale) return false;
   let callbacks = waiting.get(image);
   if (!callbacks) {
-    const pending3 = callbacks = /* @__PURE__ */ new Set();
-    waiting.set(image, pending3);
+    const pending4 = callbacks = /* @__PURE__ */ new Set();
+    waiting.set(image, pending4);
     image.addEventListener(
       "load",
       () => {
         waiting.delete(image);
-        pending3.forEach((notify2) => notify2());
+        pending4.forEach((notify2) => notify2());
       },
       { once: true }
     );
@@ -15288,7 +19419,7 @@ function localeOf(lang) {
 }
 var TEXT_IN = 4;
 function drawDom(ctx, root2, options3) {
-  const { origin, region, pinnedIn, skip, onStale, cacheKey = document.documentElement.className, found, seen } = options3;
+  const { origin, region, pinnedIn, skip, onStale, cacheKey = document.documentElement.className, found: found2, seen } = options3;
   const originX = origin.left;
   const originY = origin.top;
   const deferred = [];
@@ -15307,7 +19438,7 @@ function drawDom(ctx, root2, options3) {
     const known = seen?.get(element);
     return known ? known.style ??= getComputedStyle(element) : getComputedStyle(element);
   };
-  const walk = (element, parentOpacity, isDeferred = false, style = styleOf(element), position = "", measured) => {
+  const walk = (element, parentOpacity, isDeferred = false, style = styleOf(element), position = "", measured2) => {
     if (skip?.(element)) return;
     const display = style.display;
     if (display === "none" || style.visibility === "hidden") return;
@@ -15315,7 +19446,7 @@ function drawDom(ctx, root2, options3) {
     if (opacity < 0.01) return;
     if (position === "fixed" || position === "sticky") {
       deferred.push({ element, opacity: parentOpacity });
-      found?.pinned.push(element);
+      found2?.pinned.push(element);
       return;
     }
     const drawChildren = () => {
@@ -15331,7 +19462,7 @@ function drawDom(ctx, root2, options3) {
         const rect2 = rectOf(node);
         const outside = isEmpty(rect2) || !intersects(rect2);
         const boxed = rect2.width > 0 || rect2.height > 0;
-        if (outside && boxed && !found) continue;
+        if (outside && boxed && !found2) continue;
         const childStyle = styleOf(node);
         const position2 = childStyle.position;
         if (outside && position2 !== "fixed" && position2 !== "sticky" && (boxed || childStyle.display !== "contents")) continue;
@@ -15347,8 +19478,8 @@ function drawDom(ctx, root2, options3) {
         else {
           ctx.globalAlpha = opacity;
           const lines = drawText(ctx, node, style, originX, originY, lang, intersects, range);
-          const area = found?.within;
-          if (area && !found.text && lines && isVisibleColor(style.color)) found.text = lines.some((l) => Math.min(l.right, area.right) - Math.max(l.left, area.left) > TEXT_IN && Math.min(l.bottom, area.bottom) - Math.max(l.top, area.top) > TEXT_IN);
+          const area = found2?.within;
+          if (area && !found2.text && lines && isVisibleColor(style.color)) found2.text = lines.some((l) => Math.min(l.right, area.right) - Math.max(l.left, area.left) > TEXT_IN && Math.min(l.bottom, area.bottom) - Math.max(l.top, area.top) > TEXT_IN);
         }
       }
     };
@@ -15356,14 +19487,14 @@ function drawDom(ctx, root2, options3) {
       drawChildren();
       return;
     }
-    const rect = measured ?? rectOf(element);
+    const rect = measured2 ?? rectOf(element);
     if (isEmpty(rect) || !intersects(rect)) return;
     const image = style.backgroundImage;
-    if (found) {
-      if (isDeferred) found.touched = true;
-      else if (!found.loose) {
+    if (found2) {
+      if (isDeferred) found2.touched = true;
+      else if (!found2.loose) {
         const inline = element.style;
-        found.loose = style.animationName !== "none" || image !== "none" && style.backgroundAttachment.includes("fixed") || !!inline && !!(inline.transform || inline.translate || inline.rotate || inline.scale);
+        found2.loose = style.animationName !== "none" || image !== "none" && style.backgroundAttachment.includes("fixed") || !!inline && !!(inline.transform || inline.translate || inline.rotate || inline.scale);
       }
     }
     const box = { x: rect.left - originX, y: rect.top - originY, w: rect.width, h: rect.height };
@@ -15540,12 +19671,12 @@ function stepSpring(s, target, { omega, zeta }, dt) {
     s.v = e2 * wd * (b * cos - d * sin) - zeta * omega * x;
   }
   const scale = Math.max(1, Math.abs(target));
-  const settled = Math.abs(s.x - target) < 5e-4 * scale && Math.abs(s.v) < 5e-3 * scale;
-  if (settled) {
+  const settled2 = Math.abs(s.x - target) < 5e-4 * scale && Math.abs(s.v) < 5e-3 * scale;
+  if (settled2) {
     s.x = target;
     s.v = 0;
   }
-  return !settled;
+  return !settled2;
 }
 var GLOW = {
   /** One press, at the centre of the light. Presses that land before the last has faded add up, to `stack` presses at most. */
@@ -16874,8 +21005,8 @@ function createEngine() {
   const backSkipOf = (m, dpr) => {
     const r2 = m.refraction;
     if (!r2 || m.blob?.material || clamp(r2.blurMix ?? 1) < 1) return 0;
-    const soft = Math.max(0, r2.blur ?? 0) * Math.min(1, Math.max(0.05, m.tune?.frostEdge ?? 1)) * dpr;
-    return soft > 0 ? clamp(Math.floor(Math.log2(soft * 0.8) - 0.5), 0, BACK_SKIP.most) : 0;
+    const soft2 = Math.max(0, r2.blur ?? 0) * Math.min(1, Math.max(0.05, m.tune?.frostEdge ?? 1)) * dpr;
+    return soft2 > 0 ? clamp(Math.floor(Math.log2(soft2 * 0.8) - 0.5), 0, BACK_SKIP.most) : 0;
   };
   const sharp = (m, dpr, melted) => {
     const r2 = m.refraction;
@@ -17035,11 +21166,11 @@ function createEngine() {
     for (; bits; bits &= bits - 1) n++;
     return n;
   };
-  const start = (parts) => {
-    const known = programs.get(parts);
+  const start = (parts2) => {
+    const known = programs.get(parts2);
     if (known) return known;
     const shader = compile(gl.FRAGMENT_SHADER, FRAGMENT.replace("\n", `
-${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
+${DEFINES.map((name, i) => parts2 & 1 << i ? `#define ${name}
 ` : "").join("")}`));
     const started = gl.createProgram();
     if (!shader || !started) return void 0;
@@ -17047,8 +21178,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     gl.attachShader(started, shader);
     gl.bindAttribLocation(started, attr, "a");
     gl.linkProgram(started);
-    const p = { parts, started, shader };
-    programs.set(parts, p);
+    const p = { parts: parts2, started, shader };
+    programs.set(parts2, p);
     return p;
   };
   const compiled = (program) => !beside || !!gl.getProgramParameter(program, beside.COMPLETION_STATUS_KHR);
@@ -17133,7 +21264,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   const LAST = [EVERY, EVERY & ~FACED];
   const asked = /* @__PURE__ */ new Set();
   let asking = false;
-  const following = [];
+  const following2 = [];
   const FOLLOW = { wait: 100, calm: 1e3, most: 4e3, last: 2e3, tries: 30, load: 3e3 };
   let pumping = 0;
   let slow = false;
@@ -17161,8 +21292,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     else stirred = performance.now();
   };
   const STIRS = ["pointermove", "pointerdown", "touchmove", "wheel", "scroll", "keydown"];
-  const listen = (on) => {
-    for (const type of STIRS) if (on) window.addEventListener(type, stir, { passive: true, capture: true });
+  const listen = (on2) => {
+    for (const type of STIRS) if (on2) window.addEventListener(type, stir, { passive: true, capture: true });
     else window.removeEventListener(type, stir, { capture: true });
   };
   const lasts = (p) => LAST.includes(p.parts);
@@ -17173,7 +21304,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   };
   const toStart = () => beside ? LAST.filter((it) => !programs.has(it)) : [];
   const holding = () => [...early.keys()].some((v) => v.visible);
-  let held = false;
+  let held2 = false;
   const animated = () => !!document.getAnimations?.().some((a) => a.playState === "running" && a.playbackRate !== 0);
   let next;
   let since = 0;
@@ -17182,14 +21313,14 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   const follow = () => {
     if (dead || holding()) return;
     if (pumping) {
-      if (!slow || !following.length) return;
+      if (!slow || !following2.length) return;
       clearTimeout(pumping);
     }
     pumping = 0;
     const p = toWarm();
     if (p !== next) [next, since] = [p, performance.now()];
     if (listening !== !!p) listen(listening = !!p);
-    if (!p && !following.length && !toStart().length) return;
+    if (!p && !following2.length && !toStart().length) return;
     const go = () => {
       pumping = 0;
       if (dead) return listen(false);
@@ -17197,8 +21328,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       if (document.hidden) return document.addEventListener("visibilitychange", follow, { once: true });
       if (mixer && !mixer.sure && compiled(mixer.program)) mixes();
       const last2 = toStart();
-      if (following.length) {
-        for (const need of following.splice(0)) if (!covered(need)) start(need);
+      if (following2.length) {
+        for (const need of following2.splice(0)) if (!covered(need)) start(need);
         gl.flush();
       } else if (last2.length && [...programs.values()].every(finished)) {
         last2.forEach(start);
@@ -17213,12 +21344,12 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
           const calm2 = still2 && now - since > FOLLOW.calm && !raf && !animated();
           if (calm2) warm(p2);
           else if (lasts(p2)) tries += still2 ? 1 : 0;
-          else if (still2 && now - since > FOLLOW.most || !touched() && now - first < FOLLOW.load && !raf && now - stirred > FOLLOW.wait) warm(p2);
+          else if (still2 && now - since > FOLLOW.most || !touched2() && now - first < FOLLOW.load && !raf && now - stirred > FOLLOW.wait) warm(p2);
         }
       }
       follow();
     };
-    slow = !following.length && !!p && lasts(p) && !p.sync && finished(p);
+    slow = !following2.length && !!p && lasts(p) && !p.sync && finished(p);
     const calm = FOLLOW.calm + Math.max(stirred, hovered, since) - performance.now();
     pumping = window.setTimeout(
       () => {
@@ -17230,12 +21361,12 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     );
   };
   const announce = (need) => {
-    if (!following.includes(need) && !covered(need)) following.push(need);
+    if (!following2.includes(need) && !covered(need)) following2.push(need);
     follow();
   };
-  const needOfParts = (parts) => whole(parts.reduce((sum, part) => sum | PARTS[part], 0));
-  const prepare = (parts = ["face", "tab", "lit"], later = false) => {
-    const need = needOfParts(parts);
+  const needOfParts = (parts2) => whole(parts2.reduce((sum, part) => sum | PARTS[part], 0));
+  const prepare = (parts2 = ["face", "tab", "lit"], later = false) => {
+    const need = needOfParts(parts2);
     if (later) return announce(need);
     asked.add(need);
     if (asking) return;
@@ -17271,9 +21402,9 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (pressed && !early.size) for (const type of ["pointerdown", "keydown"]) window.removeEventListener(type, onInput, { capture: true });
   };
   for (const type of ["pointerdown", "keydown"]) window.addEventListener(type, onInput, { passive: true, capture: true });
-  const touched = () => pressed || navigator.userActivation?.hasBeenActive !== false;
+  const touched2 = () => pressed || navigator.userActivation?.hasBeenActive !== false;
   const comesWithPage = (v) => {
-    if (!beside || touched() || v.parts?.includes("frame")) return false;
+    if (!beside || touched2() || v.parts?.includes("frame")) return false;
     const page = performance.getEntriesByType("navigation")[0];
     return !page?.loadEventEnd || performance.now() - page.loadEventEnd < HOLD.after;
   };
@@ -17320,16 +21451,16 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     sent.push(a, b ?? 0, c ?? 0, d ?? 0);
   };
   const send2 = (into) => {
-    const { held: held2 } = into;
+    const { held: held3 } = into;
     for (let i = 0; i < names2.length; i++) {
       const at = i * 4;
       const a = sent[at];
       const b = sent[at + 1];
       const c = sent[at + 2];
       const d = sent[at + 3];
-      let h3 = held2.get(names2[i]);
+      let h3 = held3.get(names2[i]);
       if (h3 && h3[0] === a && h3[1] === b && h3[2] === c && h3[3] === d) continue;
-      if (!h3) held2.set(names2[i], h3 = [a, b, c, d]);
+      if (!h3) held3.set(names2[i], h3 = [a, b, c, d]);
       else [h3[0], h3[1], h3[2], h3[3]] = [a, b, c, d];
       const to = u(into, names2[i]);
       if (!to) continue;
@@ -17366,16 +21497,16 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (glCanvas.width !== w) glCanvas.width = w;
     if (glCanvas.height !== h3) glCanvas.height = h3;
   };
-  const steps = (px, step = SHEET.step) => Math.ceil(px / step) * step;
+  const steps = (px, step2 = SHEET.step) => Math.ceil(px / step2) * step2;
   const grow = (w, h3) => cut(Math.max(glCanvas.width, steps(w)), Math.max(glCanvas.height, steps(h3)));
-  const roomFor = (sizes2, times = 1, least = glCanvas.width, step = SHEET.step) => {
+  const roomFor = (sizes2, times = 1, least = glCanvas.width, step2 = SHEET.step) => {
     let area = 0;
     let w = least;
     for (let i = 0; i < sizes2.length; i += 2) {
       area += sizes2[i] * sizes2[i + 1] * times;
       w = Math.max(w, sizes2[i]);
     }
-    w = steps(Math.max(w, Math.min(SHEET.side, Math.sqrt(area))), step);
+    w = steps(Math.max(w, Math.min(SHEET.side, Math.sqrt(area))), step2);
     let x = 0;
     let h3 = 0;
     let row2 = 0;
@@ -17388,7 +21519,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       x += sizes2[at];
       row2 = Math.max(row2, sizes2[at + 1]);
     }
-    return { w, h: Math.min(h3 + row2, SHEET.side, Math.floor(SHEET.most / w / step) * step) };
+    return { w, h: Math.min(h3 + row2, SHEET.side, Math.floor(SHEET.most / w / step2) * step2) };
   };
   const together = () => {
     const left = [...views2].filter((v) => v.visible && shown.get(v)?.clear === false).map(({ canvas }) => ({ w: canvas.width, h: canvas.height, b: canvas.getBoundingClientRect() }));
@@ -17536,14 +21667,14 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   const under = (v, s) => {
     if ((Math.abs(beam.x - s.sx) > s.hx || Math.abs(beam.y - s.sy) > s.hy) && !onBlob(s)) return false;
     if (s.free) return true;
-    const host = hostOf(v);
-    return !!host && beam.over instanceof Node && host.contains(beam.over) && !host.matches(':disabled, [data-disabled], [aria-disabled="true"]');
+    const host2 = hostOf(v);
+    return !!host2 && beam.over instanceof Node && host2.contains(beam.over) && !host2.matches(':disabled, [data-disabled], [aria-disabled="true"]');
   };
   const innermost = (v) => {
-    const host = hostOf(v);
+    const host2 = hostOf(v);
     for (const [other, s] of lights) {
       const inner = hostOf(other);
-      if (other !== v && !s.free && other.visible && host && inner && inner !== host && host.contains(inner) && under(other, s)) return false;
+      if (other !== v && !s.free && other.visible && host2 && inner && inner !== host2 && host2.contains(inner) && under(other, s)) return false;
     }
     return true;
   };
@@ -17555,15 +21686,15 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   const stepLight = (v, dt, still2) => {
     const s = lights.get(v);
     if (!s) return false;
-    const held2 = s.press || s.key;
-    const target = LIGHT.on && held2 ? LIGHT.press : 0;
+    const held3 = s.press || s.key;
+    const target = LIGHT.on && held3 ? LIGHT.press : 0;
     if (still2) {
       const changed2 = s.glow.x !== target;
       s.glow.x = target;
       s.glow.v = 0;
       return changed2;
     }
-    return stepSpring(s.glow, target, held2 ? { omega: 2 * Math.PI / Math.max(LIGHT.rise, 0.01), zeta: clamp(1 - LIGHT.riseBounce, 0.05, 1) } : { omega: 2 * Math.PI / Math.max(LIGHT.fade, 0.01), zeta: 1 }, dt);
+    return stepSpring(s.glow, target, held3 ? { omega: 2 * Math.PI / Math.max(LIGHT.rise, 0.01), zeta: clamp(1 - LIGHT.riseBounce, 0.05, 1) } : { omega: 2 * Math.PI / Math.max(LIGHT.fade, 0.01), zeta: 1 }, dt);
   };
   const CHOICES = ":is([role=option],[role=menuitem],[data-glass-item],[data-glass-pick])";
   const flashes = /* @__PURE__ */ new Map();
@@ -17575,20 +21706,20 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     for (const name of Object.keys(mixed)) mixed[name] = lerp(GLOW[name], GLOW_SMALL[name], small);
     return mixed;
   };
-  const flash = (v, x, y, choice, on, halo = false, brief2 = false) => {
-    const host = hostOf(v);
-    if (!host) return null;
+  const flash = (v, x, y, choice, on2, halo = false, brief2 = false) => {
+    const host2 = hostOf(v);
+    if (!host2) return null;
     let f = flashes.get(v);
     if (!f) flashes.set(v, f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false, halo: false, brief: false });
-    const r2 = host.getBoundingClientRect();
+    const r2 = host2.getBoundingClientRect();
     if (f.glow.x < 0.08) f.spread.x = f.spread.v = 0;
     f.x = x === void 0 ? 0 : clamp(x - (r2.left + r2.width / 2), -r2.width / 2, r2.width / 2);
     f.y = y === void 0 ? 0 : clamp(y - (r2.top + r2.height / 2), -r2.height / 2, r2.height / 2);
     f.choice = !!choice;
     f.halo = halo;
     f.brief = brief2;
-    f.height = (choice ?? on ?? host).offsetHeight;
-    f.small = choice ? 0 : 1 - smooth(2, 2.4, (on ?? host).offsetWidth / Math.max(f.height, 1));
+    f.height = (choice ?? on2 ?? host2).offsetHeight;
+    f.small = choice ? 0 : 1 - smooth(2, 2.4, (on2 ?? host2).offsetWidth / Math.max(f.height, 1));
     const tune = flashTune(f.small, f.brief);
     const share2 = v.button === true ? 1 : v.flash ?? 1;
     f.level = Math.min(Math.max(f.glow.x, 0) + (choice ? tune.select : share2), tune.stack * share2);
@@ -17627,8 +21758,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (!p) pulls.set(v, p = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, by: null, driftX: 0, driftY: 0, own: null, moved: "", scaled: "" });
     return p;
   };
-  const restOf = (host, p) => {
-    const r2 = host.getBoundingClientRect();
+  const restOf = (host2, p) => {
+    const r2 = host2.getBoundingClientRect();
     return { x: r2.left + r2.width / 2 - p.x.x, y: r2.top + r2.height / 2 - p.y.x };
   };
   const letGo = (v, p) => {
@@ -17638,8 +21769,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   const stepPull = (v, dt, still2) => {
     const p = pulls.get(v);
     if (!p && v.grow === void 0) return false;
-    const host = hostOf(v);
-    if (!host) return false;
+    const host2 = hostOf(v);
+    if (!host2) return false;
     const s = p ?? pulledOf(v);
     if (s.by && (v.pull !== true || !PULL.on)) letGo(v, s);
     let sx = 1;
@@ -17648,15 +21779,15 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (still2) {
       s.x.x = s.x.v = s.y.x = s.y.v = s.driftX = s.driftY = 0;
     } else if (s.by || s.x.x !== 0 || s.y.x !== 0 || s.x.v !== 0 || s.y.v !== 0 || s.driftX !== 0 || s.driftY !== 0) {
-      const w = Math.max(host.offsetWidth, 1);
-      const h3 = Math.max(host.offsetHeight, 1);
+      const w = Math.max(host2.offsetWidth, 1);
+      const h3 = Math.max(host2.offsetHeight, 1);
       const size = Math.max(w, h3);
       const small = size <= PULL.smallUntil;
       let tx = 0;
       let ty = 0;
       const by = s.by;
       if (by) {
-        const at2 = restOf(host, s);
+        const at2 = restOf(host2, s);
         const dx = small ? by.nowX - by.x - (at2.x - by.cx) : by.nowX - clamp(by.nowX, at2.x - w / 2, at2.x + w / 2);
         const dy = small ? by.nowY - by.y - (at2.y - by.cy) : by.nowY - clamp(by.nowY, at2.y - h3 / 2, at2.y + h3 / 2);
         const limit = small ? PULL.smallReach + PULL.smallReachPerPx * size : Math.min(PULL.reachMax, PULL.reach + PULL.reachPerPx * size);
@@ -17672,9 +21803,9 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
         s.driftX = Math.abs(s.driftX) < 1 ? 0 : s.driftX * Math.exp(-dt * PULL.driftOut);
         s.driftY = Math.abs(s.driftY) < 1 ? 0 : s.driftY * Math.exp(-dt * PULL.driftOut);
       }
-      const spring = by ? { omega: 2 * Math.PI / (PULL.follow + PULL.followPerPx * by.size), zeta: 1 } : { omega: 2 * Math.PI / PULL.release, zeta: 1 - PULL.releaseBounce };
-      const mx = stepSpring(s.x, tx, spring, dt);
-      const my = stepSpring(s.y, ty, spring, dt);
+      const spring2 = by ? { omega: 2 * Math.PI / (PULL.follow + PULL.followPerPx * by.size), zeta: 1 } : { omega: 2 * Math.PI / PULL.release, zeta: 1 - PULL.releaseBounce };
+      const mx = stepSpring(s.x, tx, spring2, dt);
+      const my = stepSpring(s.y, ty, spring2, dt);
       const most = small ? PULL.smallStretchMax : PULL.stretchMax;
       const along2 = (pull, length, drift) => Math.min(most, PULL.stretch * Math.abs(pull.x) / length + PULL.stretchPerSpeed * Math.abs(pull.v) + PULL.stretchPerDrift * Math.abs(drift));
       const kx = along2(s.x, w, s.driftX);
@@ -17683,19 +21814,19 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       sy = (1 + ky) / Math.sqrt(1 + kx);
       moving = !!by || mx || my || s.driftX !== 0 || s.driftY !== 0;
     }
-    const on = Math.abs(s.x.x) > 0.01 || Math.abs(s.y.x) > 0.01;
+    const on2 = Math.abs(s.x.x) > 0.01 || Math.abs(s.y.x) > 0.01;
     const px = `${s.x.x.toFixed(3)}px`;
     const py = `${s.y.x.toFixed(3)}px`;
-    const moved = !on ? "" : s.own ? `calc(${s.own[0]} + ${px}) calc(${s.own[1] ?? "0px"} + ${py})` : `${px} ${py}`;
+    const moved = !on2 ? "" : s.own ? `calc(${s.own[0]} + ${px}) calc(${s.own[1] ?? "0px"} + ${py})` : `${px} ${py}`;
     const grow2 = v.grow ?? 1;
     const even = Math.abs(sx - 1) < 1e-4 && Math.abs(sy - 1) < 1e-4;
     const scaled = even ? grow2 === 1 ? "" : grow2.toFixed(4) : `${(grow2 * sx).toFixed(5)} ${(grow2 * sy).toFixed(5)}`;
     if (moved !== s.moved || scaled !== s.scaled) moving = true;
-    if (moved !== s.moved) host.style.translate = s.moved = moved;
-    if (scaled !== s.scaled) host.style.scale = s.scaled = scaled;
+    if (moved !== s.moved) host2.style.translate = s.moved = moved;
+    if (scaled !== s.scaled) host2.style.scale = s.scaled = scaled;
     const at = v.pulled ?? (v.pulled = { x: 0, y: 0, sx: 1, sy: 1 });
-    at.x = on ? s.x.x : 0;
-    at.y = on ? s.y.x : 0;
+    at.x = on2 ? s.x.x : 0;
+    at.y = on2 ? s.y.x : 0;
     at.sx = even ? 1 : sx;
     at.sy = even ? 1 : sy;
     return moving;
@@ -17735,15 +21866,15 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   let shownButtons = /* @__PURE__ */ new Set();
   let meltsChanged = false;
   const measure = (v, m) => {
-    const host = hostOf(v);
-    if (!host || !m || m.width < 2 || m.height < 2) return null;
+    const host2 = hostOf(v);
+    if (!host2 || !m || m.width < 2 || m.height < 2) return null;
     const g = m.scale && m.scale > 0 ? m.scale : 1;
     const radius = Math.max(0, Math.min(m.radius, m.hx - 0.5, m.hy - 0.5));
     const band = m.refraction ? (m.band ?? 0) * m.unit : 0;
     return {
       v,
       m,
-      host,
+      host: host2,
       g,
       sx: m.screenX,
       sy: m.screenY,
@@ -17758,8 +21889,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     };
   };
   const dialogOf = (it) => it.dialog === void 0 ? it.dialog = it.host.closest('dialog, [role="dialog"], [role="alertdialog"]') : it.dialog;
-  const stackOf = (host) => Number.parseInt(getComputedStyle(host).zIndex) || 0;
-  const nearValues = (a, b, k, join2, out) => {
+  const stackOf = (host2) => Number.parseInt(getComputedStyle(host2).zIndex) || 0;
+  const nearValues = (a, b, k, join3, out) => {
     const to = 1 / a.du;
     const m = b.m;
     const r2 = m.refraction;
@@ -17782,7 +21913,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (light) out.push((b.sx + light[0] * b.g - a.sx) * to, (b.sy + light[1] * b.g - a.sy) * to, light[2] * b.g * to, light[3]);
     else out.push(0, 0, 1, 0);
     const [under2, over] = [stackOf(a.host), stackOf(b.host)];
-    out.push((under2 !== over ? over > under2 : a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING) ? 1 : 0, join2);
+    out.push((under2 !== over ? over > under2 : a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING) ? 1 : 0, join3);
   };
   const cohere = (lensOf) => {
     const pool = [];
@@ -17800,13 +21931,13 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     const regrouped = /* @__PURE__ */ new Set();
     const melted = /* @__PURE__ */ new Set();
     for (const a of pool) {
-      const found = [];
+      const found2 = [];
       for (const b of pool) {
         if (b === a) continue;
-        const soft = cohesionSoftness(Math.min(a.rest, b.rest));
-        if (soft <= 0) continue;
+        const soft2 = cohesionSoftness(Math.min(a.rest, b.rest));
+        if (soft2 <= 0) continue;
         const gap = Math.max(Math.abs(b.x - a.x) - a.hx - b.hx, Math.abs(b.y - a.y) - a.hy - b.hy);
-        if (gap >= Math.max(soft, NEARBY)) continue;
+        if (gap >= Math.max(soft2, NEARBY)) continue;
         if (dialogOf(a) !== dialogOf(b) || a.host.contains(b.host) || b.host.contains(a.host)) continue;
         if (gap < NEARBY) {
           const need = needOf(a.m, true, false);
@@ -17815,19 +21946,19 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
             announce(need);
           }
         }
-        const k = soft * (1 - smooth(0.5, 1, gap / soft));
-        if (k > 0.05) found.push({ b, gap, k, join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light) });
+        const k = soft2 * (1 - smooth(0.5, 1, gap / soft2));
+        if (k > 0.05) found2.push({ b, gap, k, join: (1 - smooth(soft2 / 4, soft2 / 2, gap)) * clamp(COHESION.light) });
       }
-      found.sort((p, q) => p.gap - q.gap);
-      const e2 = found.length ? early.get(a.v) : void 0;
+      found2.sort((p, q) => p.gap - q.gap);
+      const e2 = found2.length ? early.get(a.v) : void 0;
       if (e2) {
         e2.need = needOf(a.m, true, passOf(a.m, Math.min(window.devicePixelRatio || 1, 2)) > 0);
         if (!awaited(e2.need) && start(e2.need)) gl.flush();
       }
       const values = [];
       const hosts2 = [];
-      for (const { b, k, join: join2 } of found.slice(0, NEAR)) {
-        nearValues(a, b, k, join2, values);
+      for (const { b, k, join: join3 } of found2.slice(0, NEAR)) {
+        nearValues(a, b, k, join3, values);
         hosts2.push(b.host);
       }
       const was = nears.get(a.v);
@@ -17878,7 +22009,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     const [y, h3] = span(m.cy - s * hy - push, m.cy + s * hy + push, devH);
     return w * h3 < PART.most * devW * devH ? { x, y, w, h: h3 } : null;
   };
-  const holds = (held2, part) => !held2 || !!part && held2.x <= part.x && held2.y <= part.y && held2.x + held2.w >= part.x + part.w && held2.y + held2.h >= part.y + part.h;
+  const holds = (held3, part) => !held3 || !!part && held3.x <= part.x && held3.y <= part.y && held3.x + held3.w >= part.x + part.w && held3.y + held3.h >= part.y + part.h;
   const SHOWN = { pad: 3, most: 0.85 };
   const shownOf = (m, dpr, devW, devH, melted, halo) => {
     if (melted || halo || m.blob || m.droplet && m.droplet.r > 0 || m.droplets?.length) return null;
@@ -17895,12 +22026,12 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       down = hy + reach;
     }
     if ((!m.face || (m.face.share ?? 1) < 1) && m.shadow * m.strength > 0) {
-      const soft = m.shadowSoftness;
+      const soft2 = m.shadowSoftness;
       const off = m.shadowOffset;
-      if (!(soft > 0) || !Number.isFinite(off)) return null;
-      side = Math.max(side, hx + 1.5 * soft);
-      up = Math.max(up, hy + Math.max(0, soft - off, 1.5 * soft - 1.6 * off));
-      down = Math.max(down, hy + Math.max(0, soft + off, 1.5 * soft + 1.6 * off));
+      if (!(soft2 > 0) || !Number.isFinite(off)) return null;
+      side = Math.max(side, hx + 1.5 * soft2);
+      up = Math.max(up, hy + Math.max(0, soft2 - off, 1.5 * soft2 - 1.6 * off));
+      down = Math.max(down, hy + Math.max(0, soft2 + off, 1.5 * soft2 + 1.6 * off));
     }
     const k = unit * dpr;
     const cx = (m.cx + m.bodyX) / unit;
@@ -17978,15 +22109,15 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (dead) return;
     if (v.canvas.settle) copyOut();
     const m = read !== void 0 ? read : v.lens(refresh2);
-    let on = shown.get(v);
-    if (!on) shown.set(v, on = { sent: [], box: "", still: 0 });
+    let on2 = shown.get(v);
+    if (!on2) shown.set(v, on2 = { sent: [], box: "", still: 0 });
     if (!m || m.width < 2 || m.height < 2) {
-      if (!on.clear) {
+      if (!on2.clear) {
         changed(v);
         v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height);
       }
-      on.clear = true;
-      on.sent.length = 0;
+      on2.clear = true;
+      on2.sent.length = 0;
       return;
     }
     if (!v.parts && !hurried && holding()) {
@@ -17996,8 +22127,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (released.has(v) && waitsOn(v, needOf(m, v.button === true && !!nears.get(v)?.length, passOf(m, dpr) > 0))) return;
     const box = `${m.left}|${m.top}|${m.width}|${m.height}`;
-    if (box !== on.box) {
-      on.box = box;
+    if (box !== on2.box) {
+      on2.box = box;
       const st = v.canvas.style;
       st.left = `${m.left}px`;
       st.top = `${m.top}px`;
@@ -18010,7 +22141,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       changed(v);
       v.canvas.width = devW;
       v.canvas.height = devH;
-      on.sent.length = 0;
+      on2.sent.length = 0;
     }
     const unit = m.unit;
     const r2 = m.refraction;
@@ -18026,10 +22157,10 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       if (!p) painted.set(v, p = { back: { tex: null, w: 0, h: 0 }, front: { tex: null, w: 0, h: 0 }, w: 0, h: 0, skip: 0, at: 0, held: null, levels: false, near: -Infinity });
       const now = performance.now();
       const sized2 = p.w === devW && p.h === devH && p.skip === skip;
-      const held2 = holds(p.held, part);
+      const held3 = holds(p.held, part);
       if (pointer.active && Math.abs(pointer.x - m.screenX) <= m.width / 2 + POINTER_NEAR.reach && Math.abs(pointer.y - m.screenY) <= m.height / 2 + POINTER_NEAR.reach) p.near = now;
       const away = lightOnly && now - p.near > POINTER_NEAR.after;
-      fresh = !repaint && sized2 && held2 && (kept || away || now - p.at < REPAINT_EVERY);
+      fresh = !repaint && sized2 && held3 && (kept || away || now - p.at < REPAINT_EVERY);
       if (!fresh) {
         const bw = skip ? Math.max(2, Math.ceil(devW / 2 ** skip)) : devW;
         const bh = skip ? Math.max(2, Math.ceil(devH / 2 ** skip)) : devH;
@@ -18043,9 +22174,9 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
           l.front.ctx.clearRect(0, 0, devW, devH);
           l.front.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        const kept2 = sized2 && held2 && (!fronted || !!p.front.tex && p.front.w === devW && p.front.h === devH);
+        const kept2 = sized2 && held3 && (!fronted || !!p.front.tex && p.front.w === devW && p.front.h === devH);
         const said = r2.paint(l.back.ctx, (l.front ?? front).ctx, kept2);
-        fresh = (said === false || said === "same") && sized2 && held2;
+        fresh = (said === false || said === "same") && sized2 && held3;
         if (said === "same") p.at = now;
         if (!fresh) {
           layers = l;
@@ -18280,8 +22411,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       lit = { ...shared, x: shared.x + shared.sx - shared.bodyX - m.screenX, y: shared.y + shared.sy - m.screenY };
     } else if (LIGHT.on && m.pointerLight !== false) {
       if (!lit) {
-        const host = hostOf(v);
-        lit = { glow: { x: 0, v: 0 }, x: 0, y: 0, press: false, key: false, free: !!host && getComputedStyle(host).pointerEvents === "none", sx: 0, sy: 0, hx: 0, hy: 0, bodyX: 0, blob: null, onBlob: false, lent: false };
+        const host2 = hostOf(v);
+        lit = { glow: { x: 0, v: 0 }, x: 0, y: 0, press: false, key: false, free: !!host2 && getComputedStyle(host2).pointerEvents === "none", sx: 0, sy: 0, hx: 0, hy: 0, bodyX: 0, blob: null, onBlob: false, lent: false };
         lights.set(v, lit);
       }
       lit.sx = m.screenX + m.bodyX;
@@ -18290,16 +22421,16 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       lit.hy = m.hy;
       lit.bodyX = m.bodyX;
       lit.blob = blob ? { x: blob.x, y: blob.y, hx: blob.hx, hy: blob.hy } : null;
-      const press = lit.press || beam.id !== -1 && under(v, lit) && innermost(v);
-      if (press !== lit.press) {
+      const press2 = lit.press || beam.id !== -1 && under(v, lit) && innermost(v);
+      if (press2 !== lit.press) {
         relit = true;
-        if (press) {
+        if (press2) {
           lit.x = beam.x - m.screenX;
           lit.y = beam.y - m.screenY;
           lit.onBlob = onBlob(lit) && (Math.abs(beam.x - lit.sx) > lit.hx || Math.abs(beam.y - lit.sy) > lit.hy);
         }
       }
-      lit.press = press;
+      lit.press = press2;
     }
     const light = lit ? shineOf(lit, m) : null;
     if (light) set("uLight", light[0] / unit, light[1] / unit, light[2] / unit, light[3]);
@@ -18317,10 +22448,10 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       set(NEAR_PAIR[i], near[i * NEAR_VALUES + NEAR_VALUES - 2], near[i * NEAR_VALUES + NEAR_VALUES - 1]);
     }
     for (const b of m.shows ?? []) set("uShows", b.x, b.y, b.w, b.h);
-    if (fresh && on.sent.length === sent.length && sent.every((value, i) => value === on.sent[i])) return;
-    on.still = !layers && m.face && m.face.bezel > 0 && (m.face.share ?? 1) >= 1 && !((r2?.tab?.lift ?? 0) > 0) && steady(on.sent) ? on.still + 1 : 0;
-    on.sent = sent.slice();
-    on.clear = false;
+    if (fresh && on2.sent.length === sent.length && sent.every((value, i) => value === on2.sent[i])) return;
+    on2.still = !layers && m.face && m.face.bezel > 0 && (m.face.share ?? 1) >= 1 && !((r2?.tab?.lift ?? 0) > 0) && steady(on2.sent) ? on2.still + 1 : 0;
+    on2.sent = sent.slice();
+    on2.clear = false;
     const at = place(devW, devH);
     gl.activeTexture(gl.TEXTURE0);
     const levels = !!r2 && !sharp(m, dpr, count2);
@@ -18329,7 +22460,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (p?.back.tex) {
       if (levels && !layers && !p.levels) {
         gl.generateMipmap(gl.TEXTURE_2D);
-        on.still = 0;
+        on2.still = 0;
       }
       if (levels || layers) p.levels = levels;
     }
@@ -18360,8 +22491,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     use(into);
     send2(into);
     const past2 = keeps.get(v);
-    if (past2 && !on.still) past2.colours = 0;
-    const hold = on.still >= KEEP.after && into.keptAt ? keepOf(v, m, dpr, devW, devH, count2) : void 0;
+    if (past2 && !on2.still) past2.colours = 0;
+    const hold = on2.still >= KEEP.after && into.keptAt ? keepOf(v, m, dpr, devW, devH, count2) : void 0;
     const has = hold?.colours === 3;
     if (into.reads && !has) {
       gl.uniform3f(into.keptAt, 0, 0, 0);
@@ -18424,9 +22555,9 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
   const drivers = /* @__PURE__ */ new Set();
   const stepDrivers = (dt) => {
     let moving = false;
-    for (const step of [...drivers]) {
-      if (step(dt)) moving = true;
-      else drivers.delete(step);
+    for (const step2 of [...drivers]) {
+      if (step2(dt)) moving = true;
+      else drivers.delete(step2);
     }
     return moving;
   };
@@ -18549,8 +22680,8 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (turning.size || waiting2) wake();
     if (!raf) tidyLater();
     const holds2 = early.size > 0 && holding();
-    if (held && !holds2) follow();
-    held = holds2;
+    if (held2 && !holds2) follow();
+    held2 = holds2;
   };
   const wake = () => {
     if (!raf && !dead) raf = requestAnimationFrame(frame);
@@ -18621,19 +22752,19 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     "pointerdown",
     (e2) => {
       if (!PULL.on || e2.button !== 0 || reduced.matches || !(e2.target instanceof Node) || HANDED_ON.has(e2)) return;
-      let held2 = null;
+      let held3 = null;
       let heldHost = null;
       for (const v of views2) {
-        const host = hostOf(v);
-        if (v.pull !== true || !host || !host.contains(e2.target) || host.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue;
+        const host2 = hostOf(v);
+        if (v.pull !== true || !host2 || !host2.contains(e2.target) || host2.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue;
         if (pulls.get(v)?.by) return;
-        if (!heldHost || heldHost.contains(host)) {
-          held2 = v;
-          heldHost = host;
+        if (!heldHost || heldHost.contains(host2)) {
+          held3 = v;
+          heldHost = host2;
         }
       }
-      if (!held2 || !heldHost) return;
-      const p = pulledOf(held2);
+      if (!held3 || !heldHost) return;
+      const p = pulledOf(held3);
       if (!p.moved) {
         const own = getComputedStyle(heldHost).translate;
         p.own = !own || own === "none" ? null : own.split(" ");
@@ -18641,7 +22772,7 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       const at = restOf(heldHost, p);
       p.by = { id: e2.pointerId, x: e2.clientX, y: e2.clientY, nowX: e2.clientX, nowY: e2.clientY, cx: at.x, cy: at.y, lastX: at.x, lastY: at.y, size: Math.max(heldHost.offsetWidth, heldHost.offsetHeight) };
       p.driftX = p.driftY = 0;
-      held2.held = true;
+      held3.held = true;
       wake();
     },
     { passive: true, capture: true }
@@ -18713,13 +22844,13 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       let hit = null;
       let hitHost = null;
       for (const v of views2) {
-        const host = hostOf(v);
-        if (!host || host.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue;
+        const host2 = hostOf(v);
+        if (!host2 || host2.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue;
         const button2 = v.button === true || !!v.flash;
-        if (button2 ? !(v.pressArea ?? host).contains(e2.target) : !chosen2 || v.choices === false || !v.visible || !host.contains(chosen2)) continue;
-        if (!hitHost || hitHost.contains(host)) {
+        if (button2 ? !(v.pressArea ?? host2).contains(e2.target) : !chosen2 || v.choices === false || !v.visible || !host2.contains(chosen2)) continue;
+        if (!hitHost || hitHost.contains(host2)) {
           hit = v;
-          hitHost = host;
+          hitHost = host2;
         }
       }
       const f = hit && flash(hit, e2.clientX, e2.clientY, hit.button === true || hit.flash ? void 0 : chosen2 ?? void 0);
@@ -18751,15 +22882,15 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     let surface = null;
     let surfaceHost = null;
     for (const v of views2) {
-      const host = hostOf(v);
-      if (!host || host.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue;
+      const host2 = hostOf(v);
+      if (!host2 || host2.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue;
       if (v.button === true) {
         if (!focused.contains(v.canvas)) continue;
         const f = flash(v);
         if (f) f.key = true;
-      } else if (chosen2 && v.choices !== false && v.visible && host.contains(chosen2) && (!surfaceHost || surfaceHost.contains(host))) {
+      } else if (chosen2 && v.choices !== false && v.visible && host2.contains(chosen2) && (!surfaceHost || surfaceHost.contains(host2))) {
         surface = v;
-        surfaceHost = host;
+        surfaceHost = host2;
       }
     }
     if (surface && chosen2) {
@@ -18785,12 +22916,12 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
     if (down && (!LIGHT.on || e2.repeat)) return;
     const focused = document.activeElement;
     for (const [v, s] of lights) {
-      const held2 = down && !s.free && !!focused && focused.contains(v.canvas);
-      if (held2 && !s.key && !s.press) {
+      const held3 = down && !s.free && !!focused && focused.contains(v.canvas);
+      if (held3 && !s.key && !s.press) {
         s.x = s.bodyX;
         s.y = 0;
       }
-      s.key = held2;
+      s.key = held3;
     }
     wake();
   };
@@ -18821,17 +22952,17 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height);
     }
     for (const [v, p] of pulls) {
-      const host = hostOf(v);
+      const host2 = hostOf(v);
       v.held = false;
-      if (host && p.moved) host.style.translate = "";
-      if (host && p.scaled) host.style.scale = "";
+      if (host2 && p.moved) host2.style.translate = "";
+      if (host2 && p.scaled) host2.style.scale = "";
     }
     pulls.clear();
     startCoast();
     engine = after;
   };
   glCanvas.addEventListener("webglcontextlost", () => giveUp(void 0));
-  for (const parts of announced.splice(0)) prepare(parts, true);
+  for (const parts2 of announced.splice(0)) prepare(parts2, true);
   if (!beside) prepare([]);
   return {
     prepare,
@@ -18863,9 +22994,9 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       if (pulled) {
         pulls.delete(v);
         v.held = false;
-        const host = hostOf(v);
-        if (host && pulled.moved) host.style.translate = "";
-        if (host && pulled.scaled) host.style.scale = "";
+        const host2 = hostOf(v);
+        if (host2 && pulled.moved) host2.style.translate = "";
+        if (host2 && pulled.scaled) host2.style.scale = "";
       }
       const a = mirrored.get(v);
       if (a) {
@@ -18889,23 +23020,31 @@ ${DEFINES.map((name, i) => parts & 1 << i ? `#define ${name}
       else flash(v, void 0, void 0, how?.on ?? hostOf(v) ?? void 0, void 0, false, how?.brief);
     },
     lit: (v) => (flashes.get(v)?.glow.x ?? 0) > 4e-3 || (lights.get(v)?.glow.x ?? 0) > 4e-3,
-    drive: (step) => {
-      drivers.add(step);
+    drive: (step2) => {
+      drivers.add(step2);
       if (dead) startCoast();
       else wake();
-      return () => void drivers.delete(step);
+      return () => void drivers.delete(step2);
     },
-    awaits: (host) => [...early.keys()].some((v) => v.visible && hostOf(v) === host),
+    awaits: (host2) => [...early.keys()].some((v) => v.visible && hostOf(v) === host2),
     resolveColor
   };
 }
 var engine;
 var announced = [];
+var settled = (canvas) => {
+  ;
+  canvas.settle?.();
+  return canvas;
+};
 function getGlassEngine() {
   if (typeof window === "undefined") return null;
   if (engine === void 0) engine = createEngine();
   return engine;
 }
+
+// web/vendor/liquid-glass/glass-layer.tsx
+var import_react2 = __toESM(require_react(), 1);
 
 // web/vendor/liquid-glass/glass-adapt.ts
 var SETTLE = { frosted: 0.29, clear: 0.55, hold: 0.35, fade: 0.5 };
@@ -19041,7 +23180,8 @@ function createAdapting(clear, dark) {
 
 // web/vendor/liquid-glass/glass-surface.tsx
 var import_react = __toESM(require_react(), 1);
-var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+var DEFAULT_SURFACE = "hybrid";
 var SurfaceContext = (0, import_react.createContext)(null);
 function useGlassSurface(own, otherwise = "liquid") {
   const around = (0, import_react.useContext)(SurfaceContext);
@@ -19098,7 +23238,7 @@ function faceOf(surface, width, height, dark, floating = false, amount = 0.5) {
 }
 
 // web/vendor/liquid-glass/glass-layer.tsx
-var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
 var PRESS_SCALE = 1.08;
 var HOVER_SCALE = 1.04;
 var HOVER_GROW = 0.08;
@@ -19106,6 +23246,7 @@ var MAX_GROW_PX = 6;
 var DROPLET_GAP = 0.25;
 var lightOf = /* @__PURE__ */ new WeakMap();
 var stretchOf = /* @__PURE__ */ new WeakMap();
+var stretchGlass = (host2, sx, sy, most) => stretchOf.get(host2)?.(sx, sy, most);
 var OVER_TEXT = { tint: 0.85, blur: 3, in: 14, out: 7, after: 500 };
 var READ_EVERY = 200;
 var PULSE = 0.16;
@@ -19158,7 +23299,7 @@ ${TEMPO_CSS}
 @media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-draw]{animation:none}[data-glass-in],[data-glass-letter]{animation:glass-fade .15s ease-out both}[data-glass-spin]{animation:glass-breathe 1.6s ease-in-out infinite}}
 `;
 function GlassStyles() {
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("style", { href: "liquid-glass", precedence: "default", children: GLASS_CSS });
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("style", { href: "liquid-glass", precedence: "default", children: GLASS_CSS });
 }
 function GlassLayer({
   material = "clear",
@@ -19166,7 +23307,7 @@ function GlassLayer({
   tint: ownTint,
   blur: ownBlur,
   backdrop,
-  live = false,
+  live: live2 = false,
   slack = 0,
   except,
   trigger,
@@ -19223,10 +23364,10 @@ function GlassLayer({
   }, [pulse]);
   (0, import_react2.useEffect)(() => {
     const canvas = canvasRef.current;
-    const host = canvas?.parentElement;
+    const host2 = canvas?.parentElement;
     const ctx = canvas?.getContext("2d");
     const engine2 = disabled ? null : getGlassEngine();
-    if (!canvas || !host || !ctx || !engine2) return;
+    if (!canvas || !host2 || !ctx || !engine2) return;
     const clear = material === "clear";
     let w = 0;
     let h3 = 0;
@@ -19292,7 +23433,7 @@ function GlassLayer({
       /** The glass this one melted into when the picture was taken (COHESION): left out of it. */
       near: void 0
     };
-    const press = { x: 0, v: 0 };
+    const press2 = { x: 0, v: 0 };
     const growX = { x: 0, v: 0 };
     const growY = { x: 0, v: 0 };
     const scale = { x: 1, v: 0 };
@@ -19333,8 +23474,8 @@ function GlassLayer({
     const setBend = (next) => {
       if (bent === next) return;
       bent = next;
-      if (next) host.style.setProperty("--glass-bend", next);
-      else host.style.removeProperty("--glass-bend");
+      if (next) host2.style.setProperty("--glass-bend", next);
+      else host2.style.removeProperty("--glass-bend");
     };
     const maxScale = () => 1 + 2 * MAX_GROW_PX / Math.max(w, 1);
     let cover = 0;
@@ -19345,7 +23486,7 @@ function GlassLayer({
         clearTimeout(letGo);
         letGo = 0;
         if (covering === null) cover = text ? 1 : 0;
-        if (covering !== (text ? 1 : 0) && (text || covering !== null)) view2.dirty = true;
+        if (covering !== (text ? 1 : 0) && (text || covering !== null)) view3.dirty = true;
         covering = text ? 1 : 0;
         if (text) engine2.wake();
       } else if (covering && !letGo) {
@@ -19379,15 +23520,15 @@ function GlassLayer({
       }
       if (!levels || !adapting?.read(levels)) return;
       answered = true;
-      view2.dirty = true;
+      view3.dirty = true;
       engine2.wake();
     };
     const setTone = () => {
       const called = dyed && labelsOn(dyed.color, dyed.alpha);
       const tone2 = called ? called === "light" ? "dark" : "light" : adapting?.tone() ?? (darkGlass ? "dark" : "light");
-      if (host.dataset.glassTone !== tone2) host.dataset.glassTone = tone2;
+      if (host2.dataset.glassTone !== tone2) host2.dataset.glassTone = tone2;
     };
-    const view2 = {
+    const view3 = {
       canvas,
       ctx,
       dirty: true,
@@ -19406,17 +23547,17 @@ function GlassLayer({
           cover += (to - cover) * Math.min(1, dt * (to ? OVER_TEXT.in : OVER_TEXT.out));
           if (still2 || Math.abs(to - cover) < 4e-3) {
             cover = to;
-            view2.dirty = true;
+            view3.dirty = true;
           }
         }
         const answering = !!adapting?.step(dt, still2);
         if (adapting && (answering || answered)) {
           setTone();
-          view2.dirty = true;
+          view3.dirty = true;
         }
         answered = answering;
         if (still2) {
-          press.x = growX.x = growY.x = press.v = growX.v = growY.v = 0;
+          press2.x = growX.x = growY.x = press2.v = growX.v = growY.v = 0;
           drop.x = hasDroplet && dropletRef.current === "apart" ? 1 : 0;
           drop.v = 0;
           for (const b2 of budSprings) {
@@ -19429,8 +23570,8 @@ function GlassLayer({
           nodDue = false;
           setBend("");
           scale.x = 1;
-          view2.grow = 1;
-          if (colorT !== 1) view2.dirty = true;
+          view3.grow = 1;
+          if (colorT !== 1) view3.dirty = true;
           colorT = 1;
           return false;
         }
@@ -19439,13 +23580,13 @@ function GlassLayer({
         const nodding = nod > 0;
         nod = Math.max(0, nod - dt);
         const hov = hovered || greeting || nodding ? 1 : 0;
-        const down = pressed || swell && view2.held === true || greeting;
+        const down = pressed || swell && view3.held === true || greeting;
         const target2 = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(HOVER_SCALE, maxScale()) : 1;
-        const a = stepSpring(press, down ? 1 : 0, SPRINGS.press, dt);
+        const a = stepSpring(press2, down ? 1 : 0, SPRINGS.press, dt);
         const b = stepSpring(growX, hov, SPRINGS.hoverX, dt);
         const c = stepSpring(growY, hov, SPRINGS.hoverY, dt);
         const d = stepSpring(scale, target2, SPRINGS.press, dt);
-        const apart = dropletRef.current === "apart" && view2.visible && !pressed;
+        const apart = dropletRef.current === "apart" && view3.visible && !pressed;
         const row2 = buds.length > 0;
         let e2 = hasDroplet ? stepSpring(drop, apart ? 1 : 0, row2 ? apart ? SPRINGS.budBody : SPRINGS.budIn : apart ? SPRINGS.dropletOut : SPRINGS.dropletIn, dt) : false;
         budClock = row2 && apart ? budClock + dt : 0;
@@ -19460,38 +23601,38 @@ function GlassLayer({
         bendFrom = clamp(bendFrom + (hov - bendFrom) * Math.min(1, dt * (hov > bendFrom ? PULSE_BEND.even : PULSE_BEND.back)));
         const by = bend * PULSE_BEND.amount * 2 * HOVER_GROW;
         setBend(bend ? `${(1 + by * (growX.x - bendFrom) * h3 / Math.max(w, 1)).toFixed(4)} ${(1 + by * (growY.x - bendFrom)).toFixed(4)}` : "");
-        view2.grow = scale.x;
+        view3.grow = scale.x;
         const fading = 1 - colorT > 4e-3;
         colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 14) : 1;
-        return a || b || c || d || e2 || greeting || nodding || nodDue || bend > 0 || fading || veiling || answering || clear && live && view2.visible;
+        return a || b || c || d || e2 || greeting || nodding || nodDue || bend > 0 || fading || veiling || answering || clear && live2 && view3.visible;
       },
       lens: (refresh2) => {
         if (refresh2) {
-          w = host.offsetWidth;
-          h3 = host.offsetHeight;
-          const style = getComputedStyle(host);
+          w = host2.offsetWidth;
+          h3 = host2.offsetHeight;
+          const style = getComputedStyle(host2);
           const pxOf = (rounding) => rounding.endsWith("%") ? Math.min(w, h3) * parseFloat(rounding) / 100 : parseFloat(rounding) || 0;
           const px2 = pxOf(style.borderTopLeftRadius);
           corner = px2 >= Math.min(w, h3) / 2 - 0.5 ? null : px2;
           const four = [px2, pxOf(style.borderTopRightRadius), pxOf(style.borderBottomRightRadius), pxOf(style.borderBottomLeftRadius)];
           corners = corner !== null && four.some((r2) => Math.abs(r2 - px2) > 0.01) ? four : null;
           const had = hasDroplet;
-          const marked = dropletRef.current === "none" ? [] : [...host.children].filter((c) => c.hasAttribute("data-glass-drop"));
+          const marked = dropletRef.current === "none" ? [] : [...host2.children].filter((c) => c.hasAttribute("data-glass-drop"));
           hasDroplet = marked.length > 0;
           const lone = marked.length === 1 ? marked[0].dataset.glassDrop : "";
           const over2 = lone === "above" || lone === "beside";
-          buds = marked.length > 1 || over2 ? marked.map((el) => ({ x: el.offsetLeft + host.clientLeft + el.offsetWidth / 2 - w / 2, y: el.offsetTop + host.clientTop + el.offsetHeight / 2 - h3 / 2, r: el.offsetWidth / 2, el })).sort((a, b) => a.x - b.x).slice(0, 4) : [];
+          buds = marked.length > 1 || over2 ? marked.map((el) => ({ x: el.offsetLeft + host2.clientLeft + el.offsetWidth / 2 - w / 2, y: el.offsetTop + host2.clientTop + el.offsetHeight / 2 - h3 / 2, r: el.offsetWidth / 2, el })).sort((a, b) => a.x - b.x).slice(0, 4) : [];
           rode.length = 0;
           budPull = buds.length > 1 ? Math.max(0, w / 2 - (buds[0].x - buds[0].r - Math.max(0, buds[1].x - buds[1].r - buds[0].x - buds[0].r))) : 0;
           budRise = lone === "above" ? Math.max(0, -h3 / 2 - (buds[0].y - buds[0].r)) : 0;
           budSide = lone !== "beside" ? 0 : buds[0].x < 0 ? -Math.max(0, -w / 2 - (buds[0].x - buds[0].r)) : Math.max(0, buds[0].x + buds[0].r - w / 2);
           if (hasDroplet !== had) engine2.wake();
-          const s2 = engine2.resolveColor(surfaceColorOf(host.parentElement));
+          const s2 = engine2.resolveColor(surfaceColorOf(host2.parentElement));
           surface = [s2[0], s2[1], s2[2]];
           if (clear) {
             const o3 = tuneRef.current.optics;
             const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2];
-            const custom = o3?.tintColor || getComputedStyle(host).getPropertyValue("--glass-tint").trim() || (luminance > 0.5 ? "" : o3?.dark?.tintColor ?? "");
+            const custom = o3?.tintColor || getComputedStyle(host2).getPropertyValue("--glass-tint").trim() || (luminance > 0.5 ? "" : o3?.dark?.tintColor ?? "");
             const t2 = custom ? engine2.resolveColor(custom) : null;
             const tc = t2 ? [t2[0], t2[1], t2[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0];
             const tone2 = 0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2] > 0.5 ? "light" : "dark";
@@ -19517,20 +23658,20 @@ function GlassLayer({
             colorT = 1;
             sampled = true;
           } else {
-            const had2 = "glassReady" in host.dataset;
-            const transition = host.style.transition;
-            host.style.transition = "none";
-            if (had2) delete host.dataset.glassReady;
-            const st = getComputedStyle(host);
+            const had2 = "glassReady" in host2.dataset;
+            const transition = host2.style.transition;
+            host2.style.transition = "none";
+            if (had2) delete host2.dataset.glassReady;
+            const st = getComputedStyle(host2);
             const fill = engine2.resolveColor(st.backgroundColor);
             const bw = st.borderTopStyle === "solid" ? parseFloat(st.borderTopWidth) || 0 : 0;
             const bc = engine2.resolveColor(st.borderTopColor);
             const cannot = st.backgroundImage !== "none" || st.borderTopStyle !== "solid" && st.borderTopStyle !== "none";
             if (had2) {
-              host.dataset.glassReady = "";
-              void getComputedStyle(host).backgroundColor;
+              host2.dataset.glassReady = "";
+              void getComputedStyle(host2).backgroundColor;
             }
-            host.style.transition = transition;
+            host2.style.transition = transition;
             const next = mixRgb(surface, [fill[0], fill[1], fill[2]], fill[3]);
             const nextBorder = bw > 0 && bc[3] > 0.02 ? mixRgb(next, [bc[0], bc[1], bc[2]], bc[3]) : null;
             unpaintable = cannot || fill[3] < 0.02 && !nextBorder;
@@ -19548,11 +23689,11 @@ function GlassLayer({
         if (unpaintable) {
           if (ready) {
             ready = false;
-            delete host.dataset.glassReady;
+            delete host2.dataset.glassReady;
           }
           return null;
         }
-        const p = clamp(press.x, -0.12, 1.15);
+        const p = clamp(press2.x, -0.12, 1.15);
         const s = Math.max(0.5, scale.x);
         const k = lerp(1, Math.min(PRESS_SCALE, maxScale()), p) / s;
         const grow = h3 * HOVER_GROW / s;
@@ -19567,8 +23708,8 @@ function GlassLayer({
         const dropX = (w / 2 - h3 / 2) * k + grow * lerp(growX.x - growY.x, growX.x * 0.5, smooth(0, 0.15, t));
         const swing = row2 ? Math.ceil((buds[buds.length - 1].x - (w / 2 - budPull)) * BUD.overshoot) + 2 : 0;
         const reach = Math.max(w / 2 * k + grow * growX.x, !row2 && t > 1e-3 ? dropX + hy : 0);
-        const px = view2.pulled?.sx ?? 1;
-        const py = view2.pulled?.sy ?? 1;
+        const px = view3.pulled?.sx ?? 1;
+        const py = view3.pulled?.sy ?? 1;
         const most = stretchRoom > 0 ? stretchRoom : px === 1 && py === 1 ? 0 : Math.max(w, h3) <= PULL.smallUntil ? PULL.smallStretchMax : PULL.stretchMax;
         const melt = swell ? Math.ceil(cohesionSoftness(h3) / 4) + 3 : 0;
         const tuned = tuneRef.current.optics;
@@ -19603,8 +23744,8 @@ function GlassLayer({
           canvas.style.transformOrigin = unstretchedAt = origin;
           canvas.style.scale = unstretched = undo2;
         }
-        const rect = host.getBoundingClientRect();
-        const pc = clamp(press.x);
+        const rect = host2.getBoundingClientRect();
+        const pc = clamp(press2.x);
         const unit = sh / DESIGN_HEIGHT;
         const bevel = lerp(DESIGN_HEIGHT * 0.42, 62, pc);
         const radius = corner === null ? 999 : corner * (hy / (h3 / 2));
@@ -19624,14 +23765,14 @@ function GlassLayer({
           const x = lerp(lerp(buds[0].x, b.x, clamp(BUD.from)), b.x, d);
           ride(i, x - b.x, size, clamp(d));
           if (d <= 1e-3) return [];
-          const soft = sh * BUD.softness * smooth(0, 0.15, d) * (1 - smooth(0.8, 1, d));
-          return [{ x, y: b.y + rise / 2, r: b.r * size, k: soft * (1 - 0.6 * closing) }];
+          const soft2 = sh * BUD.softness * smooth(0, 0.15, d) * (1 - smooth(0.8, 1, d));
+          return [{ x, y: b.y + rise / 2, r: b.r * size, k: soft2 * (1 - 0.6 * closing) }];
         });
         const seen = refresh2 ? /* @__PURE__ */ new Map() : void 0;
         return {
           // The canvas is placed against the padding box; the glass is measured on the border box.
-          left: -padX - host.clientLeft,
-          top: -padTop - host.clientTop,
+          left: -padX - host2.clientLeft,
+          top: -padTop - host2.clientTop,
           width: w + 2 * padX + spare,
           height: h3 + padTop + padBottom,
           room: pullRoom,
@@ -19685,12 +23826,12 @@ function GlassLayer({
           // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
           reflection: !clear ? void 0 : {
             height: sh,
-            live,
+            live: live2,
             paint: (around2, reach2) => {
-              const r2 = host.getBoundingClientRect();
+              const r2 = host2.getBoundingClientRect();
               const box = { left: r2.left + (r2.width - w) / 2 - padX, top: r2.top + (r2.height - h3) / 2 - padTop, width: w + 2 * padX + spare, height: h3 + padTop + padBottom };
-              drawAround(around2, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach2, {
-                skip: (el) => el === host || el.hasAttribute("data-glass-skip") || !!except && el.matches(except),
+              drawAround(around2, (backdrop ? host2.closest(backdrop) : null) ?? document.body, box, reach2, {
+                skip: (el) => el === host2 || el.hasAttribute("data-glass-skip") || !!except && el.matches(except),
                 onStale: dirty,
                 seen
               });
@@ -19698,13 +23839,13 @@ function GlassLayer({
           },
           refraction: clear ? {
             front: false,
-            paint: (back2, _front, held) => {
+            paint: (back2, _front, held2) => {
               back2.translate(padX, padTop);
               const fill = rgbCss(surface);
               const recoloured = fill !== page.fill;
               page.fill = fill;
-              const root2 = (backdrop ? host.closest(backdrop) : null) ?? document.body;
-              const r2 = host.getBoundingClientRect();
+              const root2 = (backdrop ? host2.closest(backdrop) : null) ?? document.body;
+              const r2 = host2.getBoundingClientRect();
               const lx = r2.left + (r2.width - w) / 2;
               const ly = r2.top + (r2.height - h3) / 2;
               const target2 = back2.canvas;
@@ -19719,20 +23860,20 @@ function GlassLayer({
                 return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom;
               });
               const still2 = scrollX === page.sx && scrollY === page.sy ? touching.every((el) => page.painted.includes(el)) : page.rigid && !touching.length && !page.pins.some((b) => b.right > dx - padX && b.left < dx + w + padX && b.bottom > dy - padTop && b.top < dy + h3 + padBottom);
-              const rides = !live && still2 && page.size === `${target2.width}:${target2.height}` && Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05;
+              const rides = !live2 && still2 && page.size === `${target2.width}:${target2.height}` && Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05;
               const at = back2.getTransform();
               const moved = key2 !== page.key;
-              const holds = !live && page.ex + page.ey > 0 && still2 && at.a === page.a && at.d === page.d && dx - padX > page.box.left - 0.05 && dy - padTop > page.box.top - 0.05 && dx + w + padX < page.box.right + 0.05 && dy + h3 + padBottom < page.box.bottom + 0.05;
+              const holds = !live2 && page.ex + page.ey > 0 && still2 && at.a === page.a && at.d === page.d && dx - padX > page.box.left - 0.05 && dy - padTop > page.box.top - 0.05 && dx + w + padX < page.box.right + 0.05 && dy + h3 + padBottom < page.box.bottom + 0.05;
               const byScroll = page.scrolled;
               page.scrolled = false;
-              if (page.near !== view2.near) {
-                page.near = view2.near;
+              if (page.near !== view3.near) {
+                page.near = view3.near;
                 page.stale = true;
               }
-              const aged = now - page.at > (live ? 12 : 120);
-              const carried = rides && byScroll;
+              const aged = now - page.at > (live2 ? 12 : 120);
+              const carried2 = rides && byScroll;
               let same = false;
-              const again = !!page.ctx && (page.stale || (holds ? recoloured : moved && !rides || aged && !carried));
+              const again = !!page.ctx && (page.stale || (holds ? recoloured : moved && !rides || aged && !carried2));
               clearTimeout(page.timer);
               page.timer = 0;
               if (page.ctx && again) {
@@ -19744,8 +23885,8 @@ function GlassLayer({
                 page.ly = ly;
                 page.sx = scrollX;
                 page.sy = scrollY;
-                const rx = live ? 0 : roomX;
-                const ry = live ? 0 : roomY;
+                const rx = live2 ? 0 : roomX;
+                const ry = live2 ? 0 : roomY;
                 const ex = Math.round(rx * at.a);
                 const ey = Math.round(ry * at.d);
                 page.ex = ex;
@@ -19767,31 +23908,31 @@ function GlassLayer({
                 pc2.setTransform(1, 0, 0, 1, 0, 0);
                 pc2.clearRect(0, 0, page.canvas.width, page.canvas.height);
                 pc2.setTransform(at.a, at.b, at.c, at.d, at.e + ex, at.f + ey);
-                const found = { pinned: [], touched: false, loose: false, text: false, within: { left: lx, top: ly, right: lx + w, bottom: ly + h3 } };
+                const found2 = { pinned: [], touched: false, loose: false, text: false, within: { left: lx, top: ly, right: lx + w, bottom: ly + h3 } };
                 drawDom(pc2, root2, {
                   origin: { left: lx, top: ly },
                   region: reach2,
                   // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
                   pinnedIn: region,
-                  skip: (el) => el === host || el.hasAttribute("data-glass-skip") || !!view2.near?.includes(el) || !!except && el.matches(except),
+                  skip: (el) => el === host2 || el.hasAttribute("data-glass-skip") || !!view3.near?.includes(el) || !!except && el.matches(except),
                   onStale: () => {
                     page.stale = true;
-                    view2.dirty = true;
+                    view3.dirty = true;
                     engine2.wake();
                   },
-                  found,
+                  found: found2,
                   seen
                 });
                 same = watched && isSame();
                 if (watched) page.others = same ? 0 : page.others + 1;
                 if (!same) page.changes++;
-                if (tuneRef.current.covers || tuneRef.current.surfaced === "hybrid") overText(found.text);
+                if (tuneRef.current.covers || tuneRef.current.surfaced === "hybrid") overText(found2.text);
                 if (adapting) readPage({ x: at.e + ex, y: at.f + ey, a: at.a, d: at.d });
-                page.pinned = found.pinned;
-                page.rigid = !found.loose;
+                page.pinned = found2.pinned;
+                page.rigid = !found2.loose;
                 page.painted = [];
                 page.pins = [];
-                for (const el of found.touched ? found.pinned : []) {
+                for (const el of found2.touched ? found2.pinned : []) {
                   const b = el.getBoundingClientRect();
                   if (!(b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom)) continue;
                   page.painted.push(el);
@@ -19805,7 +23946,7 @@ function GlassLayer({
               const shifted = read !== page.read;
               page.read = read;
               const news = recoloured || shifted || again && !same;
-              if (news || !held) {
+              if (news || !held2) {
                 back2.fillStyle = fill;
                 back2.fillRect(-padX, -padTop, w + 2 * padX + spare, h3 + padTop + padBottom);
                 back2.save();
@@ -19813,12 +23954,12 @@ function GlassLayer({
                 back2.drawImage(page.canvas, ox, oy);
                 back2.restore();
               }
-              if (kept ? !rides || !byScroll && now - page.at > SETTLE2.after : carried && aged && !again) {
+              if (kept ? !rides || !byScroll && now - page.at > SETTLE2.after : carried2 && aged && !again) {
                 whenSettled(
                   (timer2) => page.timer = timer2,
                   () => {
                     page.stale = true;
-                    view2.repaint = true;
+                    view3.repaint = true;
                     engine2.wake();
                   }
                 );
@@ -19846,50 +23987,50 @@ function GlassLayer({
       drawn: () => {
         if (ready) return;
         ready = true;
-        host.dataset.glassReady = "";
+        host2.dataset.glassReady = "";
       },
       lost: () => {
-        delete host.dataset.glassReady;
-        if (!ready) delete host.dataset.glassTone;
-        view2.grow = 1;
+        delete host2.dataset.glassReady;
+        if (!ready) delete host2.dataset.glassTone;
+        view3.grow = 1;
       }
     };
-    const isDisabled = () => host.matches(":disabled, [aria-disabled='true']");
+    const isDisabled = () => host2.matches(":disabled, [aria-disabled='true']");
     const dirty = () => {
-      view2.dirty = true;
+      view3.dirty = true;
       engine2.wake();
     };
     pokeRef.current = dirty;
     nodRef.current = () => {
-      if (!swell || host.matches(":disabled")) return;
+      if (!swell || host2.matches(":disabled")) return;
       if (hasDroplet && dropletRef.current === "merged" && drop.x >= NOD_AT) nodDue = true;
       else playNod();
       dirty();
     };
     pulseRef.current = () => {
-      if (!swell || host.matches(":disabled")) return;
+      if (!swell || host2.matches(":disabled")) return;
       if (hovered) {
         growX.v += PULSE_KICK.x;
         growY.v += PULSE_KICK.y;
       }
       settle = Math.max(0, pulseHoldRef.current ?? PULSE);
-      engine2.light(view2);
+      engine2.light(view3);
       dirty();
     };
-    lightOf.set(host, () => {
-      engine2.light(view2);
+    lightOf.set(host2, () => {
+      engine2.light(view3);
       dirty();
     });
-    stretchOf.set(host, (sx, sy, most) => {
-      if (stretchRoom !== most) view2.dirty = true;
+    stretchOf.set(host2, (sx, sy, most) => {
+      if (stretchRoom !== most) view3.dirty = true;
       stretchRoom = most;
-      view2.pulled = { x: 0, y: 0, sx, sy };
-      view2.repaint = true;
+      view3.pulled = { x: 0, y: 0, sx, sy };
+      view3.repaint = true;
       engine2.wake();
     });
     const unlit = () => {
-      lightOf.delete(host);
-      stretchOf.delete(host);
+      lightOf.delete(host2);
+      stretchOf.delete(host2);
     };
     const onDown = () => {
       if (!swell || isDisabled()) return;
@@ -19910,25 +24051,25 @@ function GlassLayer({
       hovered = false;
       dirty();
     };
-    const target = (trigger ? host.closest(trigger) : null) ?? host;
-    if (target !== host) view2.pressArea = target;
+    const target = (trigger ? host2.closest(trigger) : null) ?? host2;
+    if (target !== host2) view3.pressArea = target;
     target.addEventListener("pointerdown", onDown);
     target.addEventListener("pointerup", onUp);
     target.addEventListener("pointercancel", onUp);
     target.addEventListener("pointerenter", onEnter);
     target.addEventListener("pointerleave", onLeave);
     const io = new IntersectionObserver(([entry2]) => {
-      view2.visible = entry2.isIntersecting;
+      view3.visible = entry2.isIntersecting;
       const { width, height } = entry2.boundingClientRect;
-      if (clear && view2.parts && !view2.parts.includes("pass") && width * height * Math.min(window.devicePixelRatio || 1, 2) ** 2 >= 12e4) engine2.prepare(view2.parts = [...view2.parts, "pass"]);
+      if (clear && view3.parts && !view3.parts.includes("pass") && width * height * Math.min(window.devicePixelRatio || 1, 2) ** 2 >= 12e4) engine2.prepare(view3.parts = [...view3.parts, "pass"]);
       dirty();
     });
-    io.observe(host);
+    io.observe(host2);
     const ro = new ResizeObserver(dirty);
-    ro.observe(host);
-    host.addEventListener("glass-measure", dirty);
+    ro.observe(host2);
+    host2.addEventListener("glass-measure", dirty);
     const mo = new MutationObserver(dirty);
-    mo.observe(host, {
+    mo.observe(host2, {
       childList: true,
       attributes: true,
       attributeFilter: ["class", "disabled", "aria-pressed", "aria-checked", "aria-selected", "aria-expanded", "data-state"]
@@ -19936,45 +24077,45 @@ function GlassLayer({
     const onScroll = (e2) => {
       const box = e2.target instanceof Element ? e2.target : null;
       if (!box) page.scrolled = true;
-      else if (box.contains(host)) page.stale = true;
+      else if (box.contains(host2)) page.stale = true;
       else {
         const a = box.getBoundingClientRect();
         const b = canvas.getBoundingClientRect();
         if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return;
       }
-      view2.repaint = true;
+      view3.repaint = true;
       engine2.wake();
     };
     if (clear) addEventListener("scroll", onScroll, { passive: true, capture: true });
-    const parts = [];
+    const parts2 = [];
     if (clear) {
       const { surfaced: surfaced2, surfacedDark: surfacedDark2, optics: own, squircle: card, restHeight: grows } = tuneRef.current;
       let dark = false;
       if (surfaced2 === "hybrid") {
-        const [r2, g, b] = engine2.resolveColor(surfaceColorOf(host.parentElement));
+        const [r2, g, b] = engine2.resolveColor(surfaceColorOf(host2.parentElement));
         dark = 0.2126 * r2 + 0.7152 * g + 0.0722 * b <= 0.5;
       }
       const kind = dark ? surfacedDark2 : surfaced2;
       const faced = !!kind && kind !== "liquid";
-      if (faced) parts.push("face");
-      else if (own?.frame) parts.push("frame");
-      if (faced && dark) parts.push("lit");
-      if (!faced && own?.bendMode && own.bendMode !== "edge") parts.push("bend");
-      if (card || own?.frame || own?.bendMode || grows !== void 0) parts.push("pass");
+      if (faced) parts2.push("face");
+      else if (own?.frame) parts2.push("frame");
+      if (faced && dark) parts2.push("lit");
+      if (!faced && own?.bendMode && own.bendMode !== "edge") parts2.push("bend");
+      if (card || own?.frame || own?.bendMode || grows !== void 0) parts2.push("pass");
     }
-    const leaves = dropletRef.current === "merged" && !!host.querySelector(':scope > :is([data-glass-drop="beside"], [data-glass-drop="above"])');
-    view2.parts = dropletRef.current === "apart" || leaves ? [...parts, "drops"] : parts;
-    engine2.add(view2);
-    if (dropletRef.current === "merged" && !leaves) engine2.prepare([...parts, "drops"], true);
+    const leaves = dropletRef.current === "merged" && !!host2.querySelector(':scope > :is([data-glass-drop="beside"], [data-glass-drop="above"])');
+    view3.parts = dropletRef.current === "apart" || leaves ? [...parts2, "drops"] : parts2;
+    engine2.add(view3);
+    if (dropletRef.current === "merged" && !leaves) engine2.prepare([...parts2, "drops"], true);
     return () => {
-      engine2.remove(view2);
+      engine2.remove(view3);
       clearTimeout(page.timer);
       clearTimeout(letGo);
       clearTimeout(readLater);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       io.disconnect();
       ro.disconnect();
-      host.removeEventListener("glass-measure", dirty);
+      host2.removeEventListener("glass-measure", dirty);
       mo.disconnect();
       removeEventListener("scroll", onScroll, { capture: true });
       target.removeEventListener("pointerdown", onDown);
@@ -19982,9 +24123,9 @@ function GlassLayer({
       target.removeEventListener("pointercancel", onUp);
       target.removeEventListener("pointerenter", onEnter);
       target.removeEventListener("pointerleave", onLeave);
-      delete host.dataset.glassReady;
-      delete host.dataset.glassTone;
-      host.style.removeProperty("--glass-bend");
+      delete host2.dataset.glassReady;
+      delete host2.dataset.glassTone;
+      host2.style.removeProperty("--glass-bend");
       for (const b of buds) for (const name of ["--glass-drop-x", "--glass-drop-size", "--glass-drop-out"]) b.el.style.removeProperty(name);
       canvas.style.scale = "";
       pokeRef.current = null;
@@ -19992,10 +24133,10 @@ function GlassLayer({
       nodRef.current = null;
       unlit();
     };
-  }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, flash, pull]);
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(GlassStyles, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+  }, [material, backdrop, live2, roomX, roomY, fixedWidth, except, trigger, disabled, swell, flash, pull]);
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(GlassStyles, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
       "canvas",
       {
         ref: canvasRef,
@@ -20006,39 +24147,791 @@ function GlassLayer({
   ] });
 }
 
+// web/vendor/liquid-glass/glass-lens.tsx
+var import_react3 = __toESM(require_react(), 1);
+var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+var OPTION_UNITS = 80;
+var OPTICS = OPTION_UNITS * 1.35 / 120;
+var svgCache2 = /* @__PURE__ */ new WeakMap();
+function drawSvg2(ctx, el, color, x, y, w, h3, redraw) {
+  let byColor = svgCache2.get(el);
+  if (!byColor) svgCache2.set(el, byColor = /* @__PURE__ */ new Map());
+  let img = byColor.get(color);
+  if (!img) {
+    const clone = el.cloneNode(true);
+    clone.removeAttribute("class");
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", String(w));
+    clone.setAttribute("height", String(h3));
+    clone.style.color = color;
+    img = new Image();
+    img.onload = redraw;
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+    byColor.set(color, img);
+  }
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h3);
+}
+var visible = (c) => !!c && c !== "transparent" && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c);
+function paintOptions(back2, front, root2, selectedColor, through, redraw) {
+  const o2 = root2.getBoundingClientRect();
+  const range = document.createRange();
+  const cased = (raw2, how) => {
+    if (how !== "uppercase" && how !== "lowercase") return raw2;
+    let lang;
+    try {
+      lang = Intl.getCanonicalLocales(document.documentElement.lang)[0];
+    } catch {
+    }
+    return how === "uppercase" ? raw2.toLocaleUpperCase(lang) : raw2.toLocaleLowerCase(lang);
+  };
+  const walk = (el) => {
+    if (el instanceof HTMLCanvasElement || el.hasAttribute("data-glass-highlight")) return;
+    const st = getComputedStyle(el);
+    if (st.display === "none" || st.visibility === "hidden") return;
+    const r2 = el.getBoundingClientRect();
+    const x = r2.left - o2.left;
+    const y = r2.top - o2.top;
+    if (el instanceof SVGSVGElement) {
+      if (r2.width < 1 || r2.height < 1) return;
+      if (back2) drawSvg2(back2, el, through(st.color), x, y, r2.width, r2.height, redraw);
+      if (front) drawSvg2(front, el, selectedColor, x, y, r2.width, r2.height, redraw);
+      return;
+    }
+    if (back2 && st.display !== "contents" && r2.width > 1 && r2.height > 1) {
+      const fill = st.backgroundColor;
+      const bw = st.borderTopStyle === "none" ? 0 : parseFloat(st.borderTopWidth) || 0;
+      const line = bw > 0 ? st.borderTopColor : "";
+      const radius = visible(fill) || visible(line) ? Math.min(parseFloat(st.borderTopLeftRadius) || 0, r2.width / 2, r2.height / 2) : 0;
+      if (visible(fill)) {
+        back2.beginPath();
+        back2.roundRect(x, y, r2.width, r2.height, radius);
+        back2.fillStyle = fill;
+        back2.fill();
+      }
+      if (visible(line)) {
+        back2.beginPath();
+        back2.roundRect(x + bw / 2, y + bw / 2, r2.width - bw, r2.height - bw, Math.max(0, radius - bw / 2));
+        back2.lineWidth = bw;
+        back2.strokeStyle = line;
+        back2.stroke();
+      }
+    }
+    for (const n of el.childNodes) {
+      if (n instanceof Element) walk(n);
+      else if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) {
+        range.selectNodeContents(n);
+        const m = range.getBoundingClientRect();
+        if (m.width < 1) continue;
+        const text = cased(n.textContent.trim(), st.textTransform);
+        for (const ctx of [back2, front]) {
+          if (!ctx) continue;
+          ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+          ctx.letterSpacing = st.letterSpacing === "normal" ? "0px" : st.letterSpacing;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "alphabetic";
+          const mt = ctx.measureText(text);
+          ctx.fillStyle = ctx === back2 ? through(st.color) : selectedColor;
+          ctx.fillText(text, m.left - o2.left, m.top - o2.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent);
+        }
+      }
+    }
+  };
+  walk(root2);
+}
+
+// web/vendor/liquid-glass/glass-tab-bar-motion.ts
+var TAB_BAR = {
+  /** The selection landing on a tab, following a drag, and taking the width of its tab. */
+  settle: { response: 0.4, damping: 0.85 },
+  follow: { response: 0.2, damping: 0.85 },
+  size: { response: 0.25, damping: 1 },
+  /** Lifted, the lens is this much wider and taller than the resting pill (px), and magnifies by this much. */
+  lift: 16,
+  magnify: 0.16,
+  /** Rising, and going down again; the glass clears and fades with `rise` and `fade`. */
+  rise: { response: 0.25, damping: 1 },
+  fade: { response: 0.4, damping: 1 },
+  /** Up for this long (seconds) at the least, however short the press. */
+  hang: 0.22,
+  /** Let go, the lens stays up until it is this near its tab (px). */
+  near: 8,
+  /** The furthest a pull takes the bar (px), whichever way. */
+  pull: 32
+};
+function weigh(w, h3) {
+  const long = Math.max(w, h3);
+  const small = long < 120;
+  const t = small ? 0 : clamp((Math.min(w, h3) - 44) / 116);
+  const s = small ? 0 : clamp((long - 44) / 116);
+  return {
+    scale: long > 0 ? 1 + (16 - 12 * t) / long : 1,
+    threshold: small ? 2e3 : 6e3 + 18e3 * t,
+    hold: { response: 0.262 + 0.052 * s, damping: 0.625 },
+    release: { response: 0.4 - 0.04 * s, damping: 0.375 + 0.225 * s }
+  };
+}
+var spring = (x = 0) => ({ x, v: 0 });
+var step = (s, target, { response, damping }, dt, unit = 1) => {
+  const moving = stepSpring(s, target, { omega: 2 * Math.PI / response, zeta: damping }, dt);
+  if (!moving || Math.abs(s.x - target) * unit >= 0.01 || Math.abs(s.v) * unit >= 0.2) return moving;
+  s.x = target;
+  s.v = 0;
+  return false;
+};
+function soft(x, low, high) {
+  const edge = clamp(x, low, high);
+  const tail = (high - low) / 3;
+  return tail > 0 ? edge + tail * Math.tanh(0.55 * (x - edge) / tail) : edge;
+}
+function createFlex() {
+  const width = spring(1);
+  const height = spring(1);
+  const drift = spring();
+  let at = null;
+  let speed = 0;
+  let change = 0;
+  let sampled = false;
+  let since = 0;
+  let to = { w: 1, h: 1, x: 0, by: { response: 0.444, damping: 0.56 } };
+  const reset = () => {
+    at = null;
+    sampled = false;
+    speed = change = since = 0;
+    width.x = height.x = 1;
+    drift.x = width.v = height.v = drift.v = 0;
+    to = { ...to, w: 1, h: 1, x: 0 };
+  };
+  return {
+    width,
+    height,
+    drift,
+    reset,
+    /** `x`: the lens's centre on the page; `w`, `h`: the size it is on its way to. */
+    step(dt, x, w, h3) {
+      since += dt;
+      const drawn = x + drift.x * width.x;
+      if (at === null || since > 0.05 + 1e-9) {
+        sampled = false;
+        at = drawn;
+        speed = change = since = 0;
+      } else if (since >= 0.4 / 120) {
+        const next = at + 0.3 * (drawn - at);
+        const weight = sampled ? 0.3 : 1;
+        const now = speed + weight * ((next - at) / since - speed);
+        change += weight * ((Math.abs(now) - Math.abs(speed)) / since - change);
+        speed = now;
+        at = next;
+        sampled = true;
+        since = 0;
+      }
+      const a = step(width, to.w, to.by, dt, w);
+      const b = step(height, to.h, to.by, dt, h3);
+      const c = step(drift, to.x, to.by, dt);
+      const t = clamp((Math.min(w, h3) - 37) / 33);
+      const room2 = 10 + 90 * t;
+      const low = 0.9 - 0.15 * t;
+      const high = 1.1 + 0.05 * t;
+      const push = Math.abs(change) < 1e-3 ? 0 : change / (2e3 + 500 * t);
+      const widest = Math.min(high, 1 + room2 / w);
+      const thinnest = Math.max(low, 1 - room2 / h3);
+      const sx = soft(1 + push * (widest - 1), Math.max(low, 1 - room2 / w), widest);
+      const sy = soft(1 + push * (thinnest - 1), thinnest, Math.min(high, 1 + room2 / h3));
+      to = { w: sx, h: sy, x: (1 - sx) * w / 2 * (speed < -1e-3 ? -1 : 1), by: { response: 0.444 + 0.056 * t, damping: 0.56 + 0.34 * t } };
+      return a || b || c || Math.abs(sx - width.x) > 1e-4 || Math.abs(sy - height.x) > 1e-4;
+    }
+  };
+}
+function createTabBarMotion(size, selected2) {
+  let at = size;
+  let index = selected2;
+  const centre = (i) => at.slots[i]?.x ?? at.w / 2;
+  const x = spring(centre(index));
+  const w = spring(at.slots[index]?.w ?? at.h);
+  let goal = x.x;
+  let wide = w.x;
+  let how = TAB_BAR.settle;
+  const lift = spring();
+  const clear = spring();
+  let raised = false;
+  let raisedFor = 0;
+  let lowering = false;
+  let arriving = false;
+  const flex = createFlex();
+  let bending = false;
+  let weight = weigh(at.w, at.h);
+  const grow = spring(1);
+  const pullX = spring();
+  const pullY = spring();
+  const strain = spring();
+  let to = { grow: 1, x: 0, y: 0, strain: 0 };
+  let hold = null;
+  const tabAt = (px) => {
+    const inside = (s) => !!s && px >= s.x - s.w / 2 && px < s.x + s.w / 2;
+    return inside(at.slots[index]) ? index : at.slots.findIndex(inside);
+  };
+  const nearest = (px) => at.slots.reduce((best, s, i) => Math.abs(s.x - px) < Math.abs(centre(best) - px) ? i : best, 0);
+  const travel = (i, target, by) => {
+    goal = target;
+    wide = at.slots[i]?.w ?? wide;
+    how = by;
+  };
+  const pullTo = (p) => {
+    if (!hold) return;
+    const { from } = hold;
+    const along2 = (now, start, length) => {
+      const way = now - start;
+      const inside = clamp(now, 0, length) - clamp(start, 0, length);
+      return Math.sign(way) * Math.min(TAB_BAR.pull / Math.max(1, length), (Math.abs(way) - 0.75 * Math.abs(inside)) / weight.threshold);
+    };
+    const dx = along2(p.x, from.x, at.w);
+    const dy = along2(p.y, from.y, at.h);
+    to = { grow: weight.scale, x: dx * at.w, y: dy * at.h, strain: Math.abs(dx) - Math.abs(dy) };
+  };
+  return {
+    get selected() {
+      return index;
+    },
+    get held() {
+      return !!hold;
+    },
+    /** The tab under the pointer that holds the bar, or the chosen one. */
+    get over() {
+      return hold ? hold.over : index;
+    },
+    /** New measurements: at rest, the selection is simply there. */
+    layout(next) {
+      at = next;
+      weight = weigh(at.w, at.h);
+      if (!hold) travel(index, centre(index), TAB_BAR.settle);
+    },
+    /** The bar is still: put everything where it rests. */
+    rest(i) {
+      index = i;
+      travel(i, centre(i), TAB_BAR.settle);
+      x.x = goal;
+      w.x = wide;
+      x.v = w.v = 0;
+    },
+    press(p) {
+      const i = tabAt(p.x);
+      if (i < 0 || at.slots[i].off) return false;
+      arriving = lowering = false;
+      hold = { index: i, from: p, over: i, dragged: false };
+      pullTo(p);
+      travel(i, centre(i), TAB_BAR.settle);
+      raised = true;
+      raisedFor = 0;
+      return true;
+    },
+    move(p) {
+      if (!hold) return;
+      const way = p.x - hold.from.x;
+      const next = tabAt(p.x);
+      hold.over = next >= 0 ? next : nearest(p.x);
+      pullTo(p);
+      if (way === 0 && !hold.dragged) return;
+      hold.dragged = true;
+      const half = (at.slots[hold.over]?.w ?? wide) / 2;
+      travel(hold.over, clamp(centre(hold.index) + way, half, Math.max(half, at.w - half)), TAB_BAR.follow);
+    },
+    /** Let go: the selection lands on the tab under the pointer, or (`choose` false) goes back. The tab it lands on. */
+    release(choose2) {
+      if (!hold) return index;
+      const { over } = hold;
+      hold = null;
+      to = { grow: 1, x: 0, y: 0, strain: 0 };
+      if (choose2 && at.slots[over] && !at.slots[over].off) index = over;
+      travel(index, centre(index), TAB_BAR.settle);
+      arriving = Math.abs(x.x - goal) >= TAB_BAR.near;
+      lowering = !arriving;
+      return index;
+    },
+    /** Chosen from outside (a key, a controlled value): the pill slides there, and stays a pill. */
+    select(i) {
+      if (hold || i === index) return;
+      index = i;
+      travel(i, centre(i), TAB_BAR.settle);
+    },
+    step(dt) {
+      const a = step(x, goal, how, dt);
+      const b = step(w, wide, TAB_BAR.size, dt);
+      if (arriving && Math.abs(x.x - goal) < TAB_BAR.near) {
+        arriving = false;
+        lowering = true;
+      }
+      raisedFor += dt;
+      if (lowering && raisedFor >= TAB_BAR.hang) raised = lowering = false;
+      const c = step(lift, raised ? 1 : 0, TAB_BAR.rise, dt, TAB_BAR.lift);
+      const d = step(clear, raised ? 1 : 0, raised ? TAB_BAR.rise : TAB_BAR.fade, dt, 2);
+      const by = hold ? weight.hold : weight.release;
+      const e2 = step(grow, to.grow, by, dt, at.w);
+      const f = step(pullX, to.x, by, dt);
+      const g = step(pullY, to.y, by, dt);
+      const h3 = step(strain, to.strain, by, dt, at.w);
+      const sx = Math.max(0.01, grow.x + strain.x);
+      const sy = Math.max(0.01, grow.x - strain.x);
+      if (raised || c || d || bending) bending = flex.step(dt, at.w / 2 + pullX.x * sx + (x.x - at.w / 2) * sx, wide + (raised ? TAB_BAR.lift : 0), at.h - 8 + (raised ? TAB_BAR.lift : 0));
+      else flex.reset();
+      return {
+        bar: { x: pullX.x * sx, y: pullY.x * sy, sx, sy },
+        lens: { x: x.x + flex.drift.x * flex.width.x, w: (w.x + TAB_BAR.lift * lift.x) * flex.width.x, grow: TAB_BAR.lift * lift.x, sy: flex.height.x },
+        up: clamp(clear.x),
+        size: lift.x,
+        moving: a || b || c || d || e2 || f || g || h3 || bending || arriving || lowering || !!hold
+      };
+    }
+  };
+}
+
+// web/vendor/liquid-glass/glass-tab-bar.tsx
+var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
+var OPTICS2 = { pointerLight: false };
+var FLASH = 0.25;
+var SHADE = 80 * 1.35 / 120;
+var PILL_OVER = 4;
+var ROW_IN = 8;
+var STRETCH = 0.18;
+var ROOM = 40;
+var PAD = { x: 32, top: 20, bottom: 44 };
+var COVERS = 0.25;
+function useTabBar(hostRef, pillRef, canvasRef, index, count, live2, lensGlass) {
+  const selectRef = (0, import_react4.useRef)(null);
+  const liveRef = (0, import_react4.useRef)(live2);
+  liveRef.current = live2;
+  (0, import_react4.useEffect)(() => {
+    const host2 = hostRef.current;
+    const pill = pillRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    const engine2 = getGlassEngine();
+    if (!host2 || !pill || !canvas || !ctx || !engine2) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const tabs3 = () => [...host2.querySelectorAll('[role="tab"]')];
+    const chosen = () => tabs3().findIndex((el) => el.getAttribute("aria-selected") === "true");
+    const measure = () => ({
+      w: host2.offsetWidth,
+      h: host2.offsetHeight,
+      slots: tabs3().map((el) => ({ x: el.offsetLeft + el.offsetWidth / 2, w: el.offsetWidth + 2 * PILL_OVER, off: el.matches(':disabled, [aria-disabled="true"]') }))
+    });
+    let size = measure();
+    const motion = createTabBarMotion(size, Math.max(0, chosen()));
+    let now = null;
+    let stopDriving = null;
+    let lost = false;
+    const page = { canvas: document.createElement("canvas"), stale: true };
+    const labels3 = { canvas: document.createElement("canvas"), stale: true, shown: false };
+    let surface = [1, 1, 1];
+    let pillColor = "";
+    const dprNow = () => Math.min(window.devicePixelRatio || 1, 2);
+    const fit = (c, w, h3) => {
+      const dpr = dprNow();
+      c.width = Math.max(1, Math.round(w * dpr));
+      c.height = Math.max(1, Math.round(h3 * dpr));
+      const x = c.getContext("2d");
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return x;
+    };
+    const restAt = () => {
+      const r2 = host2.getBoundingClientRect();
+      return { left: r2.left + r2.width / 2 - (now?.bar.x ?? 0) - size.w / 2, top: r2.top + r2.height / 2 - (now?.bar.y ?? 0) - size.h / 2 };
+    };
+    const takePage = () => {
+      page.stale = false;
+      const s = engine2.resolveColor(surfaceColorOf(host2.parentElement));
+      surface = [s[0], s[1], s[2]];
+      const x = PAD.x + ROOM;
+      const y = PAD.bottom + ROOM;
+      const at = restAt();
+      const pc = fit(page.canvas, size.w + 2 * x, size.h + 2 * y);
+      pc.fillStyle = rgbCss(surface);
+      pc.fillRect(0, 0, size.w + 2 * x, size.h + 2 * y);
+      drawDom(pc, document.body, {
+        origin: { left: at.left - x, top: at.top - y },
+        region: { left: at.left - x, top: at.top - y, right: at.left + size.w + x, bottom: at.top + size.h + y },
+        skip: (el) => el === host2 || el.hasAttribute("data-glass-skip"),
+        onStale: () => {
+          page.stale = true;
+          again();
+        }
+      });
+    };
+    const takeLabels = () => {
+      labels3.stale = labels3.shown = false;
+      const st = getComputedStyle(pill);
+      const accent = st.color;
+      pillColor = st.backgroundColor;
+      const lc = fit(labels3.canvas, size.w, size.h);
+      const { translate, scale } = host2.style;
+      host2.style.translate = host2.style.scale = "";
+      paintOptions(lc, null, host2, accent, () => accent, () => {
+        labels3.stale = true;
+        again();
+      });
+      host2.style.translate = translate;
+      host2.style.scale = scale;
+    };
+    const again = () => {
+      view3.repaint = true;
+      engine2.wake();
+    };
+    const clearPill = () => {
+      for (const name of ["left", "right", "top", "bottom", "width", "height", "opacity"]) pill.style.removeProperty(name);
+    };
+    const stop2 = () => {
+      stopDriving?.();
+      stopDriving = null;
+      now = null;
+      clearPill();
+      host2.style.translate = host2.style.scale = "";
+      delete host2.dataset.glassMoving;
+      canvas.style.opacity = "0";
+      stretchGlass(host2, 1, 1, STRETCH);
+      view3.dirty = true;
+      engine2.wake();
+    };
+    const step2 = (dt) => {
+      const f = motion.step(dt);
+      if (!f.moving) {
+        stop2();
+        return false;
+      }
+      now = f;
+      const { bar: bar3, lens, up } = f;
+      host2.style.translate = `${bar3.x.toFixed(3)}px ${bar3.y.toFixed(3)}px`;
+      host2.style.scale = `${bar3.sx.toFixed(5)} ${bar3.sy.toFixed(5)}`;
+      stretchGlass(host2, bar3.sx, bar3.sy, STRETCH);
+      const h3 = pillHeight(f);
+      pill.style.left = `${(lens.x - lens.w / 2).toFixed(2)}px`;
+      pill.style.right = "auto";
+      pill.style.top = `${((size.h - h3) / 2).toFixed(2)}px`;
+      pill.style.bottom = "auto";
+      pill.style.width = `${lens.w.toFixed(2)}px`;
+      pill.style.height = `${h3.toFixed(2)}px`;
+      pill.style.opacity = (1 - up).toFixed(3);
+      canvas.style.opacity = Math.min(1, up / COVERS).toFixed(3);
+      if (up >= COVERS) host2.dataset.glassMoving = "";
+      else delete host2.dataset.glassMoving;
+      return true;
+    };
+    const pillHeight = (f) => (size.h - 2 * PILL_OVER + f.lens.grow) * f.lens.sy;
+    const run = () => {
+      stopDriving ??= engine2.drive(step2);
+      engine2.wake();
+    };
+    const view3 = {
+      canvas,
+      ctx,
+      dirty: false,
+      visible: false,
+      step: (_2, still2) => {
+        if (still2 && now) {
+          motion.release(false);
+          motion.rest(Math.max(0, chosen()));
+          stop2();
+        }
+        return !!now;
+      },
+      lens: () => {
+        const f = now;
+        if (!f || f.up < 2e-3) return null;
+        const { bar: bar3, lens, up } = f;
+        const h3 = pillHeight(f);
+        const unit = (size.h - 2 * PILL_OVER) / 80;
+        const width = size.w + 2 * PAD.x;
+        const height = size.h + PAD.top + PAD.bottom;
+        const at = restAt();
+        return {
+          left: -PAD.x,
+          top: -PAD.top,
+          width,
+          height,
+          unit,
+          cx: PAD.x + lens.x,
+          cy: PAD.top + size.h / 2,
+          hx: lens.w / 2,
+          hy: h3 / 2,
+          radius: 999,
+          bodyX: 0,
+          face: lensGlass === "frosted" ? faceOf(lensGlass, lens.w, h3, host2.dataset.glassTone === "dark") : void 0,
+          bevel: 62 * SHADE,
+          shadow: 0.12,
+          shadowSoftness: 34 * SHADE,
+          shadowOffset: 22 * SHADE,
+          cursorLight: true,
+          pointerLight: true,
+          strength: Math.max(up, 1e-4),
+          color: surface,
+          surface,
+          edgeClear: 0,
+          refraction: {
+            paint: (back2, front, kept) => {
+              if (page.stale || liveRef.current) takePage();
+              if (labels3.stale) takeLabels();
+              back2.translate(PAD.x, PAD.top);
+              const { w, h: tall } = size;
+              back2.save();
+              back2.translate(w / 2, tall / 2);
+              back2.scale(1 / bar3.sx, 1 / bar3.sy);
+              back2.translate(-w / 2, -tall / 2);
+              back2.drawImage(page.canvas, -bar3.x - PAD.x - ROOM, -bar3.y - PAD.bottom - ROOM, w + 2 * (PAD.x + ROOM), tall + 2 * (PAD.bottom + ROOM));
+              const glass = host2.querySelector(":scope > canvas");
+              if (glass && glass !== canvas && glass.width > 1) back2.drawImage(settled(glass), parseFloat(glass.style.left), parseFloat(glass.style.top), parseFloat(glass.style.width), parseFloat(glass.style.height));
+              back2.restore();
+              if (up < 1) {
+                back2.globalAlpha = 1 - up;
+                back2.fillStyle = pillColor;
+                back2.beginPath();
+                back2.roundRect(lens.x - lens.w / 2, (tall - h3) / 2, lens.w, h3, Math.min(lens.w, h3) / 2);
+                back2.fill();
+                back2.globalAlpha = 1;
+              }
+              if (kept && labels3.shown) return "back";
+              labels3.shown = true;
+              front.translate(PAD.x, PAD.top);
+              front.drawImage(labels3.canvas, 0, 0, w, tall);
+            },
+            refract: 0,
+            magnify: 0,
+            dispersion: 0,
+            tab: { lift: Math.max(up, 1e-4), size: f.size, zoom: 1 + TAB_BAR.magnify * f.size, dark: host2.dataset.glassTone === "dark" },
+            blurCenter: 0,
+            blurEdge: 0,
+            frost: 0
+          },
+          // What the lens's rim mirrors: the page around the bar.
+          reflection: {
+            height: size.h,
+            paint: (around, reach) => {
+              drawAround(around, document.body, { left: at.left - PAD.x, top: at.top - PAD.top, width, height }, reach, {
+                skip: (el) => el === canvas || el.hasAttribute("data-glass-skip"),
+                onStale: again
+              });
+            }
+          },
+          screenX: at.left + bar3.x + size.w / 2 + (lens.x - size.w / 2) * bar3.sx,
+          screenY: at.top + bar3.y + size.h / 2
+        };
+      },
+      lost: () => {
+        lost = true;
+        motion.release(false);
+        stop2();
+      }
+    };
+    selectRef.current = (i) => {
+      if (i < 0 || motion.held || i === motion.selected) return;
+      if (lost || reduced.matches || !view3.visible) {
+        motion.rest(i);
+        if (now) stop2();
+        return;
+      }
+      if (!now) {
+        size = measure();
+        motion.layout(size);
+        motion.rest(motion.selected);
+      }
+      labels3.stale = true;
+      motion.select(i);
+      run();
+    };
+    let finger = -1;
+    let rest = { left: 0, top: 0 };
+    let letGoAt = -Infinity;
+    const local = (e2) => ({ x: e2.clientX - rest.left, y: e2.clientY - rest.top });
+    const onMove = (e2) => {
+      if (e2.pointerId !== finger) return;
+      motion.move(local(e2));
+      run();
+    };
+    const letGo = () => {
+      finger = -1;
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerup", onUp);
+      removeEventListener("pointercancel", onUp);
+    };
+    const onUp = (e2) => {
+      if (e2.pointerId !== finger) return;
+      letGo();
+      const chose = e2.type === "pointerup";
+      const i = motion.release(chose);
+      run();
+      if (!chose) return;
+      letGoAt = performance.now();
+      const tab = tabs3()[i];
+      if (tab && i !== chosen()) {
+        tab.click();
+        requestAnimationFrame(() => selectRef.current?.(chosen()));
+      }
+    };
+    const onDown = (e2) => {
+      host2.dataset.glassPointed = "";
+      if (e2.button !== 0 || finger !== -1 || lost || reduced.matches || !view3.visible) return;
+      if (!now) {
+        size = measure();
+        motion.layout(size);
+        motion.rest(Math.max(0, chosen()));
+      }
+      rest = restAt();
+      page.stale = labels3.stale = true;
+      if (!motion.press(local(e2))) return;
+      finger = e2.pointerId;
+      addEventListener("pointermove", onMove);
+      addEventListener("pointerup", onUp);
+      addEventListener("pointercancel", onUp);
+      run();
+    };
+    const onClick = (e2) => {
+      if (!e2.isTrusted || e2.detail === 0 || performance.now() - letGoAt > 500) return;
+      e2.preventDefault();
+      e2.stopPropagation();
+    };
+    const onKeyDown = () => {
+      delete host2.dataset.glassPointed;
+    };
+    const onDragStart = (e2) => {
+      if (finger !== -1) e2.preventDefault();
+    };
+    const onScroll = () => {
+      if (!now) return;
+      page.stale = true;
+      again();
+    };
+    host2.addEventListener("pointerdown", onDown);
+    addEventListener("keydown", onKeyDown, { capture: true });
+    host2.addEventListener("click", onClick, { capture: true });
+    host2.addEventListener("dragstart", onDragStart);
+    addEventListener("scroll", onScroll, { passive: true, capture: true });
+    const io = new IntersectionObserver(([entry2]) => {
+      view3.visible = entry2.isIntersecting;
+    });
+    io.observe(host2);
+    const ro = new ResizeObserver(() => {
+      if (host2.offsetWidth === size.w && host2.offsetHeight === size.h) return;
+      size = measure();
+      motion.layout(size);
+      page.stale = labels3.stale = true;
+      if (!now) motion.rest(motion.selected);
+    });
+    ro.observe(host2);
+    engine2.add(view3);
+    engine2.prepare(["tab", "lit"]);
+    stretchGlass(host2, 1, 1, STRETCH);
+    return () => {
+      letGo();
+      stop2();
+      engine2.remove(view3);
+      io.disconnect();
+      ro.disconnect();
+      host2.removeEventListener("pointerdown", onDown);
+      removeEventListener("keydown", onKeyDown, { capture: true });
+      host2.removeEventListener("click", onClick, { capture: true });
+      host2.removeEventListener("dragstart", onDragStart);
+      removeEventListener("scroll", onScroll, { capture: true });
+      selectRef.current = null;
+    };
+  }, [hostRef, pillRef, canvasRef, count, lensGlass]);
+  (0, import_react4.useEffect)(() => {
+    selectRef.current?.(index);
+  }, [index]);
+}
+function Bar({ items, value, surface, lens, tint, blur, optics, live: live2 = false, "aria-label": label }) {
+  const host2 = (0, import_react4.useRef)(null);
+  const pill = (0, import_react4.useRef)(null);
+  const canvas = (0, import_react4.useRef)(null);
+  const glass = useGlassSurface(surface, tint === void 0 && blur === void 0 && !optics ? DEFAULT_SURFACE : "liquid");
+  const index = items.findIndex((item) => item.value === value);
+  useTabBar(host2, pill, canvas, index, items.length, live2, lens ?? (glass === "liquid" ? "liquid" : "frosted"));
+  const column2 = `(100% - ${2 * ROW_IN}px) / ${items.length}`;
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+    TabsList,
+    {
+      ref: host2,
+      "aria-label": label,
+      "data-glass-host": "",
+      className: "relative isolate flex h-[62px] w-full touch-pan-y rounded-full bg-white/70 text-neutral-900 ring-1 ring-black/10 backdrop-blur-md ring-inset select-none [-webkit-tap-highlight-color:transparent] dark:bg-neutral-900/70 dark:text-white dark:ring-white/15 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
+      style: { padding: `4px ${ROW_IN}px` },
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(GlassLayer, { surface: glass, floating: true, tint, blur, live: live2, swell: false, flash: FLASH, slack: { x: 40, y: 40, fixedWidth: true }, optics: optics ? { ...OPTICS2, ...optics } : OPTICS2 }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          "span",
+          {
+            ref: pill,
+            "aria-hidden": true,
+            "data-glass-highlight": "",
+            className: `pointer-events-none absolute inset-y-1 w-[var(--tab-bar-pill)] rounded-full bg-black/[0.075] text-[color:var(--tab-bar-accent,#0055b3)] ${glass !== "liquid" ? "dark:bg-black/[0.34]" : "dark:bg-white/[0.12]"} dark:text-[color:var(--tab-bar-accent,#7ac0ff)] ${index < 0 ? "hidden" : ""}`,
+            style: { insetInlineStart: `calc(${ROW_IN - PILL_OVER}px + ${Math.max(0, index)} * ${column2})`, ["--tab-bar-pill"]: `calc(${column2} + ${2 * PILL_OVER}px)` }
+          }
+        ),
+        items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+          TabsTab,
+          {
+            value: item.value,
+            disabled: item.disabled,
+            className: `relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-px rounded-full px-0.5 pt-px text-[10px] leading-3 font-semibold tracking-[.01em] outline-none focus-visible:ring-2 [[data-glass-pointed]_&]:ring-0 focus-visible:ring-[#3291FF] focus-visible:ring-inset data-disabled:cursor-default data-disabled:opacity-40 ${item.value === value ? "text-[color:var(--tab-bar-accent,#0055b3)] dark:text-[color:var(--tab-bar-accent,#7ac0ff)] [[data-glass-moving]_&]:text-inherit" : ""}`,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { "aria-hidden": true, className: "grid size-7 shrink-0 place-items-center [&>*]:size-full", children: item.icon }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "max-w-full truncate", children: item.label })
+            ]
+          },
+          item.value
+        )),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("canvas", { ref: canvas, "aria-hidden": true, style: { position: "absolute", zIndex: 30, maxWidth: "none", pointerEvents: "none", width: 0, height: 0, opacity: 0 } })
+      ]
+    }
+  );
+}
+function GlassTabBar({ items, value, defaultValue, onValueChange, className = "", style, children, ...bar3 }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+    Tabs,
+    {
+      value,
+      defaultValue: defaultValue ?? items[0]?.value,
+      onValueChange: (next) => {
+        if (next !== null) onValueChange?.(next);
+      },
+      className: "contents",
+      children: ({ value: chosen }) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+        children,
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: `max-w-full ${className}`, style: { width: items.length * 86 + 2 * ROW_IN, ...style }, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Bar, { items, value: chosen, ...bar3 }) })
+      ] })
+    }
+  );
+}
+
 // web/lens.js
-var targets = ".app nav,.app .searchBox,.app .threadHead,.app #compose .textField,.app .accountTop,.app .sideHead .circle,#quickLook,#modal .lookTabs";
+var import_react5 = __toESM(require_react(), 1);
+var import_client = __toESM(require_client(), 1);
+var targets = ".app .searchBox,.app #compose .textField";
 var mounts = /* @__PURE__ */ new Map();
 function refresh() {
+  document.documentElement.classList.toggle("dark", document.documentElement.dataset.mode === "dark");
+  mountDemoControls();
   const blur = getComputedStyle(document.documentElement).getPropertyValue("--lens-blur");
-  for (const [element, { host, root: root2 }] of mounts) {
-    if (!host.isConnected || !element.matches(targets)) {
+  for (const [element, { host: host2, root: root2 }] of mounts) {
+    if (!host2.isConnected || !element.matches(targets)) {
       root2.unmount();
-      host.remove();
+      host2.remove();
       mounts.delete(element);
     }
   }
   for (const element of document.querySelectorAll(targets)) {
     let m = mounts.get(element);
     if (!m) {
-      const host = document.createElement("span");
-      host.dataset.glassHost = "";
-      host.className = "ssaitLiquid";
-      host.setAttribute("aria-hidden", "true");
-      element.prepend(host);
-      m = { host, root: (0, import_client.createRoot)(host) };
+      const host2 = document.createElement("span");
+      host2.dataset.glassHost = "";
+      host2.className = "ssaitLiquid";
+      host2.setAttribute("aria-hidden", "true");
+      element.prepend(host2);
+      m = { host: host2, root: (0, import_client.createRoot)(host2) };
       mounts.set(element, m);
     }
     const key2 = blur + document.documentElement.dataset.mode;
     if (m.key === key2) continue;
     m.key = key2;
     const button2 = element.matches("button");
-    m.root.render((0, import_react3.createElement)(GlassLayer, {
-      surface: "liquid",
+    m.root.render((0, import_react5.createElement)(GlassLayer, {
+      surface: "hybrid",
       material: "clear",
-      blur: (parseFloat(blur) || 21) / 70,
-      tint: 0.08,
-      optics: { bendMode: "bezel", bendDepth: 0.46, refraction: 1.55, dispersion: 0.3, clearBlur: 0.12, clearBlurEdge: 0.7, zoom: 1.025, rimShine: 0.65, light: 1.1, shadow: 0.4, dark: { tint: 0.12 } },
       trigger: button2 ? "button" : void 0,
       swell: button2,
       pull: button2,
@@ -20062,15 +24955,46 @@ new MutationObserver((records) => {
 }).observe(document.body, { subtree: true, childList: true });
 new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-mode"] });
 schedule();
+var bar;
+function mountDemoControls() {
+  const nav2 = document.querySelector(".app nav");
+  if (!nav2) return;
+  if (!bar || bar.nav !== nav2) {
+    if (bar) bar.root.unmount();
+    const host2 = document.createElement("div");
+    host2.className = "ssaitDemoBar";
+    nav2.append(host2);
+    bar = { nav: nav2, root: (0, import_client.createRoot)(host2) };
+  }
+  const buttons = [...nav2.querySelectorAll(".navBtn")];
+  const items = buttons.map((b) => ({
+    value: b.id,
+    label: { "nav-chats": "\u0427\u0430\u0442\u044B", "nav-people": "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "nav-calls": "\u0417\u0432\u043E\u043D\u043A\u0438", "nav-settings": "\u041F\u0440\u043E\u0444\u0438\u043B\u044C" }[b.id],
+    icon: (0, import_react5.createElement)("span", { dangerouslySetInnerHTML: { __html: b.querySelector("svg")?.outerHTML || "" } })
+  }));
+  const selected2 = buttons.find((b) => b.classList.contains("selected"))?.id || items[0]?.value;
+  if (bar.selected === selected2) return;
+  bar.selected = selected2;
+  bar.root.render((0, import_react5.createElement)(GlassTabBar, {
+    "aria-label": "\u0420\u0430\u0437\u0434\u0435\u043B\u044B SSAIT",
+    items,
+    value: selected2,
+    style: { width: "100%" },
+    onValueChange: (id) => document.getElementById(id)?.click()
+  }));
+}
+new MutationObserver((records) => {
+  if (records.some((r2) => r2.target.matches?.(".navBtn"))) schedule();
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
 // web/appearance-data.js
-var lookDefaults = { blur: "21", theme: "dark", accent: "mint", skin: "glass", icons: "glass", bubbles: "cloud", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", outline: "off", density: "normal", mobileEnter: "line", font: 18, mineColor: null, wallOpacity: 85 };
+var lookDefaults = { blur: "21", theme: "dark", accent: "mint", skin: "glass", icons: "glass", bubbles: "classic", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", outline: "off", density: "normal", mobileEnter: "line", font: 18, mineColor: null, wallOpacity: 85 };
 var lookChoices = {
   blur: [["7", "\u041B\u0451\u0433\u043A\u043E\u0435"], ["14", "\u0421\u0440\u0435\u0434\u043D\u0435\u0435"], ["21", "\u0413\u043B\u0443\u0431\u043E\u043A\u043E\u0435"]],
   theme: [["auto", "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u0430\u044F"], ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"], ["dark", "\u0422\u0451\u043C\u043D\u0430\u044F"]],
   accent: [["orange", "\u041A\u043E\u0440\u0430\u043B\u043B"], ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"], ["mint", "\u041C\u044F\u0442\u0430"], ["sky", "\u041D\u0435\u0431\u043E"], ["rose", "\u0420\u043E\u0437\u0430"], ["violet", "\u0421\u0438\u0440\u0435\u043D\u044C"], ["gold", "\u042F\u043D\u0442\u0430\u0440\u044C"], ["slate", "\u0413\u0440\u0430\u0444\u0438\u0442"]],
   icons: [["thin", "\u0422\u043E\u043D\u043A\u0438\u0435"], ["raised", "\u041E\u0431\u044A\u0451\u043C\u043D\u044B\u0435"], ["pixel", "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435"], ["glass", "\u0421\u0442\u0435\u043A\u043B\u044F\u043D\u043D\u044B\u0435"]],
-  bubbles: [["round", "\u041A\u0440\u0443\u0433\u043B\u044B\u0435"], ["classic", "\u041A\u043B\u0430\u0441\u0441\u0438\u043A\u0430"], ["drop", "\u041A\u0430\u043F\u043B\u0438"], ["cloud", "\u041E\u0431\u043B\u0430\u0447\u043A\u0430"], ["square", "\u0421\u0442\u0440\u043E\u0433\u0438\u0435"]],
+  bubbles: [["round", "\u041A\u0440\u0443\u0433\u043B\u044B\u0435"], ["classic", "\u041A\u043B\u0430\u0441\u0441\u0438\u043A\u0430"], ["drop", "\u041A\u0430\u043F\u043B\u0438"], ["square", "\u0421\u0442\u0440\u043E\u0433\u0438\u0435"]],
   sendIcon: [["arrow", "\u0421\u0442\u0440\u0435\u043B\u043A\u0430"], ["plane", "\u0421\u0430\u043C\u043E\u043B\u0451\u0442\u0438\u043A"], ["rocket", "\u0420\u0430\u043A\u0435\u0442\u0430"], ["star", "\u0417\u0432\u0435\u0437\u0434\u0430"]],
   navStyle: [["capsule", "\u041A\u0430\u043F\u0441\u0443\u043B\u0430"], ["glass", "\u0421\u0442\u0435\u043A\u043B\u043E"], ["solid", "\u0421\u043F\u043B\u043E\u0448\u043D\u0430\u044F"]],
   wall: [["pattern", "\u0420\u0438\u0441\u0443\u043D\u043A\u0438"], ["plain", "\u0427\u0438\u0441\u0442\u044B\u0439"], ["dots", "\u0422\u043E\u0447\u043A\u0438"], ["aurora", "\u0421\u0438\u044F\u043D\u0438\u0435"], ["stars", "\u0417\u0432\u0451\u0437\u0434\u044B"], ["rain", "\u0414\u043E\u0436\u0434\u044C"], ["waves", "\u0412\u043E\u043B\u043D\u044B"]],
@@ -20082,10 +25006,10 @@ var lookChoices = {
   font: [[16, "\u041E\u0431\u044B\u0447\u043D\u044B\u0439"], [18, "\u041A\u0440\u0443\u043F\u043D\u044B\u0439"], [20, "\u0411\u043E\u043B\u044C\u0448\u043E\u0439"]]
 };
 var lookPresets = {
-  glass: { name: "\u0416\u0438\u0434\u043A\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E", note: "\u041C\u0430\u0442\u043E\u0432\u044B\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430 \u0438 \u0441\u0442\u0435\u043A\u043B\u044F\u043D\u043D\u044B\u0435 \u043F\u0430\u043D\u0435\u043B\u0438", values: { skin: "glass", theme: "dark", accent: "mint", icons: "glass", bubbles: "cloud", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", mineColor: null } },
+  glass: { name: "\u0416\u0438\u0434\u043A\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E", note: "\u041C\u0430\u0442\u043E\u0432\u044B\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430 \u0438 \u0441\u0442\u0435\u043A\u043B\u044F\u043D\u043D\u044B\u0435 \u043F\u0430\u043D\u0435\u043B\u0438", values: { skin: "glass", theme: "dark", accent: "mint", icons: "glass", bubbles: "classic", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", mineColor: null } },
   cosmos: { name: "\u041A\u043E\u0441\u043C\u043E\u0441", note: "\u0417\u0432\u0451\u0437\u0434\u044B, \u0441\u0438\u0440\u0435\u043D\u044C \u0438 \u043F\u043B\u0430\u0432\u043D\u044B\u0435 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F", values: { skin: "cosmos", theme: "dark", accent: "violet", icons: "raised", bubbles: "round", sendIcon: "star", navStyle: "capsule", wall: "stars", messageMotion: "soft", receipts: "bold", mineColor: "#50417c" } },
   retro: { name: "\u0420\u0435\u0442\u0440\u043E", note: "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u043A\u0438 \u0438 \u044F\u043D\u0442\u0430\u0440\u043D\u044B\u0435 \u0430\u043A\u0446\u0435\u043D\u0442\u044B", values: { skin: "retro", theme: "dark", accent: "gold", icons: "pixel", bubbles: "square", sendIcon: "rocket", navStyle: "solid", wall: "plain", messageMotion: "slide", receipts: "classic", mineColor: "#514219" } },
-  paper: { name: "\u0411\u0443\u043C\u0430\u0433\u0430", note: "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0444\u043E\u043D \u0438 \u043B\u0451\u0433\u043A\u0438\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430", values: { skin: "paper", theme: "light", accent: "sky", icons: "thin", bubbles: "cloud", sendIcon: "plane", navStyle: "capsule", wall: "plain", messageMotion: "spring", receipts: "subtle", mineColor: "#d9ebff" } }
+  paper: { name: "\u0411\u0443\u043C\u0430\u0433\u0430", note: "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0444\u043E\u043D \u0438 \u043B\u0451\u0433\u043A\u0438\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430", values: { skin: "paper", theme: "light", accent: "sky", icons: "thin", bubbles: "classic", sendIcon: "plane", navStyle: "capsule", wall: "plain", messageMotion: "spring", receipts: "subtle", mineColor: "#d9ebff" } }
 };
 var lookKey = (user, room2) => "appearance." + user + "." + room2;
 var wallKey = (user, room2) => "background." + user + (room2 ? "." + room2 : "");
@@ -20176,7 +25100,7 @@ var hosts = [
   "https://api.ssait.ru/api"
 ];
 var selected;
-var pending;
+var pending2;
 async function probe(url, deadline) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), deadline);
@@ -20199,12 +25123,12 @@ async function probe(url, deadline) {
 }
 function connection() {
   if (selected) return selected;
-  if (!pending) {
-    pending = probe(hosts[0], 3500).catch(() => probe(hosts[1], 6500)).then((url) => selected = url).finally(() => {
-      pending = null;
+  if (!pending2) {
+    pending2 = probe(hosts[0], 3500).catch(() => probe(hosts[1], 6500)).then((url) => selected = url).finally(() => {
+      pending2 = null;
     });
   }
-  return pending;
+  return pending2;
 }
 function disconnect(url) {
   if (selected === url) selected = null;
@@ -20242,7 +25166,7 @@ var iconBody = (name) => {
 var I = (name, size = 21) => `<svg data-icon="${name}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconBody(name)}</svg>`;
 var btn = (id, label, icon = "", cls = "btn") => `<button type="button" class="${cls}" id="${id}" aria-label="${h(label)}" title="${h(label)}">${icon ? I(icon) : ""}${cls.includes("circle") ? "" : h(label)}</button>`;
 var circle = (id, label, icon, cls = "") => btn(id, label, icon, "circle " + cls);
-var column = (title, text, marks = "") => `<span class="column">${marks ? `<span class="titleLine"><b>${h(title)}</b>${marks}</span>` : `<b>${h(title)}</b>`}<small>${h(text)}</small></span>`;
+var column = (title, text, marks2 = "") => `<span class="column">${marks2 ? `<span class="titleLine"><b>${h(title)}</b>${marks2}</span>` : `<b>${h(title)}</b>`}<small>${h(text)}</small></span>`;
 var entry = (id, title, icon, sub = "", cls = "") => `<button type="button" id="${id}" class="entry ${cls}">${I(icon)}${column(title, sub)}${I("chevron-right", 17)}</button>`;
 var logo = '<a class="brand" href="/" aria-label="\u041D\u0430 \u0433\u043B\u0430\u0432\u043D\u0443\u044E ssait"><img width="31" height="31" src="./favicon.svg" alt="">ssait</a>';
 var root = $("#root");
@@ -20394,9 +25318,12 @@ var setPref = (key2, value) => {
   }
 };
 function applyTheme({ appearanceRoom = state.active } = {}) {
-  if (state.me && !prefs("cloudDefaultV1")) {
-    if (prefs("skin", "glass") === "glass" && ["round", "drop", null].includes(prefs("bubbles", null))) setPref("bubbles", "cloud");
-    setPref("cloudDefaultV1", true);
+  if (state.me && !prefs("appearanceReset177")) {
+    const defaults = ["blur", "theme", "accent", "skin", "icons", "bubbles", "sendIcon", "navStyle", "wall", "messageMotion", "receipts", "outline", "density", "mobileEnter", "font", "mineColor", "wallOpacity"];
+    for (const key2 of Object.keys(localStorage)) {
+      if (key2.startsWith("ssait.msg.appearance.") || key2.startsWith("ssait.msg.background.") || defaults.some((k) => key2 === "ssait.msg." + k)) localStorage.removeItem(key2);
+    }
+    setPref("appearanceReset177", true);
   }
   const look = readLook(prefs, state.me?.id, appearanceRoom);
   const mode = look.theme;
@@ -20443,7 +25370,7 @@ function toast(text) {
   el.textContent = text;
   toastTimer = setTimeout(() => el.hidden = true, 3500);
 }
-function warn(e2) {
+function warn2(e2) {
   const target = modal.open && $(".error", modal) || $(".auth .error");
   if (target) {
     target.textContent = errorText(e2);
@@ -20455,11 +25382,11 @@ function safe(fn) {
     try {
       await fn.call(this, e2);
     } catch (ex) {
-      warn(ex);
+      warn2(ex);
     }
   };
 }
-function bind(id, fn) {
+function bind2(id, fn) {
   const b = document.getElementById(id);
   if (!b) return;
   b.onclick = safe(async (e2) => {
@@ -20516,7 +25443,7 @@ function sheet(title, body, cls = "", dispose = null) {
   cleanup = dispose;
   modal.className = cls;
   modal.innerHTML = `<div class="sheetHead"><h2 id="modalTitle">${h(title)}</h2>${circle("close", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div><div class="sheetBody stack">${body}<p class="error" role="alert"></p></div>`;
-  bind("close", close);
+  bind2("close", close);
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
@@ -20525,8 +25452,8 @@ function confirmBox(title, detail, label, fn, destructive = true) {
     title,
     `<p class="muted">${h(detail)}</p>${btn("yes", label, "", "btn " + (destructive ? "danger" : "primary"))}${btn("no", "\u041E\u0442\u043C\u0435\u043D\u0430")}`
   );
-  bind("no", close);
-  bind("yes", async () => {
+  bind2("no", close);
+  bind2("yes", async () => {
     await fn();
     if ($("#yes")) close();
   });
@@ -20547,7 +25474,7 @@ var personInput = '<label>\u041D\u0438\u043A<input required name="nick" placehol
 function showEmpty(icon, title, text = "", extra = "") {
   return `<div class="empty"><span class="spot">${I(icon, 30)}</span><h3>${h(title)}</h3>${text ? `<p>${h(text)}</p>` : ""}${extra}</div>`;
 }
-function install() {
+function install2() {
   if (window.ssaitInstall?.available()) return window.ssaitInstall.request();
   location.href = "./install.html" + location.hash;
 }
@@ -20558,8 +25485,8 @@ function offerInstall() {
     "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C ssait \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D?",
     '<img width="72" height="72" class="installLogo" src="./192.png" alt=""><p>\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0439\u0442\u0435 \u0447\u0430\u0442\u044B \u0441 \u0438\u043A\u043E\u043D\u043A\u0438 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435.</p>' + btn("guide", "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download", "btn primary") + btn("later", "\u041F\u043E\u0437\u0436\u0435")
   );
-  bind("guide", install);
-  bind("later", close);
+  bind2("guide", install2);
+  bind2("later", close);
 }
 
 // web/media.js
@@ -20661,32 +25588,32 @@ function attachment(m, rid = state.active) {
 var speeds = [1, 1.25, 1.5, 2, 0.75];
 var activePlayer;
 function voiceBar(player) {
-  let bar2 = $("#voiceBar");
-  if (!bar2) {
-    bar2 = document.createElement("section");
-    bar2.id = "voiceBar";
-    bar2.setAttribute("aria-label", "\u041F\u043B\u0435\u0435\u0440 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E");
-    document.body.append(bar2);
+  let bar3 = $("#voiceBar");
+  if (!bar3) {
+    bar3 = document.createElement("section");
+    bar3.id = "voiceBar";
+    bar3.setAttribute("aria-label", "\u041F\u043B\u0435\u0435\u0440 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E");
+    document.body.append(bar3);
   }
-  bar2.hidden = false;
+  bar3.hidden = false;
   const audio = player.audio;
-  if (audio.parentNode !== bar2) bar2.append(audio);
-  let controls = $(".voiceBarControls", bar2);
+  if (audio.parentNode !== bar3) bar3.append(audio);
+  let controls = $(".voiceBarControls", bar3);
   if (!controls) {
     controls = document.createElement("div");
     controls.className = "voiceBarControls";
-    bar2.append(controls);
+    bar3.append(controls);
   }
   controls.innerHTML = circle("miniVoiceToggle", audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430", audio.paused ? "play" : "pause") + btn("miniVoiceJump", player.title, "message-circle") + btn("miniVoiceSpeed", speedLabel(playbackSpeed()), "", "speed") + circle("miniVoiceClose", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043B\u0435\u0435\u0440", "x");
-  bind("miniVoiceToggle", () => audio.paused ? audio.play() : audio.pause());
-  bind("miniVoiceJump", async () => {
+  bind2("miniVoiceToggle", () => audio.paused ? audio.play() : audio.pause());
+  bind2("miniVoiceJump", async () => {
     if (state.active !== player.room) await state.open(player.room);
     if (state.active === player.room) await state.jump(player.message);
   });
-  bind("miniVoiceClose", () => {
+  bind2("miniVoiceClose", () => {
     audio.pause();
     audio.remove();
-    bar2.remove();
+    bar3.remove();
     activePlayer = void 0;
   });
 }
@@ -20800,12 +25727,12 @@ async function audioPlayer(button2, m) {
     button2.disabled = false;
   }
 }
-function startMeter(stream, context) {
+function startMeter(stream, context2) {
   const canvas = $("#levels");
-  if (!canvas || !context) return () => {
+  if (!canvas || !context2) return () => {
   };
-  const ctx = canvas.getContext("2d"), analyser = context.createAnalyser();
-  context.createMediaStreamSource(stream).connect(analyser);
+  const ctx = canvas.getContext("2d"), analyser = context2.createAnalyser();
+  context2.createMediaStreamSource(stream).connect(analyser);
   analyser.fftSize = 1024;
   const samples = new Float32Array(analyser.fftSize), bars = Array(48).fill(0);
   const timer2 = setInterval(() => {
@@ -20905,19 +25832,19 @@ async function showFile(m, save = false, album = []) {
     );
     const target = $(".viewer");
     if (controls) {
-      const step = (offset) => showFile(album[index + offset], false, album);
+      const step2 = (offset) => showFile(album[index + offset], false, album);
       $("#albumPrev").disabled = index <= 0;
       $("#albumNext").disabled = index >= album.length - 1;
-      bind("albumPrev", () => step(-1));
-      bind("albumNext", () => step(1));
+      bind2("albumPrev", () => step2(-1));
+      bind2("albumNext", () => step2(1));
       let x;
       target.ontouchstart = (e2) => {
         x = e2.touches[0].clientX;
       };
       target.ontouchend = (e2) => {
         const offset = e2.changedTouches[0].clientX - x;
-        if (offset > 70 && index > 0) void step(-1);
-        if (offset < -70 && index < album.length - 1) void step(1);
+        if (offset > 70 && index > 0) void step2(-1);
+        if (offset < -70 && index < album.length - 1) void step2(1);
       };
     }
     let url;
@@ -20926,14 +25853,14 @@ async function showFile(m, save = false, album = []) {
     } catch (e2) {
       if (target.isConnected) {
         target.innerHTML = btn("retryFile", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
-        bind("retryFile", () => showFile(m, false, album));
-        bind("saveFile", () => showFile(m, true));
+        bind2("retryFile", () => showFile(m, false, album));
+        bind2("saveFile", () => showFile(m, true));
       }
       return;
     }
     if (!target.isConnected) return;
     target.innerHTML = m.kind === "photo" ? `<img src="${url}" alt="\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F">` : `<video controls playsinline autoplay src="${url}"></video>`;
-    bind("saveFile", () => saveUrl(url, m.filename));
+    bind2("saveFile", () => saveUrl(url, m.filename));
     return;
   }
   saveUrl(await urlFor(rid, m.id), m.filename);
@@ -20954,9 +25881,9 @@ async function library() {
     '<div class="stickerTabs" id="fileKinds"><button class="tab selected" data-type="">\u0412\u0441\u0435</button><button class="tab" data-type="photo">\u0424\u043E\u0442\u043E</button><button class="tab" data-type="video">\u0412\u0438\u0434\u0435\u043E</button><button class="tab" data-type="voice">\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435</button><button class="tab" data-type="file">\u0424\u0430\u0439\u043B\u044B</button></div><small hidden id="noKind">\u0421\u0440\u0435\u0434\u0438 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439 \u0441\u043E\u0432\u043F\u0430\u0434\u0435\u043D\u0438\u0439 \u043D\u0435\u0442</small><div id="library" class="stack"></div>' + btn("moreFiles", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0435\u0449\u0451")
   );
   const parent = $("#library");
-  const tabs2 = $("#fileKinds");
+  const tabs3 = $("#fileKinds");
   function filter() {
-    const kind = tabs2.querySelector(".selected").dataset.type;
+    const kind = tabs3.querySelector(".selected").dataset.type;
     const rows = parent.querySelectorAll(".libraryItem");
     rows.forEach((row2, i) => {
       const type = items[i].kind;
@@ -20964,9 +25891,9 @@ async function library() {
     });
     $("#noKind").hidden = !rows.length || !!parent.querySelector(".libraryItem:not([hidden])");
   }
-  tabs2.onclick = (e2) => {
+  tabs3.onclick = (e2) => {
     if (!e2.target.matches("button")) return;
-    tabs2.querySelector(".selected").classList.remove("selected");
+    tabs3.querySelector(".selected").classList.remove("selected");
     e2.target.classList.add("selected");
     filter();
   };
@@ -20985,7 +25912,7 @@ async function library() {
     if (!items.length)
       parent.innerHTML = showEmpty("images", "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0444\u0430\u0439\u043B\u043E\u0432");
     for (const m of out.items)
-      bind("goto" + m.id, () => {
+      bind2("goto" + m.id, () => {
         close();
         return state.jump(m.id);
       });
@@ -20996,7 +25923,7 @@ async function library() {
     const m = items.find((m2) => m2.id === +(b.dataset.media || b.dataset.voice));
     if (m) return b.dataset.voice ? audioPlayer(b, m) : showFile(m);
   });
-  bind("moreFiles", more2);
+  bind2("moreFiles", more2);
   await more2();
 }
 function choose(accept = "", many = false) {
@@ -21053,7 +25980,7 @@ function mediaKind(f) {
   if (/^audio\/(mp4|ogg|webm|mpeg|wav|x-m4a)$/.test(f.type)) return "audio";
   return "file";
 }
-function attach(files, manual = "", durationSec = 0) {
+function attach2(files, manual = "", durationSec = 0) {
   if (!files?.length) return;
   if (files.length > 10) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0434\u043E 10 \u0444\u0430\u0439\u043B\u043E\u0432");
   const rid = state.active;
@@ -21082,7 +26009,7 @@ function attach(files, manual = "", durationSec = 0) {
       urls.forEach((u) => URL.revokeObjectURL(u));
     }
   );
-  const nonces = files.map(() => crypto.randomUUID());
+  const nonces2 = files.map(() => crypto.randomUUID());
   const progress2 = $("#uploadState");
   const album = files.length > 1 && types.every((type) => type === "photo" || type === "video") ? crypto.randomUUID() : void 0;
   const uploaded = [];
@@ -21101,7 +26028,7 @@ function attach(files, manual = "", durationSec = 0) {
       );
       if (ctl.signal.aborted || rid !== state.active) return;
       await state.send(
-        { file: out.file, album: document2 ? void 0 : album, text: index ? "" : caption, nonce: nonces[index] },
+        { file: out.file, album: document2 ? void 0 : album, text: index ? "" : caption, nonce: nonces2[index] },
         false
       );
     }
@@ -21113,20 +26040,20 @@ function capture(video = false) {
     throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u044C");
   if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
   const rid = state.active;
-  const host = $("#inlineRecording");
-  if (!host || !host.hidden) return;
+  const host2 = $("#inlineRecording");
+  if (!host2 || !host2.hidden) return;
   if (modal.open) close();
   $("#write")?.blur();
   const picker = $("#picker");
   if (picker) picker.hidden = true;
-  host.hidden = false;
-  const dock = host.closest(".dockInner");
+  host2.hidden = false;
+  const dock = host2.closest(".dockInner");
   dock.classList.add("isRecording");
   for (const a of $$(".sound audio,#voiceBar audio")) a.pause();
-  let context, stopMeter, pausedAt = 0, pausedTotal = 0, finished = 0;
+  let context2, stopMeter, pausedAt = 0, pausedTotal = 0, finished = 0;
   if (!video && window.AudioContext) try {
-    context = new AudioContext();
-    context.resume().catch(() => {
+    context2 = new AudioContext();
+    context2.resume().catch(() => {
     });
   } catch {
   }
@@ -21135,14 +26062,14 @@ function capture(video = false) {
   const stop2 = () => {
     clearInterval(timer2);
     stopMeter?.();
-    if (context && context.state !== "closed") context.close().catch(() => {
+    if (context2 && context2.state !== "closed") context2.close().catch(() => {
     });
     stream?.getTracks().forEach((t) => t.stop());
   };
   const controller = new AbortController();
   const preview = { url: "" };
   const observer = new MutationObserver(() => {
-    if (!host.isConnected || state.active !== rid) dismiss();
+    if (!host2.isConnected || state.active !== rid) dismiss();
   });
   function dismiss() {
     if (cancelled) return;
@@ -21152,13 +26079,13 @@ function capture(video = false) {
     if (recorder && recorder.state !== "inactive") recorder.stop();
     stop2();
     if (preview.url) URL.revokeObjectURL(preview.url);
-    host.replaceChildren();
-    host.hidden = true;
+    host2.replaceChildren();
+    host2.hidden = true;
     dock.classList.remove("isRecording");
   }
   observer.observe($("#root"), { subtree: true, childList: true });
-  host.innerHTML = `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : '<canvas id="levels" width="480" height="112" aria-label="\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0430"></canvas>'}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442 \xB7 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439"}</small></div><div class="voiceControls">${video ? "" : btn("pauseRecord", "\u041F\u0430\u0443\u0437\u0430", "pause")}${btn("stopRecord", video ? "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" : "\u0413\u043E\u0442\u043E\u0432\u043E", "square", "btn primary")}</div>${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`;
-  bind("cancelRecord", dismiss);
+  host2.innerHTML = `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : '<canvas id="levels" width="480" height="112" aria-label="\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0430"></canvas>'}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442 \xB7 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439"}</small></div><div class="voiceControls">${video ? "" : btn("pauseRecord", "\u041F\u0430\u0443\u0437\u0430", "pause")}${btn("stopRecord", video ? "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" : "\u0413\u043E\u0442\u043E\u0432\u043E", "square", "btn primary")}</div>${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`;
+  bind2("cancelRecord", dismiss);
   const button2 = $("#stopRecord");
   button2.disabled = true;
   if (!video) $("#pauseRecord").disabled = true;
@@ -21180,14 +26107,14 @@ function capture(video = false) {
       }
       const options3 = video ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
       const mimeType = options3.find((t) => MediaRecorder.isTypeSupported(t));
-      const parts = [];
+      const parts2 = [];
       recorder = new MediaRecorder(stream, {
         ...mimeType ? { mimeType } : {},
         audioBitsPerSecond: 96e3,
         videoBitsPerSecond: 9e5
       });
       recorder.ondataavailable = (e2) => {
-        if (e2.data.size) parts.push(e2.data);
+        if (e2.data.size) parts2.push(e2.data);
       };
       recorder.onerror = () => {
         if (!cancelled) {
@@ -21198,9 +26125,9 @@ function capture(video = false) {
       recorder.onstop = safe(() => {
         stop2();
         if (cancelled || rid !== state.active) return;
-        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options3[0].split(";")[0];
+        const type = recorder.mimeType.split(";")[0] || parts2[0]?.type.split(";")[0] || options3[0].split(";")[0];
         const file = new File(
-          parts,
+          parts2,
           video ? "\u0412\u0438\u0434\u0435\u043E." + type.split("/")[1] : "\u0413\u043E\u043B\u043E\u0441." + (type === "audio/mp4" ? "m4a" : type.split("/")[1]),
           { type }
         );
@@ -21211,13 +26138,13 @@ function capture(video = false) {
         const duration2 = Math.max(1, Math.round(elapsed()));
         const kind = video ? "round" : "voice";
         preview.url = URL.createObjectURL(file);
-        host.innerHTML = `<div class="record previewRecording">${video ? `<video class="preview round" playsinline controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A"></video>` : `<audio class="preview" controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C"></audio>`}
+        host2.innerHTML = `<div class="record previewRecording">${video ? `<video class="preview round" playsinline controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A"></video>` : `<audio class="preview" controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C"></audio>`}
           <small id="recordingStatus" role="status">\u0417\u0430\u043F\u0438\u0441\u044C \u0433\u043E\u0442\u043E\u0432\u0430 \u043A \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0435</small></div>
           <div class="voiceControls">${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430", "x")}${btn("sendRecording", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up", "btn primary")}</div>`;
-        bind("cancelRecord", dismiss);
+        bind2("cancelRecord", dismiss);
         const nonce = crypto.randomUUID();
         let uploaded;
-        bind("sendRecording", async () => {
+        bind2("sendRecording", async () => {
           const sendButton = $("#sendRecording");
           const status = $("#recordingStatus");
           sendButton.disabled = true;
@@ -21240,12 +26167,12 @@ function capture(video = false) {
       button2.disabled = false;
       if (!video) {
         try {
-          stopMeter = startMeter(stream, context);
+          stopMeter = startMeter(stream, context2);
         } catch {
         }
         const pause = $("#pauseRecord");
         pause.disabled = false;
-        bind("pauseRecord", () => {
+        bind2("pauseRecord", () => {
           if (recorder.state === "recording") {
             recorder.pause();
             pausedAt = Date.now();
@@ -21268,11 +26195,11 @@ function capture(video = false) {
         if (!video) $("#pauseRecord").disabled = true;
         if (recorder.state !== "inactive") recorder.stop();
       };
-      bind("stopRecord", end);
+      bind2("stopRecord", end);
       timer2 = setInterval(() => {
-        const seconds = elapsed();
-        $("#counter").textContent = duration(seconds);
-        if (seconds >= (video ? 60 : 300)) end();
+        const seconds2 = elapsed();
+        $("#counter").textContent = duration(seconds2);
+        if (seconds2 >= (video ? 60 : 300)) end();
       }, 250);
     } catch (e2) {
       stop2();
@@ -21296,7 +26223,7 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
     } else setPref(name, value);
   };
   const group2 = (name) => `<section class="appearanceGroup lookGroup"><h3>${labels[name]}</h3><div class="lookOptions">${lookChoices[name].map(([value, label]) => `<button type="button" class="lookChoice ${String(look[name]) === String(value) ? "selected" : ""}" data-look="${name}" data-value="${value}" aria-pressed="${String(look[name]) === String(value)}" id="${name + value}">${name === "sendIcon" ? I({ arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" }[value]) : ""}${h(label)}</button>`).join("")}</div></section>`;
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.6", `
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.7", `
  <div class="lookScope"><b>${room2 ? "\u042D\u0442\u043E\u0442 \u0447\u0430\u0442" : "\u0412\u0435\u0441\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440"}</b><small>${room2 ? "\u0412\u0438\u0434 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435."}</small>${state.active ? btn("switchLookScope", room2 ? "\u0414\u043B\u044F \u0432\u0441\u0435\u0433\u043E \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430" : "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430", "palette", "plain") : ""}</div>
  <div class="lookPreview"><div class="lookPreviewHead">${I("messages-square")}<b>\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</b></div><div class="msg"><div class="bubble"><p>\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0430\u043A \u0442\u0435\u0431\u0435 \u043C\u043E\u0439 \u0441\u0442\u0438\u043B\u044C?</p><div class="meta"><time>12:30</time></div></div></div><div class="msg mine"><div class="bubble"><p>\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E</p><div class="meta"><time>12:31</time>${I("check-check", 16)}</div></div></div><div class="lookPreviewComposer"><span>\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435</span><span class="lookSendSample">${I("send-message", 22)}</span></div></div>
  <div class="lookTabs">${[["styles", "\u0421\u0442\u0438\u043B\u0438"], ["details", "\u0414\u0435\u0442\u0430\u043B\u0438"], ["walls", "\u041E\u0431\u043E\u0438"]].map(([key2, title]) => btn("lookTab" + key2, title, "", "tab " + (tab === key2 ? "selected" : ""))).join("")}</div>
@@ -21306,7 +26233,7 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
  ${btn("resetLook", room2 ? "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u0441\u0442\u0438\u043B\u044C \u0447\u0430\u0442\u0430" : "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0432\u0438\u0434", "rotate-ccw", "btn lookReset")}
  `, "appearanceSheet", () => applyTheme());
   applyTheme({ appearanceRoom: room2 });
-  bind("shareStyle", () => {
+  bind2("shareStyle", () => {
     const current = readLook(prefs, user, room2);
     const params = new URLSearchParams();
     for (const key2 of Object.keys(lookChoices)) if (!["mobileEnter"].includes(key2)) params.set(key2, current[key2]);
@@ -21315,9 +26242,9 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
     return copy("https://ssait.ru/chat/#style=" + encodeURIComponent(params.toString()));
   });
   const refresh2 = () => appearanceSettings({ room: room2, tab });
-  bind("switchLookScope", () => appearanceSettings({ room: room2 ? null : state.active, tab }));
-  for (const key2 of ["styles", "details", "walls"]) bind("lookTab" + key2, () => appearanceSettings({ room: room2, tab: key2 }));
-  for (const el of $$("[data-look]")) bind(el.id, () => {
+  bind2("switchLookScope", () => appearanceSettings({ room: room2 ? null : state.active, tab }));
+  for (const key2 of ["styles", "details", "walls"]) bind2("lookTab" + key2, () => appearanceSettings({ room: room2, tab: key2 }));
+  for (const el of $$("[data-look]")) bind2(el.id, () => {
     const name = el.dataset.look;
     write(name, name === "font" ? Number(el.dataset.value) : el.dataset.value);
     refresh2();
@@ -21330,7 +26257,7 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
     write("mineColor", e2.target.value);
     applyTheme({ appearanceRoom: room2 });
   };
-  bind("resetMine", () => {
+  bind2("resetMine", () => {
     write("mineColor", null);
     refresh2();
   });
@@ -21339,12 +26266,12 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
     write("wallOpacity", +e2.target.value);
     applyTheme({ appearanceRoom: room2 });
   };
-  bind("resetLook", () => {
+  bind2("resetLook", () => {
     if (room2) setPref(lookKey(user, room2), null);
     else for (const [k, v] of Object.entries(lookDefaults)) setPref(k, v);
     refresh2();
   });
-  bind("uploadWall", async () => {
+  bind2("uploadWall", async () => {
     const file = await choose("image/*");
     if (!file) return;
     const prepared = await photoFile(file);
@@ -21361,7 +26288,7 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
     refresh2();
     toast("\u041E\u0431\u043E\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
   });
-  bind("removeWall", () => {
+  bind2("removeWall", () => {
     setPref(wallKey(user, room2), null);
     write("wall", "pattern");
     refresh2();
@@ -21378,8 +26305,8 @@ function offerLook(value) {
   if (/^#[a-f0-9]{6}$/i.test(params.get("mineColor"))) next.mineColor = params.get("mineColor");
   history.replaceState(null, "", location.pathname);
   if (!next.skin) return toast("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0442\u0435\u043C\u0443");
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.6", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
-  bind("acceptStyle", () => {
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.7", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
+  bind2("acceptStyle", () => {
     for (const [k, v] of Object.entries(next)) setPref(k, v);
     appearanceSettings();
   });
@@ -21455,7 +26382,7 @@ async function rewardWheel(back2) {
           <span class="rewardTileIcon">${reward.icon}</span><b>${h(reward.label)}</b>
           ${owned ? btn("reward-" + reward.key, active ? "\u0421\u043D\u044F\u0442\u044C" : reward.type === "badge" ? "\u041D\u0430\u0434\u0435\u0442\u044C" : "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C") : "<small>\u0417\u0430\u043A\u0440\u044B\u0442\u043E</small>"}</div>`;
     }).join("")}</div>`;
-    for (const reward of wheelRewards) bind("reward-" + reward.key, async () => {
+    for (const reward of wheelRewards) bind2("reward-" + reward.key, async () => {
       await api("equipReward", { key: reward.key, enabled: !equipped(reward) });
       await state.sync();
       if (collection.isConnected) renderCollection();
@@ -21478,9 +26405,9 @@ async function rewardWheel(back2) {
     renderCollection();
   }
   showState();
-  bind("backFromWheel", back2 || (() => {
+  bind2("backFromWheel", back2 || (() => {
   }));
-  bind("spinRewards", async () => {
+  bind2("spinRewards", async () => {
     result.textContent = "\u0412\u044B\u0431\u0438\u0440\u0430\u0435\u043C \u043D\u0430\u0433\u0440\u0430\u0434\u0443\u2026";
     request ||= crypto.randomUUID();
     status = await api("spinReward", { request });
@@ -21601,7 +26528,7 @@ function tilesStep(p, dir, rng) {
 // web/games.js
 var names = Object.fromEntries(gamesCatalog.map((g) => [g[0], g[1]]));
 var choices = { rock: ["\u270A", "\u041A\u0430\u043C\u0435\u043D\u044C"], scissors: ["\u270C\uFE0F", "\u041D\u043E\u0436\u043D\u0438\u0446\u044B"], paper: ["\u270B", "\u0411\u0443\u043C\u0430\u0433\u0430"] };
-var tabs = [["home", "\u0418\u0433\u0440\u044B", "gamepad-2"], ["rating", "\u0420\u0435\u0439\u0442\u0438\u043D\u0433", "trophy"], ["quests", "\u0417\u0430\u0434\u0430\u043D\u0438\u044F", "target"], ["profile", "\u041F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round"], ["shop", "\u041C\u0430\u0433\u0430\u0437\u0438\u043D", "shopping-bag"]];
+var tabs2 = [["home", "\u0418\u0433\u0440\u044B", "gamepad-2"], ["rating", "\u0420\u0435\u0439\u0442\u0438\u043D\u0433", "trophy"], ["quests", "\u0417\u0430\u0434\u0430\u043D\u0438\u044F", "target"], ["profile", "\u041F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round"], ["shop", "\u041C\u0430\u0433\u0430\u0437\u0438\u043D", "shopping-bag"]];
 var level = (x) => 1 + Math.floor(x / 100);
 function face2(p, large = false) {
   const emoji2 = { fox: "\u{1F98A}", frog: "\u{1F438}", robot: "\u{1F916}" }[p.avatarStyle || p.avatar_style];
@@ -21616,7 +26543,7 @@ async function openGames() {
     ctx.clean.splice(0).forEach((f) => f());
     ctx.busy = false;
   };
-  sheet("SSAIT GAMES", `<div id="gamesRoot"><nav class="gameTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0438\u0433\u0440">${tabs.map(([id, label, icon]) => btn("gameTab-" + id, label, icon, "gameTab")).join("")}</nav><main id="gamesBody" aria-live="polite"></main></div>`, "gamesCenter", () => {
+  sheet("SSAIT GAMES", `<div id="gamesRoot"><nav class="gameTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0438\u0433\u0440">${tabs2.map(([id, label, icon]) => btn("gameTab-" + id, label, icon, "gameTab")).join("")}</nav><main id="gamesBody" aria-live="polite"></main></div>`, "gamesCenter", () => {
     ctx.alive = false;
     stop2();
   });
@@ -21633,17 +26560,17 @@ async function openGames() {
     if (ctx.alive) $("#gamesRoot").dataset.theme = ctx.hub.user.theme;
     return ctx.hub;
   };
-  const action = (id, fn) => bind(id, async () => {
+  const action = (id, fn) => bind2(id, async () => {
     try {
       await fn();
     } catch (e2) {
       if (ctx.alive) toast(errorText(e2));
     }
   });
-  function view2(tab, html) {
+  function view3(tab, html) {
     stop2();
     ctx.tab = tab;
-    for (const [id] of tabs) $("#gameTab-" + id)?.classList.toggle("selected", tab === id);
+    for (const [id] of tabs2) $("#gameTab-" + id)?.classList.toggle("selected", tab === id);
     body.innerHTML = html;
     body.scrollTop = 0;
     return ctx.epoch;
@@ -21658,7 +26585,7 @@ async function openGames() {
     return `<section class="gameHero"><div class="gameHeroCopy"><span class="gameEyebrow">\u0422\u0412\u041E\u042F \u0418\u0413\u0420\u041E\u0412\u0410\u042F \u0412\u0421\u0415\u041B\u0415\u041D\u041D\u0410\u042F</span><h1>SSAIT <span>GAMES</span></h1><p>\u0422\u0432\u043E\u0439 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0440\u0435\u043A\u043E\u0440\u0434.</p><div class="gameBalance">${I("coins", 24)}<b>${p.coins}</b><span>SSAIT Coins</span></div></div><button id="gameMyProfile" class="gameHeroProfile">${face2(p, true)}<strong>${h(p.nickname || p.name)}</strong><small>\u0423\u0440\u043E\u0432\u0435\u043D\u044C ${level(p.xp)}</small></button><div class="gameHeroArt" aria-hidden="true"><i>\xD7</i><i>2048</i><i>\u25C8</i></div></section>`;
   }
   async function home(load = true) {
-    view2("home", loading2());
+    view3("home", loading2());
     const e2 = ctx.epoch;
     if (load) await refresh2();
     if (!alive(e2)) return;
@@ -21689,7 +26616,7 @@ async function openGames() {
     ctx.hub.active.forEach((g) => action("gameOpen-" + g.id, async () => match(await api("gameSync", { game: g.id }))));
   }
   async function invite(kind) {
-    const e2 = view2("home", `<button id="gameBack" class="gameBack">${I("chevron-left")}\u0412\u0441\u0435 \u0438\u0433\u0440\u044B</button><div class="gameSectionTitle"><h2>${names[kind]}</h2></div><p class="gameMuted">\u0412\u044B\u0431\u0435\u0440\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430. \u0414\u0440\u0443\u0433 \u0443\u0432\u0438\u0434\u0438\u0442 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0418\u0433\u0440\u044B\xBB.</p><input id="gameFriendSearch" class="gameSearch" type="search" placeholder="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430" aria-label="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430"><div id="gameFriendList" class="gameFriends"></div>`);
+    const e2 = view3("home", `<button id="gameBack" class="gameBack">${I("chevron-left")}\u0412\u0441\u0435 \u0438\u0433\u0440\u044B</button><div class="gameSectionTitle"><h2>${names[kind]}</h2></div><p class="gameMuted">\u0412\u044B\u0431\u0435\u0440\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430. \u0414\u0440\u0443\u0433 \u0443\u0432\u0438\u0434\u0438\u0442 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0418\u0433\u0440\u044B\xBB.</p><input id="gameFriendSearch" class="gameSearch" type="search" placeholder="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430" aria-label="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430"><div id="gameFriendList" class="gameFriends"></div>`);
     action("gameBack", () => home());
     function draw() {
       const text = $("#gameFriendSearch").value.toLowerCase(), list2 = ctx.hub.friends.filter((p) => (p.name + " " + p.nick).toLowerCase().includes(text));
@@ -21710,7 +26637,7 @@ async function openGames() {
   }
   async function match(g) {
     ctx.match = g;
-    const e2 = view2("home", `<div class="gamePlayHead"><button id="gameBack" class="gameBack">${I("chevron-left")}\u0418\u0433\u0440\u044B</button><h2>${names[g.kind]}</h2>${g.peer ? btn("gameGiveUp", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F", "", "gameSoft") : btn("gameRestart", "\u0417\u0430\u043D\u043E\u0432\u043E", "", "gameSoft")}</div><div id="gameArena" class="gameArena"></div>`);
+    const e2 = view3("home", `<div class="gamePlayHead"><button id="gameBack" class="gameBack">${I("chevron-left")}\u0418\u0433\u0440\u044B</button><h2>${names[g.kind]}</h2>${g.peer ? btn("gameGiveUp", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F", "", "gameSoft") : btn("gameRestart", "\u0417\u0430\u043D\u043E\u0432\u043E", "", "gameSoft")}</div><div id="gameArena" class="gameArena"></div>`);
     action("gameBack", () => home());
     if (g.peer) action("gameGiveUp", async () => {
       const next = await api(g.status === "waiting" ? "gameDecline" : "gameForfeit", { game: g.id });
@@ -21928,16 +26855,16 @@ async function openGames() {
       ev.preventDefault();
       direction(+b.dataset.dir);
     });
-    let touch = null;
+    let touch2 = null;
     const field = $("#gameSnake") || $("#gameTiles");
     field.onpointerdown = (ev) => {
-      touch = [ev.clientX, ev.clientY];
+      touch2 = [ev.clientX, ev.clientY];
       field.setPointerCapture(ev.pointerId);
     };
     field.onpointerup = (ev) => {
-      if (!touch) return;
-      const x = ev.clientX - touch[0], y = ev.clientY - touch[1];
-      touch = null;
+      if (!touch2) return;
+      const x = ev.clientX - touch2[0], y = ev.clientY - touch2[1];
+      touch2 = null;
       if (Math.max(Math.abs(x), Math.abs(y)) > 18) direction(Math.abs(x) > Math.abs(y) ? x > 0 ? 1 : 3 : y > 0 ? 2 : 0);
     };
     action("gameRun", () => {
@@ -22005,14 +26932,14 @@ async function openGames() {
   }
   async function rating(period = ctx.period) {
     ctx.period = period;
-    const e2 = view2("rating", loading2());
+    const e2 = view3("rating", loading2());
     const d = await api("gameRating", { period });
     if (!alive(e2)) return;
     body.innerHTML = `<header class="gamePageTitle"><span>${I("trophy", 36)}</span><h2>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u0438\u0433\u0440\u043E\u043A\u043E\u0432</h2><p>\u0421\u043E\u0440\u0435\u0432\u043D\u0443\u0439\u0441\u044F \u0432 \u0438\u0433\u0440\u0430\u0445, \u0441\u043E\u0431\u0438\u0440\u0430\u0439 \u043E\u0447\u043A\u0438</p></header><div class="gameSegments">${[["daily", "\u0421\u0435\u0433\u043E\u0434\u043D\u044F"], ["weekly", "\u041D\u0435\u0434\u0435\u043B\u044F"], ["all", "\u0412\u0441\u0451 \u0432\u0440\u0435\u043C\u044F"]].map(([key2, title]) => btn("rank-" + key2, title, "", key2 === period ? "selected" : "")).join("")}</div><div class="gameOwnRank"><b>\u0422\u0432\u043E\u0451 \u043C\u0435\u0441\u0442\u043E: ${d.own.position || "\u2014"}</b><span>${d.own.points} \u043E\u0447\u043A\u043E\u0432</span></div><div class="gameRankList">${d.rows.length ? d.rows.map((p, i) => `<div class="gameRankRow place-${i + 1}"><strong>${i < 3 ? ["\u{1F947}", "\u{1F948}", "\u{1F949}"][i] : i + 1}</strong>${face2(p)}<span><b>${h(p.nickname || p.name)}</b><small>@${h(p.nick)}</small></span><em>${p.points}</em></div>`).join("") : '<div class="gameEmpty"><h3>\u041F\u0435\u0440\u0432\u043E\u0435 \u043C\u0435\u0441\u0442\u043E \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u043E</h3><p>\u0417\u0430\u0432\u0435\u0440\u0448\u0438 \u043F\u0430\u0440\u0442\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0440\u0435\u0439\u0442\u0438\u043D\u0433.</p></div>'}</div><p class="gameFootnote">\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u0435\u0440\u0432\u044B\u0435 50 \u0438\u0433\u0440\u043E\u043A\u043E\u0432 \u0438 \u0442\u0432\u043E\u0451 \u043C\u0435\u0441\u0442\u043E \u0441\u0440\u0435\u0434\u0438 \u0432\u0441\u0435\u0445 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432. \u041F\u0440\u0438 \u0440\u0430\u0432\u043D\u044B\u0445 \u043E\u0447\u043A\u0430\u0445 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u0441\u0442\u0430\u0431\u0438\u043B\u0435\u043D.</p>`;
     ["daily", "weekly", "all"].forEach((key2) => action("rank-" + key2, () => rating(key2)));
   }
   async function quests() {
-    const e2 = view2("quests", loading2());
+    const e2 = view3("quests", loading2());
     await refresh2();
     if (!alive(e2)) return;
     const d = ctx.hub;
@@ -22033,7 +26960,7 @@ async function openGames() {
     tick();
   }
   async function profileView(load = true) {
-    const e2 = view2("profile", loading2());
+    const e2 = view3("profile", loading2());
     if (load) await refresh2();
     if (!alive(e2)) return;
     const p = ctx.hub.user, d = ctx.hub;
@@ -22046,7 +26973,7 @@ async function openGames() {
     });
   }
   async function shop() {
-    const e2 = view2("shop", loading2());
+    const e2 = view3("shop", loading2());
     await refresh2();
     if (!alive(e2)) return;
     const p = ctx.hub.user;
@@ -22065,7 +26992,7 @@ async function openGames() {
       shop();
     }));
   }
-  for (const [id] of tabs) action("gameTab-" + id, () => ({ home, rating, quests, profile: profileView, shop })[id]());
+  for (const [id] of tabs2) action("gameTab-" + id, () => ({ home, rating, quests, profile: profileView, shop })[id]());
   try {
     await home();
   } catch (e2) {
@@ -22165,7 +27092,7 @@ async function support() {
   if (!marker.isConnected) return;
   const available = members.filter((p) => p.nick !== state.me.nick);
   sheet("\u0411\u043E\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", available.length ? `<p>\u041A\u043E\u043C\u0443 \u043D\u0430\u043F\u0438\u0441\u0430\u0442\u044C?</p><div class="menu">${available.map((p, i) => entry("supportPerson" + i, p.name, "headphones", "@" + p.nick)).join("")}</div>` : '<p class="muted">\u0421\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438.</p>');
-  available.forEach((p, i) => bind("supportPerson" + i, () => state.person(p.nick)));
+  available.forEach((p, i) => bind2("supportPerson" + i, () => state.person(p.nick)));
 }
 async function editSupport(back2) {
   const marker = $("#modalTitle");
@@ -22175,7 +27102,7 @@ async function editSupport(back2) {
     ${[0, 1, 2].map((i) => `<label>\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A ${i + 1}<input name="support${i}" value="${h(members[i]?.nick)}"
       placeholder="@\u043D\u0438\u043A" autocapitalize="off" autocomplete="off" maxlength="25"></label>`).join("")}
     ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u0443")}</form>${btn("backCommunity", "\u0412 \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C")}`);
-  bind("backCommunity", back2);
+  bind2("backCommunity", back2);
   form(async (fields) => {
     await api("adminSupport", { members: Object.values(fields).map((n) => n.trim()).filter(Boolean) });
     toast("\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430");
@@ -22197,8 +27124,8 @@ function editAnnouncement(back2) {
     ctl.abort();
     if (url) URL.revokeObjectURL(url);
   });
-  bind("backCommunity", back2);
-  bind("addAnnouncementPhoto", async () => {
+  bind2("backCommunity", back2);
+  bind2("addAnnouncementPhoto", async () => {
     const file = await choose("image/*");
     if (!file || ctl.signal.aborted) return;
     photo = await photoFile(file, true);
@@ -22218,7 +27145,7 @@ function editAnnouncement(back2) {
     toast("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E");
     if (!ctl.signal.aborted) await back2();
   });
-  bind("unpublishAnnouncement", async () => {
+  bind2("unpublishAnnouncement", async () => {
     await api("adminAnnouncement", { remove: true });
     if (ctl.signal.aborted) return;
     await state.sync();
@@ -22254,8 +27181,8 @@ function announcementBanner() {
   if (el.hidden || el.dataset.published === String(notice.published)) return;
   el.dataset.published = notice.published;
   el.innerHTML = entry("readAnnouncement", notice.title, "megaphone", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435") + btn("dismissAnnouncement", "\u0421\u043A\u0440\u044B\u0442\u044C", "x", "circle");
-  bind("readAnnouncement", viewAnnouncement);
-  bind("dismissAnnouncement", () => {
+  bind2("readAnnouncement", viewAnnouncement);
+  bind2("dismissAnnouncement", () => {
     setPref(key2, notice.published);
     el.hidden = true;
   });
@@ -22352,7 +27279,7 @@ function phoneContacts() {
     toast("\u041D\u043E\u043C\u0435\u0440 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
     phoneContacts();
   }, "#phoneNumberForm");
-  bind("pickPhoneContacts", async () => {
+  bind2("pickPhoneContacts", async () => {
     try {
       const contacts3 = await navigator.contacts.select(["name", "tel"], { multiple: true });
       if (!intact() || !contacts3.length) return;
@@ -22363,7 +27290,7 @@ function phoneContacts() {
       if (e2.name !== "AbortError") throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432. \u041C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C vCard.");
     }
   });
-  bind("importVcard", async () => {
+  bind2("importVcard", async () => {
     const file = await choose(".vcf,text/vcard,text/x-vcard");
     if (!file || !intact()) return;
     if (file.size > 6e5) throw problem("\u0424\u0430\u0439\u043B vCard \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043C\u0435\u043D\u044C\u0448\u0435 600 \u041A\u0411.");
@@ -22378,17 +27305,17 @@ function phoneContacts() {
     dismissPhoneOffer();
     phoneContacts();
   });
-  bind("clearPhoneContacts", () => {
+  bind2("clearPhoneContacts", () => {
     setPref(key("number"), "");
     setPref(key("list"), []);
     phoneContacts();
   });
-  for (const [i, p] of contacts2.entries()) bind("phoneInvite" + i, () => {
+  for (const [i, p] of contacts2.entries()) bind2("phoneInvite" + i, () => {
     const url = linkFor("ref", state.me.referral);
     const message = "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u044E \u0432 ssait: " + url;
     const separator2 = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?";
     sheet(p.name, `<p>${h(p.tel)}</p><a class="btn primary" href="sms:${h(p.tel)}${separator2}body=${encodeURIComponent(message)}">\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A SMS</a>${btn("backPhone", "\u041A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C")}`);
-    bind("backPhone", phoneContacts);
+    bind2("backPhone", phoneContacts);
   });
 }
 function dismissPhoneOffer() {
@@ -22403,11 +27330,11 @@ function offerPhoneContacts() {
     <small>\u0412\u044B\u0431\u0435\u0440\u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0442\u044C \u0438\u0445 \u0432 ssait.</small></div></div>
     <div class="pushOfferActions">${btn("setupPhone", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C", "", "btn primary")}${btn("laterPhone", "\u041F\u043E\u0437\u0436\u0435")}</div>`;
   el.hidden = false;
-  bind("setupPhone", () => {
+  bind2("setupPhone", () => {
     dismissPhoneOffer();
     phoneContacts();
   });
-  bind("laterPhone", dismissPhoneOffer);
+  bind2("laterPhone", dismissPhoneOffer);
 }
 function requireAccountPhone() {
   if (document.querySelector("#requiredAccountPhone")) return;
@@ -22454,7 +27381,7 @@ function offerOnboarding() {
     <label>\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 9XX XXX-XX-XX"></label>
     <small>\u041D\u043E\u043C\u0435\u0440 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C. \u0415\u0441\u043B\u0438 \u0443\u043A\u0430\u0436\u0435\u0442\u0435 \u0435\u0433\u043E, \u043E\u043D \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.</small>
     ${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>${btn("skipProfileSetup", "\u041F\u043E\u0437\u0436\u0435")}`);
-  bind("skipProfileSetup", () => {
+  bind2("skipProfileSetup", () => {
     setPref(key2, true);
     close();
   });
@@ -22630,14 +27557,14 @@ async function bookmarksPanel() {
     if (!list2.isConnected) return;
     if (!before && !items.length) list2.textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0447\u0435\u0440\u0435\u0437 \u0435\u0433\u043E \u043C\u0435\u043D\u044E.";
     list2.insertAdjacentHTML("beforeend", items.map((m) => entry("savedJump" + m.id, m.body || (m.sticker ? "\u0421\u0442\u0438\u043A\u0435\u0440" : "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435"), "bookmark", m.author + " \xB7 " + brief(m.created))).join(""));
-    for (const m of items) bind("savedJump" + m.id, async () => {
+    for (const m of items) bind2("savedJump" + m.id, async () => {
       await state.open(m.room);
       await state.jump(m.id);
     });
     if (items.length === 40) {
       before = items.at(-1).id;
       list2.insertAdjacentHTML("beforeend", btn("moreBookmarks", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451"));
-      bind("moreBookmarks", async () => {
+      bind2("moreBookmarks", async () => {
         $("#moreBookmarks").remove();
         await load();
       });
@@ -22654,8 +27581,8 @@ async function topicsPanel(r2, openTopic) {
     <div class="menu">${entry("allTopics", "\u0412\u0441\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", "messages-square")}
       ${topics.map((topic) => entry("topic" + topic.id, topic.name, "hash")).join("")}</div>
     ${manage(r2, 1) ? `<form><label>\u041D\u043E\u0432\u0430\u044F \u0442\u0435\u043C\u0430<input name="name" maxlength="36" required></label>${submit("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0442\u0435\u043C\u0443")}</form>` : ""}`);
-  bind("allTopics", () => openTopic(null));
-  for (const topic of topics) bind("topic" + topic.id, () => openTopic(topic));
+  bind2("allTopics", () => openTopic(null));
+  for (const topic of topics) bind2("topic" + topic.id, () => openTopic(topic));
   if (manage(r2, 1)) form(async ({ name }) => openTopic(await api("newTopic", { room: r2.id, name })));
 }
 async function joinRequests(r2) {
@@ -22666,7 +27593,7 @@ async function joinRequests(r2) {
   list2.innerHTML = requests.map((p) => `<article class="suggestion"><b>${h(p.name)} \xB7 @${h(p.nick)}</b>
     <div class="row">${btn("approve" + p.id, "\u041F\u0440\u0438\u043D\u044F\u0442\u044C")}${btn("deny" + p.id, "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C")}</div></article>`).join("") || "<p>\u0417\u0430\u044F\u0432\u043E\u043A \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.</p>";
   for (const p of requests) for (const [prefix, accept] of [["approve", true], ["deny", false]]) {
-    bind(prefix + p.id, async () => {
+    bind2(prefix + p.id, async () => {
       await api("reviewJoin", { room: r2.id, person: p.id, accept });
       await state.sync();
       if (list2.isConnected) await joinRequests(r2);
@@ -22676,7 +27603,7 @@ async function joinRequests(r2) {
 function packLink(token, title) {
   const url = linkFor("pack", token);
   sheet("\u041D\u0430\u0431\u043E\u0440 \xAB" + title + "\xBB", `<p class="url">${h(url)}</p>${btn("copyPack", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary")}`);
-  bind("copyPack", () => copy(url));
+  bind2("copyPack", () => copy(url));
 }
 async function stickerPacks() {
   sheet("\u041D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", `
@@ -22708,8 +27635,8 @@ async function stickerPacks() {
   if (!list2.isConnected) return;
   list2.innerHTML = packs.map((p, i) => `<div class="row">${entry("myPack" + i, p.title, "link")}${btn("revokePack" + i, "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C")}</div>`).join("");
   for (const [i, p] of packs.entries()) {
-    bind("myPack" + i, () => packLink(p.token, p.title));
-    bind("revokePack" + i, async () => {
+    bind2("myPack" + i, () => packLink(p.token, p.title));
+    bind2("revokePack" + i, async () => {
       await api("revokeStickerPack", { token: p.token });
       toast("\u0421\u0441\u044B\u043B\u043A\u0430 \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0430");
       if (list2.isConnected) await stickerPacks();
@@ -22725,7 +27652,7 @@ async function openStickerPack(token) {
     <p id="packStatus" role="status"></p>${btn("savePack", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432\u0435\u0441\u044C \u043D\u0430\u0431\u043E\u0440", "plus", "btn primary")}`);
   const status = $("#packStatus");
   const imported = /* @__PURE__ */ new Set();
-  bind("savePack", async () => {
+  bind2("savePack", async () => {
     const button2 = $("#savePack");
     button2.disabled = true;
     try {
@@ -22899,9 +27826,9 @@ async function offerPush(openSettings) {
     <small>${installFirst ? "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 ssait \u0441 \u044D\u043A\u0440\u0430\u043D\u0430 \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0434\u043B\u044F \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439." : blocked ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u0435\u0439\u0447\u0430\u0441 \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B \u0432 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435." : repairFailed ? "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435." : "\u0423\u0437\u043D\u0430\u0432\u0430\u0439\u0442\u0435 \u043E \u043D\u043E\u0432\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u0445 \u0438 \u0437\u0432\u043E\u043D\u043A\u0430\u0445."}</small></div></div>
     <div class="pushOfferActions">${btn("allowPushOffer", action, "", "btn primary")}${btn("laterPushOffer", "\u041F\u043E\u0437\u0436\u0435")}</div>`;
   banner.hidden = false;
-  bind("laterPushOffer", dismissPushOffer);
-  bind("allowPushOffer", async () => {
-    if (installFirst) return install();
+  bind2("laterPushOffer", dismissPushOffer);
+  bind2("allowPushOffer", async () => {
+    if (installFirst) return install2();
     if (blocked) return openSettings();
     const button2 = $("#allowPushOffer");
     button2.disabled = true;
@@ -22937,7 +27864,7 @@ async function showComments(message, room2) {
         <p dir="auto">${h(c.body)}</p>
         ${c.person === state.me.id || result.moderator ? btn("removeComment" + c.id, "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "trash-2", "plain") : ""}</div>
       </article>`).join(""));
-    for (const c of result.comments) bind("removeComment" + c.id, async () => {
+    for (const c of result.comments) bind2("removeComment" + c.id, async () => {
       await api("commentDelete", { room: room2, post: message.id, id: c.id });
       await load(true);
       await state.sync();
@@ -22945,7 +27872,7 @@ async function showComments(message, room2) {
     if (result.comments.length === 30) {
       before = result.comments.at(-1).id;
       list2.insertAdjacentHTML("beforeend", btn("olderComments", "\u0420\u0430\u043D\u0435\u0435"));
-      bind("olderComments", async () => {
+      bind2("olderComments", async () => {
         $("#olderComments").remove();
         await load();
       });
@@ -23078,7 +28005,7 @@ function assistant({ apply } = {}) {
     <div id="assistantResult" class="stack"></div>`);
   const result = $("#assistantResult");
   const status = $("#assistantStatus");
-  const connect = $("#assistantConnect");
+  const connect2 = $("#assistantConnect");
   const draft = $("#cloudDraft");
   const setStatus = (message) => {
     status.hidden = !message;
@@ -23088,11 +28015,11 @@ function assistant({ apply } = {}) {
     if (!status.isConnected) return;
     const signedIn = !force && service.auth.isSignedIn();
     draft.hidden = !signedIn;
-    connect.replaceChildren();
+    connect2.replaceChildren();
     setStatus(signedIn ? "" : "\u0414\u043B\u044F \u043E\u0431\u043B\u0430\u0447\u043D\u043E\u0439 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 Puter.");
     if (signedIn) return;
-    connect.innerHTML = btn("assistantLogin", "\u0412\u043E\u0439\u0442\u0438 \u0432 Puter", "arrow-right", "btn primary");
-    bind("assistantLogin", async () => {
+    connect2.innerHTML = btn("assistantLogin", "\u0412\u043E\u0439\u0442\u0438 \u0432 Puter", "arrow-right", "btn primary");
+    bind2("assistantLogin", async () => {
       const button2 = $("#assistantLogin");
       button2.disabled = true;
       try {
@@ -23106,7 +28033,7 @@ function assistant({ apply } = {}) {
     });
   }
   async function connectService() {
-    connect.replaceChildren();
+    connect2.replaceChildren();
     setStatus("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C Puter\u2026");
     try {
       service = await loadCloudAssistant();
@@ -23114,8 +28041,8 @@ function assistant({ apply } = {}) {
     } catch (e2) {
       if (!status.isConnected) return;
       setStatus(e2.message);
-      connect.innerHTML = btn("assistantRetry", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "refresh-cw");
-      bind("assistantRetry", connectService);
+      connect2.innerHTML = btn("assistantRetry", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "refresh-cw");
+      bind2("assistantRetry", connectService);
     }
   }
   form(async ({ mode, text }) => {
@@ -23135,8 +28062,8 @@ function assistant({ apply } = {}) {
       result.innerHTML = `<p class="assistantAnswer">${h(answer)}</p>
         ${btn("copyAssistant", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}
         ${apply ? btn("applyAssistant", "\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u043E\u043B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", "arrow-right", "btn primary") : ""}`;
-      bind("copyAssistant", () => copy(answer));
-      bind("applyAssistant", () => apply(answer));
+      bind2("copyAssistant", () => copy(answer));
+      bind2("applyAssistant", () => apply(answer));
     } catch (e2) {
       if (!result.isConnected) return;
       const code = String(e2?.code || e2?.error?.code || "");
@@ -23281,7 +28208,7 @@ var emoji = [
 var reply = null;
 var edit = null;
 var typing = 0;
-var pending2 = null;
+var pending3 = null;
 var retry = null;
 var atBottom = true;
 var drafts = /* @__PURE__ */ new Map();
@@ -23443,11 +28370,11 @@ function renderThread(force = false, prepend = false) {
   $("#pinBar").hidden = !state.pin;
   if (state.pin)
     $("#pinBar").innerHTML = I("pin", 17) + column("\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u043E", state.pin.preview) + I("chevron-right", 17);
-  const remaining = Math.ceil((r2.silence - Date.now() - (state.clockOffset || 0)) / 1e3);
-  const silence = r2.antispam && remaining > 0;
+  const remaining2 = Math.ceil((r2.silence - Date.now() - (state.clockOffset || 0)) / 1e3);
+  const silence = r2.antispam && remaining2 > 0;
   $("#muteInfo").hidden = !silence;
   if (silence) {
-    $("#muteInfo").textContent = "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 " + Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
+    $("#muteInfo").textContent = "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 " + Math.floor(remaining2 / 60) + ":" + String(remaining2 % 60).padStart(2, "0");
     $("#picker").hidden = true;
   }
   $("#compose").hidden = !!silence || !writeable(r2);
@@ -23467,8 +28394,8 @@ function renderThread(force = false, prepend = false) {
     if (list2._empty !== blank2) {
       list2.innerHTML = blank2;
       list2._empty = blank2;
-      bind("wave", () => send({ text: "\u041F\u0440\u0438\u0432\u0435\u0442! \u{1F44B}" }));
-      bind("inviteGroup", state.info);
+      bind2("wave", () => send({ text: "\u041F\u0440\u0438\u0432\u0435\u0442! \u{1F44B}" }));
+      bind2("inviteGroup", state.info);
     }
     updateHistoryButtons();
     return;
@@ -23524,8 +28451,8 @@ function renderThread(force = false, prepend = false) {
   if (state.focus)
     row2("newer", "newer", () => btn("newer", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0434\u0430\u043B\u044C\u0448\u0435", "arrow-down"));
   known.forEach((node) => node.remove());
-  if (state.older) bind("older", () => more(true));
-  if (state.focus) bind("newer", () => more(false));
+  if (state.older) bind2("older", () => more(true));
+  if (state.focus) bind2("newer", () => more(false));
   if (prepend) timeline.scrollTop = oldTop + timeline.scrollHeight - oldH;
   else if (snap) timeline.scrollTop = timeline.scrollHeight;
   updateHistoryButtons();
@@ -23571,7 +28498,7 @@ function editBar() {
   el.hidden = !reply && !edit;
   if (!el.hidden)
     el.innerHTML = I(edit ? "pencil" : "reply", 17) + column(edit ? "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435" : reply.name, summary(edit || reply)) + circle("cancelContext", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C", "x");
-  bind("cancelContext", cancel);
+  bind2("cancelContext", cancel);
 }
 function resize() {
   const field = $("#write");
@@ -23727,7 +28654,7 @@ function messageActions(m) {
     "actions"
   );
   for (const [id, , , , fn] of items)
-    bind(id, () => {
+    bind2(id, () => {
       close();
       return fn();
     });
@@ -23754,12 +28681,12 @@ function forwardMenu(m) {
     "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C",
     `<input type="search" id="to" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E \u0447\u0430\u0442\u0430\u043C"><div class="menu">${list2.map((r2) => `<button class="menuBtn" id="forward${r2.id}">${avatar(r2, "compact")}${h(r2.name)}</button>`).join("")}</div>${btn("toNick", "\u041F\u043E \u043D\u0438\u043A\u0443", "at-sign")}`
   );
-  for (const r2 of list2) bind("forward" + r2.id, () => forward(m, r2.id));
+  for (const r2 of list2) bind2("forward" + r2.id, () => forward(m, r2.id));
   $("#to").oninput = (e2) => {
     for (const r2 of list2)
       $("#forward" + r2.id).hidden = !r2.name.toLowerCase().includes(e2.target.value.toLowerCase());
   };
-  bind("toNick", () => {
+  bind2("toNick", () => {
     sheet(
       "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C \u043F\u043E \u043D\u0438\u043A\u0443",
       `<form><label>\u041D\u0438\u043A<input required name="nick" placeholder="@\u043D\u0438\u043A" autocapitalize="off"></label>${submit("\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C")}</form>`
@@ -23789,7 +28716,7 @@ function handleClick(e2) {
 async function send(fields = {}, clear = true, replaying = false) {
   const rid = state.active, field = $("#write");
   if (!rid || !field) return;
-  if (pending2) throw problem("\u0414\u043E\u0436\u0434\u0438\u0442\u0435\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F");
+  if (pending3) throw problem("\u0414\u043E\u0436\u0434\u0438\u0442\u0435\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F");
   const value = field.value;
   const changing = !replaying && !!edit && !fields.file && !fields.sticker && !fields.poll;
   const text = fields.text ?? value;
@@ -23806,7 +28733,7 @@ async function send(fields = {}, clear = true, replaying = false) {
       args.nonce = retry.nonce;
     }
   }
-  const token = pending2 = crypto.randomUUID();
+  const token = pending3 = crypto.randomUUID();
   const sendBtn = $("#send");
   const status = $("#outgoingStatus");
   status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C\u2026";
@@ -23815,7 +28742,7 @@ async function send(fields = {}, clear = true, replaying = false) {
   try {
     const sent = await api(action, args);
     if (sent.silenced) toast("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 \u043C\u0443\u0442 \u043D\u0430 2 \u043C\u0438\u043D\u0443\u0442\u044B");
-    if (rid !== state.active || token !== pending2 || !field.isConnected) return;
+    if (rid !== state.active || token !== pending3 || !field.isConnected) return;
     retry = null;
     status.hidden = true;
     if (clear && field.value === value) field.value = "";
@@ -23833,16 +28760,16 @@ async function send(fields = {}, clear = true, replaying = false) {
     if (!matchMedia("(pointer:coarse)").matches && clear && field.isConnected)
       field.focus();
   } catch (error) {
-    if (rid === state.active && token === pending2 && status.isConnected) {
+    if (rid === state.active && token === pending3 && status.isConnected) {
       status.textContent = "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u043B\u043E\u0441\u044C.";
       if (clear && !changing) {
         status.insertAdjacentHTML("beforeend", btn("retryOutgoing", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"));
-        bind("retryOutgoing", () => send(args, field.value === value, true));
+        bind2("retryOutgoing", () => send(args, field.value === value, true));
       }
     }
     throw error;
   } finally {
-    if (token === pending2) pending2 = null;
+    if (token === pending3) pending3 = null;
     sendBtn.disabled = false;
   }
 }
@@ -23878,8 +28805,8 @@ async function makeSticker(blank2 = false) {
     history2.length = 0;
   }
   reset();
-  bind("clearInk", reset);
-  bind("undoInk", () => {
+  bind2("clearInk", reset);
+  bind2("undoInk", () => {
     if (history2.length) {
       ctx.putImageData(history2.pop(), 0, 0);
       count--;
@@ -23989,9 +28916,9 @@ function emojis(stickers = false) {
     }
     $("#noSticker").hidden = !term || !!count;
   };
-  bind("makeSticker", () => makeSticker());
-  bind("drawSticker", () => makeSticker(true));
-  bind("importStickers", async () => {
+  bind2("makeSticker", () => makeSticker());
+  bind2("drawSticker", () => makeSticker(true));
+  bind2("importStickers", async () => {
     const files = await choose("image/png,image/webp,image/jpeg", true);
     if (!files?.length) return;
     if (files.length > 20) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0434\u043E 20 \u043A\u0430\u0440\u0442\u0438\u043D\u043E\u043A");
@@ -24007,13 +28934,13 @@ function emojis(stickers = false) {
     emojis(true);
     toast(imported ? "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043E \xB7 " + imported + " \u0438\u0437 " + files.length : "\u041A\u0430\u0440\u0442\u0438\u043D\u043A\u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C");
   });
-  bind("emojiTab", () => emojis());
-  bind("stickerTab", () => emojis(true));
-  bind("closePicker", () => {
+  bind2("emojiTab", () => emojis());
+  bind2("stickerTab", () => emojis(true));
+  bind2("closePicker", () => {
     tray.hidden = true;
     clearStickerPreviews();
   });
-  for (const [tab] of pickerTabs) bind("stickers-" + tab, async () => {
+  for (const [tab] of pickerTabs) bind2("stickers-" + tab, async () => {
     stickerTab = tab;
     emojis(true);
     if (tab === "favorites") {
@@ -24040,15 +28967,15 @@ function emojis(stickers = false) {
         button2.disabled = false;
       }
     });
-    bind("stickerOpts" + i, () => {
+    bind2("stickerOpts" + i, () => {
       sheet("\u0421\u0442\u0438\u043A\u0435\u0440", btn("favoriteSticker", isFavorite(key2) ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E" : "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "star") + btn("exportSticker", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "download"));
-      bind("favoriteSticker", async () => {
+      bind2("favoriteSticker", async () => {
         if (Object.hasOwn(reactions, key2)) await keepSticker(await stickerFile(key2));
         else await toggleFavorite(key2);
         close();
         emojis(true);
       });
-      bind("exportSticker", async () => downloadSticker(await stickerFile(key2)));
+      bind2("exportSticker", async () => downloadSticker(await stickerFile(key2)));
     });
   }
   const grid = $(".emojis", tray);
@@ -24068,7 +28995,7 @@ function createPoll() {
     "\u041D\u043E\u0432\u044B\u0439 \u043E\u043F\u0440\u043E\u0441",
     `<form><label>\u0412\u043E\u043F\u0440\u043E\u0441<input required maxlength="220" name="question" placeholder="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0432\u043E\u043F\u0440\u043E\u0441"></label><div class="stack" id="answers">${option(1)}${option(2)}</div>${btn("addOpt", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432\u0430\u0440\u0438\u0430\u043D\u0442", "plus")}<small>\u041E\u0434\u0438\u043D \u043E\u0442\u0432\u0435\u0442. \u0418\u043C\u0435\u043D\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u0430\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442\u044B.</small>${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C")}</form>`
   );
-  bind("addOpt", () => {
+  bind2("addOpt", () => {
     const count = $$("#answers input").length;
     $("#answers").insertAdjacentHTML("beforeend", option(count + 1));
     if (count === 9) $("#addOpt").hidden = true;
@@ -24088,7 +29015,7 @@ async function planned() {
     ).join("") : showEmpty("calendar-clock", "\u041D\u0435\u0442 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439")
   );
   for (const item of list2)
-    bind("cancel" + item.id, async () => {
+    bind2("cancel" + item.id, async () => {
       await api("cancelPlan", { room: state.active, id: item.id });
       await planned();
     });
@@ -24102,7 +29029,7 @@ function sendOptions() {
  <label>\u041A\u0430\u043A \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C<select name="mode" id="mode"><option value="silent">\u0411\u0435\u0437 \u0437\u0432\u0443\u043A\u0430</option><option value="schedule">\u041F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E</option><option value="60">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443</option><option value="3600">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0447\u0430\u0441</option><option value="86400">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0443\u0442\u043A\u0438</option><option value="604800">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043D\u0435\u0434\u0435\u043B\u044E</option></select></label>
  <div id="when" hidden><label>\u041C\u0435\u0441\u0442\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F<input type="datetime-local" value="${new Date(+when - when.getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}" name="due"></label><small>\u041F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u043C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430 \u043F\u043E\u0441\u043B\u0435 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438, \u0431\u0435\u0437 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F.</small></div>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C")}</form>${btn("planned", "\u041E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435", "calendar-clock")}`
   );
-  bind("planned", planned);
+  bind2("planned", planned);
   $("#mode").onchange = () => $("#when").hidden = $("#mode").value !== "schedule";
   form(async ({ text, mode, due }) => {
     if (mode === "schedule") {
@@ -24138,8 +29065,8 @@ function add() {
       ""
     )}</div>${entry("chatGames", "SSAIT Games", "gamepad-2", "\u0428\u0435\u0441\u0442\u044C \u0438\u0433\u0440 \u0438 \u043C\u0430\u0442\u0447\u0438 \u0441 \u0434\u0440\u0443\u0437\u044C\u044F\u043C\u0438")}${entry("assistantCompose", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A")}${entry("options", "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "clock-3", "\u0422\u0430\u0439\u043C\u0435\u0440, \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0431\u0435\u0437 \u0437\u0432\u0443\u043A\u0430 \u0438 \u043F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E")}${entry("format", "\u0424\u043E\u0440\u043C\u0430\u0442 \u0442\u0435\u043A\u0441\u0442\u0430", "type", "\u0416\u0438\u0440\u043D\u044B\u0439, \u043A\u0443\u0440\u0441\u0438\u0432, \u043A\u043E\u0434 \u0438 \u0441\u043A\u0440\u044B\u0442\u044B\u0439 \u0442\u0435\u043A\u0441\u0442")}`
   );
-  bind("chatGames", openGames);
-  bind("assistantCompose", () => {
+  bind2("chatGames", openGames);
+  bind2("assistantCompose", () => {
     const rid = state.active;
     assistant({ apply(text) {
       const field = $("#write");
@@ -24152,26 +29079,26 @@ function add() {
       if (addition.length > available) toast("\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D 4000 \u0441\u0438\u043C\u0432\u043E\u043B\u0430\u043C\u0438");
     } });
   });
-  bind("media", async () => {
+  bind2("media", async () => {
     const files = await choose("image/*,video/*", true);
-    if (files?.length) attach(files);
+    if (files?.length) attach2(files);
   });
-  bind("file", async () => {
+  bind2("file", async () => {
     const files = await choose("", true);
-    if (files?.length) attach(files);
+    if (files?.length) attach2(files);
   });
-  bind("round", () => capture(true));
-  bind("voice", () => capture(false));
-  bind("poll", createPoll);
-  bind("options", sendOptions);
-  bind(
+  bind2("round", () => capture(true));
+  bind2("voice", () => capture(false));
+  bind2("poll", createPoll);
+  bind2("options", sendOptions);
+  bind2(
     "format",
     () => sheet(
       "\u0424\u043E\u0440\u043C\u0430\u0442 \u0442\u0435\u043A\u0441\u0442\u0430",
       "<p>**<b>\u0416\u0438\u0440\u043D\u044B\u0439</b>**</p><p>__<em>\u041A\u0443\u0440\u0441\u0438\u0432</em>__</p><p>~~<del>\u0417\u0430\u0447\u0451\u0440\u043A\u043D\u0443\u0442\u044B\u0439</del>~~</p><p>&#96;<code>\u041A\u043E\u0434</code>&#96;</p><p>||\u0421\u043A\u0440\u044B\u0442\u044B\u0439 \u0442\u0435\u043A\u0441\u0442||</p>"
     )
   );
-  bind("shareContact", async () => {
+  bind2("shareContact", async () => {
     const { contacts: contacts2 } = await api("contacts");
     const people = [state.me, ...contacts2];
     sheet(
@@ -24181,7 +29108,7 @@ function add() {
       ).join("")
     );
     for (const p of people)
-      bind(
+      bind2(
         "share" + p.id,
         () => confirmBox(
           "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442?",
@@ -24197,7 +29124,7 @@ function attachThread(id) {
   clearStickerPreviews();
   jumpToLatest = false;
   const resume = state.topic ? null : readingPositions.get(id);
-  reply = edit = pending2 = null;
+  reply = edit = pending3 = null;
   typing = 0;
   atBottom = true;
   state.focus = false;
@@ -24227,9 +29154,9 @@ function attachThread(id) {
   field.value = drafts.get(draftKey()) || "";
   resize();
   void loadDraft(field);
-  bind("firstUnread", () => readStart ? jump(readStart) : void 0);
-  bind("resumeChat", () => jump(resume));
-  bind("topics", () => topicsPanel(room(), async (topic) => {
+  bind2("firstUnread", () => readStart ? jump(readStart) : void 0);
+  bind2("resumeChat", () => jump(resume));
+  bind2("topics", () => topicsPanel(room(), async (topic) => {
     close();
     state.topic = topic;
     state.chat = [];
@@ -24237,25 +29164,25 @@ function attachThread(id) {
     attachThread(id);
     await state.sync(true);
   }));
-  bind("back", () => state.back());
-  bind("info", state.info);
-  bind("details", state.info);
-  bind("searchThread", () => state.search(true));
-  bind("pinBar", () => state.pin && jump(state.pin.id));
-  bind("inCall", () => state.call(state.calls.find((a) => a.room === id)?.video));
-  bind("audioCall", () => state.call(false));
-  bind("videoCall", () => state.call(true));
-  bind("toEnd", async () => {
+  bind2("back", () => state.back());
+  bind2("info", state.info);
+  bind2("details", state.info);
+  bind2("searchThread", () => state.search(true));
+  bind2("pinBar", () => state.pin && jump(state.pin.id));
+  bind2("inCall", () => state.call(state.calls.find((a) => a.room === id)?.video));
+  bind2("audioCall", () => state.call(false));
+  bind2("videoCall", () => state.call(true));
+  bind2("toEnd", async () => {
     jumpToLatest = true;
     state.focus = false;
     atBottom = true;
     state.chat = [];
     await state.sync(true);
   });
-  bind("attach", add);
-  bind("quickRound", () => capture(true));
-  bind("record", () => capture(false));
-  bind("locked", async () => {
+  bind2("attach", add);
+  bind2("quickRound", () => capture(true));
+  bind2("record", () => capture(false));
+  bind2("locked", async () => {
     const r2 = room();
     if (r2.blocked) return state.info();
     await operation("preferences", { key: "muted", value: !r2.muted });
@@ -24264,7 +29191,7 @@ function attachThread(id) {
     e2.preventDefault();
     if (!edit) sendOptions();
   };
-  bind("emoji", () => {
+  bind2("emoji", () => {
     if ($("#picker").hidden) emojis();
     else $("#picker").hidden = true;
   });
@@ -24306,7 +29233,7 @@ function attachThread(id) {
   field.onpaste = safe((e2) => {
     if (e2.clipboardData.files.length) {
       e2.preventDefault();
-      attach([...e2.clipboardData.files]);
+      attach2([...e2.clipboardData.files]);
     }
   });
   thread.ondragover = (e2) => {
@@ -24316,7 +29243,7 @@ function attachThread(id) {
   thread.ondrop = safe((e2) => {
     e2.preventDefault();
     if (writeable(room()) && e2.dataTransfer.files.length)
-      attach([...e2.dataTransfer.files]);
+      attach2([...e2.dataTransfer.files]);
   });
   el.onscroll = () => {
     atBottom = nearEnd();
@@ -24340,47 +29267,47 @@ function attachThread(id) {
     const m = pick(+e2.target.closest(".msg")?.dataset.id);
     if (m && writeable(room())) respond(m);
   });
-  let touch;
+  let touch2;
   el.addEventListener("touchstart", (e2) => {
     if (e2.touches.length !== 1) return;
     const t = e2.touches[0];
     const message = e2.target.closest(".msg");
     if (!message || e2.target.closest("audio,video,input")) return;
-    touch = { x: t.clientX, y: t.clientY, id: Number(message.dataset.id), row: message };
+    touch2 = { x: t.clientX, y: t.clientY, id: Number(message.dataset.id), row: message };
   }, { passive: true });
   el.addEventListener("touchmove", (e2) => {
-    if (!touch) return;
+    if (!touch2) return;
     const t = e2.touches[0];
     if (!t) return;
-    const dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    const dx = t.clientX - touch2.x, dy = t.clientY - touch2.y;
     if (Math.abs(dy) > 36 || Math.abs(dx) < 9) return;
-    touch.row.style.translate = Math.max(-32, Math.min(32, dx / 3)) + "px 0";
+    touch2.row.style.translate = Math.max(-32, Math.min(32, dx / 3)) + "px 0";
   }, { passive: true });
   const resetSwipe = () => {
-    touch?.row.style.removeProperty("translate");
-    touch = null;
+    touch2?.row.style.removeProperty("translate");
+    touch2 = null;
   };
   el.addEventListener("touchcancel", resetSwipe);
   el.addEventListener("touchend", (e2) => {
-    if (!touch) return;
-    const t = e2.changedTouches[0], message = pick(touch.id);
-    if (message && t && writeable(room()) && Math.abs(touch.x - t.clientX) > 66 && Math.abs(touch.y - t.clientY) < 36)
+    if (!touch2) return;
+    const t = e2.changedTouches[0], message = pick(touch2.id);
+    if (message && t && writeable(room()) && Math.abs(touch2.x - t.clientX) > 66 && Math.abs(touch2.y - t.clientY) < 36)
       respond(message);
     resetSwipe();
   }, { passive: true });
   renderThread(true);
 }
 function fitKeyboard() {
-  const view2 = window.visualViewport;
+  const view3 = window.visualViewport;
   const root2 = $("#root");
-  if (!view2 || view2.scale !== 1 || !root2) return;
+  if (!view3 || view3.scale !== 1 || !root2) return;
   const focused = document.activeElement?.id === "write";
-  const lifted = focused && (innerHeight - view2.height > 70 || view2.offsetTop > 0);
+  const lifted = focused && (innerHeight - view3.height > 70 || view3.offsetTop > 0);
   root2.classList.toggle("keyboard", lifted);
-  if (lifted) root2.style.setProperty("--keyboard-height", Math.round(view2.height) + "px");
+  if (lifted) root2.style.setProperty("--keyboard-height", Math.round(view3.height) + "px");
   else root2.style.removeProperty("--keyboard-height");
-  root2.style.height = lifted ? Math.round(view2.height) + "px" : "";
-  root2.style.top = lifted ? Math.round(view2.offsetTop) + "px" : "";
+  root2.style.height = lifted ? Math.round(view3.height) + "px" : "";
+  root2.style.top = lifted ? Math.round(view3.offsetTop) + "px" : "";
   const history2 = $("#history");
   if (focused && history2 && atBottom && !state.focus) history2.scrollTop = history2.scrollHeight;
 }
@@ -24422,8 +29349,8 @@ function storyStrip() {
   if (el._html === html) return;
   el.innerHTML = html;
   el._html = html;
-  bind("newStory", createStory);
-  for (const owner of groups.keys()) bind("story" + owner, () => openStory(owner));
+  bind2("newStory", createStory);
+  for (const owner of groups.keys()) bind2("story" + owner, () => openStory(owner));
 }
 function openStory(owner) {
   const items = reel().get(owner);
@@ -24449,12 +29376,12 @@ async function showStory(items, idx) {
   if (!content.isConnected) return;
   p.seen = true;
   state.list();
-  bind("prevStory", () => showStory(items, idx - 1));
-  bind(
+  bind2("prevStory", () => showStory(items, idx - 1));
+  bind2(
     "nextStory",
     () => idx + 1 < items.length ? showStory(items, idx + 1) : close()
   );
-  bind(
+  bind2(
     "deleteStory",
     () => confirmBox(
       "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0441\u0442\u043E\u0440\u0438\u044E?",
@@ -24466,7 +29393,7 @@ async function showStory(items, idx) {
       }
     )
   );
-  bind("respondStory", () => state.person(p.nick));
+  bind2("respondStory", () => state.person(p.nick));
   if (!own) {
     let updateLike = function(result) {
       button2.setAttribute("aria-pressed", String(Boolean(result.liked)));
@@ -24474,7 +29401,7 @@ async function showStory(items, idx) {
     };
     const button2 = $("#storyLike");
     updateLike(story);
-    bind("storyLike", async () => {
+    bind2("storyLike", async () => {
       button2.disabled = true;
       try {
         updateLike(await api("likeStory", { id: p.id, value: button2.getAttribute("aria-pressed") !== "true" }));
@@ -24485,7 +29412,7 @@ async function showStory(items, idx) {
   }
   if (own) {
     $("#viewers").innerHTML = I("eye") + " " + story.viewers.length + " \xB7 " + I("heart") + " " + story.total;
-    bind(
+    bind2(
       "viewers",
       () => sheet(
         "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u044B",
@@ -24527,7 +29454,7 @@ function createStory() {
       if (url) URL.revokeObjectURL(url);
     }
   );
-  bind("storyUpload", async () => {
+  bind2("storyUpload", async () => {
     const selected2 = await choose("image/*,video/*");
     if (!selected2 || ctl.signal.aborted) return;
     if (selected2.size > 20 * 1024 * 1024)
@@ -24541,7 +29468,7 @@ function createStory() {
     url = URL.createObjectURL(file);
     $("#storyPreview").hidden = false;
     $("#storyPreview").innerHTML = (kind === "photo" ? `<img alt="\u0424\u043E\u0442\u043E" src="${url}">` : `<video controls playsinline src="${url}"></video>`) + circle("clearStory", "\u0423\u0431\u0440\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "x");
-    bind("clearStory", () => {
+    bind2("clearStory", () => {
       file = null;
       $("#storyPreview").hidden = true;
       $("#storyPreview").replaceChildren();
@@ -24566,7 +29493,7 @@ document.addEventListener("click", (event) => {
   if (!viewer) return;
   event.preventDefault();
   event.stopPropagation();
-  viewer.catch(warn);
+  viewer.catch(warn2);
 }, true);
 
 // web/auth.js
@@ -24611,12 +29538,12 @@ function login(mode = "login", id = googleId) {
  ${enter ? btn("forgot", "\u0417\u0430\u0431\u044B\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C?", "", "plain") : recover2 ? btn("enter", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A\u043E \u0432\u0445\u043E\u0434\u0443", "", "plain") : ""}
  <div id="google"></div></div></main></div>`;
   bindPhoneInput($(".auth [name=phone]"));
-  bind("enter", () => login());
-  bind("signup", () => login("signup"));
-  bind("forgot", () => login("recover"));
-  bind("install", install);
+  bind2("enter", () => login());
+  bind2("signup", () => login("signup"));
+  bind2("forgot", () => login("recover"));
+  bind2("install", install2);
   offerInstall();
-  bind("theme", () => {
+  bind2("theme", () => {
     setPref(
       "theme",
       document.documentElement.dataset.mode === "dark" ? "light" : "dark"
@@ -24666,7 +29593,7 @@ function login(mode = "login", id = googleId) {
             localStorage.setItem(sessionKey, out.session);
             await state.sync(true);
           } catch (e2) {
-            warn(e2);
+            warn2(e2);
           }
         }
       });
@@ -25466,18 +30393,18 @@ var BinaryWriter = class {
    * Write a `fixed64` value, a signed, fixed-length 64-bit integer.
    */
   sfixed64(value) {
-    let chunk = new Uint8Array(8), view2 = new DataView(chunk.buffer), tc = protoInt64.enc(value);
-    view2.setInt32(0, tc.lo, true);
-    view2.setInt32(4, tc.hi, true);
+    let chunk = new Uint8Array(8), view3 = new DataView(chunk.buffer), tc = protoInt64.enc(value);
+    view3.setInt32(0, tc.lo, true);
+    view3.setInt32(4, tc.hi, true);
     return this.raw(chunk);
   }
   /**
    * Write a `fixed64` value, an unsigned, fixed-length 64 bit integer.
    */
   fixed64(value) {
-    let chunk = new Uint8Array(8), view2 = new DataView(chunk.buffer), tc = protoInt64.uEnc(value);
-    view2.setInt32(0, tc.lo, true);
-    view2.setInt32(4, tc.hi, true);
+    let chunk = new Uint8Array(8), view3 = new DataView(chunk.buffer), tc = protoInt64.uEnc(value);
+    view3.setInt32(0, tc.lo, true);
+    view3.setInt32(4, tc.hi, true);
     return this.raw(chunk);
   }
   /**
@@ -25985,17 +30912,17 @@ function makeJsonFormat() {
           }
           readField$1(message, jsonValue, field, options3, type);
         } else {
-          let found = false;
+          let found2 = false;
           if ((registry === null || registry === void 0 ? void 0 : registry.findExtension) && jsonKey.startsWith("[") && jsonKey.endsWith("]")) {
             const ext = registry.findExtension(jsonKey.substring(1, jsonKey.length - 1));
             if (ext && ext.extendee.typeName == type.typeName) {
-              found = true;
+              found2 = true;
               const [container, get] = createExtensionContainer(ext);
               readField$1(container, jsonValue, ext.field, options3, ext);
               setExtension(message, ext, get(), options3);
             }
           }
-          if (!found && !options3.ignoreUnknownFields) {
+          if (!found2 && !options3.ignoreUnknownFields) {
             throw new Error("cannot decode message ".concat(type.typeName, ' from JSON: key "').concat(jsonKey, '" is unknown'));
           }
         }
@@ -30380,10 +35307,10 @@ var DefaultReconnectPolicy = class {
   constructor(retryDelays) {
     this._retryDelays = retryDelays !== void 0 ? [...retryDelays] : DEFAULT_RETRY_DELAYS_IN_MS;
   }
-  nextRetryDelayInMs(context) {
-    if (context.retryCount >= this._retryDelays.length) return null;
-    const retryDelay = this._retryDelays[context.retryCount];
-    if (context.retryCount <= 1) return retryDelay;
+  nextRetryDelayInMs(context2) {
+    if (context2.retryCount >= this._retryDelays.length) return null;
+    const retryDelay = this._retryDelays[context2.retryCount];
+    if (context2.retryCount <= 1) return retryDelay;
     return retryDelay + Math.random() * 1e3;
   }
 };
@@ -30407,22 +35334,22 @@ function __awaiter(thisArg, _arguments, P, generator) {
   return new (P || (P = Promise))(function(resolve, reject) {
     function fulfilled(value) {
       try {
-        step(generator.next(value));
+        step2(generator.next(value));
       } catch (e2) {
         reject(e2);
       }
     }
     function rejected(value) {
       try {
-        step(generator["throw"](value));
+        step2(generator["throw"](value));
       } catch (e2) {
         reject(e2);
       }
     }
-    function step(result) {
+    function step2(result) {
       result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
-    step((generator = generator.apply(thisArg, _arguments || [])).next());
+    step2((generator = generator.apply(thisArg, _arguments || [])).next());
   });
 }
 function __values(o2) {
@@ -30530,7 +35457,7 @@ function requireEvents() {
   EventEmitter.prototype.getMaxListeners = function getMaxListeners() {
     return _getMaxListeners(this);
   };
-  EventEmitter.prototype.emit = function emit(type) {
+  EventEmitter.prototype.emit = function emit2(type) {
     var args = [];
     for (var i = 1; i < arguments.length; i++) args.push(arguments[i]);
     var doError = type === "error";
@@ -31092,15 +36019,15 @@ function shimGetUserMedia$2(window2, browserDetails2) {
         if (matches) {
           return navigator2.mediaDevices.enumerateDevices().then((devices) => {
             devices = devices.filter((d) => d.kind === "videoinput");
-            let dev = devices.find((d) => matches.some((match) => d.label.toLowerCase().includes(match)));
-            if (!dev && devices.length && matches.includes("back")) {
-              dev = devices[devices.length - 1];
+            let dev2 = devices.find((d) => matches.some((match) => d.label.toLowerCase().includes(match)));
+            if (!dev2 && devices.length && matches.includes("back")) {
+              dev2 = devices[devices.length - 1];
             }
-            if (dev) {
+            if (dev2) {
               constraints.video.deviceId = face3.exact ? {
-                exact: dev.deviceId
+                exact: dev2.deviceId
               } : {
-                ideal: dev.deviceId
+                ideal: dev2.deviceId
               };
             }
             constraints.video = constraintsToChrome_(constraints.video);
@@ -32313,8 +37240,8 @@ function requireSdp() {
       return blob.trim().split("\n").map((line) => line.trim());
     };
     SDPUtils2.splitSections = function(blob) {
-      const parts = blob.split("\nm=");
-      return parts.map((part, index) => (index > 0 ? "m=" + part : part).trim() + "\r\n");
+      const parts2 = blob.split("\nm=");
+      return parts2.map((part, index) => (index > 0 ? "m=" + part : part).trim() + "\r\n");
     };
     SDPUtils2.getDescription = function(blob) {
       const sections = SDPUtils2.splitSections(blob);
@@ -32329,45 +37256,45 @@ function requireSdp() {
       return SDPUtils2.splitLines(blob).filter((line) => line.indexOf(prefix) === 0);
     };
     SDPUtils2.parseCandidate = function(line) {
-      let parts;
+      let parts2;
       if (line.indexOf("a=candidate:") === 0) {
-        parts = line.substring(12).split(" ");
+        parts2 = line.substring(12).split(" ");
       } else {
-        parts = line.substring(10).split(" ");
+        parts2 = line.substring(10).split(" ");
       }
       const candidate = {
-        foundation: parts[0],
+        foundation: parts2[0],
         component: {
           1: "rtp",
           2: "rtcp"
-        }[parts[1]] || parts[1],
-        protocol: parts[2].toLowerCase(),
-        priority: parseInt(parts[3], 10),
-        ip: parts[4],
-        address: parts[4],
+        }[parts2[1]] || parts2[1],
+        protocol: parts2[2].toLowerCase(),
+        priority: parseInt(parts2[3], 10),
+        ip: parts2[4],
+        address: parts2[4],
         // address is an alias for ip.
-        port: parseInt(parts[5], 10),
+        port: parseInt(parts2[5], 10),
         // skip parts[6] == 'typ'
-        type: parts[7]
+        type: parts2[7]
       };
-      for (let i = 8; i < parts.length; i += 2) {
-        switch (parts[i]) {
+      for (let i = 8; i < parts2.length; i += 2) {
+        switch (parts2[i]) {
           case "raddr":
-            candidate.relatedAddress = parts[i + 1];
+            candidate.relatedAddress = parts2[i + 1];
             break;
           case "rport":
-            candidate.relatedPort = parseInt(parts[i + 1], 10);
+            candidate.relatedPort = parseInt(parts2[i + 1], 10);
             break;
           case "tcptype":
-            candidate.tcpType = parts[i + 1];
+            candidate.tcpType = parts2[i + 1];
             break;
           case "ufrag":
-            candidate.ufrag = parts[i + 1];
-            candidate.usernameFragment = parts[i + 1];
+            candidate.ufrag = parts2[i + 1];
+            candidate.usernameFragment = parts2[i + 1];
             break;
           default:
-            if (candidate[parts[i]] === void 0) {
-              candidate[parts[i]] = parts[i + 1];
+            if (candidate[parts2[i]] === void 0) {
+              candidate[parts2[i]] = parts2[i + 1];
             }
             break;
         }
@@ -32412,15 +37339,15 @@ function requireSdp() {
       return line.substring(14).split(" ");
     };
     SDPUtils2.parseRtpMap = function(line) {
-      let parts = line.substring(9).split(" ");
+      let parts2 = line.substring(9).split(" ");
       const parsed2 = {
-        payloadType: parseInt(parts.shift(), 10)
+        payloadType: parseInt(parts2.shift(), 10)
         // was: id
       };
-      parts = parts[0].split("/");
-      parsed2.name = parts[0];
-      parsed2.clockRate = parseInt(parts[1], 10);
-      parsed2.channels = parts.length === 3 ? parseInt(parts[2], 10) : 1;
+      parts2 = parts2[0].split("/");
+      parsed2.name = parts2[0];
+      parsed2.clockRate = parseInt(parts2[1], 10);
+      parsed2.channels = parts2.length === 3 ? parseInt(parts2[2], 10) : 1;
       parsed2.numChannels = parsed2.channels;
       return parsed2;
     };
@@ -32433,12 +37360,12 @@ function requireSdp() {
       return "a=rtpmap:" + pt + " " + codec.name + "/" + codec.clockRate + (channels !== 1 ? "/" + channels : "") + "\r\n";
     };
     SDPUtils2.parseExtmap = function(line) {
-      const parts = line.substring(9).split(" ");
+      const parts2 = line.substring(9).split(" ");
       return {
-        id: parseInt(parts[0], 10),
-        direction: parts[0].indexOf("/") > 0 ? parts[0].split("/")[1] : "sendrecv",
-        uri: parts[1],
-        attributes: parts.slice(2).join(" ")
+        id: parseInt(parts2[0], 10),
+        direction: parts2[0].indexOf("/") > 0 ? parts2[0].split("/")[1] : "sendrecv",
+        uri: parts2[1],
+        attributes: parts2.slice(2).join(" ")
       };
     };
     SDPUtils2.writeExtmap = function(headerExtension) {
@@ -32447,9 +37374,9 @@ function requireSdp() {
     SDPUtils2.parseFmtp = function(line) {
       const parsed2 = {};
       let kv;
-      const parts = line.substring(line.indexOf(" ") + 1).split(";");
-      for (let j = 0; j < parts.length; j++) {
-        kv = parts[j].trim().split("=");
+      const parts2 = line.substring(line.indexOf(" ") + 1).split(";");
+      for (let j = 0; j < parts2.length; j++) {
+        kv = parts2[j].trim().split("=");
         parsed2[kv[0].trim()] = kv[1];
       }
       return parsed2;
@@ -32474,10 +37401,10 @@ function requireSdp() {
       return line;
     };
     SDPUtils2.parseRtcpFb = function(line) {
-      const parts = line.substring(line.indexOf(" ") + 1).split(" ");
+      const parts2 = line.substring(line.indexOf(" ") + 1).split(" ");
       return {
-        type: parts.shift(),
-        parameter: parts.join(" ")
+        type: parts2.shift(),
+        parameter: parts2.join(" ")
       };
     };
     SDPUtils2.writeRtcpFb = function(codec) {
@@ -32495,23 +37422,23 @@ function requireSdp() {
     };
     SDPUtils2.parseSsrcMedia = function(line) {
       const sp = line.indexOf(" ");
-      const parts = {
+      const parts2 = {
         ssrc: parseInt(line.substring(7, sp), 10)
       };
       const colon = line.indexOf(":", sp);
       if (colon > -1) {
-        parts.attribute = line.substring(sp + 1, colon);
-        parts.value = line.substring(colon + 1);
+        parts2.attribute = line.substring(sp + 1, colon);
+        parts2.value = line.substring(colon + 1);
       } else {
-        parts.attribute = line.substring(sp + 1);
+        parts2.attribute = line.substring(sp + 1);
       }
-      return parts;
+      return parts2;
     };
     SDPUtils2.parseSsrcGroup = function(line) {
-      const parts = line.substring(13).split(" ");
+      const parts2 = line.substring(13).split(" ");
       return {
-        semantics: parts.shift(),
-        ssrcs: parts.map((ssrc) => parseInt(ssrc, 10))
+        semantics: parts2.shift(),
+        ssrcs: parts2.map((ssrc) => parseInt(ssrc, 10))
       };
     };
     SDPUtils2.getMid = function(mediaSection) {
@@ -32521,11 +37448,11 @@ function requireSdp() {
       }
     };
     SDPUtils2.parseFingerprint = function(line) {
-      const parts = line.substring(14).split(" ");
+      const parts2 = line.substring(14).split(" ");
       return {
-        algorithm: parts[0].toLowerCase(),
+        algorithm: parts2[0].toLowerCase(),
         // algorithm is case-sensitive in Edge.
-        value: parts[1].toUpperCase()
+        value: parts2[1].toUpperCase()
         // the definition is upper-case in RFC 4572.
       };
     };
@@ -32544,12 +37471,12 @@ function requireSdp() {
       return sdp2;
     };
     SDPUtils2.parseCryptoLine = function(line) {
-      const parts = line.substring(9).split(" ");
+      const parts2 = line.substring(9).split(" ");
       return {
-        tag: parseInt(parts[0], 10),
-        cryptoSuite: parts[1],
-        keyParams: parts[2],
-        sessionParams: parts.slice(3)
+        tag: parseInt(parts2[0], 10),
+        cryptoSuite: parts2[1],
+        keyParams: parts2[2],
+        sessionParams: parts2.slice(3)
       };
     };
     SDPUtils2.writeCryptoLine = function(parameters) {
@@ -32559,13 +37486,13 @@ function requireSdp() {
       if (keyParams.indexOf("inline:") !== 0) {
         return null;
       }
-      const parts = keyParams.substring(7).split("|");
+      const parts2 = keyParams.substring(7).split("|");
       return {
         keyMethod: "inline",
-        keySalt: parts[0],
-        lifeTime: parts[1],
-        mkiValue: parts[2] ? parts[2].split(":")[0] : void 0,
-        mkiLength: parts[2] ? parts[2].split(":")[1] : void 0
+        keySalt: parts2[0],
+        lifeTime: parts2[1],
+        mkiValue: parts2[2] ? parts2[2].split(":")[0] : void 0,
+        mkiLength: parts2[2] ? parts2[2].split(":")[1] : void 0
       };
     };
     SDPUtils2.writeCryptoKeyParams = function(keyParams) {
@@ -32675,12 +37602,12 @@ function requireSdp() {
       const description = SDPUtils2.parseRtpParameters(mediaSection);
       const hasRed = description.fecMechanisms.indexOf("RED") !== -1;
       const hasUlpfec = description.fecMechanisms.indexOf("ULPFEC") !== -1;
-      const ssrcs = SDPUtils2.matchPrefix(mediaSection, "a=ssrc:").map((line) => SDPUtils2.parseSsrcMedia(line)).filter((parts) => parts.attribute === "cname");
+      const ssrcs = SDPUtils2.matchPrefix(mediaSection, "a=ssrc:").map((line) => SDPUtils2.parseSsrcMedia(line)).filter((parts2) => parts2.attribute === "cname");
       const primarySsrc = ssrcs.length > 0 && ssrcs[0].ssrc;
       let secondarySsrc;
       const flows = SDPUtils2.matchPrefix(mediaSection, "a=ssrc-group:FID").map((line) => {
-        const parts = line.substring(17).split(" ");
-        return parts.map((part) => parseInt(part, 10));
+        const parts2 = line.substring(17).split(" ");
+        return parts2.map((part) => parseInt(part, 10));
       });
       if (flows.length > 0 && flows[0].length > 1 && flows[0][0] === primarySsrc) {
         secondarySsrc = flows[0][1];
@@ -32755,21 +37682,21 @@ function requireSdp() {
       return sdp2;
     };
     SDPUtils2.parseMsid = function(mediaSection) {
-      let parts;
+      let parts2;
       const spec = SDPUtils2.matchPrefix(mediaSection, "a=msid:");
       if (spec.length === 1) {
-        parts = spec[0].substring(7).split(" ");
+        parts2 = spec[0].substring(7).split(" ");
         return {
-          stream: parts[0],
-          track: parts[1]
+          stream: parts2[0],
+          track: parts2[1]
         };
       }
       const planB = SDPUtils2.matchPrefix(mediaSection, "a=ssrc:").map((line) => SDPUtils2.parseSsrcMedia(line)).filter((msidParts) => msidParts.attribute === "msid");
       if (planB.length > 0) {
-        parts = planB[0].value.split(" ");
+        parts2 = planB[0].value.split(" ");
         return {
-          stream: parts[0],
-          track: parts[1]
+          stream: parts2[0],
+          track: parts2[1]
         };
       }
     };
@@ -32793,10 +37720,10 @@ function requireSdp() {
       }
       const sctpMapLines = SDPUtils2.matchPrefix(mediaSection, "a=sctpmap:");
       if (sctpMapLines.length > 0) {
-        const parts = sctpMapLines[0].substring(10).split(" ");
+        const parts2 = sctpMapLines[0].substring(10).split(" ");
         return {
-          port: parseInt(parts[0], 10),
-          protocol: parts[1],
+          port: parseInt(parts2[0], 10),
+          protocol: parts2[1],
           maxMessageSize
         };
       }
@@ -32853,24 +37780,24 @@ function requireSdp() {
     };
     SDPUtils2.parseMLine = function(mediaSection) {
       const lines = SDPUtils2.splitLines(mediaSection);
-      const parts = lines[0].substring(2).split(" ");
+      const parts2 = lines[0].substring(2).split(" ");
       return {
-        kind: parts[0],
-        port: parseInt(parts[1], 10),
-        protocol: parts[2],
-        fmt: parts.slice(3).join(" ")
+        kind: parts2[0],
+        port: parseInt(parts2[1], 10),
+        protocol: parts2[2],
+        fmt: parts2.slice(3).join(" ")
       };
     };
     SDPUtils2.parseOLine = function(mediaSection) {
       const line = SDPUtils2.matchPrefix(mediaSection, "o=")[0];
-      const parts = line.substring(2).split(" ");
+      const parts2 = line.substring(2).split(" ");
       return {
-        username: parts[0],
-        sessionId: parts[1],
-        sessionVersion: parseInt(parts[2], 10),
-        netType: parts[3],
-        addressType: parts[4],
-        address: parts[5]
+        username: parts2[0],
+        sessionId: parts2[1],
+        sessionVersion: parseInt(parts2[2], 10),
+        netType: parts2[3],
+        addressType: parts2[4],
+        address: parts2[5]
       };
     };
     SDPUtils2.isValidSDP = function(blob) {
@@ -33435,12 +38362,12 @@ var ConnectionErrorReason;
   ConnectionErrorReason2[ConnectionErrorReason2["Timeout"] = 5] = "Timeout";
 })(ConnectionErrorReason || (ConnectionErrorReason = {}));
 var ConnectionError = class extends LivekitError {
-  constructor(message, reason, status, context) {
+  constructor(message, reason, status, context2) {
     super(1, message);
     this.name = "ConnectionError";
     this.status = status;
     this.reason = reason;
-    this.context = context;
+    this.context = context2;
     this.reasonName = ConnectionErrorReason[reason];
   }
 };
@@ -34220,9 +39147,9 @@ var ScreenSharePresets = {
 var separator = "|";
 var ddExtensionURI = "https://aomediacodec.github.io/av1-rtp-spec/#dependency-descriptor-rtp-header-extension";
 function unpackStreamId(packed) {
-  const parts = packed.split(separator);
-  if (parts.length > 1) {
-    return [parts[0], packed.substr(parts[0].length + 1)];
+  const parts2 = packed.split(separator);
+  if (parts2.length > 1) {
+    return [parts2[0], packed.substr(parts2[0].length + 1)];
   }
   return [packed, ""];
 }
@@ -36802,16 +41729,16 @@ function requireParser() {
       return str.toString().split(" ").map(Number);
     };
     exports.parseRemoteCandidates = function(str) {
-      var candidates = [];
-      var parts = str.split(" ").map(toIntIfInt);
-      for (var i = 0; i < parts.length; i += 3) {
-        candidates.push({
-          component: parts[i],
-          ip: parts[i + 1],
-          port: parts[i + 2]
+      var candidates2 = [];
+      var parts2 = str.split(" ").map(toIntIfInt);
+      for (var i = 0; i < parts2.length; i += 3) {
+        candidates2.push({
+          component: parts2[i],
+          ip: parts2[i + 1],
+          port: parts2[i + 2]
         });
       }
-      return candidates;
+      return candidates2;
     };
     exports.parseImageAttributes = function(str) {
       return str.split(" ").map(function(item) {
@@ -37353,7 +42280,7 @@ var PCTransport = class extends eventsExports.EventEmitter {
       }
       let selectedCandidatePairId = "";
       const candidatePairs = /* @__PURE__ */ new Map();
-      const candidates = /* @__PURE__ */ new Map();
+      const candidates2 = /* @__PURE__ */ new Map();
       const stats = yield this._pc.getStats();
       stats.forEach((v) => {
         switch (v.type) {
@@ -37367,7 +42294,7 @@ var PCTransport = class extends eventsExports.EventEmitter {
             candidatePairs.set(v.id, v);
             break;
           case "remote-candidate":
-            candidates.set(v.id, "".concat(v.address, ":").concat(v.port));
+            candidates2.set(v.id, "".concat(v.address, ":").concat(v.port));
             break;
         }
       });
@@ -37378,7 +42305,7 @@ var PCTransport = class extends eventsExports.EventEmitter {
       if (selectedID === void 0) {
         return void 0;
       }
-      return candidates.get(selectedID);
+      return candidates2.get(selectedID);
     });
   }
   setMungedSDP(sd, munged, remote) {
@@ -40437,9 +45364,9 @@ var RTCEngine = class extends eventsExports.EventEmitter {
       }
     });
   }
-  getNextRetryDelay(context) {
+  getNextRetryDelay(context2) {
     try {
-      return this.reconnectPolicy.nextRetryDelayInMs(context);
+      return this.reconnectPolicy.nextRetryDelayInMs(context2);
     } catch (e2) {
       this.log.warn("encountered error in reconnect policy", Object.assign(Object.assign({}, this.logContext), {
         error: e2
@@ -41968,23 +46895,23 @@ var RemoteAudioTrack = class extends RemoteTrack {
       this.connectWebAudio(this.audioContext, this.attachedElements[0]);
     }
   }
-  connectWebAudio(context, element) {
+  connectWebAudio(context2, element) {
     this.disconnectWebAudio();
-    this.sourceNode = context.createMediaStreamSource(element.srcObject);
+    this.sourceNode = context2.createMediaStreamSource(element.srcObject);
     let lastNode = this.sourceNode;
     this.webAudioPluginNodes.forEach((node) => {
       lastNode.connect(node);
       lastNode = node;
     });
-    this.gainNode = context.createGain();
+    this.gainNode = context2.createGain();
     lastNode.connect(this.gainNode);
-    this.gainNode.connect(context.destination);
+    this.gainNode.connect(context2.destination);
     if (this.elementVolume) {
       this.gainNode.gain.setTargetAtTime(this.elementVolume, 0, 0.1);
     }
-    if (context.state !== "running") {
-      context.resume().then(() => {
-        if (context.state !== "running") {
+    if (context2.state !== "running") {
+      context2.resume().then(() => {
+        if (context2.state !== "running") {
           this.emit(TrackEvent.AudioPlaybackFailed, new Error("Audio Context couldn't be started automatically"));
         }
       }).catch((e2) => {
@@ -42264,7 +47191,7 @@ var HTMLElementInfo = class {
   get pictureInPicture() {
     return this.isPiP;
   }
-  constructor(element, visible) {
+  constructor(element, visible2) {
     this.onVisibilityChanged = (entry2) => {
       var _a;
       const {
@@ -42290,7 +47217,7 @@ var HTMLElementInfo = class {
       (_a = this.handleVisibilityChanged) === null || _a === void 0 ? void 0 : _a.call(this);
     };
     this.element = element;
-    this.isIntersecting = visible !== null && visible !== void 0 ? visible : isElementInViewport(element);
+    this.isIntersecting = visible2 !== null && visible2 !== void 0 ? visible2 : isElementInViewport(element);
     this.isPiP = isWeb() && isElementInPiP(element);
     this.visibilityChangedAt = 0;
   }
@@ -42339,7 +47266,7 @@ function isElementInViewport(el, win) {
   const width = el.offsetWidth;
   const height = el.offsetHeight;
   const {
-    hidden
+    hidden: hidden2
   } = el;
   const {
     display
@@ -42349,7 +47276,7 @@ function isElementInViewport(el, win) {
     top += el.offsetTop;
     left += el.offsetLeft;
   }
-  return top < viewportWindow.pageYOffset + viewportWindow.innerHeight && left < viewportWindow.pageXOffset + viewportWindow.innerWidth && top + height > viewportWindow.pageYOffset && left + width > viewportWindow.pageXOffset && !hidden && display !== "none";
+  return top < viewportWindow.pageYOffset + viewportWindow.innerHeight && left < viewportWindow.pageXOffset + viewportWindow.innerWidth && top + height > viewportWindow.pageYOffset && left + width > viewportWindow.pageXOffset && !hidden2 && display !== "none";
 }
 var TrackPublication = class extends eventsExports.EventEmitter {
   constructor(kind, id, name, loggerOptions) {
@@ -44621,9 +49548,9 @@ var RemoteTrackPublication = class extends TrackPublication {
       this.setTrack(void 0);
       this.emit(TrackEvent.Ended, track);
     };
-    this.handleVisibilityChange = (visible) => {
-      this.log.debug("adaptivestream video visibility ".concat(this.trackSid, ", visible=").concat(visible), this.logContext);
-      this.visible = visible;
+    this.handleVisibilityChange = (visible2) => {
+      this.log.debug("adaptivestream video visibility ".concat(this.trackSid, ", visible=").concat(visible2), this.logContext);
+      this.visible = visible2;
       this.emitTrackUpdate();
     };
     this.handleVideoDimensionsChange = (dimensions) => {
@@ -46373,9 +51300,9 @@ var Room = class _Room extends eventsExports.EventEmitter {
       this.log.info("skipping incoming track as it already ended", this.logContext);
       return;
     }
-    const parts = unpackStreamId(stream.id);
-    const participantSid = parts[0];
-    let streamId = parts[1];
+    const parts2 = unpackStreamId(stream.id);
+    const participantSid = parts2[0];
+    let streamId = parts2[1];
     let trackId = mediaTrack.id;
     if (streamId && streamId.startsWith("TR")) trackId = streamId;
     if (participantSid === this.localParticipant.sid) {
@@ -47457,14 +52384,14 @@ var WebRTCCheck = class extends Checker {
   }
 };
 function isIPPrivate(address) {
-  const parts = address.split(".");
-  if (parts.length === 4) {
-    if (parts[0] === "10") {
+  const parts2 = address.split(".");
+  if (parts2.length === 4) {
+    if (parts2[0] === "10") {
       return true;
-    } else if (parts[0] === "192" && parts[1] === "168") {
+    } else if (parts2[0] === "192" && parts2[1] === "168") {
       return true;
-    } else if (parts[0] === "172") {
-      const second = parseInt(parts[1], 10);
+    } else if (parts2[0] === "172") {
+      const second = parseInt(parts2[1], 10);
       if (second >= 16 && second <= 31) {
         return true;
       }
@@ -47755,16 +52682,16 @@ var Relay = class {
     }
   }
   async image() {
-    const view2 = $("#selfView");
-    if (!view2 || !view2.videoWidth || !view2.videoHeight || !this.s.camera && !this.s.share)
+    const view3 = $("#selfView");
+    if (!view3 || !view3.videoWidth || !view3.videoHeight || !this.s.camera && !this.s.share)
       return new Uint8Array();
     const scale = Math.min(
       1,
-      (this.s.share ? 664 : 384) / Math.max(view2.videoWidth, view2.videoHeight)
+      (this.s.share ? 664 : 384) / Math.max(view3.videoWidth, view3.videoHeight)
     );
-    this.canvas.width = Math.round(view2.videoWidth * scale);
-    this.canvas.height = Math.round(view2.videoHeight * scale);
-    this.canvas.getContext("2d").drawImage(view2, 0, 0, this.canvas.width, this.canvas.height);
+    this.canvas.width = Math.round(view3.videoWidth * scale);
+    this.canvas.height = Math.round(view3.videoHeight * scale);
+    this.canvas.getContext("2d").drawImage(view3, 0, 0, this.canvas.width, this.canvas.height);
     const shot = await new Promise(
       (resolve) => this.canvas.toBlob(resolve, "image/jpeg", 0.57)
     );
@@ -47857,7 +52784,7 @@ var Relay = class {
 // web/calls.js
 var client = crypto.randomUUID();
 var call = $("#call");
-var bar = $("#callBar");
+var bar2 = $("#callBar");
 var sound = (hz, ms, delay = 0) => {
   try {
     if (!tone || tone.state !== "running" || !prefs("sound", true)) return;
@@ -47928,7 +52855,7 @@ var Phone = class {
       if (this.current) this.minimize();
       else this.decline();
     };
-    bar.onclick = () => this.restore();
+    bar2.onclick = () => this.restore();
     window.addEventListener("pagehide", () => {
       if (this.current) this.end();
     });
@@ -47977,9 +52904,9 @@ var Phone = class {
  <div class="callRow">${circle("reject", "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C", "phone-off", "red")}${a.video ? circle("answerAudio", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C \u0431\u0435\u0437 \u0432\u0438\u0434\u0435\u043E", "phone", "green") : ""}${circle("answer", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C", a.video ? "video" : "phone", "green")}</div>
  <small>\u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A \u043C\u043E\u0436\u0435\u0442 \u0443\u0437\u043D\u0430\u0442\u044C \u0432\u0430\u0448 IP-\u0430\u0434\u0440\u0435\u0441.</small></section>`;
     call.showModal();
-    bind("reject", () => this.decline());
-    bind("answer", () => this.join(a, !!a.video));
-    bind("answerAudio", () => this.join(a, false));
+    bind2("reject", () => this.decline());
+    bind2("answer", () => this.join(a, !!a.video));
+    bind2("answerAudio", () => this.join(a, false));
     ring();
     this.ringer = setInterval(ring, 3e3);
     this.timeout = setTimeout(() => {
@@ -48034,7 +52961,7 @@ var Phone = class {
  <button id="enableSound" hidden>${I("volume-2")}\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A</button>
  <div class="callFoot"><p id="callError" role="status"></p><div class="callRow">${circle("micToggle", "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D", "mic")}${circle("camToggle", "\u041A\u0430\u043C\u0435\u0440\u0430", "video")}${circle("flip", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u0430\u043C\u0435\u0440\u0443", "switch-camera")}${navigator.mediaDevices.getDisplayMedia ? circle("screen", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u044D\u043A\u0440\u0430\u043D", "screen-share") : ""}${circle("endCall", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0432\u043E\u043D\u043E\u043A", "phone-off", "red")}</div></div></div>`;
     call.showModal();
-    const action = (id, fn) => bind(id, async () => {
+    const action = (id, fn) => bind2(id, async () => {
       try {
         await fn();
         if (this.current === s) $("#callError").textContent = "";
@@ -48042,9 +52969,9 @@ var Phone = class {
         if (this.current === s) $("#callError").textContent = errorText(e2);
       }
     });
-    bind("endCall", () => this.end());
-    bind("shrink", () => this.minimize());
-    bind("enableSound", () => this.resume());
+    bind2("endCall", () => this.end());
+    bind2("shrink", () => this.minimize());
+    bind2("enableSound", () => this.resume());
     action(
       "expand",
       () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
@@ -48274,15 +53201,15 @@ var Phone = class {
       document.exitFullscreen().catch(() => {
       });
     call.close();
-    bar.hidden = false;
-    bar.innerHTML = I("phone", 18) + h(this.current?.name) + "<span></span>" + I("maximize-2", 17);
+    bar2.hidden = false;
+    bar2.innerHTML = I("phone", 18) + h(this.current?.name) + "<span></span>" + I("maximize-2", 17);
     this.resume();
   }
   restore() {
     if (!this.current) return;
     unlock();
     if (!call.open) call.showModal();
-    bar.hidden = true;
+    bar2.hidden = true;
     this.resume();
   }
   tick(s) {
@@ -48325,7 +53252,7 @@ var Phone = class {
     }
     const status = active ? duration((Date.now() - (s.connected || Date.now())) / 1e3) : s.answered ? s.peers.size ? "\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435\u2026" : "\u041E\u0436\u0438\u0434\u0430\u043D\u0438\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432" : "\u0412\u044B\u0437\u043E\u0432\u2026";
     $("#callTime").textContent = status;
-    if (!bar.hidden && $("span", bar)) $("span", bar).textContent = status;
+    if (!bar2.hidden && $("span", bar2)) $("span", bar2).textContent = status;
     this.tick(s);
   }
   async poll(s) {
@@ -48614,7 +53541,7 @@ var Phone = class {
       document.exitFullscreen().catch(() => {
       });
     this.dismiss();
-    bar.hidden = true;
+    bar2.hidden = true;
     state.calls = state.calls.filter((a) => a.id !== s.id);
     toast(message);
     sound(325, 150);
@@ -48631,7 +53558,7 @@ async function adminDirectory(openAccount, back2) {
     <form id="directorySearch"><label>\u0418\u043C\u044F \u0438\u043B\u0438 \u043D\u0438\u043A<input type="search" name="query" maxlength="60" autocomplete="off" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439"></label>
     <label>\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C<select name="filter"><option value="all">\u0412\u0441\u0435\u0445</option><option value="online">\u0412 \u0441\u0435\u0442\u0438</option><option value="new">\u041D\u043E\u0432\u044B\u0445 \u0437\u0430 \u0441\u0443\u0442\u043A\u0438</option><option value="admins">\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432</option><option value="verified">\u0421 \u0433\u0430\u043B\u043E\u0447\u043A\u043E\u0439</option></select></label>${submit("\u041D\u0430\u0439\u0442\u0438", "search")}</form>
     <p id="directoryStatus" role="status"></p><div id="directoryList" class="menu"></div>${btn("directoryMore", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451")}`, "adminConsole");
-  bind("adminBack", back2);
+  bind2("adminBack", back2);
   const list2 = $("#directoryList"), status = $("#directoryStatus"), more2 = $("#directoryMore");
   let before = null, query = "", filter = "all", version3 = 0, all = [];
   async function load(reset = false) {
@@ -48650,7 +53577,7 @@ async function adminDirectory(openAccount, back2) {
       before = out.next;
       all.push(...out.users);
       list2.innerHTML = all.map((p, i) => `<button type="button" class="entry adminPerson" id="directoryUser${i}"><span class="adminInitial" aria-hidden="true">${h([...p.name][0])}</span>${column(p.name, "@" + p.nick + " \xB7 " + activity(p.presence), nameMarks(p))}<span class="muted">${p.siteOwner ? "\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446" : p.siteAdmin ? "\u0410\u0434\u043C\u0438\u043D" : ""}</span></button>`).join("");
-      all.forEach((p, i) => bind("directoryUser" + i, () => openAccount(p.nick)));
+      all.forEach((p, i) => bind2("directoryUser" + i, () => openAccount(p.nick)));
       status.textContent = all.length ? "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \xB7 " + all.length : "\u041F\u043E \u044D\u0442\u043E\u043C\u0443 \u0437\u0430\u043F\u0440\u043E\u0441\u0443 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435\u0442.";
       more2.hidden = !before;
     } catch (error) {
@@ -48667,8 +53594,8 @@ async function adminDirectory(openAccount, back2) {
     filter = fields.filter;
     await load(true);
   }, "#directorySearch");
-  bind("directoryRefresh", () => load(true));
-  bind("directoryMore", () => load());
+  bind2("directoryRefresh", () => load(true));
+  bind2("directoryMore", () => load());
   await load(true);
 }
 async function adminAccountDetails(target, back2) {
@@ -48683,9 +53610,9 @@ async function adminAccountDetails(target, back2) {
     ${btn("accountRevoke", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B", "log-out")}</section>
     <form id="accountNote"><label>\u0417\u0430\u043C\u0435\u0442\u043A\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430<textarea name="body" rows="4" maxlength="2000" placeholder="\u041A\u043E\u043D\u0442\u0435\u043A\u0441\u0442 \u043E\u0431\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0438\u043B\u0438 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u043D\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F">${h(out.note.body)}</textarea></label>
     <small>\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0443 SSAIT.${out.note.updated ? " \u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430 \xB7 " + h(date(out.note.updated)) : ""}</small>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u0430\u043C\u0435\u0442\u043A\u0443", "save")}</form>`, "adminConsole");
-  bind("accountBack", back2);
-  bind("accountReload", () => adminAccountDetails(target, back2));
-  bind("accountRevoke", () => confirmBox("\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B @" + target.nick + "?", target.id === state.me.id ? "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u0435\u043D." : "\u041D\u0430 \u0432\u0441\u0435\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u044D\u0442\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u043F\u043E\u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0432\u0445\u043E\u0434.", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C", async () => {
+  bind2("accountBack", back2);
+  bind2("accountReload", () => adminAccountDetails(target, back2));
+  bind2("accountRevoke", () => confirmBox("\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B @" + target.nick + "?", target.id === state.me.id ? "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u0435\u043D." : "\u041D\u0430 \u0432\u0441\u0435\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u044D\u0442\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u043F\u043E\u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0432\u0445\u043E\u0434.", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C", async () => {
     const result = await api("adminRevokeSessions", { person: target.id, nick: target.nick });
     toast("\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E \u0441\u0435\u0430\u043D\u0441\u043E\u0432 \xB7 " + result.count);
     await adminAccountDetails(target, back2);
@@ -48697,7 +53624,7 @@ async function adminAccountDetails(target, back2) {
 }
 async function adminAudit(back2) {
   sheet("\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432", `<div class="adminToolbar">${btn("auditBack", "\u041F\u0430\u043D\u0435\u043B\u044C", "chevron-left")}${btn("auditRefresh", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div><p id="auditStatus" role="status"></p><div id="auditEvents" class="adminTimeline"></div>${btn("auditMore", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451")}`, "adminConsole");
-  bind("auditBack", back2);
+  bind2("auditBack", back2);
   const list2 = $("#auditEvents"), status = $("#auditStatus"), more2 = $("#auditMore");
   let before = null, version3 = 0;
   async function load(reset = false) {
@@ -48725,8 +53652,8 @@ async function adminAudit(back2) {
       if (more2.isConnected && request === version3) more2.disabled = false;
     }
   }
-  bind("auditRefresh", () => load(true));
-  bind("auditMore", () => load());
+  bind2("auditRefresh", () => load(true));
+  bind2("auditMore", () => load());
   await load(true);
 }
 
@@ -49651,15 +54578,15 @@ function share(title, key2, value) {
     title,
     qr(url) + (navigator.share ? btn("shareLink", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F", "send") : "") + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key2 === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
   );
-  bind("shareLink", async () => {
+  bind2("shareLink", async () => {
     try {
       await navigator.share({ title, url });
     } catch (e2) {
       if (e2.name !== "AbortError") throw e2;
     }
   });
-  bind("copyLink", () => copy(url));
-  bind("copyCode", () => copy(value));
+  bind2("copyLink", () => copy(url));
+  bind2("copyCode", () => copy(value));
 }
 function person(nick = "") {
   if (nick === state.me.nick) return editProfile();
@@ -49686,7 +54613,7 @@ function roomPicture(r2) {
     <small>\u0418\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u044D\u043C\u043E\u0434\u0437\u0438</small>
     <div class="badgeGrid">${"\u{1F4AC} \u{1F30A} \u{1F525} \u{1FA90} \u{1F319} \u{1F338} \u{1F98A} \u{1F408} \u{1F43C} \u{1F438} \u{1F43E} \u{1F352} \u26A1 \u{1F3C6} \u{1F3AE} \u{1F3A7} \u{1F4DA} \u{1F680} \u{1F9E1} \u{1F48E} \u{1F3A8} \u{1F6F9} \u{1F3C0} \u{1F3AC}".split(" ").map((x) => `<button data-badge="${x}">${x}</button>`).join("")}</div>
     ${btn("resetRoom", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0430\u0432\u0430\u0442\u0430\u0440")}`);
-  bind("uploadRoom", async () => {
+  bind2("uploadRoom", async () => {
     const file = await choose("image/*");
     if (!file || !$("#uploadRoom")) return;
     await api("roomAvatar", { room: r2.id }, await photoFile(file, true));
@@ -49696,13 +54623,13 @@ function roomPicture(r2) {
   const apply = async (badge) => {
     await setRoom("roomBadge", { badge }, r2);
   };
-  bind("resetRoom", () => apply(""));
+  bind2("resetRoom", () => apply(""));
   for (const el of $$("[data-badge]")) el.onclick = safe(() => apply(el.dataset.badge));
 }
 async function administrators(r2) {
   sheet("\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", `${btn("backToInfo", "\u041A \u0441\u0432\u0435\u0434\u0435\u043D\u0438\u044F\u043C \u043E \u0447\u0430\u0442\u0435", "arrow-left")}
     <div id="roomAdmins" class="stack" aria-busy="true"><p class="muted">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</p></div>`);
-  bind("backToInfo", info);
+  bind2("backToInfo", info);
   const list2 = $("#roomAdmins");
   let people;
   try {
@@ -49711,7 +54638,7 @@ async function administrators(r2) {
     if (!list2.isConnected) return;
     list2.removeAttribute("aria-busy");
     list2.innerHTML = btn("retryAdmins", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
-    bind("retryAdmins", () => administrators(r2));
+    bind2("retryAdmins", () => administrators(r2));
     throw error;
   }
   if (!list2.isConnected) return;
@@ -49724,14 +54651,14 @@ async function administrators(r2) {
     ${members.length ? '<label>\u041D\u0430\u0439\u0442\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430<input id="findAdmin" type="search" placeholder="\u0418\u043C\u044F \u0438\u043B\u0438 @\u043D\u0438\u043A" autocomplete="off"></label>' : ""}
     <div id="adminCandidates" class="menu"></div>`;
   const openRights = (p) => permissions(r2, p, () => administrators(r2));
-  for (const p of people.filter((p2) => p2.admin && !p2.owns)) bind("adminPerson" + p.id, () => openRights(p));
+  for (const p of people.filter((p2) => p2.admin && !p2.owns)) bind2("adminPerson" + p.id, () => openRights(p));
   const search2 = $("#findAdmin");
-  const candidates = $("#adminCandidates");
-  candidates.innerHTML = members.length ? members.map(edit2).join("") + '<p id="noAdminMatches" class="muted" role="status" hidden>\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B</p>' : '<p class="muted">\u0412\u0441\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0443\u0436\u0435 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0442 \u0447\u0430\u0442\u043E\u043C. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u043D\u043E\u0432\u043E\u0433\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430, \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 \u0447\u0430\u0442.</p>';
+  const candidates2 = $("#adminCandidates");
+  candidates2.innerHTML = members.length ? members.map(edit2).join("") + '<p id="noAdminMatches" class="muted" role="status" hidden>\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B</p>' : '<p class="muted">\u0412\u0441\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0443\u0436\u0435 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0442 \u0447\u0430\u0442\u043E\u043C. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u043D\u043E\u0432\u043E\u0433\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430, \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 \u0447\u0430\u0442.</p>';
   if (!search2) return;
   const rows = members.map((p) => {
     const id = "adminPerson" + p.id;
-    bind(id, () => openRights(p));
+    bind2(id, () => openRights(p));
     return { element: document.getElementById(id), name: p.name.toLowerCase(), nick: p.nick.toLowerCase() };
   });
   search2.oninput = () => {
@@ -49762,11 +54689,11 @@ function permissions(r2, p, back2) {
       saving = false;
     }
   };
-  if (back2) bind("backToAdmins", () => {
+  if (back2) bind2("backToAdmins", () => {
     if (!saving) return back2();
   });
   form((data) => update(true, items.reduce((mask, [flag]) => data["flag" + flag] ? mask | flag : mask, 0)));
-  bind("revoke", () => update(false, 0));
+  bind2("revoke", () => update(false, 0));
 }
 function group(channel, r2) {
   const kind = channel ? "channel" : "group";
@@ -49788,10 +54715,10 @@ function group(channel, r2) {
     if (room()?.invite) share("\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "join", room().invite);
   });
 }
-async function join(invite = "") {
+async function join2(invite = "") {
   if (!invite) {
     sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", `<form><label>\u041A\u043E\u0434 \u0438\u043B\u0438 \u0441\u0441\u044B\u043B\u043A\u0430<input name="invite" autocapitalize="off" required maxlength="200" placeholder="\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"></label>${submit("\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C")}</form>`);
-    form((data) => join(data.invite.trim().split("#join=").pop()));
+    form((data) => join2(data.invite.trim().split("#join=").pop()));
     return;
   }
   sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", '<p id="checking">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0441\u0441\u044B\u043B\u043A\u0443\u2026</p>');
@@ -49810,7 +54737,7 @@ async function join(invite = "") {
     r2.joined ? "\u0412\u044B \u0443\u0436\u0435 \u0443\u0447\u0430\u0441\u0442\u0432\u0443\u0435\u0442\u0435" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u0433\u0440\u0443\u043F\u043F\u0443?" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F \u043D\u0430 \u043A\u0430\u043D\u0430\u043B?",
     showEmpty(group2 ? "users-round" : "megaphone", r2.title, "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \xB7 " + r2.total) + `<form>${submit(r2.joined ? "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0430\u0442" : r2.approval ? "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F")}</form>` + btn("decline", "\u041E\u0442\u043C\u0435\u043D\u0430")
   );
-  bind("decline", close);
+  bind2("decline", close);
   form(async () => {
     const result = r2.joined ? r2 : await api("join", { invite });
     close();
@@ -49828,12 +54755,12 @@ function create() {
     "\u0421\u043E\u0437\u0434\u0430\u0442\u044C",
     `<div class="menu">${entry("dm", "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442", "message-circle", "\u041F\u043E \u043D\u0438\u043A\u0443 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430")}${entry("group", "\u0413\u0440\u0443\u043F\u043F\u0430", "users-round", "\u041E\u0431\u0449\u0430\u044F \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0430 \u0438 \u0437\u0432\u043E\u043D\u043A\u0438")}${entry("channel", "\u041A\u0430\u043D\u0430\u043B", "megaphone", "\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438 \u0434\u043B\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432")}${entry("createStory", "\u0418\u0441\u0442\u043E\u0440\u0438\u044F", "circle-plus", "\u041D\u0430 24 \u0447\u0430\u0441\u0430 \u0434\u043B\u044F \u0432\u0437\u0430\u0438\u043C\u043D\u044B\u0445 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432")}${entry("join", "\u0412\u043E\u0439\u0442\u0438 \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E", "link", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 \u043A\u043E\u0434")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark", "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0441\u0435\u0431\u044F")}</div>`
   );
-  bind("dm", () => person());
-  bind("group", () => group(false));
-  bind("channel", () => group(true));
-  bind("createStory", createStory);
-  bind("join", () => join());
-  bind("saved", saved2);
+  bind2("dm", () => person());
+  bind2("group", () => group(false));
+  bind2("channel", () => group(true));
+  bind2("createStory", createStory);
+  bind2("join", () => join2());
+  bind2("saved", saved2);
 }
 function addContact(nick = "") {
   sheet(
@@ -49860,12 +54787,12 @@ function contact(p) {
     close();
     await state.open(id);
   };
-  bind("contactChat", open);
-  bind("contactCall", async () => {
+  bind2("contactChat", open);
+  bind2("contactCall", async () => {
     await open();
     await state.call(false);
   });
-  bind("removeContact", async () => {
+  bind2("removeContact", async () => {
     await api("contact", { nick: p.nick, value: false });
     close();
     await state.contacts();
@@ -49883,7 +54810,7 @@ async function setRoom(action, fields, r2 = room()) {
   state.list();
 }
 function options2(r2) {
-  const toggle = (key2, on, off, icon) => btn("toggle" + key2, r2[key2] ? off : on, icon, "menuBtn");
+  const toggle = (key2, on2, off, icon) => btn("toggle" + key2, r2[key2] ? off : on2, icon, "menuBtn");
   sheet(
     r2.name,
     `<div class="menu">${toggle("favorite", "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "pin")}${btn("roomNotification", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell", "menuBtn")}${toggle("archived", "\u0412 \u0430\u0440\u0445\u0438\u0432", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430", "archive")}
@@ -49891,11 +54818,11 @@ function options2(r2) {
  ${btn("clear", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F", "eraser", "menuBtn negative")}</div>`
   );
   for (const key2 of ["favorite", "muted", "archived"])
-    bind(
+    bind2(
       "toggle" + key2,
       () => setRoom("preferences", { key: key2, value: !r2[key2] }, r2)
     );
-  bind("roomNotification", () => {
+  bind2("roomNotification", () => {
     const mode = r2.muted ? "none" : r2.notifyMode || "all";
     sheet("\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0447\u0430\u0442\u0430", `<form>
       <label>\u0420\u0435\u0436\u0438\u043C<select name="mode">
@@ -49918,7 +54845,7 @@ function options2(r2) {
       return setRoom("notificationMode", { mode: fields.mode, pause }, r2);
     });
   });
-  bind("folder", () => {
+  bind2("folder", () => {
     const folders = [...new Set(state.rooms.map((x) => x.folder).filter(Boolean))];
     sheet(
       "\u041F\u0430\u043F\u043A\u0430 \u0447\u0430\u0442\u0430",
@@ -49929,12 +54856,12 @@ function options2(r2) {
     form(
       (fields) => setRoom("preferences", { key: "folder", value: fields.folder }, r2)
     );
-    bind(
+    bind2(
       "removeFolder",
       () => setRoom("preferences", { key: "folder", value: "" }, r2)
     );
   });
-  bind(
+  bind2(
     "clear",
     () => confirmBox(
       "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u0441\u0435\u0431\u044F?",
@@ -49954,11 +54881,11 @@ function member(r2, p) {
  ${r2.owns && p.admin ? btn("transfer", "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435", "key-round") : ""}
  ${canBan ? btn("kick", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u0447\u0430\u0442\u0430", "user-minus") + btn("ban", "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "user-minus", "btn danger") : ""}`
   );
-  bind("dm", () => person(p.nick));
-  bind("saveUser", () => addContact(p.nick));
-  bind("setAdmin", () => permissions(r2, p));
-  bind("kick", () => confirmBox("\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u0447\u0430\u0442\u0430?", p.name + " \u0441\u043C\u043E\u0436\u0435\u0442 \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E.", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", () => setRoom("moderate", { mode: "kick", person: p.id }, r2)));
-  bind(
+  bind2("dm", () => person(p.nick));
+  bind2("saveUser", () => addContact(p.nick));
+  bind2("setAdmin", () => permissions(r2, p));
+  bind2("kick", () => confirmBox("\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u0447\u0430\u0442\u0430?", p.name + " \u0441\u043C\u043E\u0436\u0435\u0442 \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E.", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", () => setRoom("moderate", { mode: "kick", person: p.id }, r2)));
+  bind2(
     "transfer",
     () => confirmBox(
       "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435?",
@@ -49967,7 +54894,7 @@ function member(r2, p) {
       () => setRoom("transfer", { person: p.id }, r2)
     )
   );
-  bind(
+  bind2(
     "ban",
     () => confirmBox(
       "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430?",
@@ -50001,23 +54928,23 @@ async function info() {
  ${groupChat && !r2.owns ? entry("leave", r2.kind === "channel" ? "\u041E\u0442\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F" : "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0433\u0440\u0443\u043F\u043F\u044B", "log-out", "", "negative") : ""}
  </div>${groupChat ? '<div id="people" class="stack">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</div>' : ""}`
   );
-  bind("contact", async () => {
+  bind2("contact", async () => {
     await api("contact", { nick: r2.nick, value: !r2.contact });
     close();
     await state.sync();
     toast(r2.contact ? "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0443\u0434\u0430\u043B\u0451\u043D" : "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D");
   });
-  bind("chatAppearance", () => appearanceSettings({ room: r2.id }));
-  bind("invite", () => share("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", r2.invite));
-  bind("picture", () => roomPicture(r2));
-  bind("roomAdminSettings", () => administrators(r2));
-  bind("spam", () => confirmBox("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C", "\u041F\u043E\u0441\u043B\u0435 10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C 2 \u043C\u0438\u043D\u0443\u0442\u044B. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u0444\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440\u044B. \u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0441\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F.", r2.antispam ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C", () => setRoom("antispam", { value: !r2.antispam }, r2), false));
-  bind("editGroup", () => group(r2.kind === "channel", r2));
-  bind("files", library);
-  bind("options", () => options2(r2));
-  bind("searchHere", () => search(true));
-  bind("joinRequests", () => joinRequests(r2));
-  bind("renew", () => {
+  bind2("chatAppearance", () => appearanceSettings({ room: r2.id }));
+  bind2("invite", () => share("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", r2.invite));
+  bind2("picture", () => roomPicture(r2));
+  bind2("roomAdminSettings", () => administrators(r2));
+  bind2("spam", () => confirmBox("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C", "\u041F\u043E\u0441\u043B\u0435 10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C 2 \u043C\u0438\u043D\u0443\u0442\u044B. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u0444\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440\u044B. \u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0441\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F.", r2.antispam ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C", () => setRoom("antispam", { value: !r2.antispam }, r2), false));
+  bind2("editGroup", () => group(r2.kind === "channel", r2));
+  bind2("files", library);
+  bind2("options", () => options2(r2));
+  bind2("searchHere", () => search(true));
+  bind2("joinRequests", () => joinRequests(r2));
+  bind2("renew", () => {
     sheet("\u041D\u043E\u0432\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430", `<form>
       <label class="check"><input name="day" type="checkbox" checked>\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0441\u0443\u0442\u043A\u0438</label>
       <label class="check"><input name="approval" type="checkbox" checked>\u0412\u0445\u043E\u0434 \u043F\u043E\u0441\u043B\u0435 \u043E\u0434\u043E\u0431\u0440\u0435\u043D\u0438\u044F</label>
@@ -50028,7 +54955,7 @@ async function info() {
       if (updated?.invite) share("\u041D\u043E\u0432\u043E\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", updated.invite);
     });
   });
-  bind(
+  bind2(
     "block",
     () => r2.blocked ? setRoom("block", { value: false }, r2) : confirmBox(
       "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C?",
@@ -50037,7 +54964,7 @@ async function info() {
       () => setRoom("block", { value: true }, r2)
     )
   );
-  bind(
+  bind2(
     "leave",
     () => confirmBox(
       "\u041F\u043E\u043A\u0438\u043D\u0443\u0442\u044C \u0447\u0430\u0442?",
@@ -50051,9 +54978,9 @@ async function info() {
     const { people, bans } = await api("members", { room: r2.id });
     if (!el.isConnected) return;
     el.innerHTML = `<h3>${r2.kind === "channel" && !manage(r2, 2) ? "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B \u0438 \u0432\u044B" : "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \xB7 " + r2.count}</h3>${people.map((p) => `<button class="person" id="user${p.id}">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}<small>${role(p)}</small></button>`).join("")}${bans.length ? "<h3>\u0418\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u044B</h3>" : ""}${bans.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("allow" + p.id, "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0432\u0445\u043E\u0434")}</div>`).join("")}`;
-    for (const p of people) bind("user" + p.id, () => member(r2, p));
+    for (const p of people) bind2("user" + p.id, () => member(r2, p));
     for (const p of bans)
-      bind(
+      bind2(
         "allow" + p.id,
         () => setRoom("moderate", { mode: "unban", person: p.id }, r2)
       );
@@ -50065,8 +54992,8 @@ function search(here = false, q = "") {
     here ? "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435" : "\u041F\u043E\u0438\u0441\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
     `<form class="row"><input type="search" name="q" required maxlength="90" value="${h(q)}" placeholder="\u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F">${submit("\u041D\u0430\u0439\u0442\u0438")}</form> ${here ? btn("searchFiles", "\u0424\u043E\u0442\u043E, \u0432\u0438\u0434\u0435\u043E, \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435 \u0438 \u0444\u0430\u0439\u043B\u044B", "images", "plain") + btn("searchUrls", "\u0421\u0441\u044B\u043B\u043A\u0438", "link", "plain") : ""}<div id="results"></div>${btn("nextResults", "\u0415\u0449\u0451")}`
   );
-  bind("searchFiles", () => library());
-  bind("searchUrls", () => search(true, "http"));
+  bind2("searchFiles", () => library());
+  bind2("searchUrls", () => search(true, "http"));
   const results = $("#results");
   $("#nextResults").hidden = true;
   let last, text;
@@ -50090,14 +55017,14 @@ function search(here = false, q = "") {
     if (!results.children.length)
       results.innerHTML = showEmpty("search", "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E");
     for (const m of items)
-      bind("go" + m.id, async () => {
+      bind2("go" + m.id, async () => {
         close();
         if (rid !== m.room) await state.open(m.room);
         await state.jump(m.id);
       });
   };
   form((fields) => find(fields.q));
-  bind("nextResults", () => find(text, true));
+  bind2("nextResults", () => find(text, true));
   $("[name=q]").focus();
   if (q) return find(q);
 }
@@ -50155,10 +55082,10 @@ function editProfile() {
  <small>\u041D\u0438\u043A \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0434\u043B\u044F \u0432\u0445\u043E\u0434\u0430. \u0415\u0441\u043B\u0438 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u0435\u0433\u043E, \u0441\u0442\u0430\u0440\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043D\u0435\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C.</small>
  ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>${btn("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438 QR-\u043A\u043E\u0434", "qr-code")}`
   );
-  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
-  bind("profileWheel", () => rewardWheel(editProfile));
-  bind("profilePhone", phoneContacts);
-  bind("uploadCover", async () => {
+  bind2("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
+  bind2("profileWheel", () => rewardWheel(editProfile));
+  bind2("profilePhone", phoneContacts);
+  bind2("uploadCover", async () => {
     const file = await choose("image/*,video/*");
     if (!file) return;
     const kind = mediaKind(file);
@@ -50168,7 +55095,7 @@ function editProfile() {
     await state.sync();
     editProfile();
   });
-  bind("clearCover", async () => {
+  bind2("clearCover", async () => {
     await api("profileCover", { remove: true });
     await state.sync();
     editProfile();
@@ -50194,7 +55121,7 @@ function editProfile() {
       refresh2();
     };
   refresh2();
-  bind("uploadAvatar", async () => {
+  bind2("uploadAvatar", async () => {
     const file = await choose("image/*");
     if (!file) return;
     await api("avatar", {}, await photoFile(file, true));
@@ -50202,7 +55129,7 @@ function editProfile() {
     await state.sync();
     if (personal.isConnected) refresh2();
   });
-  bind("clearAvatar", async () => {
+  bind2("clearAvatar", async () => {
     await api("avatar", { remove: true });
     $("#clearAvatar").hidden = true;
     await state.sync();
@@ -50232,7 +55159,7 @@ async function privacy() {
  <h3>\u0427\u0451\u0440\u043D\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A</h3>${blocked.length ? blocked.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("unblock" + p.id, "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C")}</div>`).join("") : "<small>\u041D\u0435\u0442 \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439</small>"}`
   );
   for (const p of blocked)
-    bind("unblock" + p.id, async () => {
+    bind2("unblock" + p.id, async () => {
       await api("unblock", { person: p.id });
       await state.sync();
       await privacy();
@@ -50272,7 +55199,7 @@ function securityAction(action, totp) {
         "\u041A\u043B\u044E\u0447 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",
         `<p>\u041E\u043D \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0434\u0438\u043D \u0440\u0430\u0437. \u041D\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043B\u044E\u0447 \u0434\u0440\u0443\u0433\u0438\u043C \u043B\u044E\u0434\u044F\u043C.</p><code class="key">${h(out.key)}</code>${btn("copyRecovery", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}`
       );
-      bind("copyRecovery", () => copy(out.key));
+      bind2("copyRecovery", () => copy(out.key));
       return;
     }
     if (out.secret) {
@@ -50310,7 +55237,7 @@ async function security() {
         "menuBtn negative"
       )
     );
-    bind("removeAccount", () => {
+    bind2("removeAccount", () => {
       sheet(
         "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442?",
         `<p>\u041F\u0440\u043E\u0444\u0438\u043B\u044C, \u0432\u0430\u0448\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F, \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B, \u0438\u0441\u0442\u043E\u0440\u0438\u0438 \u0438 \u043B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u044B \u0431\u0435\u0437 \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F. \u041F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u043F\u0438\u0438 \u043C\u043E\u0433\u0443\u0442 \u043E\u0441\u0442\u0430\u0442\u044C\u0441\u044F \u0443 \u043F\u043E\u043B\u0443\u0447\u0430\u0442\u0435\u043B\u0435\u0439.</p>
@@ -50326,10 +55253,10 @@ async function security() {
       });
     });
   }
-  bind("change", () => securityAction("password", totp));
-  bind("backup", () => securityAction("backup", totp));
-  bind("otp", () => securityAction(totp ? "disable2fa" : "setup2fa", totp));
-  bind(
+  bind2("change", () => securityAction("password", totp));
+  bind2("backup", () => securityAction("backup", totp));
+  bind2("otp", () => securityAction(totp ? "disable2fa" : "setup2fa", totp));
+  bind2(
     "revokeAll",
     () => confirmBox(
       "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445?",
@@ -50342,7 +55269,7 @@ async function security() {
     )
   );
   for (const p of devices)
-    bind("out" + p.id, async () => {
+    bind2("out" + p.id, async () => {
       await api("revoke", { device: p.id });
       await security();
     });
@@ -50364,7 +55291,7 @@ async function notificationSettings() {
   if (needsInstallation()) {
     status.textContent = "\u041D\u0430 iPhone \u0438 iPad \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 ssait \u043D\u0430 \u044D\u043A\u0440\u0430\u043D \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.";
     actions2.innerHTML = btn("pushInstall", "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download");
-    bind("pushInstall", install);
+    bind2("pushInstall", install2);
     return;
   }
   if (!supported || !state.vapid || Notification.permission === "denied") {
@@ -50403,14 +55330,14 @@ async function notificationSettings() {
       }
     }
   };
-  bind("push", async () => {
+  bind2("push", async () => {
     if (enabled || fallback2) {
       await disablePush(existing);
       if (status.isConnected) await notificationSettings();
     } else await reconnect(false);
   });
-  bind("repairPush", () => reconnect(true));
-  bind("localPushTest", async () => {
+  bind2("repairPush", () => reconnect(true));
+  bind2("localPushTest", async () => {
     try {
       await showLocalNotification();
       if (status.isConnected) status.textContent = "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u043D\u043E \u0441\u0438\u0441\u0442\u0435\u043C\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0442\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439.";
@@ -50418,7 +55345,7 @@ async function notificationSettings() {
       if (status.isConnected) status.textContent = e2.message;
     }
   });
-  bind("pushTest", async () => {
+  bind2("pushTest", async () => {
     const button2 = $("#pushTest");
     if (button2.disabled) return;
     button2.disabled = true;
@@ -50455,8 +55382,8 @@ async function referralPanel() {
     <div class="adminAccount"><b>\u0417\u043D\u0430\u0447\u043E\u043A \u043F\u0440\u043E\u0444\u0438\u043B\u044F</b><small>${profileReady ? "\u041F\u043E\u043B\u0443\u0447\u0435\u043D" : "\u0414\u043E\u0431\u0430\u0432\u044C \u0444\u043E\u0442\u043E \u0438 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u043F\u0440\u043E\u0444\u0438\u043B\u044F"}</small>
     ${profileReady ? "" : btn("completeProfile", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round")}</div>
     ${btn("shareReferral", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u0441\u0441\u044B\u043B\u043A\u043E\u0439", "send", "btn primary")}`);
-  bind("shareReferral", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", code));
-  bind("completeProfile", editProfile);
+  bind2("shareReferral", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", code));
+  bind2("completeProfile", editProfile);
 }
 function ghostSettings() {
   const enabled = Boolean(state.me.ghost);
@@ -50464,7 +55391,7 @@ function ghostSettings() {
     <p>\u041F\u043E\u043A\u0430 \u0440\u0435\u0436\u0438\u043C \u0432\u043A\u043B\u044E\u0447\u0451\u043D, \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0438 \u043D\u0435 \u0443\u0432\u0438\u0434\u044F\u0442 \u0438\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440 \u043D\u0430\u0431\u043E\u0440\u0430 \u0438 \u043D\u043E\u0432\u044B\u0435 \u043E\u0442\u043C\u0435\u0442\u043A\u0438 \u043E \u043F\u0440\u043E\u0447\u0442\u0435\u043D\u0438\u0438. \u0421\u0442\u0430\u0442\u0443\u0441 \u0438 \u0432\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0432\u0438\u0434\u043D\u044B.</p>
     <p class="muted">\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u043D\u0430 \u0432\u0441\u0435\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \xB7 ${enabled ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}</p>
     ${btn("ghostToggle", enabled ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0440\u0435\u0436\u0438\u043C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0440\u0435\u0436\u0438\u043C", "eye", "btn primary")}`);
-  bind("ghostToggle", async () => {
+  bind2("ghostToggle", async () => {
     await api("ghost", { value: !enabled });
     state.me.ghost = !enabled;
     close();
@@ -50505,7 +55432,7 @@ async function adminInbox() {
         ${btn("reviewSuggestion" + item.id, item.reviewed ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0432 \u043D\u043E\u0432\u044B\u0435" : "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043D\u044B\u043C", "check")}
       </article>`).join(""));
     for (const item of suggestions) {
-      bind("reviewSuggestion" + item.id, async () => {
+      bind2("reviewSuggestion" + item.id, async () => {
         await api("adminReview", { id: item.id, value: !item.reviewed });
         if (!list2.isConnected) return;
         item.reviewed = !item.reviewed;
@@ -50519,7 +55446,7 @@ async function adminInbox() {
     if (suggestions.length === 30) {
       before = suggestions.at(-1).id;
       list2.insertAdjacentHTML("beforeend", btn("moreSuggestions", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451"));
-      bind("moreSuggestions", async () => {
+      bind2("moreSuggestions", async () => {
         $("#moreSuggestions").remove();
         await load();
       });
@@ -50537,7 +55464,7 @@ function editStaffBadge(profile, back2) {
         </label>`
   ).join("")}
     </fieldset>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A")}</form>${btn("backAdmin", "\u041D\u0430\u0437\u0430\u0434")}`);
-  bind("backAdmin", back2);
+  bind2("backAdmin", back2);
   form(async ({ badge }) => {
     await api("adminBadge", { person: profile.id, nick: profile.nick, badge });
     await state.sync();
@@ -50575,7 +55502,7 @@ function editStaffRights(profile) {
     ${submit(profile.siteAdmin ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0412\u044B\u0434\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F")}</form>
     ${profile.siteAdmin ? btn("removeStaff", "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F", "shield-off", "btn danger") : ""}
     ${btn("backAdmin", "\u041D\u0430\u0437\u0430\u0434")}`);
-  bind("backAdmin", back2);
+  bind2("backAdmin", back2);
   const target = { person: profile.id, nick: profile.nick };
   form(async (fields) => {
     const rights = flags.reduce((mask, [key2]) => fields[key2] ? mask | adminRights[key2] : mask, 0);
@@ -50584,7 +55511,7 @@ function editStaffRights(profile) {
     toast("\u041F\u0440\u0430\u0432\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
     await back2();
   });
-  bind("removeStaff", () => confirmBox(
+  bind2("removeStaff", () => confirmBox(
     "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F?",
     "@" + profile.nick + " \u043F\u043E\u0442\u0435\u0440\u044F\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438.",
     "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C",
@@ -50610,7 +55537,7 @@ async function deletionLog() {
     if (events2.length === 30) {
       before = events2.at(-1).id;
       list2.insertAdjacentHTML("beforeend", btn("moreDeletions", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451"));
-      bind("moreDeletions", async () => {
+      bind2("moreDeletions", async () => {
         const button2 = $("#moreDeletions");
         button2.id = "loadingDeletions";
         button2.disabled = true;
@@ -50679,14 +55606,14 @@ async function adminPanel(selected2 = "") {
   ).join("") || '<p class="muted">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u043B\u0438\u0447\u043D\u044B\u0445 \u0447\u0430\u0442\u043E\u0432.</p>'}</div>`);
   modal.classList.add("adminConsole");
   const result = $("#adminResult");
-  bind("adminRefresh", () => adminPanel(selected2));
-  bind("adminDirectory", () => adminDirectory((nick) => adminPanel(nick), () => adminPanel()));
-  bind("adminAudit", () => adminAudit(() => adminPanel()));
-  bind("adminInbox", adminInbox);
-  bind("adminAnnouncement", () => editAnnouncement(adminPanel));
-  bind("adminSupport", () => editSupport(adminPanel));
-  bind("deletionLog", deletionLog);
-  bind("grantAdmin", () => {
+  bind2("adminRefresh", () => adminPanel(selected2));
+  bind2("adminDirectory", () => adminDirectory((nick) => adminPanel(nick), () => adminPanel()));
+  bind2("adminAudit", () => adminAudit(() => adminPanel()));
+  bind2("adminInbox", adminInbox);
+  bind2("adminAnnouncement", () => editAnnouncement(adminPanel));
+  bind2("adminSupport", () => editSupport(adminPanel));
+  bind2("deletionLog", deletionLog);
+  bind2("grantAdmin", () => {
     const field = $("#adminSearch [name=nick]");
     field.scrollIntoView({ block: "center" });
     field.focus();
@@ -50709,12 +55636,12 @@ async function adminPanel(selected2 = "") {
       ${badges ? btn("staffBadge", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A", "star") : ""}
       ${state.me.siteOwner && !profile.siteOwner ? btn("staffRole", profile.siteAdmin ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0414\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438", "shield-check") : ""}
       ${profile.nick === state.me.nick ? "" : btn("adminWrite", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}</div>`;
-    bind("adminAccountDetails", () => adminAccountDetails(profile, () => adminPanel(profile.nick)));
-    bind("adminWrite", () => person(profile.nick));
-    bind("staffBadge", () => editStaffBadge(profile, () => adminPanel(profile.nick)));
-    bind("staffRole", () => editStaffRights(profile));
-    bind("staffVerification", () => editVerification(profile));
-    bind("adminResetPassword", () => {
+    bind2("adminAccountDetails", () => adminAccountDetails(profile, () => adminPanel(profile.nick)));
+    bind2("adminWrite", () => person(profile.nick));
+    bind2("staffBadge", () => editStaffBadge(profile, () => adminPanel(profile.nick)));
+    bind2("staffRole", () => editStaffRights(profile));
+    bind2("staffVerification", () => editVerification(profile));
+    bind2("adminResetPassword", () => {
       sheet("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C \u0434\u043B\u044F @" + profile.nick, `<form id="resetAccountPassword">
         <p>\u0412\u0441\u0435 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u044D\u0442\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u0431\u0443\u0434\u0443\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B. \u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F.</p>
         <label>\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C<input name="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
@@ -50736,13 +55663,13 @@ async function adminPanel(selected2 = "") {
       if (result.isConnected) result.scrollIntoView({ block: "nearest" });
     }
   }
-  for (const [i, p] of (stats.admins || []).entries()) bind("adminMember" + i, async () => {
+  for (const [i, p] of (stats.admins || []).entries()) bind2("adminMember" + i, async () => {
     await lookup(p.nick);
     if (result.isConnected) result.scrollIntoView({ block: "nearest" });
   });
-  for (const [i, p] of (stats.recent || []).entries()) bind("adminRecent" + i, () => lookup(p.nick));
+  for (const [i, p] of (stats.recent || []).entries()) bind2("adminRecent" + i, () => lookup(p.nick));
   for (const r2 of conversations.slice(0, 20))
-    bind("adminChat" + r2.id, () => state.open(r2.id));
+    bind2("adminChat" + r2.id, () => state.open(r2.id));
 }
 function settings() {
   const u = state.me;
@@ -50757,37 +55684,37 @@ function settings() {
     <section class="settingsGroup"><h2>\u0421\u0435\u0440\u0432\u0438\u0441\u044B SSAIT</h2><div>${entry("settingsGames", "SSAIT Games", "gamepad-2", "\u0418\u0433\u0440\u044B, \u0440\u0435\u0439\u0442\u0438\u043D\u0433 \u0438 \u0437\u0430\u0434\u0430\u043D\u0438\u044F")}${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("latestAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone")}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u043E\u0442\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438")}${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div></section></div>`;
   if (native?.version) {
     $(".settings").insertAdjacentHTML("beforeend", entry("refreshAndroid", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441", "refresh-cw", "SSAIT Android " + native.version));
-    bind("refreshAndroid", () => native.refresh());
+    bind2("refreshAndroid", () => native.refresh());
   }
-  bind("profile", editProfile);
-  bind("accountPresence", privacy);
-  bind("accountPhoto", async () => {
+  bind2("profile", editProfile);
+  bind2("accountPresence", privacy);
+  bind2("accountPhoto", async () => {
     const file = await choose("image/*");
     if (!file) return;
     await api("avatar", {}, await photoFile(file, true));
     await state.sync();
   });
-  bind("saved", saved2);
-  bind("bookmarks", bookmarksPanel);
-  bind("stickerPacks", stickerPacks);
-  bind("siteAdmin", adminPanel);
-  bind("shareApp", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", u.referral));
-  bind("referrals", referralPanel);
-  bind("openWheel", () => rewardWheel(editProfile));
-  bind("settingsGames", openGames);
-  bind("support", support);
-  bind("latestAnnouncement", viewAnnouncement);
-  bind("style", appearance);
-  bind("notifications", notificationSettings);
-  bind("privacy", privacy);
-  bind("phoneContacts", phoneContacts);
-  bind("ghostMode", ghostSettings);
-  bind("suggestionBox", suggestionBox);
-  bind("assistantSettings", () => assistant());
-  bind("security", security);
-  bind("install", install);
-  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
-  bind(
+  bind2("saved", saved2);
+  bind2("bookmarks", bookmarksPanel);
+  bind2("stickerPacks", stickerPacks);
+  bind2("siteAdmin", adminPanel);
+  bind2("shareApp", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", u.referral));
+  bind2("referrals", referralPanel);
+  bind2("openWheel", () => rewardWheel(editProfile));
+  bind2("settingsGames", openGames);
+  bind2("support", support);
+  bind2("latestAnnouncement", viewAnnouncement);
+  bind2("style", appearance);
+  bind2("notifications", notificationSettings);
+  bind2("privacy", privacy);
+  bind2("phoneContacts", phoneContacts);
+  bind2("ghostMode", ghostSettings);
+  bind2("suggestionBox", suggestionBox);
+  bind2("assistantSettings", () => assistant());
+  bind2("security", security);
+  bind2("install", install2);
+  bind2("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
+  bind2(
     "logout",
     () => confirmBox(
       "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430?",
@@ -50858,15 +55785,15 @@ function nav() {
  <div class="searchBox">${I("search", 18)}<input type="search" id="find" placeholder="\u041F\u043E\u0438\u0441\u043A" aria-label="\u041F\u043E\u0438\u0441\u043A" autocomplete="off"><button type="button" id="quickLook" aria-label="\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435">${I("palette", 18)}<span>\u0421\u0442\u0438\u043B\u044C</span></button></div>
  <div id="filters" class="filters"></div><div id="list"></div></aside>
  <section class="thread" aria-label="\u041F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0430"></section></div>`;
-  for (const key2 of Object.keys(views)) bind("nav-" + key2, () => view(key2));
-  bind(
+  for (const key2 of Object.keys(views)) bind2("nav-" + key2, () => view2(key2));
+  bind2(
     "new",
-    () => state.view === "people" ? addContact() : state.view === "calls" ? view("people") : create()
+    () => state.view === "people" ? addContact() : state.view === "calls" ? view2("people") : create()
   );
-  bind("globalSearch", () => search(false, $("#find").value.trim()));
-  bind("quickProfile", editProfile);
-  bind("quickLook", () => appearanceSettings({ tab: "details" }));
-  bind("openGames", openGames);
+  bind2("globalSearch", () => search(false, $("#find").value.trim()));
+  bind2("quickProfile", editProfile);
+  bind2("quickLook", () => appearanceSettings({ tab: "details" }));
+  bind2("openGames", openGames);
   $("#find").oninput = list;
   $("#find").onkeydown = safe((e2) => {
     if (e2.key === "Enter" && state.view === "chats" && e2.target.value.trim())
@@ -50897,17 +55824,17 @@ function nav() {
     options2(state.rooms.find((r2) => r2.id === +b.dataset.open));
   };
   blank();
-  view("chats");
+  view2("chats");
 }
 function blank() {
   $(".app").classList.remove("open");
   $(".thread").innerHTML = `<div class="start"><div class="startArt"><img src="./chat.webp" width="160" alt=""></div>
  <h2>${state.rooms.length ? "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0447\u0430\u0442" : "\u041D\u0435\u0442 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043E\u043A"}</h2><p>${state.rooms.length ? "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0443 \u0438\u0437 \u0441\u043F\u0438\u0441\u043A\u0430 \u0441\u043B\u0435\u0432\u0430." : "\u041D\u0430\u0447\u043D\u0438\u0442\u0435 \u043B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442 \u0438\u043B\u0438 \u0441\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u0433\u0440\u0443\u043F\u043F\u0443."}</p>
  ${btn("start", "\u041D\u043E\u0432\u044B\u0439 \u0447\u0430\u0442", "plus", "btn primary")}${btn("openSaved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark", "plain")}</div>`;
-  bind("start", create);
-  bind("openSaved", saved2);
+  bind2("start", create);
+  bind2("openSaved", saved2);
 }
-function view(name) {
+function view2(name) {
   const previous = state.view;
   state.view = name;
   if (innerWidth <= 780 && state.active) back();
@@ -51047,15 +55974,15 @@ function list() {
   if (panel._html === html) return;
   panel.innerHTML = html;
   panel._html = html;
-  bind("first", create);
-  bind("all", () => {
+  bind2("first", create);
+  bind2("all", () => {
     state.filter = "all";
     list();
   });
-  bind("showPeople", () => view("people"));
-  bind("qSearch", () => search(false, q));
-  bind("qPerson", () => person(q.replace(/^@/, "")));
-  bind("addPerson", () => addContact(q.replace(/^@/, "")));
+  bind2("showPeople", () => view2("people"));
+  bind2("qSearch", () => search(false, q));
+  bind2("qPerson", () => person(q.replace(/^@/, "")));
+  bind2("addPerson", () => addContact(q.replace(/^@/, "")));
 }
 function entrySearch(q) {
   return btn("qSearch", "\u0418\u0441\u043A\u0430\u0442\u044C \u0432 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u0445", "search", "menuBtn") + (/^@?[a-z][a-z0-9_]{2,23}$/.test(q) ? btn("qPerson", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u043F\u043E \u043D\u0438\u043A\u0443", "at-sign", "menuBtn") : "");
@@ -51131,11 +56058,11 @@ async function route() {
   }
   if (hash.has("join") || hash.has("u")) {
     history.replaceState(null, "", location.pathname);
-    if (hash.has("join")) await join(hash.get("join"));
+    if (hash.has("join")) await join2(hash.get("join"));
     else person(hash.get("u").slice(0, 25));
   } else if (hash.get("action") === "new") create();
   else if (hash.get("action") === "saved") await saved2();
-  else if (hash.get("action") === "calls") await view("calls");
+  else if (hash.get("action") === "calls") await view2("calls");
   else if (state.active) resetThread();
 }
 function notify(prev, out) {
@@ -51206,7 +56133,7 @@ async function sync(force = false) {
       applyTheme();
       nav();
       if (!offerOnboarding()) offerPhoneContacts();
-      void offerPush(notificationSettings).catch(warn);
+      void offerPush(notificationSettings).catch(warn2);
     }
     if (!state.me.phone) requireAccountPhone();
     const gameButton = $("#openGames");
@@ -51250,7 +56177,7 @@ async function sync(force = false) {
     if (v !== version2) return;
     const vpnHint = (!e2.status || e2.status >= 500) && navigator.onLine !== false ? " \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u044C VPN." : "";
     if (!state.me) {
-      if ($(".auth")) warn(vpnHint ? new Error((e2.message || "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C.") + vpnHint) : e2);
+      if ($(".auth")) warn2(vpnHint ? new Error((e2.message || "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C.") + vpnHint) : e2);
       else {
         root.innerHTML = showEmpty(
           "wifi-off",
@@ -51258,7 +56185,7 @@ async function sync(force = false) {
           "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." + vpnHint,
           btn("retry", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")
         );
-        bind("retry", () => sync());
+        bind2("retry", () => sync());
       }
     } else if (e2.status === 403 && state.active) {
       history.replaceState(null, "", location.pathname);
@@ -51277,7 +56204,7 @@ async function sync(force = false) {
         sync(true);
       };
       $("#status").append(" ", retry2);
-      if (force || retries === 1) warn(e2);
+      if (force || retries === 1) warn2(e2);
       if (e2 instanceof TypeError || e2 instanceof ReferenceError)
         console.warn(e2);
     }
