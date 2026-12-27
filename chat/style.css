@@ -3464,6 +3464,16 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 :root[data-bubbles=cloud][data-mode=dark] .msg.mine{--paintBubble:var(--customMine,color-mix(in srgb,var(--mine) 76%,var(--link)))}
 :root .app .sideHead #new{background:var(--link);color:var(--bg);border:0}
 
+/* Original Liquid Glass layer owns the surface once its first frame is ready. */
+:root .app :is(nav,.searchBox,.threadHead,#compose .textField,.accountTop,.sideHead .circle,#quickLook),#modal .lookTabs{position:relative;isolation:isolate}
+.ssaitLiquid{position:absolute!important;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;isolation:isolate}
+:root body .app :is(nav,.searchBox,.threadHead,#compose .textField,.accountTop,.sideHead .circle,#quickLook):has(>.ssaitLiquid[data-glass-ready]),
+#modal .lookTabs:has(>.ssaitLiquid[data-glass-ready]){
+ background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+:root .app .sideHead #new:has(>.ssaitLiquid[data-glass-ready]){color:var(--link)}
+
 #modal.gamesCenter{width:min(1040px,calc(100vw - 24px));max-width:1040px;max-height:94dvh;padding:0;overflow:auto;background:#101626!important;color:#edf5ff;border:1px solid #ffffff20;border-radius:26px;--gameAccent:#69efd0;--gameGlow:#1e605b;--gamePanel:#1c2338;--gameMuted:#a0afc8;--gameLine:#ffffff15;box-shadow:0 30px 100px #0008}
 .gamesCenter>.sheetHead{padding:18px 24px;background:#101626;border-bottom:1px solid #ffffff0f;position:sticky;top:0;z-index:5}.gamesCenter>.sheetHead h2{font-size:21px;letter-spacing:1px}.gamesCenter>.sheetHead .circle{background:#ffffff0b!important;border-color:#ffffff20!important;color:#dcecff}.gamesCenter>.sheetBody{padding:0;display:block}.gamesCenter>.sheetBody>.error{margin:0;padding:0 20px}
 #gamesRoot{min-height:540px;background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--gameGlow) 50%,transparent),transparent 55%),#101626}#gamesRoot[data-theme=violet]{--gameAccent:#b49aff;--gameGlow:#584078}#gamesRoot[data-theme=sunset]{--gameAccent:#ffc293;--gameGlow:#7c4052}#gamesRoot[data-theme=ocean]{--gameAccent:#7edbff;--gameGlow:#1d5276}
