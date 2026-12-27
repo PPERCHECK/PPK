@@ -62,6 +62,8 @@ jobs:
               offset = anchor.start() if anchor else len(html)
               page.write_bytes(html[:offset] + tag + html[offset:])
           PY
+      - name: Fresh messenger entry
+        run: cp chat/index.html chat/open.html
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

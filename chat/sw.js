@@ -1,7 +1,8 @@
-const CACHE = 'ssait-chat-v66';
+const CACHE = 'ssait-chat-v66b';
 const shell = [
   './',
   './install.html',
+  './check-update.js?v=1',
   './audio.js?v=22',
   './style.css?v=66',
   './client.js?v=66',
@@ -71,7 +72,7 @@ self.addEventListener('fetch', (e) => {
         if (hit) return hit;
       }
       try {
-        const res = await fetch(req, { cache: 'no-cache' });
+        const res = await fetch(req, { cache: page ? 'no-store' : 'no-cache' });
         if (!page || res.ok) return res;
       } catch {}
       return (await cache.match(page ? (new URL(req.url).pathname.endsWith('/install.html') ? './install.html' : './') : req)) || Response.error();
