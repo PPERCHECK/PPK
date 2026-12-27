@@ -20036,8 +20036,9 @@ function refresh() {
     m.root.render((0, import_react3.createElement)(GlassLayer, {
       surface: "liquid",
       material: "clear",
-      blur: (parseFloat(blur) || 21) / 7,
-      tint: 0.22,
+      blur: (parseFloat(blur) || 21) / 70,
+      tint: 0.08,
+      optics: { bendMode: "bezel", bendDepth: 0.46, refraction: 1.55, dispersion: 0.3, clearBlur: 0.12, clearBlurEdge: 0.7, zoom: 1.025, rimShine: 0.65, light: 1.1, shadow: 0.4, dark: { tint: 0.12 } },
       trigger: button2 ? "button" : void 0,
       swell: button2,
       pull: button2,
@@ -21295,7 +21296,7 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
     } else setPref(name, value);
   };
   const group2 = (name) => `<section class="appearanceGroup lookGroup"><h3>${labels[name]}</h3><div class="lookOptions">${lookChoices[name].map(([value, label]) => `<button type="button" class="lookChoice ${String(look[name]) === String(value) ? "selected" : ""}" data-look="${name}" data-value="${value}" aria-pressed="${String(look[name]) === String(value)}" id="${name + value}">${name === "sendIcon" ? I({ arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" }[value]) : ""}${h(label)}</button>`).join("")}</div></section>`;
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.5", `
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.6", `
  <div class="lookScope"><b>${room2 ? "\u042D\u0442\u043E\u0442 \u0447\u0430\u0442" : "\u0412\u0435\u0441\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440"}</b><small>${room2 ? "\u0412\u0438\u0434 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435."}</small>${state.active ? btn("switchLookScope", room2 ? "\u0414\u043B\u044F \u0432\u0441\u0435\u0433\u043E \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430" : "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430", "palette", "plain") : ""}</div>
  <div class="lookPreview"><div class="lookPreviewHead">${I("messages-square")}<b>\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</b></div><div class="msg"><div class="bubble"><p>\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0430\u043A \u0442\u0435\u0431\u0435 \u043C\u043E\u0439 \u0441\u0442\u0438\u043B\u044C?</p><div class="meta"><time>12:30</time></div></div></div><div class="msg mine"><div class="bubble"><p>\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E</p><div class="meta"><time>12:31</time>${I("check-check", 16)}</div></div></div><div class="lookPreviewComposer"><span>\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435</span><span class="lookSendSample">${I("send-message", 22)}</span></div></div>
  <div class="lookTabs">${[["styles", "\u0421\u0442\u0438\u043B\u0438"], ["details", "\u0414\u0435\u0442\u0430\u043B\u0438"], ["walls", "\u041E\u0431\u043E\u0438"]].map(([key2, title]) => btn("lookTab" + key2, title, "", "tab " + (tab === key2 ? "selected" : ""))).join("")}</div>
@@ -21377,7 +21378,7 @@ function offerLook(value) {
   if (/^#[a-f0-9]{6}$/i.test(params.get("mineColor"))) next.mineColor = params.get("mineColor");
   history.replaceState(null, "", location.pathname);
   if (!next.skin) return toast("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0442\u0435\u043C\u0443");
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.5", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.6", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
   bind("acceptStyle", () => {
     for (const [k, v] of Object.entries(next)) setPref(k, v);
     appearanceSettings();

@@ -3474,6 +3474,10 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 }
 :root .app .sideHead #new:has(>.ssaitLiquid[data-glass-ready]){color:var(--link)}
 
+/* Keep the lens over the wallpaper, with content painted above it. */
+:root[data-mode=dark] .app nav:has(>.ssaitLiquid[data-glass-ready]):before{background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #ffffff22;backdrop-filter:none}
+:root .app :is(.searchBox,.threadHead,#compose .textField):has(>.ssaitLiquid[data-glass-ready]){border-radius:28px}
+
 #modal.gamesCenter{width:min(1040px,calc(100vw - 24px));max-width:1040px;max-height:94dvh;padding:0;overflow:auto;background:#101626!important;color:#edf5ff;border:1px solid #ffffff20;border-radius:26px;--gameAccent:#69efd0;--gameGlow:#1e605b;--gamePanel:#1c2338;--gameMuted:#a0afc8;--gameLine:#ffffff15;box-shadow:0 30px 100px #0008}
 .gamesCenter>.sheetHead{padding:18px 24px;background:#101626;border-bottom:1px solid #ffffff0f;position:sticky;top:0;z-index:5}.gamesCenter>.sheetHead h2{font-size:21px;letter-spacing:1px}.gamesCenter>.sheetHead .circle{background:#ffffff0b!important;border-color:#ffffff20!important;color:#dcecff}.gamesCenter>.sheetBody{padding:0;display:block}.gamesCenter>.sheetBody>.error{margin:0;padding:0 20px}
 #gamesRoot{min-height:540px;background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--gameGlow) 50%,transparent),transparent 55%),#101626}#gamesRoot[data-theme=violet]{--gameAccent:#b49aff;--gameGlow:#584078}#gamesRoot[data-theme=sunset]{--gameAccent:#ffc293;--gameGlow:#7c4052}#gamesRoot[data-theme=ocean]{--gameAccent:#7edbff;--gameGlow:#1d5276}
