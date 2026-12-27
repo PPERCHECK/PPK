@@ -2,28 +2,29 @@
   if (window.ssaitSnowInstalled) return;
   window.ssaitSnowInstalled = true;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const layers = new Map(), sprites = new Map();
+  const layers = new Map();
+  let particle;
   const topLayer = typeof HTMLElement.prototype.showPopover === 'function';
-  const flakes = Array.from({length: Math.min(42, Math.max(22, Math.round(innerWidth / 32)))}, () => ({
-    x: Math.random(), y: Math.random(), size: 9 + Math.random() * 10,
-    opacity: .35 + Math.random() * .4, duration: 11000 + Math.random() * 9000,
-    phase: Math.random() * Math.PI * 2, drift: 12 + Math.random() * 24,
+  const flakes = Array.from({length: Math.min(56, Math.max(28, Math.round(innerWidth / 28)))}, () => ({
+    x: Math.random(), y: Math.random(), size: 3 + Math.random() * 5,
+    opacity: .3 + Math.random() * .45, duration: 18000 + Math.random() * 16000,
+    phase: Math.random() * Math.PI * 2, drift: 8 + Math.random() * 20,
   }));
   let raf = null, lastTime, lastDraw = -Infinity, queued = false, lastSurface = '';
 
-  function sprite(color) {
-    if (sprites.has(color)) return sprites.get(color);
+  function sprite() {
+    if (particle) return particle;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
     const ctx = canvas.getContext('2d');
-    ctx.translate(32,32); ctx.strokeStyle = color; ctx.lineWidth = 2.8;
-    ctx.lineCap = 'round';
-    for (let i=0;i<6;i++) {
-      ctx.save();ctx.rotate(i*Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-26);
-      for (const y of [-12,-20]) {ctx.moveTo(-6,y-5);ctx.lineTo(0,y);ctx.lineTo(6,y-5);}
-      ctx.stroke();ctx.restore();
-    }
-    sprites.set(color,canvas);return canvas;
+    const glow=ctx.createRadialGradient(32,32,5,32,32,30);
+    glow.addColorStop(0,'rgba(255,255,255,.7)');
+    glow.addColorStop(.48,'rgba(255,255,255,.28)');
+    glow.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(32,32,30,0,Math.PI*2);ctx.fill();
+    ctx.shadowColor='rgba(20,35,55,.2)';ctx.shadowBlur=3;
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(32,32,13,0,Math.PI*2);ctx.fill();
+    particle=canvas;return canvas;
   }
   function createLayer(surface) {
     const layer = document.createElement('div');
@@ -43,9 +44,7 @@
     layers.set(surface,item);return item;
   }
   function render() {
-    const light=document.documentElement.dataset.mode==='light' ||
-      (!document.documentElement.dataset.mode && !matchMedia('(prefers-color-scheme: dark)').matches);
-    const image=sprite(light?'#597d9d':'#eff9ff');
+    const image=sprite();
     const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight);
     const ratio=Math.min(window.devicePixelRatio || 1,1.5);
     for(const item of layers.values()) {
@@ -59,7 +58,7 @@
       for(const flake of flakes) {
         const x=flake.x*width+Math.sin(flake.y*Math.PI*2+flake.phase)*flake.drift;
         const y=flake.y*(height+48)-24;
-        ctx.save();ctx.globalAlpha=flake.opacity;ctx.translate(x,y);ctx.rotate(flake.phase+flake.y*1.6);
+        ctx.save();ctx.globalAlpha=flake.opacity;ctx.translate(x,y);
         ctx.drawImage(image,-flake.size/2,-flake.size/2,flake.size,flake.size);ctx.restore();
       }
     }
