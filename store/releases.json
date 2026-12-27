@@ -1,11 +1,11 @@
 {
-  "versionCode": 20,
-  "versionName": "1.7.3",
-  "sha256": "d1aaf9059e22f8deb45398641b334d09f44061eb5de2e6c77b1ea147bc4a6350",
+  "versionCode": 21,
+  "versionName": "1.7.4",
+  "sha256": "10fa58058cbb47ad5d2054792ed2419aa86f1a93b7d10d2e9fdc70466d0ef0ee",
   "web": "0000000000000000000000000000000000000000000000000000000000000000",
   "store": {
-    "versionCode": 19,
-    "versionName": "1.4.4",
-    "sha256": "365e2e954c9e1ca139ad430279972a0c5899642b96c5cc1ebbec3ce34620c3af"
+    "versionCode": 20,
+    "versionName": "1.4.5",
+    "sha256": "caeda3c27328162d178b75906fa24834c7112d874856e215328983b7a104b215"
   }
 }

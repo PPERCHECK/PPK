@@ -3441,6 +3441,29 @@ canvas.sample {width:min(100%,40dvh);height:auto;align-self:center;border-radius
 #fileKinds button{flex:none}
 .libraryItem[hidden],.stickerCell[hidden]{display:none!important}
 
+/* Floating dock and sliding selection */
+:root .app aside .searchBox{height:50px;border-radius:26px;padding:4px 5px 4px 15px;gap:8px}
+.searchBox #find{min-width:0;flex:1}
+#quickLook{flex:none;gap:6px;border-radius:23px;background:var(--active);color:var(--link);height:40px;padding:0 14px;font-weight:650}
+:root .app #list .chat[data-open]{border-radius:24px;margin:0 0 7px;padding:12px;min-height:78px;background:color-mix(in srgb,var(--bg) 62%,transparent);box-shadow:inset 0 1px 0 var(--glass-inner)}
+:root .app #list .chat[data-open]:is(.active,:hover){background:var(--active)}
+:root .app #list .chat[data-open]>.avatar{border-radius:50%!important}
+:root .app .settings .accountTop{border-radius:30px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--link) 40%,transparent),transparent 74%),var(--glass-base)}
+:root .app .accountTop .avatar.big{border-radius:50%!important;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--link)}
+:root[data-nav-style=glass] .app nav{margin:8px 4px;border-radius:36px;border:1px solid var(--glass-edge);padding-inline:4px}
+@media(max-width:780px){
+ :root[data-nav-style=glass] .app nav{margin:6px auto calc(9px + var(--bottom));width:min(94%,440px);padding:5px;gap:0;position:relative;isolation:isolate}
+ :root[data-nav-style=glass] .app nav .navBtn{flex:1;min-width:0;padding:0;min-height:56px;background:none;border:0;box-shadow:none}
+ :root[data-nav-style=glass] .app nav:before{content:'';position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/4);border-radius:30px;pointer-events:none;background:linear-gradient(155deg,var(--glass-inner),transparent 53%,var(--glass-sheen)),var(--active);box-shadow:inset 0 0 0 1px var(--glass-edge),0 3px 12px #0002;translate:var(--slide,0) 0}
+ nav:has(#nav-people.selected){--slide:100%}
+ nav:has(#nav-calls.selected){--slide:200%}
+ nav:has(#nav-settings.selected){--slide:300%}
+}
+@media(prefers-reduced-motion:no-preference){.app nav:before{transition:translate .42s cubic-bezier(.22,1.3,.46,1)}}
+:root[data-bubbles=cloud][data-mode=dark] .msg:not(.mine){--paintBubble:#27354b}
+:root[data-bubbles=cloud][data-mode=dark] .msg.mine{--paintBubble:var(--customMine,color-mix(in srgb,var(--mine) 76%,var(--link)))}
+:root .app .sideHead #new{background:var(--link);color:var(--bg);border:0}
+
 #modal.gamesCenter{width:min(1040px,calc(100vw - 24px));max-width:1040px;max-height:94dvh;padding:0;overflow:auto;background:#101626!important;color:#edf5ff;border:1px solid #ffffff20;border-radius:26px;--gameAccent:#69efd0;--gameGlow:#1e605b;--gamePanel:#1c2338;--gameMuted:#a0afc8;--gameLine:#ffffff15;box-shadow:0 30px 100px #0008}
 .gamesCenter>.sheetHead{padding:18px 24px;background:#101626;border-bottom:1px solid #ffffff0f;position:sticky;top:0;z-index:5}.gamesCenter>.sheetHead h2{font-size:21px;letter-spacing:1px}.gamesCenter>.sheetHead .circle{background:#ffffff0b!important;border-color:#ffffff20!important;color:#dcecff}.gamesCenter>.sheetBody{padding:0;display:block}.gamesCenter>.sheetBody>.error{margin:0;padding:0 20px}
 #gamesRoot{min-height:540px;background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--gameGlow) 50%,transparent),transparent 55%),#101626}#gamesRoot[data-theme=violet]{--gameAccent:#b49aff;--gameGlow:#584078}#gamesRoot[data-theme=sunset]{--gameAccent:#ffc293;--gameGlow:#7c4052}#gamesRoot[data-theme=ocean]{--gameAccent:#7edbff;--gameGlow:#1d5276}
