@@ -2,25 +2,85 @@ var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
 
-// shared/rewards.js
-var wheelRewards = Object.freeze([
-  { key: "bear", icon: "\u{1F43B}", label: "\u041C\u0438\u0448\u043A\u0430", type: "badge", color: "#f7bc9a", chance: 16 },
-  { key: "star", icon: "\u2B50", label: "\u0417\u0432\u0435\u0437\u0434\u0430", type: "badge", color: "#ffe29b", chance: 16 },
-  { key: "green", icon: "\u2726", label: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043D\u0438\u043A", type: "color", color: "#a9e3b2", chance: 12 },
-  { key: "bouquet", icon: "\u{1F490}", label: "\u0411\u0443\u043A\u0435\u0442", type: "badge", color: "#f1b6d5", chance: 12 },
-  { key: "rocket", icon: "\u{1F680}", label: "\u0420\u0430\u043A\u0435\u0442\u0430", type: "badge", color: "#abd8ff", chance: 10 },
-  { key: "fox", icon: "\u{1F98A}", label: "\u041B\u0438\u0441", type: "badge", color: "#f8d2a3", chance: 10 },
-  { key: "lightning", icon: "\u26A1", label: "\u041C\u043E\u043B\u043D\u0438\u044F", type: "badge", color: "#f8eab9", chance: 9 },
-  { key: "moon", icon: "\u{1F319}", label: "\u041B\u0443\u043D\u0430", type: "badge", color: "#d6d3ff", chance: 8 },
-  { key: "frog", icon: "\u{1F438}", label: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", type: "badge", color: "#d1e89b", chance: 5 },
-  { key: "galaxy", icon: "\u{1F30C}", label: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", type: "cover", color: "#c5b6eb", chance: 2 }
-]);
-var wheelDailyLimit = 3;
-var wheelReward = (key2) => wheelRewards.find((reward) => reward.key === key2);
+// web/lens.js
+/*! Adapted from bilalgursen/liquid-glass engine.ts
+MIT License
+
+Copyright (c) 2026 Bilal Abdullah Gürşen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+function stepSpring(s, target, { omega, zeta }, dt) {
+  const d = s.x - target;
+  if (zeta > 0.9995) {
+    const b = s.v + omega * d;
+    const e2 = Math.exp(-omega * dt);
+    s.x = target + (d + b * dt) * e2;
+    s.v = (s.v - omega * b * dt) * e2;
+  } else {
+    const wd = omega * Math.sqrt(1 - zeta * zeta);
+    const b = (s.v + zeta * omega * d) / wd;
+    const e2 = Math.exp(-zeta * omega * dt);
+    const cos = Math.cos(wd * dt);
+    const sin = Math.sin(wd * dt);
+    const x = (d * cos + b * sin) * e2;
+    s.x = target + x;
+    s.v = e2 * wd * (b * cos - d * sin) - zeta * omega * x;
+  }
+  const scale = Math.max(1, Math.abs(target));
+  const settled = Math.abs(s.x - target) < 5e-4 * scale && Math.abs(s.v) < 5e-3 * scale;
+  if (settled) {
+    s.x = target;
+    s.v = 0;
+  }
+  return !settled;
+}
+var moving = /* @__PURE__ */ new WeakMap();
+document.addEventListener("pointerdown", (event) => {
+  const el = event.target.closest("button:is(.btn,.navBtn,.chip,.circle,.lookChoice)");
+  if (!el || el.closest(".msg") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--shineX", event.clientX - rect.left + "px");
+  el.classList.add("lensPress");
+  const state2 = { x: 0, v: 0 };
+  moving.set(el, state2);
+  let last = performance.now();
+  function frame(now) {
+    if (moving.get(el) !== state2 || !el.isConnected) return;
+    stepSpring(state2, el.matches(":active") ? 1 : 0, { omega: 16, zeta: 0.6 }, Math.min(0.05, (now - last) / 1e3));
+    last = now;
+    el.style.scale = String(1 - 0.055 * state2.x);
+    if (!el.matches(":active") && Math.abs(state2.v) + Math.abs(state2.x) < 0.01) {
+      el.style.removeProperty("scale");
+      el.classList.remove("lensPress");
+      moving.delete(el);
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+});
 
 // web/appearance-data.js
-var lookDefaults = { theme: "dark", accent: "mint", skin: "glass", icons: "glass", bubbles: "cloud", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", outline: "off", density: "normal", mobileEnter: "line", font: 18, mineColor: null, wallOpacity: 85 };
+var lookDefaults = { blur: "21", theme: "dark", accent: "mint", skin: "glass", icons: "glass", bubbles: "cloud", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", outline: "off", density: "normal", mobileEnter: "line", font: 18, mineColor: null, wallOpacity: 85 };
 var lookChoices = {
+  blur: [["7", "\u041B\u0451\u0433\u043A\u043E\u0435"], ["14", "\u0421\u0440\u0435\u0434\u043D\u0435\u0435"], ["21", "\u0413\u043B\u0443\u0431\u043E\u043A\u043E\u0435"]],
   theme: [["auto", "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u0430\u044F"], ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"], ["dark", "\u0422\u0451\u043C\u043D\u0430\u044F"]],
   accent: [["orange", "\u041A\u043E\u0440\u0430\u043B\u043B"], ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"], ["mint", "\u041C\u044F\u0442\u0430"], ["sky", "\u041D\u0435\u0431\u043E"], ["rose", "\u0420\u043E\u0437\u0430"], ["violet", "\u0421\u0438\u0440\u0435\u043D\u044C"], ["gold", "\u042F\u043D\u0442\u0430\u0440\u044C"], ["slate", "\u0413\u0440\u0430\u0444\u0438\u0442"]],
   icons: [["thin", "\u0422\u043E\u043D\u043A\u0438\u0435"], ["raised", "\u041E\u0431\u044A\u0451\u043C\u043D\u044B\u0435"], ["pixel", "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435"], ["glass", "\u0421\u0442\u0435\u043A\u043B\u044F\u043D\u043D\u044B\u0435"]],
@@ -36,7 +96,7 @@ var lookChoices = {
   font: [[16, "\u041E\u0431\u044B\u0447\u043D\u044B\u0439"], [18, "\u041A\u0440\u0443\u043F\u043D\u044B\u0439"], [20, "\u0411\u043E\u043B\u044C\u0448\u043E\u0439"]]
 };
 var lookPresets = {
-  glass: { name: "\u0416\u0438\u0434\u043A\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E", note: "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430 \u0438 \u043C\u044F\u0433\u043A\u0438\u0439 \u0441\u0432\u0435\u0442", values: { skin: "glass", theme: "dark", accent: "mint", icons: "glass", bubbles: "cloud", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", mineColor: null } },
+  glass: { name: "\u0416\u0438\u0434\u043A\u043E\u0435 \u0441\u0442\u0435\u043A\u043B\u043E", note: "\u041C\u0430\u0442\u043E\u0432\u044B\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430 \u0438 \u0441\u0442\u0435\u043A\u043B\u044F\u043D\u043D\u044B\u0435 \u043F\u0430\u043D\u0435\u043B\u0438", values: { skin: "glass", theme: "dark", accent: "mint", icons: "glass", bubbles: "cloud", sendIcon: "arrow", navStyle: "glass", wall: "pattern", messageMotion: "soft", receipts: "classic", mineColor: null } },
   cosmos: { name: "\u041A\u043E\u0441\u043C\u043E\u0441", note: "\u0417\u0432\u0451\u0437\u0434\u044B, \u0441\u0438\u0440\u0435\u043D\u044C \u0438 \u043F\u043B\u0430\u0432\u043D\u044B\u0435 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F", values: { skin: "cosmos", theme: "dark", accent: "violet", icons: "raised", bubbles: "round", sendIcon: "star", navStyle: "capsule", wall: "stars", messageMotion: "soft", receipts: "bold", mineColor: "#50417c" } },
   retro: { name: "\u0420\u0435\u0442\u0440\u043E", note: "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u043A\u0438 \u0438 \u044F\u043D\u0442\u0430\u0440\u043D\u044B\u0435 \u0430\u043A\u0446\u0435\u043D\u0442\u044B", values: { skin: "retro", theme: "dark", accent: "gold", icons: "pixel", bubbles: "square", sendIcon: "rocket", navStyle: "solid", wall: "plain", messageMotion: "slide", receipts: "classic", mineColor: "#514219" } },
   paper: { name: "\u0411\u0443\u043C\u0430\u0433\u0430", note: "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0444\u043E\u043D \u0438 \u043B\u0451\u0433\u043A\u0438\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430", values: { skin: "paper", theme: "light", accent: "sky", icons: "thin", bubbles: "cloud", sendIcon: "plane", navStyle: "capsule", wall: "plain", messageMotion: "spring", receipts: "subtle", mineColor: "#d9ebff" } }
@@ -122,7 +182,7 @@ var staffBadges = Object.freeze({
 });
 
 // web/glyphs.json
-var glyphs_default = { activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />', archive: '<rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" />', "arrow-down-left": '<path d="M17 7 7 17" /> <path d="M17 17H7V7" />', "arrow-down": '<path d="M12 5v14" /> <path d="m19 12-7 7-7-7" />', "arrow-left": '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />', "arrow-right": '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />', "arrow-up-right": '<path d="M7 7h10v10" /> <path d="M7 17 17 7" />', "arrow-up": '<path d="m5 12 7-7 7 7" /> <path d="M12 19V5" />', "at-sign": '<circle cx="12" cy="12" r="4" /> <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />', "audio-lines": '<path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" />', award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" />', badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />', ban: '<path d="M4.929 4.929 19.07 19.071" /> <circle cx="12" cy="12" r="10" />', "bell-off": '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /> <path d="m2 2 20 20" /> <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" />', bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />', bike: '<circle cx="18.5" cy="17.5" r="3.5" /> <circle cx="5.5" cy="17.5" r="3.5" /> <circle cx="15" cy="5" r="1" /> <path d="M12 17.5V14l-3-3 4-3 2 3h2" />', bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />', bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />', brain: '<path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" />', bubbles: '<path d="M7.2 14.8a2 2 0 0 1 2 2" /> <circle cx="18.5" cy="8.5" r="3.5" /> <circle cx="7.5" cy="16.5" r="5.5" /> <circle cx="7.5" cy="4.5" r="2.5" />', "calendar-clock": '<path d="M16 14v2.2l1.6 1" /> <path d="M16 2v4" /> <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /> <path d="M3 10h5" /> <path d="M8 2v4" /> <circle cx="16" cy="16" r="6" />', camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" />', "chart-no-axes-column": '<path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" />', "check-check": '<path d="M18 6 7 17l-5-5" /> <path d="m22 10-7.5 7.5L13 16" />', check: '<path d="M20 6 9 17l-5-5" />', cherry: '<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /> <path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" />', "chevron-down": '<path d="m6 9 6 6 6-6" />', "chevron-left": '<path d="m15 18-6-6 6-6" />', "chevron-right": '<path d="m9 18 6-6-6-6" />', "chevron-up": '<path d="m18 15-6-6-6 6" />', "circle-check": '<circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" />', "circle-dot": '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="1" />', "circle-play": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" />', "circle-plus": '<circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /> <path d="M12 8v8" />', circle: '<circle cx="12" cy="12" r="10" />', "clock-3": '<path d="M12 6v6h4" /> <circle cx="12" cy="12" r="10" />', clock: '<path d="M12 6v6l4 2" /> <circle cx="12" cy="12" r="10" />', cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />', coffee: '<path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" />', coins: '<circle cx="8" cy="8" r="6" /> <path d="M18.09 10.37A6 6 0 1 1 10.34 18" /> <path d="M7 6h1v4" /> <path d="m16.71 13.88.7.71-2.82 2.82" />', "contact-round": '<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />', contact: '<path d="M16 2v2" /> <path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /> <path d="M8 2v2" /> <circle cx="12" cy="11" r="3" /> <rect x="3" y="4" width="18" height="18" rx="2" />', copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />', cross: '<path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z" />', delete: '<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /> <path d="m12 9 6 6" /> <path d="m18 9-6 6" />', dock: '<path d="M2 8h20" /> <rect width="20" height="16" x="2" y="4" rx="2" /> <path d="M6 16h12" />', download: '<path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" />', edit: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', "ellipsis-vertical": '<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />', ellipsis: '<circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" />', eraser: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" />', expand: '<path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" />', "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" />', eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />', "file-down": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" />', file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" />', files: '<path d="M15 2a2 2 0 0 1 1.414.586l4 4A2 2 0 0 1 21 8v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" /> <path d="M15 2v4a2 2 0 0 0 2 2h4" /> <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />', filter: '<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />', flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />', flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />', folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />', forward: '<path d="m15 17 5-5-5-5" /> <path d="M4 18v-2a4 4 0 0 1 4-4h12" />', frame: '<line x1="22" x2="2" y1="6" y2="6" /> <line x1="22" x2="2" y1="18" y2="18" /> <line x1="6" x2="6" y1="2" y2="22" /> <line x1="18" x2="18" y1="2" y2="22" />', "gamepad-2": '<line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />', ghost: '<path d="M9 10h.01" /> <path d="M15 10h.01" /> <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />', gift: '<rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />', globe: '<circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" />', "grid-3x3": '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" />', group: '<path d="M3 7V5c0-1.1.9-2 2-2h2" /> <path d="M17 3h2c1.1 0 2 .9 2 2v2" /> <path d="M21 17v2c0 1.1-.9 2-2 2h-2" /> <path d="M7 21H5c-1.1 0-2-.9-2-2v-2" /> <rect width="7" height="5" x="7" y="7" rx="1" /> <rect width="7" height="5" x="10" y="12" rx="1" />', hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /> <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /> <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />', hash: '<line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" />', headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />', heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />', home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />', hourglass: '<path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />', image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />', images: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" />', inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />', info: '<circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />', "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />', key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /> <path d="m21 2-9.6 9.6" /> <circle cx="7.5" cy="15.5" r="5.5" />', keyboard: '<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />', layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />', library: '<path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" />', link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />', list: '<path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" />', "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56" />', "lock-keyhole": '<circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" />', "log-out": '<path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />', "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />', "maximize-2": '<path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" />', maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />', megaphone: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />', menu: '<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />', "message-circle-plus": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h8" /> <path d="M12 8v8" />', "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />', "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /> <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />', "mic-off": '<path d="M12 19v3" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /> <path d="m2 2 20 20" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" />', mic: '<path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" />', "minimize-2": '<path d="m14 10 7-7" /> <path d="M20 10h-6V4" /> <path d="m3 21 7-7" /> <path d="M4 14h6v6" />', "monitor-smartphone": '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" /> <path d="M10 19v-3.96 3.15" /> <path d="M7 19h5" /> <rect width="6" height="10" x="16" y="12" rx="2" />', moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />', music: '<path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" />', palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />', paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />', "party-popper": '<path d="M5.8 11.3 2 22l10.7-3.79" /> <path d="M4 3h.01" /> <path d="M22 8h.01" /> <path d="M15 2h.01" /> <path d="M22 20h.01" /> <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /> <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /> <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /> <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />', pause: '<rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" />', "paw-print": '<circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />', pen: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />', pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />', "phone-call": '<path d="M13 2a9 9 0 0 1 9 9" /> <path d="M13 6a5 5 0 0 1 5 5" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-missed": '<path d="m16 2 6 6" /> <path d="m22 2-6 6" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-off": '<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272" /> <path d="M22 2 2 22" /> <path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473" />', phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', pin: '<path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />', pizza: '<path d="m12 14-1 1" /> <path d="m13.75 18.25-1.25 1.42" /> <path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12" /> <path d="M18.8 9.3a1 1 0 0 0 2.1 7.7" /> <path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z" />', plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />', plus: '<path d="M5 12h14" /> <path d="M12 5v14" />', "qr-code": '<rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" />', quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /> <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />', radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478" /> <path d="M19.075 4.933a10 10 0 0 1 0 14.134" /> <path d="M4.925 19.067a10 10 0 0 1 0-14.134" /> <path d="M7.753 16.239a6 6 0 0 1 0-8.478" /> <circle cx="12" cy="12" r="2" />', rainbow: '<path d="M22 17a10 10 0 0 0-20 0" /> <path d="M6 17a6 6 0 0 1 12 0" /> <path d="M10 17a2 2 0 0 1 4 0" />', "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />', repeat: '<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />', reply: '<path d="M20 18v-2a4 4 0 0 0-4-4H4" /> <path d="m9 17-5-5 5-5" />', rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />', rose: '<path d="M17 10h-1a4 4 0 1 1 4-4v.534" /> <path d="M17 6h1a4 4 0 0 1 1.42 7.74l-2.29.87a6 6 0 0 1-5.339-10.68l2.069-1.31" /> <path d="M4.5 17c2.8-.5 4.4 0 5.5.8s1.8 2.2 2.3 3.7c-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2" /> <path d="M9.77 12C4 15 2 22 2 22" /> <circle cx="17" cy="8" r="2" />', "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" />', save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" />', "screen-share-off": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m22 3-5 5" /> <path d="m17 3 5 5" />', "screen-share": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m17 8 5-5" /> <path d="M17 3h5v5" />', scroll: '<path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />', search: '<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />', section: '<path d="M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0" /> <path d="M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0" />', send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" />', "settings-2": '<path d="M14 17H5" /> <path d="M19 7h-9" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" />', settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" />', share: '<path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />', "shield-check": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />', "shield-off": '<path d="m2 2 20 20" /> <path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71" /> <path d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264" />', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />', "shopping-bag": '<path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />', shrink: '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /> <path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /> <path d="M15 4.2V9m0 0h4.8M15 9l6-6" /> <path d="M9 4.2V9m0 0H4.2M9 9 3 3" />', signal: '<path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" />', "sliders-horizontal": '<path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" />', "smile-plus": '<path d="M22 11v1a10 10 0 1 1-9-10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /> <path d="M16 5h6" /> <path d="M19 2v6" />', smile: '<circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" />', space: '<path d="M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1" />', sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', "square-pen": '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', square: '<rect width="18" height="18" x="3" y="3" rx="2" />', star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />', stars: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', sticker: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M14 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />', sun: '<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />', sunset: '<path d="M12 10V2" /> <path d="m4.93 10.93 1.41 1.41" /> <path d="M2 18h2" /> <path d="M20 18h2" /> <path d="m19.07 10.93-1.41 1.41" /> <path d="M22 22H2" /> <path d="m16 6-4 4-4-4" /> <path d="M16 18a4 4 0 0 0-8 0" />', "switch-camera": '<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /> <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" /> <circle cx="12" cy="12" r="3" /> <path d="m18 22-3-3 3-3" /> <path d="m6 2 3 3-3 3" />', target: '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" />', text: '<path d="M21 5H3" /> <path d="M15 12H3" /> <path d="M17 19H3" />', timer: '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />', "trash-2": '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />', trophy: '<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978" /> <path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978" /> <path d="M18 9h1.5a1 1 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6 9H4.5a1 1 0 0 1 0-5H6" />', type: '<path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" />', "undo-2": '<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />', upload: '<path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />', "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-round": '<circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" />', user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />', "users-round": '<path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />', verified: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m9 12 2 2 4-4" />', "video-off": '<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196" /> <path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" /> <path d="m2 2 20 20" />', video: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" />', "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />', vote: '<path d="m9 12 2 2 4-4" /> <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /> <path d="M22 19H2" />', waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />', "wifi-off": '<path d="M12 20h.01" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> <path d="M5 12.859a10 10 0 0 1 5.17-2.69" /> <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /> <path d="M2 8.82a15 15 0 0 1 4.177-2.643" /> <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /> <path d="m2 2 20 20" />', x: '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />', zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />' };
+var glyphs_default = { activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />', archive: '<rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" />', "arrow-down-left": '<path d="M17 7 7 17" /> <path d="M17 17H7V7" />', "arrow-down": '<path d="M12 5v14" /> <path d="m19 12-7 7-7-7" />', "arrow-left": '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />', "arrow-right": '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />', "arrow-up-right": '<path d="M7 7h10v10" /> <path d="M7 17 17 7" />', "arrow-up": '<path d="m5 12 7-7 7 7" /> <path d="M12 19V5" />', "at-sign": '<circle cx="12" cy="12" r="4" /> <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />', "audio-lines": '<path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" />', award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" />', badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />', ban: '<path d="M4.929 4.929 19.07 19.071" /> <circle cx="12" cy="12" r="10" />', "bell-off": '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /> <path d="m2 2 20 20" /> <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" />', bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />', bike: '<circle cx="18.5" cy="17.5" r="3.5" /> <circle cx="5.5" cy="17.5" r="3.5" /> <circle cx="15" cy="5" r="1" /> <path d="M12 17.5V14l-3-3 4-3 2 3h2" />', bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />', bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />', brain: '<path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" />', bubbles: '<path d="M7.2 14.8a2 2 0 0 1 2 2" /> <circle cx="18.5" cy="8.5" r="3.5" /> <circle cx="7.5" cy="16.5" r="5.5" /> <circle cx="7.5" cy="4.5" r="2.5" />', "calendar-clock": '<path d="M16 14v2.2l1.6 1" /> <path d="M16 2v4" /> <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /> <path d="M3 10h5" /> <path d="M8 2v4" /> <circle cx="16" cy="16" r="6" />', camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" />', "chart-no-axes-column": '<path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" />', "check-check": '<path d="M18 6 7 17l-5-5" /> <path d="m22 10-7.5 7.5L13 16" />', check: '<path d="M20 6 9 17l-5-5" />', cherry: '<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /> <path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" />', "chevron-down": '<path d="m6 9 6 6 6-6" />', "chevron-left": '<path d="m15 18-6-6 6-6" />', "chevron-right": '<path d="m9 18 6-6-6-6" />', "chevron-up": '<path d="m18 15-6-6-6 6" />', "circle-check": '<circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" />', "circle-dot": '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="1" />', "circle-play": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" />', "circle-plus": '<circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /> <path d="M12 8v8" />', circle: '<circle cx="12" cy="12" r="10" />', "clock-3": '<path d="M12 6v6h4" /> <circle cx="12" cy="12" r="10" />', clock: '<path d="M12 6v6l4 2" /> <circle cx="12" cy="12" r="10" />', cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />', coffee: '<path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" />', coins: '<circle cx="8" cy="8" r="6" /> <path d="M18.09 10.37A6 6 0 1 1 10.34 18" /> <path d="M7 6h1v4" /> <path d="m16.71 13.88.7.71-2.82 2.82" />', "contact-round": '<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />', contact: '<path d="M16 2v2" /> <path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /> <path d="M8 2v2" /> <circle cx="12" cy="11" r="3" /> <rect x="3" y="4" width="18" height="18" rx="2" />', copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />', cross: '<path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z" />', delete: '<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /> <path d="m12 9 6 6" /> <path d="m18 9-6 6" />', dock: '<path d="M2 8h20" /> <rect width="20" height="16" x="2" y="4" rx="2" /> <path d="M6 16h12" />', download: '<path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" />', edit: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', "ellipsis-vertical": '<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />', ellipsis: '<circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" />', eraser: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" />', expand: '<path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" />', "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" />', eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />', "file-down": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" />', file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" />', files: '<path d="M15 2a2 2 0 0 1 1.414.586l4 4A2 2 0 0 1 21 8v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" /> <path d="M15 2v4a2 2 0 0 0 2 2h4" /> <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />', filter: '<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />', flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />', flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />', folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />', forward: '<path d="m15 17 5-5-5-5" /> <path d="M4 18v-2a4 4 0 0 1 4-4h12" />', frame: '<line x1="22" x2="2" y1="6" y2="6" /> <line x1="22" x2="2" y1="18" y2="18" /> <line x1="6" x2="6" y1="2" y2="22" /> <line x1="18" x2="18" y1="2" y2="22" />', "gamepad-2": '<line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />', ghost: '<path d="M9 10h.01" /> <path d="M15 10h.01" /> <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />', gift: '<rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />', globe: '<circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" />', "grid-3x3": '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" />', group: '<path d="M3 7V5c0-1.1.9-2 2-2h2" /> <path d="M17 3h2c1.1 0 2 .9 2 2v2" /> <path d="M21 17v2c0 1.1-.9 2-2 2h-2" /> <path d="M7 21H5c-1.1 0-2-.9-2-2v-2" /> <rect width="7" height="5" x="7" y="7" rx="1" /> <rect width="7" height="5" x="10" y="12" rx="1" />', hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /> <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /> <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />', hash: '<line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" />', headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />', heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />', home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />', hourglass: '<path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />', image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />', images: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" />', inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />', info: '<circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />', "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />', key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /> <path d="m21 2-9.6 9.6" /> <circle cx="7.5" cy="15.5" r="5.5" />', keyboard: '<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />', layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />', library: '<path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" />', link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />', list: '<path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" />', "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56" />', "lock-keyhole": '<circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" />', "log-out": '<path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />', "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />', "maximize-2": '<path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" />', maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />', megaphone: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />', menu: '<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />', "message-circle-plus": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h8" /> <path d="M12 8v8" />', "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />', "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /> <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />', "mic-off": '<path d="M12 19v3" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /> <path d="m2 2 20 20" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" />', mic: '<path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" />', "minimize-2": '<path d="m14 10 7-7" /> <path d="M20 10h-6V4" /> <path d="m3 21 7-7" /> <path d="M4 14h6v6" />', "monitor-smartphone": '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" /> <path d="M10 19v-3.96 3.15" /> <path d="M7 19h5" /> <rect width="6" height="10" x="16" y="12" rx="2" />', moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />', music: '<path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" />', palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />', paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />', "party-popper": '<path d="M5.8 11.3 2 22l10.7-3.79" /> <path d="M4 3h.01" /> <path d="M22 8h.01" /> <path d="M15 2h.01" /> <path d="M22 20h.01" /> <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /> <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /> <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /> <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />', pause: '<rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" />', "paw-print": '<circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />', pen: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />', pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />', "phone-call": '<path d="M13 2a9 9 0 0 1 9 9" /> <path d="M13 6a5 5 0 0 1 5 5" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-missed": '<path d="m16 2 6 6" /> <path d="m22 2-6 6" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-off": '<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272" /> <path d="M22 2 2 22" /> <path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473" />', phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', pin: '<path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />', pizza: '<path d="m12 14-1 1" /> <path d="m13.75 18.25-1.25 1.42" /> <path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12" /> <path d="M18.8 9.3a1 1 0 0 0 2.1 7.7" /> <path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z" />', plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />', plus: '<path d="M5 12h14" /> <path d="M12 5v14" />', "qr-code": '<rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" />', quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /> <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />', radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478" /> <path d="M19.075 4.933a10 10 0 0 1 0 14.134" /> <path d="M4.925 19.067a10 10 0 0 1 0-14.134" /> <path d="M7.753 16.239a6 6 0 0 1 0-8.478" /> <circle cx="12" cy="12" r="2" />', rainbow: '<path d="M22 17a10 10 0 0 0-20 0" /> <path d="M6 17a6 6 0 0 1 12 0" /> <path d="M10 17a2 2 0 0 1 4 0" />', "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />', repeat: '<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />', reply: '<path d="M20 18v-2a4 4 0 0 0-4-4H4" /> <path d="m9 17-5-5 5-5" />', rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />', rose: '<path d="M17 10h-1a4 4 0 1 1 4-4v.534" /> <path d="M17 6h1a4 4 0 0 1 1.42 7.74l-2.29.87a6 6 0 0 1-5.339-10.68l2.069-1.31" /> <path d="M4.5 17c2.8-.5 4.4 0 5.5.8s1.8 2.2 2.3 3.7c-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2" /> <path d="M9.77 12C4 15 2 22 2 22" /> <circle cx="17" cy="8" r="2" />', "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" />', save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" />', scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /> <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /> <path d="M7 21h10" /> <path d="M12 3v18" /> <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />', "screen-share-off": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m22 3-5 5" /> <path d="m17 3 5 5" />', "screen-share": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m17 8 5-5" /> <path d="M17 3h5v5" />', scroll: '<path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />', search: '<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />', section: '<path d="M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0" /> <path d="M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0" />', send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" />', "settings-2": '<path d="M14 17H5" /> <path d="M19 7h-9" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" />', settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" />', "share-2": '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />', share: '<path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />', "shield-check": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />', "shield-off": '<path d="m2 2 20 20" /> <path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71" /> <path d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264" />', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />', "shopping-bag": '<path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />', shrink: '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /> <path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /> <path d="M15 4.2V9m0 0h4.8M15 9l6-6" /> <path d="M9 4.2V9m0 0H4.2M9 9 3 3" />', signal: '<path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" />', "sliders-horizontal": '<path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" />', "smile-plus": '<path d="M22 11v1a10 10 0 1 1-9-10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /> <path d="M16 5h6" /> <path d="M19 2v6" />', smile: '<circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" />', space: '<path d="M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1" />', sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', "square-pen": '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', square: '<rect width="18" height="18" x="3" y="3" rx="2" />', star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />', stars: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', sticker: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M14 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />', sun: '<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />', sunset: '<path d="M12 10V2" /> <path d="m4.93 10.93 1.41 1.41" /> <path d="M2 18h2" /> <path d="M20 18h2" /> <path d="m19.07 10.93-1.41 1.41" /> <path d="M22 22H2" /> <path d="m16 6-4 4-4-4" /> <path d="M16 18a4 4 0 0 0-8 0" />', "switch-camera": '<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /> <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" /> <circle cx="12" cy="12" r="3" /> <path d="m18 22-3-3 3-3" /> <path d="m6 2 3 3-3 3" />', target: '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" />', text: '<path d="M21 5H3" /> <path d="M15 12H3" /> <path d="M17 19H3" />', timer: '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />', "trash-2": '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />', trophy: '<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978" /> <path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978" /> <path d="M18 9h1.5a1 1 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6 9H4.5a1 1 0 0 1 0-5H6" />', type: '<path d="M12 4v16" /> <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /> <path d="M9 20h6" />', "undo-2": '<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />', upload: '<path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />', "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-round": '<circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" />', user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />', "users-round": '<path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />', verified: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m9 12 2 2 4-4" />', "video-off": '<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196" /> <path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" /> <path d="m2 2 20 20" />', video: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" />', "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />', vote: '<path d="m9 12 2 2 4-4" /> <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /> <path d="M22 19H2" />', waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />', "wifi-off": '<path d="M12 20h.01" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> <path d="M5 12.859a10 10 0 0 1 5.17-2.69" /> <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /> <path d="M2 8.82a15 15 0 0 1 4.177-2.643" /> <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /> <path d="m2 2 20 20" />', x: '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />', zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />' };
 
 // web/connection.js
 var hosts = [
@@ -372,6 +432,7 @@ function applyTheme({ appearanceRoom = state.active } = {}) {
   root2.dataset.outline = look.outline;
   root2.dataset.wall = look.wall;
   root2.style.removeProperty("--photoWall");
+  root2.style.setProperty("--lens-blur", look.blur + "px");
   root2.style.setProperty("--wall-opacity", look.wallOpacity / 100);
   if (root2.dataset.wall === "photo") {
     if (typeof image === "string" && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(image))
@@ -514,6 +575,845 @@ function offerInstall() {
   bind("guide", install);
   bind("later", close);
 }
+
+// web/media.js
+var voiceBlobs = /* @__PURE__ */ new Map();
+var cache = /* @__PURE__ */ new Map();
+var bytesLabel = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " \u041A\u0411" : (n / 1048576).toFixed(1) + " \u041C\u0411";
+function remember(key2, load) {
+  if (!cache.has(key2)) {
+    const task = load().then((blob) => {
+      const url = URL.createObjectURL(blob);
+      if (blob.type.startsWith("audio/") && blob.size <= 6e6) voiceBlobs.set(url, blob);
+      return url;
+    }).catch((e2) => {
+      cache.delete(key2);
+      throw e2;
+    });
+    cache.set(key2, task);
+    if (cache.size > 90) {
+      const oldest = cache.keys().next().value;
+      cache.get(oldest).then((url) => {
+        voiceBlobs.delete(url);
+        if (!document.querySelector('[src="' + url + '"]'))
+          URL.revokeObjectURL(url);
+      }).catch(() => {
+      });
+      cache.delete(oldest);
+    }
+  }
+  return cache.get(key2);
+}
+var urlFor = (rid, id) => remember(rid + ":" + id, () => api("download", { room: rid, id }));
+var concurrency = 0;
+var queue = [];
+function pump() {
+  while (concurrency < 4 && queue.length) {
+    const el = queue.shift();
+    if (!el.isConnected || el.src) continue;
+    concurrency++;
+    const { photo, room: r2, msg: m } = el.dataset;
+    const job = photo ? remember("a" + photo, () => api("photo", { file: photo })) : urlFor(+r2, +m);
+    job.then((url) => {
+      if (el.isConnected && !el.src) {
+        el.src = url;
+        if (el.matches("video[data-photo]") && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.autoplay = false;
+          el.onloadeddata = () => {
+            el.pause();
+            el.currentTime = 0.01;
+          };
+        }
+      }
+    }).catch(() => {
+      el.hidden = true;
+      el.parentElement?.classList.add("missing");
+    }).finally(() => {
+      concurrency--;
+      pump();
+    });
+  }
+}
+var lazy = new IntersectionObserver(
+  (entries) => {
+    for (const x of entries)
+      if (x.isIntersecting) {
+        lazy.unobserve(x.target);
+        queue.push(x.target);
+      }
+    pump();
+  },
+  { rootMargin: "150px" }
+);
+function watch(el) {
+  if (el.nodeType !== 1) return;
+  if (el.matches("img[data-photo], video[data-photo], img[data-msg], video[data-msg]")) lazy.observe(el);
+  for (const x of $$("img[data-photo], video[data-photo], img[data-msg], video[data-msg]", el)) lazy.observe(x);
+}
+new MutationObserver((records) => {
+  for (const r2 of records) {
+    for (const el of r2.addedNodes) watch(el);
+    for (const el of r2.removedNodes)
+      if (el.nodeType === 1) {
+        if (!el.isConnected) for (const a of $$("audio,.clip video", el)) a.pause();
+        lazy.unobserve(el);
+        for (const child of $$("img[data-msg], video[data-msg],img[data-photo]", el))
+          lazy.unobserve(child);
+      }
+  }
+}).observe(document.body, { childList: true, subtree: true });
+function attachment(m, rid = state.active) {
+  const label = h(m.filename), size = bytesLabel(m.size);
+  if (m.kind === "photo")
+    return `<button type="button" class="photo" data-media="${m.id}" aria-label="\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0444\u043E\u0442\u043E"><img alt="\u0424\u043E\u0442\u043E" data-msg="${m.id}" data-room="${rid}"></button>`;
+  if (m.kind === "voice" || m.kind === "audio")
+    return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo">${m.kind === "voice" ? "" : "<b>" + label + "</b>"}<div class="track"><div class="bars" aria-hidden="true"></div><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"></div><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">${speedLabel(playbackSpeed())}</button></div>`;
+  if (["round", "video"].includes(m.kind))
+    return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="${m.kind === "round" ? "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A" : "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E"}"><video playsinline muted preload="metadata" data-msg="${m.id}" data-room="${rid}"></video>${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
+  return `<button data-media="${m.id}" class="doc">${I("file-down", 26)}<span class="column"><b>${label}</b><small>${size}</small></span></button>`;
+}
+var speeds = [1, 1.25, 1.5, 2, 0.75];
+var activePlayer;
+function voiceBar(player) {
+  let bar2 = $("#voiceBar");
+  if (!bar2) {
+    bar2 = document.createElement("section");
+    bar2.id = "voiceBar";
+    bar2.setAttribute("aria-label", "\u041F\u043B\u0435\u0435\u0440 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E");
+    document.body.append(bar2);
+  }
+  bar2.hidden = false;
+  const audio = player.audio;
+  if (audio.parentNode !== bar2) bar2.append(audio);
+  let controls = $(".voiceBarControls", bar2);
+  if (!controls) {
+    controls = document.createElement("div");
+    controls.className = "voiceBarControls";
+    bar2.append(controls);
+  }
+  controls.innerHTML = circle("miniVoiceToggle", audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430", audio.paused ? "play" : "pause") + btn("miniVoiceJump", player.title, "message-circle") + btn("miniVoiceSpeed", speedLabel(playbackSpeed()), "", "speed") + circle("miniVoiceClose", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043B\u0435\u0435\u0440", "x");
+  bind("miniVoiceToggle", () => audio.paused ? audio.play() : audio.pause());
+  bind("miniVoiceJump", async () => {
+    if (state.active !== player.room) await state.open(player.room);
+    if (state.active === player.room) await state.jump(player.message);
+  });
+  bind("miniVoiceClose", () => {
+    audio.pause();
+    audio.remove();
+    bar2.remove();
+    activePlayer = void 0;
+  });
+}
+function updateBar(player) {
+  if (activePlayer !== player) return;
+  const button2 = $("#miniVoiceToggle");
+  if (!button2) return;
+  button2.innerHTML = I(player.audio.paused ? "play" : "pause");
+  button2.setAttribute("aria-label", player.audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430");
+}
+var playbackSpeed = () => speeds.includes(prefs("voiceSpeed")) ? prefs("voiceSpeed") : 1;
+var speedLabel = (n) => String(n).replace(".", ",") + "\xD7";
+document.addEventListener("click", (e2) => {
+  if (!e2.target.closest(".sound .speed,#miniVoiceSpeed")) return;
+  const rate2 = speeds[(speeds.indexOf(playbackSpeed()) + 1) % speeds.length];
+  setPref("voiceSpeed", rate2);
+  for (const el of $$(".sound .speed,#miniVoiceSpeed")) el.textContent = speedLabel(rate2);
+  for (const audio of $$(".sound audio,#voiceBar audio")) audio.playbackRate = rate2;
+});
+function progress(range) {
+  range.parentElement.style.setProperty("--progress", range.value + "%");
+}
+document.addEventListener("input", (e2) => {
+  if (e2.target.matches(".sound input")) progress(e2.target);
+});
+async function peaks(box, blob) {
+  if (!blob || blob.size > 6e6 || !window.OfflineAudioContext) return;
+  const ctx = new OfflineAudioContext(1, 1, 16e3);
+  const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+  if (!box.isConnected) return;
+  const data = buffer.getChannelData(0), values = [];
+  for (let i = 0; i < 42; i++) {
+    let max = 0;
+    for (let j = Math.floor(i * data.length / 42); j < (i + 1) * data.length / 42; j += 4)
+      max = Math.max(max, Math.abs(data[j]));
+    values.push(Math.sqrt(max));
+  }
+  const top = Math.max(0.01, ...values);
+  $(".bars", box).innerHTML = values.map((v) => '<i style="height:' + Math.max(10, Math.round(v / top * 100)) + '%"></i>').join("");
+  box.dataset.length = buffer.duration;
+}
+async function audioPlayer(button2, m) {
+  const box = button2.closest(".sound");
+  if (!box || button2.disabled) return;
+  const range = $("input", box), text = $("small", box);
+  const rid = state.active;
+  let audio = activePlayer?.room === rid && activePlayer.message === m.id ? activePlayer.audio : $("audio", box);
+  if (audio) {
+    if (!audio.paused) return audio.pause();
+    return audio.play();
+  }
+  audio = document.createElement("audio");
+  const player = { audio, room: rid, message: m.id, title: m.kind === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435" : m.filename || "\u0410\u0443\u0434\u0438\u043E" };
+  box.append(audio);
+  const length = () => Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.length) || m.duration || 0;
+  const seek = () => {
+    if (length() && audio.readyState) audio.currentTime = length() * Number(range.value) / 100;
+  };
+  range.oninput = seek;
+  audio.onloadedmetadata = () => {
+    audio.playbackRate = playbackSpeed();
+    if (+range.value) seek();
+  };
+  audio.ontimeupdate = () => {
+    if (!length()) return;
+    text.textContent = duration(audio.currentTime) + " / " + duration(length());
+    range.value = 100 * audio.currentTime / length();
+    progress(range);
+  };
+  const reset = () => {
+    button2.innerHTML = I("play", 18);
+    button2.setAttribute("aria-label", "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438");
+  };
+  audio.onpause = () => {
+    reset();
+    updateBar(player);
+  };
+  audio.onended = () => {
+    reset();
+    range.value = 0;
+    progress(range);
+    text.textContent = duration(length());
+    updateBar(player);
+  };
+  audio.onplay = () => {
+    for (const a of $$("audio")) if (a !== audio && !a.closest("#call")) a.pause();
+    if (activePlayer !== player) {
+      activePlayer?.audio.remove();
+      activePlayer = player;
+      voiceBar(player);
+    }
+    updateBar(player);
+    button2.innerHTML = I("pause", 18);
+    button2.setAttribute("aria-label", "\u041F\u0430\u0443\u0437\u0430");
+  };
+  button2.disabled = true;
+  button2.innerHTML = I("loader-circle", 18);
+  try {
+    const url = await urlFor(state.active, m.id);
+    if (!box.isConnected) return;
+    if (m.kind === "voice") peaks(box, voiceBlobs.get(url)).catch(() => {
+    });
+    audio.src = url;
+    audio.defaultPlaybackRate = audio.playbackRate = playbackSpeed();
+    await audio.play();
+  } catch (e2) {
+    reset();
+    audio.remove();
+    throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C.");
+  } finally {
+    button2.disabled = false;
+  }
+}
+function startMeter(stream, context) {
+  const canvas = $("#levels");
+  if (!canvas || !context) return () => {
+  };
+  const ctx = canvas.getContext("2d"), analyser = context.createAnalyser();
+  context.createMediaStreamSource(stream).connect(analyser);
+  analyser.fftSize = 1024;
+  const samples = new Float32Array(analyser.fftSize), bars = Array(48).fill(0);
+  const timer2 = setInterval(() => {
+    if (canvas.dataset.paused) return;
+    analyser.getFloatTimeDomainData(samples);
+    let sum = 0;
+    for (const v of samples) sum += v * v;
+    bars.push(Math.min(1, Math.sqrt(sum / samples.length) * 6));
+    bars.shift();
+    ctx.clearRect(0, 0, 480, 112);
+    ctx.fillStyle = getComputedStyle(canvas).color;
+    bars.forEach((v, i) => {
+      const h3 = 6 + 100 * Math.sqrt(v);
+      ctx.fillRect(i * 10 + 2, 56 - h3 / 2, 6, h3);
+    });
+  }, 65);
+  return () => clearInterval(timer2);
+}
+async function playRound(button2, m) {
+  const v = $("video", button2), rid = state.active;
+  if (!v || button2.disabled) return;
+  if (!v.paused) {
+    v.pause();
+    return;
+  }
+  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
+  for (const a of $$(".clip video,.sound audio,#voiceBar audio")) if (a !== v) a.pause();
+  const status = $("span", button2);
+  const label = () => m.duration ? duration(m.duration) : "\u0412\u0438\u0434\u0435\u043E";
+  const reset = () => {
+    clearTimeout(v.stall);
+    button2.classList.remove("playing");
+    button2.setAttribute("aria-label", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A");
+    status.textContent = label();
+  };
+  v.onpause = v.onended = reset;
+  button2.ontransitionend = (event) => {
+    if (event.propertyName === "width" && button2.classList.contains("playing"))
+      button2.scrollIntoView({ block: "nearest" });
+  };
+  v.onplaying = () => {
+    clearTimeout(v.stall);
+    if (button2.classList.contains("playing")) return;
+    button2.classList.add("playing");
+    button2.setAttribute("aria-label", "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C");
+    button2.scrollIntoView({ block: "nearest" });
+  };
+  v.onwaiting = () => {
+    clearTimeout(v.stall);
+    v.stall = setTimeout(() => {
+      if (!v.paused && v.isConnected) {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        reset();
+        toast("\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u0443\u0436\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437");
+      }
+    }, 6e3);
+  };
+  v.ontimeupdate = () => {
+    if (!v.paused) status.textContent = duration(Math.max(0, (m.duration || v.duration || 0) - v.currentTime));
+  };
+  button2.disabled = true;
+  try {
+    if (!v.src || v.error) {
+      status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026";
+      if (v.error) cache.delete(rid + ":" + m.id);
+      const url = await urlFor(rid, m.id);
+      if (!button2.isConnected || rid !== state.active) return;
+      v.src = url;
+      v.hidden = false;
+    }
+    v.muted = false;
+    if (v.ended) v.currentTime = 0;
+    await v.play();
+  } catch (e2) {
+    reset();
+    if (button2.isConnected) {
+      v.removeAttribute("src");
+      v.load();
+      toast("\u041A\u0440\u0443\u0436\u043E\u043A \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043B\u0441\u044F. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437");
+    }
+  } finally {
+    button2.disabled = false;
+  }
+}
+async function showFile(m, save = false, album = []) {
+  const rid = state.active;
+  if (!save && ["photo", "video", "round"].includes(m.kind)) {
+    const index = album.findIndex((item) => item.id === m.id);
+    const controls = album.length > 1 ? `<div class="row albumControls">
+      ${btn("albumPrev", "\u041D\u0430\u0437\u0430\u0434", "arrow-left")}<small>${index + 1} / ${album.length}</small>${btn("albumNext", "\u0414\u0430\u043B\u0435\u0435", "arrow-right")}</div>` : "";
+    sheet(
+      m.kind === "photo" ? "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F" : "\u0412\u0438\u0434\u0435\u043E",
+      `<div class="viewer">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026</div>${controls}${btn("saveFile", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \xB7 " + bytesLabel(m.size), "download")}`,
+      "gallery"
+    );
+    const target = $(".viewer");
+    if (controls) {
+      const step = (offset) => showFile(album[index + offset], false, album);
+      $("#albumPrev").disabled = index <= 0;
+      $("#albumNext").disabled = index >= album.length - 1;
+      bind("albumPrev", () => step(-1));
+      bind("albumNext", () => step(1));
+      let x;
+      target.ontouchstart = (e2) => {
+        x = e2.touches[0].clientX;
+      };
+      target.ontouchend = (e2) => {
+        const offset = e2.changedTouches[0].clientX - x;
+        if (offset > 70 && index > 0) void step(-1);
+        if (offset < -70 && index < album.length - 1) void step(1);
+      };
+    }
+    let url;
+    try {
+      url = await urlFor(rid, m.id);
+    } catch (e2) {
+      if (target.isConnected) {
+        target.innerHTML = btn("retryFile", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
+        bind("retryFile", () => showFile(m, false, album));
+        bind("saveFile", () => showFile(m, true));
+      }
+      return;
+    }
+    if (!target.isConnected) return;
+    target.innerHTML = m.kind === "photo" ? `<img src="${url}" alt="\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F">` : `<video controls playsinline autoplay src="${url}"></video>`;
+    bind("saveFile", () => saveUrl(url, m.filename));
+    return;
+  }
+  saveUrl(await urlFor(rid, m.id), m.filename);
+}
+function saveUrl(url, name) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name || "\u0424\u0430\u0439\u043B";
+  a.rel = "noopener";
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+async function library() {
+  const rid = state.active, items = [];
+  sheet(
+    "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B",
+    '<div class="stickerTabs" id="fileKinds"><button class="tab selected" data-type="">\u0412\u0441\u0435</button><button class="tab" data-type="photo">\u0424\u043E\u0442\u043E</button><button class="tab" data-type="video">\u0412\u0438\u0434\u0435\u043E</button><button class="tab" data-type="voice">\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435</button><button class="tab" data-type="file">\u0424\u0430\u0439\u043B\u044B</button></div><small hidden id="noKind">\u0421\u0440\u0435\u0434\u0438 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439 \u0441\u043E\u0432\u043F\u0430\u0434\u0435\u043D\u0438\u0439 \u043D\u0435\u0442</small><div id="library" class="stack"></div>' + btn("moreFiles", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0435\u0449\u0451")
+  );
+  const parent = $("#library");
+  const tabs2 = $("#fileKinds");
+  function filter() {
+    const kind = tabs2.querySelector(".selected").dataset.type;
+    const rows = parent.querySelectorAll(".libraryItem");
+    rows.forEach((row2, i) => {
+      const type = items[i].kind;
+      row2.hidden = !!kind && kind !== ({ photo: "photo", video: "video", round: "video", voice: "voice" }[type] || "file");
+    });
+    $("#noKind").hidden = !rows.length || !!parent.querySelector(".libraryItem:not([hidden])");
+  }
+  tabs2.onclick = (e2) => {
+    if (!e2.target.matches("button")) return;
+    tabs2.querySelector(".selected").classList.remove("selected");
+    e2.target.classList.add("selected");
+    filter();
+  };
+  async function more2() {
+    const out = await api("mediaList", { room: rid, before: items.at(-1)?.id });
+    if (!parent.isConnected) return;
+    items.push(...out.items);
+    $("#moreFiles").hidden = out.items.length < 60;
+    parent.insertAdjacentHTML(
+      "beforeend",
+      out.items.map(
+        (m) => `<div class="libraryItem">${attachment(m, rid)}${circle("goto" + m.id, "\u041A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044E", "arrow-up-right")}</div>`
+      ).join("")
+    );
+    filter();
+    if (!items.length)
+      parent.innerHTML = showEmpty("images", "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0444\u0430\u0439\u043B\u043E\u0432");
+    for (const m of out.items)
+      bind("goto" + m.id, () => {
+        close();
+        return state.jump(m.id);
+      });
+  }
+  parent.onclick = safe((e2) => {
+    const b = e2.target.closest("[data-voice],[data-media]");
+    if (!b) return;
+    const m = items.find((m2) => m2.id === +(b.dataset.media || b.dataset.voice));
+    if (m) return b.dataset.voice ? audioPlayer(b, m) : showFile(m);
+  });
+  bind("moreFiles", more2);
+  await more2();
+}
+function choose(accept = "", many = false) {
+  return new Promise((resolve) => {
+    const el = document.createElement("input");
+    el.type = "file";
+    el.accept = accept;
+    el.multiple = many;
+    el.onchange = () => resolve(many ? [...el.files] : el.files[0]);
+    el.oncancel = () => resolve(null);
+    el.click();
+  });
+}
+async function photoFile(file, avatar2 = false, maxSide = 2048) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.src = url;
+  try {
+    await img.decode();
+  } catch {
+    throw problem("\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 JPG \u0438\u043B\u0438 PNG.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  const max = avatar2 ? 400 : maxSide;
+  const w = img.naturalWidth, h3 = img.naturalHeight;
+  const source = avatar2 ? Math.min(w, h3) : null;
+  const scale = Math.min(1, max / (source || Math.max(w, h3)));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round((source || w) * scale));
+  canvas.height = Math.max(1, Math.round((source || h3) * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(
+    img,
+    source ? (w - source) / 2 : 0,
+    source ? (h3 - source) / 2 : 0,
+    source || w,
+    source || h3,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+  const blob = await new Promise((r2) => canvas.toBlob(r2, "image/webp", 0.89));
+  if (!blob) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0444\u043E\u0442\u043E");
+  return new File(
+    [blob],
+    (avatar2 ? "avatar" : "photo") + (blob.type === "image/webp" ? ".webp" : ".png"),
+    { type: blob.type }
+  );
+}
+function mediaKind(f) {
+  if (/^image\/(jpeg|gif|png|webp|heic|heif|avif)$/.test(f.type)) return "photo";
+  if (/^video\/(mp4|webm|quicktime)$/.test(f.type)) return "video";
+  if (/^audio\/(mp4|ogg|webm|mpeg|wav|x-m4a)$/.test(f.type)) return "audio";
+  return "file";
+}
+function attach(files, manual = "", durationSec = 0) {
+  if (!files?.length) return;
+  if (files.length > 10) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0434\u043E 10 \u0444\u0430\u0439\u043B\u043E\u0432");
+  const rid = state.active;
+  if (files.some((f) => !f.size || f.size > 20 * 1024 * 1024))
+    throw problem("\u041A\u0430\u0436\u0434\u044B\u0439 \u0444\u0430\u0439\u043B \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043E\u0442 1 \u0431\u0430\u0439\u0442\u0430 \u0434\u043E 20 \u041C\u0411");
+  const urls = files.map((f) => URL.createObjectURL(f));
+  if (!manual) files = files.map((f) => {
+    const mime = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mov: "video/quicktime", mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm" }[f.name.split(".").pop().toLowerCase()];
+    return typeof mime === "string" && (!f.type || f.type === "application/octet-stream" || f.type === "video/x-m4v") ? new File([f], f.name, { type: mime }) : f;
+  });
+  const types = files.map((f) => manual || mediaKind(f));
+  const ctl = new AbortController();
+  const label = manual === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : manual === "round" ? "\u0412\u0438\u0434\u0435\u043E\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : files.length > 1 ? "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u044F" : "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435";
+  const cards = files.map((f, i) => {
+    const preview = types[i] === "photo" ? `<img class="preview" alt="\u0424\u043E\u0442\u043E" src="${urls[i]}">` : types[i] === "video" || types[i] === "round" ? `<video class="preview ${types[i]}" controls playsinline src="${urls[i]}"></video>` : ["audio", "voice"].includes(types[i]) ? `<audio class="preview" controls src="${urls[i]}"></audio>` : I("file", 28);
+    return `<div class="previewItem">${preview}<small>${h(f.name)} \xB7 ${bytesLabel(f.size)}</small></div>`;
+  });
+  sheet(
+    label,
+    `<div class="attachments">${cards.join("")}</div><form><textarea name="caption" rows="2" maxlength="4000" placeholder="\u041F\u043E\u0434\u043F\u0438\u0441\u044C" aria-label="\u041F\u043E\u0434\u043F\u0438\u0441\u044C"></textarea>
+ ${!manual && types.some((t) => ["photo", "video"].includes(t)) ? '<label class="check"><input name="document" type="checkbox">\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044B \u043A\u0430\u043A \u0444\u0430\u0439\u043B\u044B</label>' : ""}
+ <small id="uploadState">\u0414\u043E 20 \u041C\u0411 \u043D\u0430 \u0444\u0430\u0439\u043B</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up")}</form>`,
+    "",
+    () => {
+      ctl.abort();
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    }
+  );
+  const nonces = files.map(() => crypto.randomUUID());
+  const progress2 = $("#uploadState");
+  const album = files.length > 1 && types.every((type) => type === "photo" || type === "video") ? crypto.randomUUID() : void 0;
+  const uploaded = [];
+  let index = 0;
+  form(async ({ caption, document: document2 }) => {
+    for (; index < files.length; index++) {
+      if (rid !== state.active || ctl.signal.aborted) return;
+      let f = files[index], kind = document2 && ["photo", "video"].includes(types[index]) ? "file" : types[index];
+      progress2.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u044E " + (index + 1) + " \u0438\u0437 " + files.length + "\u2026";
+      if (kind === "photo" && f.type !== "image/gif") f = await photoFile(f);
+      const out = uploaded[index] ||= await api(
+        "upload",
+        { room: rid, kind, duration: durationSec },
+        f,
+        ctl.signal
+      );
+      if (ctl.signal.aborted || rid !== state.active) return;
+      await state.send(
+        { file: out.file, album: document2 ? void 0 : album, text: index ? "" : caption, nonce: nonces[index] },
+        false
+      );
+    }
+    if (progress2.isConnected) close();
+  });
+}
+function capture(video = false) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u044C");
+  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
+  const rid = state.active;
+  const host = $("#inlineRecording");
+  if (!host || !host.hidden) return;
+  if (modal.open) close();
+  $("#write")?.blur();
+  const picker = $("#picker");
+  if (picker) picker.hidden = true;
+  host.hidden = false;
+  const dock = host.closest(".dockInner");
+  dock.classList.add("isRecording");
+  for (const a of $$(".sound audio,#voiceBar audio")) a.pause();
+  let context, stopMeter, pausedAt = 0, pausedTotal = 0, finished = 0;
+  if (!video && window.AudioContext) try {
+    context = new AudioContext();
+    context.resume().catch(() => {
+    });
+  } catch {
+  }
+  const elapsed = () => Math.max(0, ((finished || pausedAt || Date.now()) - start - pausedTotal) / 1e3);
+  let stream, recorder, start, timer2, cancelled = false;
+  const stop2 = () => {
+    clearInterval(timer2);
+    stopMeter?.();
+    if (context && context.state !== "closed") context.close().catch(() => {
+    });
+    stream?.getTracks().forEach((t) => t.stop());
+  };
+  const controller = new AbortController();
+  const preview = { url: "" };
+  const observer = new MutationObserver(() => {
+    if (!host.isConnected || state.active !== rid) dismiss();
+  });
+  function dismiss() {
+    if (cancelled) return;
+    cancelled = true;
+    controller.abort();
+    observer.disconnect();
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    stop2();
+    if (preview.url) URL.revokeObjectURL(preview.url);
+    host.replaceChildren();
+    host.hidden = true;
+    dock.classList.remove("isRecording");
+  }
+  observer.observe($("#root"), { subtree: true, childList: true });
+  host.innerHTML = `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : '<canvas id="levels" width="480" height="112" aria-label="\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0430"></canvas>'}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442 \xB7 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439"}</small></div><div class="voiceControls">${video ? "" : btn("pauseRecord", "\u041F\u0430\u0443\u0437\u0430", "pause")}${btn("stopRecord", video ? "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" : "\u0413\u043E\u0442\u043E\u0432\u043E", "square", "btn primary")}</div>${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`;
+  bind("cancelRecord", dismiss);
+  const button2 = $("#stopRecord");
+  button2.disabled = true;
+  if (!video) $("#pauseRecord").disabled = true;
+  return (async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: video ? {
+          facingMode: "user",
+          width: { ideal: 480 },
+          height: { ideal: 480 }
+        } : false,
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+      });
+      if (cancelled) return stop2();
+      if (video) {
+        $("#mirror").srcObject = stream;
+        $("#mirror").play().catch(() => {
+        });
+      }
+      const options3 = video ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = options3.find((t) => MediaRecorder.isTypeSupported(t));
+      const parts = [];
+      recorder = new MediaRecorder(stream, {
+        ...mimeType ? { mimeType } : {},
+        audioBitsPerSecond: 96e3,
+        videoBitsPerSecond: 9e5
+      });
+      recorder.ondataavailable = (e2) => {
+        if (e2.data.size) parts.push(e2.data);
+      };
+      recorder.onerror = () => {
+        if (!cancelled) {
+          dismiss();
+          toast("\u0417\u0430\u043F\u0438\u0441\u044C \u043F\u0440\u0435\u0440\u0432\u0430\u043D\u0430");
+        }
+      };
+      recorder.onstop = safe(() => {
+        stop2();
+        if (cancelled || rid !== state.active) return;
+        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options3[0].split(";")[0];
+        const file = new File(
+          parts,
+          video ? "\u0412\u0438\u0434\u0435\u043E." + type.split("/")[1] : "\u0413\u043E\u043B\u043E\u0441." + (type === "audio/mp4" ? "m4a" : type.split("/")[1]),
+          { type }
+        );
+        if (!file.size) {
+          dismiss();
+          throw problem("\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u043E\u0440\u043E\u0442\u043A\u0430\u044F");
+        }
+        const duration2 = Math.max(1, Math.round(elapsed()));
+        const kind = video ? "round" : "voice";
+        preview.url = URL.createObjectURL(file);
+        host.innerHTML = `<div class="record previewRecording">${video ? `<video class="preview round" playsinline controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A"></video>` : `<audio class="preview" controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C"></audio>`}
+          <small id="recordingStatus" role="status">\u0417\u0430\u043F\u0438\u0441\u044C \u0433\u043E\u0442\u043E\u0432\u0430 \u043A \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0435</small></div>
+          <div class="voiceControls">${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430", "x")}${btn("sendRecording", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up", "btn primary")}</div>`;
+        bind("cancelRecord", dismiss);
+        const nonce = crypto.randomUUID();
+        let uploaded;
+        bind("sendRecording", async () => {
+          const sendButton = $("#sendRecording");
+          const status = $("#recordingStatus");
+          sendButton.disabled = true;
+          status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C\u2026";
+          try {
+            uploaded ||= (await api("upload", { room: rid, kind, duration: duration2 }, file, controller.signal)).file;
+            if (cancelled || state.active !== rid) return;
+            await state.send({ file: uploaded, text: "", nonce }, false);
+            dismiss();
+          } catch (e2) {
+            if (!cancelled) status.textContent = e2.show || e2.status ? e2.message : "\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437.";
+          } finally {
+            sendButton.disabled = false;
+          }
+        });
+      });
+      if (video) recorder.start();
+      else recorder.start(500);
+      start = Date.now();
+      button2.disabled = false;
+      if (!video) {
+        try {
+          stopMeter = startMeter(stream, context);
+        } catch {
+        }
+        const pause = $("#pauseRecord");
+        pause.disabled = false;
+        bind("pauseRecord", () => {
+          if (recorder.state === "recording") {
+            recorder.pause();
+            pausedAt = Date.now();
+            $("#levels").dataset.paused = "yes";
+          } else if (recorder.state === "paused") {
+            recorder.resume();
+            pausedTotal += Date.now() - pausedAt;
+            pausedAt = 0;
+            delete $("#levels").dataset.paused;
+          }
+          const label = pausedAt ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u041F\u0430\u0443\u0437\u0430";
+          pause.innerHTML = I(pausedAt ? "play" : "pause", 18) + label;
+          pause.title = label;
+          pause.setAttribute("aria-label", label);
+        });
+      }
+      const end = () => {
+        finished = pausedAt || Date.now();
+        button2.disabled = true;
+        if (!video) $("#pauseRecord").disabled = true;
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+      bind("stopRecord", end);
+      timer2 = setInterval(() => {
+        const seconds = elapsed();
+        $("#counter").textContent = duration(seconds);
+        if (seconds >= (video ? 60 : 300)) end();
+      }, 250);
+    } catch (e2) {
+      stop2();
+      if (!cancelled) {
+        dismiss();
+        throw e2;
+      }
+    }
+  })();
+}
+
+// web/appearance-settings.js
+var labels = { blur: "\u0421\u0442\u0435\u043A\u043B\u043E \u043F\u0430\u043D\u0435\u043B\u0435\u0439", theme: "\u0422\u0435\u043C\u0430", accent: "\u0426\u0432\u0435\u0442", icons: "\u041D\u0430\u0431\u043E\u0440 \u0437\u043D\u0430\u0447\u043A\u043E\u0432", bubbles: "\u0424\u043E\u0440\u043C\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", sendIcon: "\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", navStyle: "\u041D\u0438\u0436\u043D\u044F\u044F \u043F\u0430\u043D\u0435\u043B\u044C", wall: "\u041E\u0431\u043E\u0438", messageMotion: "\u041F\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", receipts: "\u0412\u0440\u0435\u043C\u044F \u0438 \u0433\u0430\u043B\u043E\u0447\u043A\u0438", outline: "\u041E\u0431\u0432\u043E\u0434\u043A\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", density: "\u041F\u043B\u043E\u0442\u043D\u043E\u0441\u0442\u044C", mobileEnter: "Enter \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435", font: "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0435\u043A\u0441\u0442\u0430" };
+function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
+  const user = state.me.id;
+  const look = readLook(prefs, user, room2);
+  const write = (name, value) => {
+    if (room2) {
+      const key2 = lookKey(user, room2);
+      setPref(key2, { ...prefs(key2, {}) || {}, [name]: value });
+    } else setPref(name, value);
+  };
+  const group2 = (name) => `<section class="appearanceGroup lookGroup"><h3>${labels[name]}</h3><div class="lookOptions">${lookChoices[name].map(([value, label]) => `<button type="button" class="lookChoice ${String(look[name]) === String(value) ? "selected" : ""}" data-look="${name}" data-value="${value}" aria-pressed="${String(look[name]) === String(value)}" id="${name + value}">${name === "sendIcon" ? I({ arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" }[value]) : ""}${h(label)}</button>`).join("")}</div></section>`;
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", `
+ <div class="lookScope"><b>${room2 ? "\u042D\u0442\u043E\u0442 \u0447\u0430\u0442" : "\u0412\u0435\u0441\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440"}</b><small>${room2 ? "\u0412\u0438\u0434 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435."}</small>${state.active ? btn("switchLookScope", room2 ? "\u0414\u043B\u044F \u0432\u0441\u0435\u0433\u043E \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430" : "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430", "palette", "plain") : ""}</div>
+ <div class="lookPreview"><div class="lookPreviewHead">${I("messages-square")}<b>\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</b></div><div class="msg"><div class="bubble"><p>\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0430\u043A \u0442\u0435\u0431\u0435 \u043C\u043E\u0439 \u0441\u0442\u0438\u043B\u044C?</p><div class="meta"><time>12:30</time></div></div></div><div class="msg mine"><div class="bubble"><p>\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E</p><div class="meta"><time>12:31</time>${I("check-check", 16)}</div></div></div><div class="lookPreviewComposer"><span>\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435</span><span class="lookSendSample">${I("send-message", 22)}</span></div></div>
+ <div class="lookTabs">${[["styles", "\u0421\u0442\u0438\u043B\u0438"], ["details", "\u0414\u0435\u0442\u0430\u043B\u0438"], ["walls", "\u041E\u0431\u043E\u0438"]].map(([key2, title]) => btn("lookTab" + key2, title, "", "tab " + (tab === key2 ? "selected" : ""))).join("")}</div>
+ ${tab === "styles" ? `<div class="lookPresetGrid">${Object.entries(lookPresets).map(([key2, p]) => `<button type="button" class="lookPreset ${look.skin === key2 ? "selected" : ""}" data-preset="${key2}" aria-pressed="${look.skin === key2}"><span class="lookPresetArt ${key2}"><i></i><i></i><i></i>${I(p.values.sendIcon === "star" ? "star" : p.values.sendIcon === "rocket" ? "rocket" : "send", 24)}</span><b>${p.name}</b><small>${p.note}</small></button>`).join("")}</div>${group2("theme")}${group2("accent")}` : tab === "details" ? ["blur", "icons", "bubbles", "sendIcon", "navStyle", "messageMotion", "receipts", "outline", "density", "font", "mobileEnter"].map(group2).join("") : `${group2("wall")}<div class="wallTools">${btn("uploadWall", "\u0421\u0432\u043E\u0451 \u0444\u043E\u0442\u043E", "images")}${look.image ? btn("removeWall", "\u0423\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "trash-2") : ""}</div>${look.image ? '<div class="wallPreview"></div>' : ""}<label class="lookColor">\u042F\u0440\u043A\u043E\u0441\u0442\u044C \u0441\u0432\u043E\u0438\u0445 \u043E\u0431\u043E\u0435\u0432<input id="wallOpacity" type="range" min="15" max="100" step="5" value="${look.wallOpacity}"></label><small>\u0421\u0438\u044F\u043D\u0438\u0435, \u0437\u0432\u0451\u0437\u0434\u044B, \u0434\u043E\u0436\u0434\u044C \u0438 \u0432\u043E\u043B\u043D\u044B \u0430\u043D\u0438\u043C\u0438\u0440\u043E\u0432\u0430\u043D\u044B. \u041F\u0440\u0438 \u0443\u043C\u0435\u043D\u044C\u0448\u0435\u043D\u0438\u0438 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435 \u0444\u043E\u043D \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0441\u0442\u0430\u0442\u0438\u0447\u043D\u044B\u043C.</small>`}
+ <label class="lookColor">\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439<input id="mineColor" type="color" value="${h(look.mineColor || "#4b6e87")}"></label>${btn("resetMine", "\u0426\u0432\u0435\u0442 \u0438\u0437 \u0442\u0435\u043C\u044B", "", "plain")}
+ ${btn("shareStyle", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435\u043C", "share-2")}
+ ${btn("resetLook", room2 ? "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u0441\u0442\u0438\u043B\u044C \u0447\u0430\u0442\u0430" : "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0432\u0438\u0434", "rotate-ccw", "btn lookReset")}
+ `, "appearanceSheet", () => applyTheme());
+  applyTheme({ appearanceRoom: room2 });
+  bind("shareStyle", () => {
+    const current = readLook(prefs, user, room2);
+    const params = new URLSearchParams();
+    for (const key2 of Object.keys(lookChoices)) if (!["mobileEnter"].includes(key2)) params.set(key2, current[key2]);
+    params.set("skin", current.skin);
+    if (current.mineColor) params.set("mineColor", current.mineColor);
+    return copy("https://ssait.ru/chat/#style=" + encodeURIComponent(params.toString()));
+  });
+  const refresh = () => appearanceSettings({ room: room2, tab });
+  bind("switchLookScope", () => appearanceSettings({ room: room2 ? null : state.active, tab }));
+  for (const key2 of ["styles", "details", "walls"]) bind("lookTab" + key2, () => appearanceSettings({ room: room2, tab: key2 }));
+  for (const el of $$("[data-look]")) bind(el.id, () => {
+    const name = el.dataset.look;
+    write(name, name === "font" ? Number(el.dataset.value) : el.dataset.value);
+    refresh();
+  });
+  for (const el of $$("[data-preset]")) el.onclick = () => {
+    for (const [k, v] of Object.entries(lookPresets[el.dataset.preset].values)) write(k, v);
+    refresh();
+  };
+  $("#mineColor").oninput = (e2) => {
+    write("mineColor", e2.target.value);
+    applyTheme({ appearanceRoom: room2 });
+  };
+  bind("resetMine", () => {
+    write("mineColor", null);
+    refresh();
+  });
+  const opacity = $("#wallOpacity");
+  if (opacity) opacity.oninput = (e2) => {
+    write("wallOpacity", +e2.target.value);
+    applyTheme({ appearanceRoom: room2 });
+  };
+  bind("resetLook", () => {
+    if (room2) setPref(lookKey(user, room2), null);
+    else for (const [k, v] of Object.entries(lookDefaults)) setPref(k, v);
+    refresh();
+  });
+  bind("uploadWall", async () => {
+    const file = await choose("image/*");
+    if (!file) return;
+    const prepared = await photoFile(file);
+    const data = await new Promise((ok, fail) => {
+      const reader = new FileReader();
+      reader.onload = () => ok(reader.result);
+      reader.onerror = fail;
+      reader.readAsDataURL(prepared);
+    });
+    const key2 = wallKey(user, room2);
+    setPref(key2, data);
+    if (prefs(key2) !== data) throw problem("\u041D\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442 \u043C\u0435\u0441\u0442\u0430 \u0434\u043B\u044F \u043E\u0431\u043E\u0435\u0432");
+    write("wall", "photo");
+    refresh();
+    toast("\u041E\u0431\u043E\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
+  });
+  bind("removeWall", () => {
+    setPref(wallKey(user, room2), null);
+    write("wall", "pattern");
+    refresh();
+  });
+}
+function offerLook(value) {
+  const params = new URLSearchParams(value), next = {};
+  for (const [key2, choices2] of Object.entries(lookChoices)) {
+    if (key2 === "mobileEnter") continue;
+    const choice = choices2.find(([v]) => String(v) === params.get(key2));
+    if (choice) next[key2] = choice[0];
+  }
+  if (Object.hasOwn(lookPresets, params.get("skin"))) next.skin = params.get("skin");
+  if (/^#[a-f0-9]{6}$/i.test(params.get("mineColor"))) next.mineColor = params.get("mineColor");
+  history.replaceState(null, "", location.pathname);
+  if (!next.skin) return toast("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0442\u0435\u043C\u0443");
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
+  bind("acceptStyle", () => {
+    for (const [k, v] of Object.entries(next)) setPref(k, v);
+    appearanceSettings();
+  });
+}
+
+// shared/rewards.js
+var wheelRewards = Object.freeze([
+  { key: "bear", icon: "\u{1F43B}", label: "\u041C\u0438\u0448\u043A\u0430", type: "badge", color: "#f7bc9a", chance: 16 },
+  { key: "star", icon: "\u2B50", label: "\u0417\u0432\u0435\u0437\u0434\u0430", type: "badge", color: "#ffe29b", chance: 16 },
+  { key: "green", icon: "\u2726", label: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043D\u0438\u043A", type: "color", color: "#a9e3b2", chance: 12 },
+  { key: "bouquet", icon: "\u{1F490}", label: "\u0411\u0443\u043A\u0435\u0442", type: "badge", color: "#f1b6d5", chance: 12 },
+  { key: "rocket", icon: "\u{1F680}", label: "\u0420\u0430\u043A\u0435\u0442\u0430", type: "badge", color: "#abd8ff", chance: 10 },
+  { key: "fox", icon: "\u{1F98A}", label: "\u041B\u0438\u0441", type: "badge", color: "#f8d2a3", chance: 10 },
+  { key: "lightning", icon: "\u26A1", label: "\u041C\u043E\u043B\u043D\u0438\u044F", type: "badge", color: "#f8eab9", chance: 9 },
+  { key: "moon", icon: "\u{1F319}", label: "\u041B\u0443\u043D\u0430", type: "badge", color: "#d6d3ff", chance: 8 },
+  { key: "frog", icon: "\u{1F438}", label: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", type: "badge", color: "#d1e89b", chance: 5 },
+  { key: "galaxy", icon: "\u{1F30C}", label: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", type: "cover", color: "#c5b6eb", chance: 2 }
+]);
+var wheelDailyLimit = 3;
+var wheelReward = (key2) => wheelRewards.find((reward) => reward.key === key2);
 
 // web/rewards.js
 var sector = 360 / wheelRewards.length;
@@ -1269,711 +2169,6 @@ function animateRemoval(snapshot) {
     clearTimeout(timeout);
     cleanup2();
   });
-}
-
-// web/media.js
-var voiceBlobs = /* @__PURE__ */ new Map();
-var cache = /* @__PURE__ */ new Map();
-var bytesLabel = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " \u041A\u0411" : (n / 1048576).toFixed(1) + " \u041C\u0411";
-function remember(key2, load) {
-  if (!cache.has(key2)) {
-    const task = load().then((blob) => {
-      const url = URL.createObjectURL(blob);
-      if (blob.type.startsWith("audio/") && blob.size <= 6e6) voiceBlobs.set(url, blob);
-      return url;
-    }).catch((e2) => {
-      cache.delete(key2);
-      throw e2;
-    });
-    cache.set(key2, task);
-    if (cache.size > 90) {
-      const oldest = cache.keys().next().value;
-      cache.get(oldest).then((url) => {
-        voiceBlobs.delete(url);
-        if (!document.querySelector('[src="' + url + '"]'))
-          URL.revokeObjectURL(url);
-      }).catch(() => {
-      });
-      cache.delete(oldest);
-    }
-  }
-  return cache.get(key2);
-}
-var urlFor = (rid, id) => remember(rid + ":" + id, () => api("download", { room: rid, id }));
-var concurrency = 0;
-var queue = [];
-function pump() {
-  while (concurrency < 4 && queue.length) {
-    const el = queue.shift();
-    if (!el.isConnected || el.src) continue;
-    concurrency++;
-    const { photo, room: r2, msg: m } = el.dataset;
-    const job = photo ? remember("a" + photo, () => api("photo", { file: photo })) : urlFor(+r2, +m);
-    job.then((url) => {
-      if (el.isConnected && !el.src) {
-        el.src = url;
-        if (el.matches("video[data-photo]") && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          el.autoplay = false;
-          el.onloadeddata = () => {
-            el.pause();
-            el.currentTime = 0.01;
-          };
-        }
-      }
-    }).catch(() => {
-      el.hidden = true;
-      el.parentElement?.classList.add("missing");
-    }).finally(() => {
-      concurrency--;
-      pump();
-    });
-  }
-}
-var lazy = new IntersectionObserver(
-  (entries) => {
-    for (const x of entries)
-      if (x.isIntersecting) {
-        lazy.unobserve(x.target);
-        queue.push(x.target);
-      }
-    pump();
-  },
-  { rootMargin: "150px" }
-);
-function watch(el) {
-  if (el.nodeType !== 1) return;
-  if (el.matches("img[data-photo], video[data-photo], img[data-msg], video[data-msg]")) lazy.observe(el);
-  for (const x of $$("img[data-photo], video[data-photo], img[data-msg], video[data-msg]", el)) lazy.observe(x);
-}
-new MutationObserver((records) => {
-  for (const r2 of records) {
-    for (const el of r2.addedNodes) watch(el);
-    for (const el of r2.removedNodes)
-      if (el.nodeType === 1) {
-        if (!el.isConnected) for (const a of $$("audio,.clip video", el)) a.pause();
-        lazy.unobserve(el);
-        for (const child of $$("img[data-msg], video[data-msg],img[data-photo]", el))
-          lazy.unobserve(child);
-      }
-  }
-}).observe(document.body, { childList: true, subtree: true });
-function attachment(m, rid = state.active) {
-  const label = h(m.filename), size = bytesLabel(m.size);
-  if (m.kind === "photo")
-    return `<button type="button" class="photo" data-media="${m.id}" aria-label="\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0444\u043E\u0442\u043E"><img alt="\u0424\u043E\u0442\u043E" data-msg="${m.id}" data-room="${rid}"></button>`;
-  if (m.kind === "voice" || m.kind === "audio")
-    return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo">${m.kind === "voice" ? "" : "<b>" + label + "</b>"}<div class="track"><div class="bars" aria-hidden="true"></div><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"></div><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">${speedLabel(playbackSpeed())}</button></div>`;
-  if (["round", "video"].includes(m.kind))
-    return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="${m.kind === "round" ? "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A" : "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E"}"><video playsinline muted preload="metadata" data-msg="${m.id}" data-room="${rid}"></video>${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
-  return `<button data-media="${m.id}" class="doc">${I("file-down", 26)}<span class="column"><b>${label}</b><small>${size}</small></span></button>`;
-}
-var speeds = [1, 1.25, 1.5, 2, 0.75];
-var activePlayer;
-function voiceBar(player) {
-  let bar2 = $("#voiceBar");
-  if (!bar2) {
-    bar2 = document.createElement("section");
-    bar2.id = "voiceBar";
-    bar2.setAttribute("aria-label", "\u041F\u043B\u0435\u0435\u0440 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E");
-    document.body.append(bar2);
-  }
-  bar2.hidden = false;
-  const audio = player.audio;
-  if (audio.parentNode !== bar2) bar2.append(audio);
-  let controls = $(".voiceBarControls", bar2);
-  if (!controls) {
-    controls = document.createElement("div");
-    controls.className = "voiceBarControls";
-    bar2.append(controls);
-  }
-  controls.innerHTML = circle("miniVoiceToggle", audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430", audio.paused ? "play" : "pause") + btn("miniVoiceJump", player.title, "message-circle") + btn("miniVoiceSpeed", speedLabel(playbackSpeed()), "", "speed") + circle("miniVoiceClose", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043B\u0435\u0435\u0440", "x");
-  bind("miniVoiceToggle", () => audio.paused ? audio.play() : audio.pause());
-  bind("miniVoiceJump", async () => {
-    if (state.active !== player.room) await state.open(player.room);
-    if (state.active === player.room) await state.jump(player.message);
-  });
-  bind("miniVoiceClose", () => {
-    audio.pause();
-    audio.remove();
-    bar2.remove();
-    activePlayer = void 0;
-  });
-}
-function updateBar(player) {
-  if (activePlayer !== player) return;
-  const button2 = $("#miniVoiceToggle");
-  if (!button2) return;
-  button2.innerHTML = I(player.audio.paused ? "play" : "pause");
-  button2.setAttribute("aria-label", player.audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430");
-}
-var playbackSpeed = () => speeds.includes(prefs("voiceSpeed")) ? prefs("voiceSpeed") : 1;
-var speedLabel = (n) => String(n).replace(".", ",") + "\xD7";
-document.addEventListener("click", (e2) => {
-  if (!e2.target.closest(".sound .speed,#miniVoiceSpeed")) return;
-  const rate2 = speeds[(speeds.indexOf(playbackSpeed()) + 1) % speeds.length];
-  setPref("voiceSpeed", rate2);
-  for (const el of $$(".sound .speed,#miniVoiceSpeed")) el.textContent = speedLabel(rate2);
-  for (const audio of $$(".sound audio,#voiceBar audio")) audio.playbackRate = rate2;
-});
-function progress(range) {
-  range.parentElement.style.setProperty("--progress", range.value + "%");
-}
-document.addEventListener("input", (e2) => {
-  if (e2.target.matches(".sound input")) progress(e2.target);
-});
-async function peaks(box, blob) {
-  if (!blob || blob.size > 6e6 || !window.OfflineAudioContext) return;
-  const ctx = new OfflineAudioContext(1, 1, 16e3);
-  const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
-  if (!box.isConnected) return;
-  const data = buffer.getChannelData(0), values = [];
-  for (let i = 0; i < 42; i++) {
-    let max = 0;
-    for (let j = Math.floor(i * data.length / 42); j < (i + 1) * data.length / 42; j += 4)
-      max = Math.max(max, Math.abs(data[j]));
-    values.push(Math.sqrt(max));
-  }
-  const top = Math.max(0.01, ...values);
-  $(".bars", box).innerHTML = values.map((v) => '<i style="height:' + Math.max(10, Math.round(v / top * 100)) + '%"></i>').join("");
-  box.dataset.length = buffer.duration;
-}
-async function audioPlayer(button2, m) {
-  const box = button2.closest(".sound");
-  if (!box || button2.disabled) return;
-  const range = $("input", box), text = $("small", box);
-  const rid = state.active;
-  let audio = activePlayer?.room === rid && activePlayer.message === m.id ? activePlayer.audio : $("audio", box);
-  if (audio) {
-    if (!audio.paused) return audio.pause();
-    return audio.play();
-  }
-  audio = document.createElement("audio");
-  const player = { audio, room: rid, message: m.id, title: m.kind === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435" : m.filename || "\u0410\u0443\u0434\u0438\u043E" };
-  box.append(audio);
-  const length = () => Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.length) || m.duration || 0;
-  const seek = () => {
-    if (length() && audio.readyState) audio.currentTime = length() * Number(range.value) / 100;
-  };
-  range.oninput = seek;
-  audio.onloadedmetadata = () => {
-    audio.playbackRate = playbackSpeed();
-    if (+range.value) seek();
-  };
-  audio.ontimeupdate = () => {
-    if (!length()) return;
-    text.textContent = duration(audio.currentTime) + " / " + duration(length());
-    range.value = 100 * audio.currentTime / length();
-    progress(range);
-  };
-  const reset = () => {
-    button2.innerHTML = I("play", 18);
-    button2.setAttribute("aria-label", "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438");
-  };
-  audio.onpause = () => {
-    reset();
-    updateBar(player);
-  };
-  audio.onended = () => {
-    reset();
-    range.value = 0;
-    progress(range);
-    text.textContent = duration(length());
-    updateBar(player);
-  };
-  audio.onplay = () => {
-    for (const a of $$("audio")) if (a !== audio && !a.closest("#call")) a.pause();
-    if (activePlayer !== player) {
-      activePlayer?.audio.remove();
-      activePlayer = player;
-      voiceBar(player);
-    }
-    updateBar(player);
-    button2.innerHTML = I("pause", 18);
-    button2.setAttribute("aria-label", "\u041F\u0430\u0443\u0437\u0430");
-  };
-  button2.disabled = true;
-  button2.innerHTML = I("loader-circle", 18);
-  try {
-    const url = await urlFor(state.active, m.id);
-    if (!box.isConnected) return;
-    if (m.kind === "voice") peaks(box, voiceBlobs.get(url)).catch(() => {
-    });
-    audio.src = url;
-    audio.defaultPlaybackRate = audio.playbackRate = playbackSpeed();
-    await audio.play();
-  } catch (e2) {
-    reset();
-    audio.remove();
-    throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C.");
-  } finally {
-    button2.disabled = false;
-  }
-}
-function startMeter(stream, context) {
-  const canvas = $("#levels");
-  if (!canvas || !context) return () => {
-  };
-  const ctx = canvas.getContext("2d"), analyser = context.createAnalyser();
-  context.createMediaStreamSource(stream).connect(analyser);
-  analyser.fftSize = 1024;
-  const samples = new Float32Array(analyser.fftSize), bars = Array(48).fill(0);
-  const timer2 = setInterval(() => {
-    if (canvas.dataset.paused) return;
-    analyser.getFloatTimeDomainData(samples);
-    let sum = 0;
-    for (const v of samples) sum += v * v;
-    bars.push(Math.min(1, Math.sqrt(sum / samples.length) * 6));
-    bars.shift();
-    ctx.clearRect(0, 0, 480, 112);
-    ctx.fillStyle = getComputedStyle(canvas).color;
-    bars.forEach((v, i) => {
-      const h3 = 6 + 100 * Math.sqrt(v);
-      ctx.fillRect(i * 10 + 2, 56 - h3 / 2, 6, h3);
-    });
-  }, 65);
-  return () => clearInterval(timer2);
-}
-async function playRound(button2, m) {
-  const v = $("video", button2), rid = state.active;
-  if (!v || button2.disabled) return;
-  if (!v.paused) {
-    v.pause();
-    return;
-  }
-  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
-  for (const a of $$(".clip video,.sound audio,#voiceBar audio")) if (a !== v) a.pause();
-  const status = $("span", button2);
-  const label = () => m.duration ? duration(m.duration) : "\u0412\u0438\u0434\u0435\u043E";
-  const reset = () => {
-    clearTimeout(v.stall);
-    button2.classList.remove("playing");
-    button2.setAttribute("aria-label", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A");
-    status.textContent = label();
-  };
-  v.onpause = v.onended = reset;
-  button2.ontransitionend = (event) => {
-    if (event.propertyName === "width" && button2.classList.contains("playing"))
-      button2.scrollIntoView({ block: "nearest" });
-  };
-  v.onplaying = () => {
-    clearTimeout(v.stall);
-    if (button2.classList.contains("playing")) return;
-    button2.classList.add("playing");
-    button2.setAttribute("aria-label", "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C");
-    button2.scrollIntoView({ block: "nearest" });
-  };
-  v.onwaiting = () => {
-    clearTimeout(v.stall);
-    v.stall = setTimeout(() => {
-      if (!v.paused && v.isConnected) {
-        v.pause();
-        v.removeAttribute("src");
-        v.load();
-        reset();
-        toast("\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u0443\u0436\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437");
-      }
-    }, 6e3);
-  };
-  v.ontimeupdate = () => {
-    if (!v.paused) status.textContent = duration(Math.max(0, (m.duration || v.duration || 0) - v.currentTime));
-  };
-  button2.disabled = true;
-  try {
-    if (!v.src || v.error) {
-      status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026";
-      if (v.error) cache.delete(rid + ":" + m.id);
-      const url = await urlFor(rid, m.id);
-      if (!button2.isConnected || rid !== state.active) return;
-      v.src = url;
-      v.hidden = false;
-    }
-    v.muted = false;
-    if (v.ended) v.currentTime = 0;
-    await v.play();
-  } catch (e2) {
-    reset();
-    if (button2.isConnected) {
-      v.removeAttribute("src");
-      v.load();
-      toast("\u041A\u0440\u0443\u0436\u043E\u043A \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043B\u0441\u044F. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437");
-    }
-  } finally {
-    button2.disabled = false;
-  }
-}
-async function showFile(m, save = false, album = []) {
-  const rid = state.active;
-  if (!save && ["photo", "video", "round"].includes(m.kind)) {
-    const index = album.findIndex((item) => item.id === m.id);
-    const controls = album.length > 1 ? `<div class="row albumControls">
-      ${btn("albumPrev", "\u041D\u0430\u0437\u0430\u0434", "arrow-left")}<small>${index + 1} / ${album.length}</small>${btn("albumNext", "\u0414\u0430\u043B\u0435\u0435", "arrow-right")}</div>` : "";
-    sheet(
-      m.kind === "photo" ? "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F" : "\u0412\u0438\u0434\u0435\u043E",
-      `<div class="viewer">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026</div>${controls}${btn("saveFile", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \xB7 " + bytesLabel(m.size), "download")}`,
-      "gallery"
-    );
-    const target = $(".viewer");
-    if (controls) {
-      const step = (offset) => showFile(album[index + offset], false, album);
-      $("#albumPrev").disabled = index <= 0;
-      $("#albumNext").disabled = index >= album.length - 1;
-      bind("albumPrev", () => step(-1));
-      bind("albumNext", () => step(1));
-      let x;
-      target.ontouchstart = (e2) => {
-        x = e2.touches[0].clientX;
-      };
-      target.ontouchend = (e2) => {
-        const offset = e2.changedTouches[0].clientX - x;
-        if (offset > 70 && index > 0) void step(-1);
-        if (offset < -70 && index < album.length - 1) void step(1);
-      };
-    }
-    let url;
-    try {
-      url = await urlFor(rid, m.id);
-    } catch (e2) {
-      if (target.isConnected) {
-        target.innerHTML = btn("retryFile", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
-        bind("retryFile", () => showFile(m, false, album));
-        bind("saveFile", () => showFile(m, true));
-      }
-      return;
-    }
-    if (!target.isConnected) return;
-    target.innerHTML = m.kind === "photo" ? `<img src="${url}" alt="\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F">` : `<video controls playsinline autoplay src="${url}"></video>`;
-    bind("saveFile", () => saveUrl(url, m.filename));
-    return;
-  }
-  saveUrl(await urlFor(rid, m.id), m.filename);
-}
-function saveUrl(url, name) {
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name || "\u0424\u0430\u0439\u043B";
-  a.rel = "noopener";
-  document.body.append(a);
-  a.click();
-  a.remove();
-}
-async function library() {
-  const rid = state.active, items = [];
-  sheet(
-    "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B",
-    '<div id="library" class="stack"></div>' + btn("moreFiles", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0435\u0449\u0451")
-  );
-  const parent = $("#library");
-  async function more2() {
-    const out = await api("mediaList", { room: rid, before: items.at(-1)?.id });
-    if (!parent.isConnected) return;
-    items.push(...out.items);
-    $("#moreFiles").hidden = out.items.length < 60;
-    parent.insertAdjacentHTML(
-      "beforeend",
-      out.items.map(
-        (m) => `<div class="libraryItem">${attachment(m, rid)}${circle("goto" + m.id, "\u041A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044E", "arrow-up-right")}</div>`
-      ).join("")
-    );
-    if (!items.length)
-      parent.innerHTML = showEmpty("images", "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0444\u0430\u0439\u043B\u043E\u0432");
-    for (const m of out.items)
-      bind("goto" + m.id, () => {
-        close();
-        return state.jump(m.id);
-      });
-  }
-  parent.onclick = safe((e2) => {
-    const b = e2.target.closest("[data-voice],[data-media]");
-    if (!b) return;
-    const m = items.find((m2) => m2.id === +(b.dataset.media || b.dataset.voice));
-    if (m) return b.dataset.voice ? audioPlayer(b, m) : showFile(m);
-  });
-  bind("moreFiles", more2);
-  await more2();
-}
-function choose(accept = "", many = false) {
-  return new Promise((resolve) => {
-    const el = document.createElement("input");
-    el.type = "file";
-    el.accept = accept;
-    el.multiple = many;
-    el.onchange = () => resolve(many ? [...el.files] : el.files[0]);
-    el.oncancel = () => resolve(null);
-    el.click();
-  });
-}
-async function photoFile(file, avatar2 = false, maxSide = 2048) {
-  const img = new Image(), url = URL.createObjectURL(file);
-  img.src = url;
-  try {
-    await img.decode();
-  } catch {
-    throw problem("\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 JPG \u0438\u043B\u0438 PNG.");
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-  const max = avatar2 ? 400 : maxSide;
-  const w = img.naturalWidth, h3 = img.naturalHeight;
-  const source = avatar2 ? Math.min(w, h3) : null;
-  const scale = Math.min(1, max / (source || Math.max(w, h3)));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round((source || w) * scale));
-  canvas.height = Math.max(1, Math.round((source || h3) * scale));
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(
-    img,
-    source ? (w - source) / 2 : 0,
-    source ? (h3 - source) / 2 : 0,
-    source || w,
-    source || h3,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
-  const blob = await new Promise((r2) => canvas.toBlob(r2, "image/webp", 0.89));
-  if (!blob) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0444\u043E\u0442\u043E");
-  return new File(
-    [blob],
-    (avatar2 ? "avatar" : "photo") + (blob.type === "image/webp" ? ".webp" : ".png"),
-    { type: blob.type }
-  );
-}
-function mediaKind(f) {
-  if (/^image\/(jpeg|gif|png|webp|heic|heif|avif)$/.test(f.type)) return "photo";
-  if (/^video\/(mp4|webm|quicktime)$/.test(f.type)) return "video";
-  if (/^audio\/(mp4|ogg|webm|mpeg|wav|x-m4a)$/.test(f.type)) return "audio";
-  return "file";
-}
-function attach(files, manual = "", durationSec = 0) {
-  if (!files?.length) return;
-  if (files.length > 10) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0434\u043E 10 \u0444\u0430\u0439\u043B\u043E\u0432");
-  const rid = state.active;
-  if (files.some((f) => !f.size || f.size > 20 * 1024 * 1024))
-    throw problem("\u041A\u0430\u0436\u0434\u044B\u0439 \u0444\u0430\u0439\u043B \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043E\u0442 1 \u0431\u0430\u0439\u0442\u0430 \u0434\u043E 20 \u041C\u0411");
-  const urls = files.map((f) => URL.createObjectURL(f));
-  if (!manual) files = files.map((f) => {
-    const mime = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mov: "video/quicktime", mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm" }[f.name.split(".").pop().toLowerCase()];
-    return typeof mime === "string" && (!f.type || f.type === "application/octet-stream" || f.type === "video/x-m4v") ? new File([f], f.name, { type: mime }) : f;
-  });
-  const types = files.map((f) => manual || mediaKind(f));
-  const ctl = new AbortController();
-  const label = manual === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : manual === "round" ? "\u0412\u0438\u0434\u0435\u043E\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : files.length > 1 ? "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u044F" : "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435";
-  const cards = files.map((f, i) => {
-    const preview = types[i] === "photo" ? `<img class="preview" alt="\u0424\u043E\u0442\u043E" src="${urls[i]}">` : types[i] === "video" || types[i] === "round" ? `<video class="preview ${types[i]}" controls playsinline src="${urls[i]}"></video>` : ["audio", "voice"].includes(types[i]) ? `<audio class="preview" controls src="${urls[i]}"></audio>` : I("file", 28);
-    return `<div class="previewItem">${preview}<small>${h(f.name)} \xB7 ${bytesLabel(f.size)}</small></div>`;
-  });
-  sheet(
-    label,
-    `<div class="attachments">${cards.join("")}</div><form><textarea name="caption" rows="2" maxlength="4000" placeholder="\u041F\u043E\u0434\u043F\u0438\u0441\u044C" aria-label="\u041F\u043E\u0434\u043F\u0438\u0441\u044C"></textarea>
- ${!manual && types.some((t) => ["photo", "video"].includes(t)) ? '<label class="check"><input name="document" type="checkbox">\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044B \u043A\u0430\u043A \u0444\u0430\u0439\u043B\u044B</label>' : ""}
- <small id="uploadState">\u0414\u043E 20 \u041C\u0411 \u043D\u0430 \u0444\u0430\u0439\u043B</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up")}</form>`,
-    "",
-    () => {
-      ctl.abort();
-      urls.forEach((u) => URL.revokeObjectURL(u));
-    }
-  );
-  const nonces = files.map(() => crypto.randomUUID());
-  const progress2 = $("#uploadState");
-  const album = files.length > 1 && types.every((type) => type === "photo" || type === "video") ? crypto.randomUUID() : void 0;
-  const uploaded = [];
-  let index = 0;
-  form(async ({ caption, document: document2 }) => {
-    for (; index < files.length; index++) {
-      if (rid !== state.active || ctl.signal.aborted) return;
-      let f = files[index], kind = document2 && ["photo", "video"].includes(types[index]) ? "file" : types[index];
-      progress2.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u044E " + (index + 1) + " \u0438\u0437 " + files.length + "\u2026";
-      if (kind === "photo" && f.type !== "image/gif") f = await photoFile(f);
-      const out = uploaded[index] ||= await api(
-        "upload",
-        { room: rid, kind, duration: durationSec },
-        f,
-        ctl.signal
-      );
-      if (ctl.signal.aborted || rid !== state.active) return;
-      await state.send(
-        { file: out.file, album: document2 ? void 0 : album, text: index ? "" : caption, nonce: nonces[index] },
-        false
-      );
-    }
-    if (progress2.isConnected) close();
-  });
-}
-function capture(video = false) {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
-    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u044C");
-  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
-  const rid = state.active;
-  const host = $("#inlineRecording");
-  if (!host || !host.hidden) return;
-  if (modal.open) close();
-  $("#write")?.blur();
-  const picker = $("#picker");
-  if (picker) picker.hidden = true;
-  host.hidden = false;
-  const dock = host.closest(".dockInner");
-  dock.classList.add("isRecording");
-  for (const a of $$(".sound audio,#voiceBar audio")) a.pause();
-  let context, stopMeter, pausedAt = 0, pausedTotal = 0, finished = 0;
-  if (!video && window.AudioContext) try {
-    context = new AudioContext();
-    context.resume().catch(() => {
-    });
-  } catch {
-  }
-  const elapsed = () => Math.max(0, ((finished || pausedAt || Date.now()) - start - pausedTotal) / 1e3);
-  let stream, recorder, start, timer2, cancelled = false;
-  const stop2 = () => {
-    clearInterval(timer2);
-    stopMeter?.();
-    if (context && context.state !== "closed") context.close().catch(() => {
-    });
-    stream?.getTracks().forEach((t) => t.stop());
-  };
-  const controller = new AbortController();
-  const preview = { url: "" };
-  const observer = new MutationObserver(() => {
-    if (!host.isConnected || state.active !== rid) dismiss();
-  });
-  function dismiss() {
-    if (cancelled) return;
-    cancelled = true;
-    controller.abort();
-    observer.disconnect();
-    if (recorder && recorder.state !== "inactive") recorder.stop();
-    stop2();
-    if (preview.url) URL.revokeObjectURL(preview.url);
-    host.replaceChildren();
-    host.hidden = true;
-    dock.classList.remove("isRecording");
-  }
-  observer.observe($("#root"), { subtree: true, childList: true });
-  host.innerHTML = `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : '<canvas id="levels" width="480" height="112" aria-label="\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0430"></canvas>'}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442 \xB7 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439"}</small></div><div class="voiceControls">${video ? "" : btn("pauseRecord", "\u041F\u0430\u0443\u0437\u0430", "pause")}${btn("stopRecord", video ? "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" : "\u0413\u043E\u0442\u043E\u0432\u043E", "square", "btn primary")}</div>${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`;
-  bind("cancelRecord", dismiss);
-  const button2 = $("#stopRecord");
-  button2.disabled = true;
-  if (!video) $("#pauseRecord").disabled = true;
-  return (async () => {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: video ? {
-          facingMode: "user",
-          width: { ideal: 480 },
-          height: { ideal: 480 }
-        } : false,
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
-      });
-      if (cancelled) return stop2();
-      if (video) {
-        $("#mirror").srcObject = stream;
-        $("#mirror").play().catch(() => {
-        });
-      }
-      const options3 = video ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
-      const mimeType = options3.find((t) => MediaRecorder.isTypeSupported(t));
-      const parts = [];
-      recorder = new MediaRecorder(stream, {
-        ...mimeType ? { mimeType } : {},
-        audioBitsPerSecond: 96e3,
-        videoBitsPerSecond: 9e5
-      });
-      recorder.ondataavailable = (e2) => {
-        if (e2.data.size) parts.push(e2.data);
-      };
-      recorder.onerror = () => {
-        if (!cancelled) {
-          dismiss();
-          toast("\u0417\u0430\u043F\u0438\u0441\u044C \u043F\u0440\u0435\u0440\u0432\u0430\u043D\u0430");
-        }
-      };
-      recorder.onstop = safe(() => {
-        stop2();
-        if (cancelled || rid !== state.active) return;
-        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options3[0].split(";")[0];
-        const file = new File(
-          parts,
-          video ? "\u0412\u0438\u0434\u0435\u043E." + type.split("/")[1] : "\u0413\u043E\u043B\u043E\u0441." + (type === "audio/mp4" ? "m4a" : type.split("/")[1]),
-          { type }
-        );
-        if (!file.size) {
-          dismiss();
-          throw problem("\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u043E\u0440\u043E\u0442\u043A\u0430\u044F");
-        }
-        const duration2 = Math.max(1, Math.round(elapsed()));
-        const kind = video ? "round" : "voice";
-        preview.url = URL.createObjectURL(file);
-        host.innerHTML = `<div class="record previewRecording">${video ? `<video class="preview round" playsinline controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A"></video>` : `<audio class="preview" controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C"></audio>`}
-          <small id="recordingStatus" role="status">\u0417\u0430\u043F\u0438\u0441\u044C \u0433\u043E\u0442\u043E\u0432\u0430 \u043A \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0435</small></div>
-          <div class="voiceControls">${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430", "x")}${btn("sendRecording", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up", "btn primary")}</div>`;
-        bind("cancelRecord", dismiss);
-        const nonce = crypto.randomUUID();
-        let uploaded;
-        bind("sendRecording", async () => {
-          const sendButton = $("#sendRecording");
-          const status = $("#recordingStatus");
-          sendButton.disabled = true;
-          status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C\u2026";
-          try {
-            uploaded ||= (await api("upload", { room: rid, kind, duration: duration2 }, file, controller.signal)).file;
-            if (cancelled || state.active !== rid) return;
-            await state.send({ file: uploaded, text: "", nonce }, false);
-            dismiss();
-          } catch (e2) {
-            if (!cancelled) status.textContent = e2.show || e2.status ? e2.message : "\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437.";
-          } finally {
-            sendButton.disabled = false;
-          }
-        });
-      });
-      if (video) recorder.start();
-      else recorder.start(500);
-      start = Date.now();
-      button2.disabled = false;
-      if (!video) {
-        try {
-          stopMeter = startMeter(stream, context);
-        } catch {
-        }
-        const pause = $("#pauseRecord");
-        pause.disabled = false;
-        bind("pauseRecord", () => {
-          if (recorder.state === "recording") {
-            recorder.pause();
-            pausedAt = Date.now();
-            $("#levels").dataset.paused = "yes";
-          } else if (recorder.state === "paused") {
-            recorder.resume();
-            pausedTotal += Date.now() - pausedAt;
-            pausedAt = 0;
-            delete $("#levels").dataset.paused;
-          }
-          const label = pausedAt ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u041F\u0430\u0443\u0437\u0430";
-          pause.innerHTML = I(pausedAt ? "play" : "pause", 18) + label;
-          pause.title = label;
-          pause.setAttribute("aria-label", label);
-        });
-      }
-      const end = () => {
-        finished = pausedAt || Date.now();
-        button2.disabled = true;
-        if (!video) $("#pauseRecord").disabled = true;
-        if (recorder.state !== "inactive") recorder.stop();
-      };
-      bind("stopRecord", end);
-      timer2 = setInterval(() => {
-        const seconds = elapsed();
-        $("#counter").textContent = duration(seconds);
-        if (seconds >= (video ? 60 : 300)) end();
-      }, 250);
-    } catch (e2) {
-      stop2();
-      if (!cancelled) {
-        dismiss();
-        throw e2;
-      }
-    }
-  })();
 }
 
 // web/community.js
@@ -2969,7 +3164,7 @@ function assistant({ apply } = {}) {
 }
 
 // web/thread.js
-var labels = [
+var labels2 = [
   "\u0423\u043B\u044B\u0431\u043A\u0430",
   "\u041A\u043B\u0430\u0441\u0441",
   "\u0423\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435",
@@ -3208,7 +3403,7 @@ function bubble(m, r2, album = []) {
  ${group2 ? `<button class="author tone${nickColor(m)} ${m.rewardGreen ? "greenNick" : m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? " \u2726" : ""}${nameMarks(m)}</button>` : ""}
  ${m.forwarded ? `<div class="fwd">${I("forward", 14)} \u041E\u0442 ${h(m.forwarded)}</div>` : ""}
  ${m.reply ? `<button class="quote" data-quote="${m.quote == null ? "" : m.reply}">${column(m.quoteName || "\u041E\u0442\u0432\u0435\u0442", m.quote || "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0443\u0434\u0430\u043B\u0435\u043D\u043E")}</button>` : ""}
- ${sticker ? `<img class="stickerImg" src="./face${Number(m.sticker)}.webp" alt="${labels[+m.sticker - 1]}">` : ""}
+ ${sticker ? `<img class="stickerImg" src="./face${Number(m.sticker)}.webp" alt="${labels2[+m.sticker - 1]}">` : ""}
  ${album.length ? `<div class="albumGrid">${album.map((part) => `<div data-album-id="${part.id}">${attachment(part, r2.id)}</div>`).join("")}</div>` : m.sticker === "photo" ? `<img class="stickerImg customSticker" alt="\u0424\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440" data-msg="${m.id}" data-room="${r2.id}">` : m.file ? attachment(m, r2.id) : ""}
  ${m.body ? `<p dir="auto">${pretty(m.body)}</p>` : ""}
  ${m.poll ? poll(m) : ""}
@@ -3763,7 +3958,7 @@ function stickerCard(key2) {
   if (Object.hasOwn(reactions, key2)) return `<img width="66" height="66" src="./reaction-${Number(key2.slice(1))}.webp" alt="${h(reactions[key2])}">`;
   if (key2.startsWith("s")) {
     const number = +key2.slice(1);
-    return `<img width="66" height="66" src="./face${number}.webp" alt="${labels[number - 1]}">`;
+    return `<img width="66" height="66" src="./face${number}.webp" alt="${labels2[number - 1]}">`;
   }
   if (key2.startsWith("m")) {
     const [icon, text, color] = memeStickers[Number(key2.slice(1))];
@@ -3795,10 +3990,19 @@ function emojis(stickers = false) {
   tray.innerHTML = `<div class="row pickerTop">${btn("emojiTab", "\u042D\u043C\u043E\u0434\u0437\u0438", "", stickers ? "plain" : "plain strong")}
     ${btn("stickerTab", "\u0421\u0442\u0438\u043A\u0435\u0440\u044B", "", stickers ? "plain strong" : "plain")}${circle("closePicker", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div>` + (stickers ? `<div class="stickerTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432">${pickerTabs.map(([key2, label]) => btn("stickers-" + key2, label, "", stickerTab === key2 ? "tab selected" : "tab")).join("")}</div>
     <div class="stickerActions">${btn("makeSticker", "\u0418\u0437 \u0444\u043E\u0442\u043E", "camera")}${btn("drawSticker", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C", "pencil")}${btn("importStickers", "\u0418\u043C\u043F\u043E\u0440\u0442", "download")}</div>
-    <div class="faces stickerGrid">${keys.map((key2, i) => `<div class="stickerCell">
+    <input type="search" id="findSticker" placeholder="\u041F\u043E\u0438\u0441\u043A \u0432 \u043D\u0430\u0431\u043E\u0440\u0435" aria-label="\u041F\u043E\u0438\u0441\u043A \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432"><small id="noSticker" hidden>\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E</small><div class="faces stickerGrid">${keys.map((key2, i) => `<div class="stickerCell">
       <button type="button" data-sticker-key="${h(key2)}" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440">${stickerCard(key2)}</button>
       ${circle("stickerOpts" + i, "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441\u043E \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u043C", "ellipsis", "stickerMore")}</div>`).join("")}</div>
     ${keys.length ? "" : `<small>${stickerTab === "recent" ? "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C." : "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0439\u0442\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u0438\u0437 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438."}</small>`}` : `<div class="emojis">${emoji.map((e2) => `<button type="button" data-emoji="${e2}">${e2}</button>`).join("")}</div>`);
+  if (stickers) $("#findSticker").oninput = (e2) => {
+    const term = e2.target.value.trim().toLowerCase();
+    let count = 0;
+    for (const cell of tray.querySelectorAll(".stickerCell")) {
+      cell.hidden = !(cell.querySelector("img")?.alt || "").toLowerCase().includes(term);
+      if (!cell.hidden) count++;
+    }
+    $("#noSticker").hidden = !term || !!count;
+  };
   bind("makeSticker", () => makeSticker());
   bind("drawSticker", () => makeSticker(true));
   bind("importStickers", async () => {
@@ -28432,81 +28636,6 @@ var Phone = class {
   }
 };
 
-// web/appearance-settings.js
-var labels2 = { theme: "\u0422\u0435\u043C\u0430", accent: "\u0426\u0432\u0435\u0442", icons: "\u041D\u0430\u0431\u043E\u0440 \u0437\u043D\u0430\u0447\u043A\u043E\u0432", bubbles: "\u0424\u043E\u0440\u043C\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", sendIcon: "\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", navStyle: "\u041D\u0438\u0436\u043D\u044F\u044F \u043F\u0430\u043D\u0435\u043B\u044C", wall: "\u041E\u0431\u043E\u0438", messageMotion: "\u041F\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", receipts: "\u0412\u0440\u0435\u043C\u044F \u0438 \u0433\u0430\u043B\u043E\u0447\u043A\u0438", outline: "\u041E\u0431\u0432\u043E\u0434\u043A\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", density: "\u041F\u043B\u043E\u0442\u043D\u043E\u0441\u0442\u044C", mobileEnter: "Enter \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435", font: "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0435\u043A\u0441\u0442\u0430" };
-function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
-  const user = state.me.id;
-  const look = readLook(prefs, user, room2);
-  const write = (name, value) => {
-    if (room2) {
-      const key2 = lookKey(user, room2);
-      setPref(key2, { ...prefs(key2, {}) || {}, [name]: value });
-    } else setPref(name, value);
-  };
-  const group2 = (name) => `<section class="appearanceGroup lookGroup"><h3>${labels2[name]}</h3><div class="lookOptions">${lookChoices[name].map(([value, label]) => `<button type="button" class="lookChoice ${String(look[name]) === String(value) ? "selected" : ""}" data-look="${name}" data-value="${value}" aria-pressed="${String(look[name]) === String(value)}" id="${name + value}">${name === "sendIcon" ? I({ arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" }[value]) : ""}${h(label)}</button>`).join("")}</div></section>`;
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", `
- <div class="lookScope"><b>${room2 ? "\u042D\u0442\u043E\u0442 \u0447\u0430\u0442" : "\u0412\u0435\u0441\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440"}</b><small>${room2 ? "\u0412\u0438\u0434 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435."}</small>${state.active ? btn("switchLookScope", room2 ? "\u0414\u043B\u044F \u0432\u0441\u0435\u0433\u043E \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430" : "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430", "palette", "plain") : ""}</div>
- <div class="lookPreview"><div class="lookPreviewHead">${I("messages-square")}<b>\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</b></div><div class="msg"><div class="bubble"><p>\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0430\u043A \u0442\u0435\u0431\u0435 \u043C\u043E\u0439 \u0441\u0442\u0438\u043B\u044C?</p><div class="meta"><time>12:30</time></div></div></div><div class="msg mine"><div class="bubble"><p>\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E</p><div class="meta"><time>12:31</time>${I("check-check", 16)}</div></div></div><div class="lookPreviewComposer"><span>\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435</span><span class="lookSendSample">${I("send-message", 22)}</span></div></div>
- <div class="lookTabs">${[["styles", "\u0421\u0442\u0438\u043B\u0438"], ["details", "\u0414\u0435\u0442\u0430\u043B\u0438"], ["walls", "\u041E\u0431\u043E\u0438"]].map(([key2, title]) => btn("lookTab" + key2, title, "", "tab " + (tab === key2 ? "selected" : ""))).join("")}</div>
- ${tab === "styles" ? `<div class="lookPresetGrid">${Object.entries(lookPresets).map(([key2, p]) => `<button type="button" class="lookPreset ${look.skin === key2 ? "selected" : ""}" data-preset="${key2}" aria-pressed="${look.skin === key2}"><span class="lookPresetArt ${key2}"><i></i><i></i><i></i>${I(p.values.sendIcon === "star" ? "star" : p.values.sendIcon === "rocket" ? "rocket" : "send", 24)}</span><b>${p.name}</b><small>${p.note}</small></button>`).join("")}</div>${group2("theme")}${group2("accent")}` : tab === "details" ? ["icons", "bubbles", "sendIcon", "navStyle", "messageMotion", "receipts", "outline", "density", "font", "mobileEnter"].map(group2).join("") : `${group2("wall")}<div class="wallTools">${btn("uploadWall", "\u0421\u0432\u043E\u0451 \u0444\u043E\u0442\u043E", "images")}${look.image ? btn("removeWall", "\u0423\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "trash-2") : ""}</div>${look.image ? '<div class="wallPreview"></div>' : ""}<label class="lookColor">\u042F\u0440\u043A\u043E\u0441\u0442\u044C \u0441\u0432\u043E\u0438\u0445 \u043E\u0431\u043E\u0435\u0432<input id="wallOpacity" type="range" min="15" max="100" step="5" value="${look.wallOpacity}"></label><small>\u0421\u0438\u044F\u043D\u0438\u0435, \u0437\u0432\u0451\u0437\u0434\u044B, \u0434\u043E\u0436\u0434\u044C \u0438 \u0432\u043E\u043B\u043D\u044B \u0430\u043D\u0438\u043C\u0438\u0440\u043E\u0432\u0430\u043D\u044B. \u041F\u0440\u0438 \u0443\u043C\u0435\u043D\u044C\u0448\u0435\u043D\u0438\u0438 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435 \u0444\u043E\u043D \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0441\u0442\u0430\u0442\u0438\u0447\u043D\u044B\u043C.</small>`}
- <label class="lookColor">\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439<input id="mineColor" type="color" value="${h(look.mineColor || "#4b6e87")}"></label>${btn("resetMine", "\u0426\u0432\u0435\u0442 \u0438\u0437 \u0442\u0435\u043C\u044B", "", "plain")}
- ${btn("resetLook", room2 ? "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u0441\u0442\u0438\u043B\u044C \u0447\u0430\u0442\u0430" : "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0432\u0438\u0434", "rotate-ccw", "btn lookReset")}
- `, "appearanceSheet", () => applyTheme());
-  applyTheme({ appearanceRoom: room2 });
-  const refresh = () => appearanceSettings({ room: room2, tab });
-  bind("switchLookScope", () => appearanceSettings({ room: room2 ? null : state.active, tab }));
-  for (const key2 of ["styles", "details", "walls"]) bind("lookTab" + key2, () => appearanceSettings({ room: room2, tab: key2 }));
-  for (const el of $$("[data-look]")) bind(el.id, () => {
-    const name = el.dataset.look;
-    write(name, name === "font" ? Number(el.dataset.value) : el.dataset.value);
-    refresh();
-  });
-  for (const el of $$("[data-preset]")) el.onclick = () => {
-    for (const [k, v] of Object.entries(lookPresets[el.dataset.preset].values)) write(k, v);
-    refresh();
-  };
-  $("#mineColor").oninput = (e2) => {
-    write("mineColor", e2.target.value);
-    applyTheme({ appearanceRoom: room2 });
-  };
-  bind("resetMine", () => {
-    write("mineColor", null);
-    refresh();
-  });
-  const opacity = $("#wallOpacity");
-  if (opacity) opacity.oninput = (e2) => {
-    write("wallOpacity", +e2.target.value);
-    applyTheme({ appearanceRoom: room2 });
-  };
-  bind("resetLook", () => {
-    if (room2) setPref(lookKey(user, room2), null);
-    else for (const [k, v] of Object.entries(lookDefaults)) setPref(k, v);
-    refresh();
-  });
-  bind("uploadWall", async () => {
-    const file = await choose("image/*");
-    if (!file) return;
-    const prepared = await photoFile(file);
-    const data = await new Promise((ok, fail) => {
-      const reader = new FileReader();
-      reader.onload = () => ok(reader.result);
-      reader.onerror = fail;
-      reader.readAsDataURL(prepared);
-    });
-    const key2 = wallKey(user, room2);
-    setPref(key2, data);
-    if (prefs(key2) !== data) throw problem("\u041D\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442 \u043C\u0435\u0441\u0442\u0430 \u0434\u043B\u044F \u043E\u0431\u043E\u0435\u0432");
-    write("wall", "photo");
-    refresh();
-    toast("\u041E\u0431\u043E\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
-  });
-  bind("removeWall", () => {
-    setPref(wallKey(user, room2), null);
-    write("wall", "pattern");
-    refresh();
-  });
-}
-
 // web/admin-console.js
 var date = (value) => value ? day(value) + " \xB7 " + clock(value) : "\u0415\u0449\u0451 \u043D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u043B\u0441\u044F";
 var activity = (value) => value && Date.now() - value < 78e3 ? "\u0412 \u0441\u0435\u0442\u0438" : date(value);
@@ -29948,8 +30077,10 @@ function search(here = false, q = "") {
   const rid = here ? state.active : null;
   sheet(
     here ? "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435" : "\u041F\u043E\u0438\u0441\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
-    `<form class="row"><input type="search" name="q" required maxlength="90" value="${h(q)}" placeholder="\u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F">${submit("\u041D\u0430\u0439\u0442\u0438")}</form><div id="results"></div>${btn("nextResults", "\u0415\u0449\u0451")}`
+    `<form class="row"><input type="search" name="q" required maxlength="90" value="${h(q)}" placeholder="\u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F">${submit("\u041D\u0430\u0439\u0442\u0438")}</form> ${here ? btn("searchFiles", "\u0424\u043E\u0442\u043E, \u0432\u0438\u0434\u0435\u043E, \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435 \u0438 \u0444\u0430\u0439\u043B\u044B", "images", "plain") + btn("searchUrls", "\u0421\u0441\u044B\u043B\u043A\u0438", "link", "plain") : ""}<div id="results"></div>${btn("nextResults", "\u0415\u0449\u0451")}`
   );
+  bind("searchFiles", () => library());
+  bind("searchUrls", () => search(true, "http"));
   const results = $("#results");
   $("#nextResults").hidden = true;
   let last, text;
@@ -31004,6 +31135,7 @@ async function startCall(video) {
 }
 async function route() {
   const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has("style")) return offerLook(hash.get("style"));
   const rid = Number(hash.get("room"));
   if (rid && state.rooms.some((r2) => r2.id === rid)) return openRoom(rid, false);
   if (hash.has("pack")) {
@@ -31150,6 +31282,14 @@ async function sync(force = false) {
       retries++;
       $("#status").hidden = false;
       $("#status").textContent = "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \xB7 \u041F\u043E\u0432\u0442\u043E\u0440\u043D\u043E\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435\u2026" + vpnHint;
+      const retry2 = document.createElement("button");
+      retry2.textContent = "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C";
+      retry2.onclick = () => {
+        retry2.disabled = true;
+        retry2.textContent = "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C\u0441\u044F\u2026";
+        sync(true);
+      };
+      $("#status").append(" ", retry2);
       if (force || retries === 1) warn(e2);
       if (e2 instanceof TypeError || e2 instanceof ReferenceError)
         console.warn(e2);
