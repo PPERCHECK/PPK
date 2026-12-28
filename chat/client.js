@@ -1654,7 +1654,7 @@ var tabs = [["home", "\u0418\u0433\u0440\u044B", "gamepad-2"], ["rating", "\u042
 var level = (x) => 1 + Math.floor(x / 100);
 function face(p, large = false) {
   const symbol2 = { fox: "ss-fox", frog: "ss-frog", robot: "bot" }[p.avatarStyle || p.avatar_style];
-  return `<span class="gameAvatar frame-${h(p.frame || "base")} ${large ? "large" : ""}">${symbol2 ? `<span class="gameEmojiAvatar">${I(symbol2, large ? 38 : 24)}</span>` : avatar({ ...p, id: p.person || p.id }, large ? "big" : "compact")}</span>`;
+  return `<span class="gameAvatar frame-${h(p.frame || "base")} ${large ? "large" : ""}">${symbol2 ? `<span class="gameSymbolAvatar">${I(symbol2, large ? 38 : 24)}</span>` : avatar({ ...p, id: p.person || p.id }, large ? "big" : "compact")}</span>`;
 }
 async function openGames() {
   const ctx = { alive: true, epoch: 0, timers: [], clean: [], hub: null, match: null, period: "all", busy: false };
@@ -1704,7 +1704,13 @@ async function openGames() {
   }
   function hero() {
     const p = current();
-    return `<section class="gameHero"><div class="gameHeroCopy"><h1>SSAIT <span>GAMES</span></h1><div class="gameBalance">${I("coins", 24)}<b>${p.coins}</b><span>SSAIT Coins</span></div></div><button id="gameMyProfile" class="gameHeroProfile">${face(p, true)}<strong>${h(p.nickname || p.name)}</strong><small>\u0423\u0440\u043E\u0432\u0435\u043D\u044C ${level(p.xp)}</small></button><div class="gameHeroArt" aria-hidden="true"><i>${I("x", 23)}</i><i>2048</i><i>${I("diamond", 23)}</i></div></section>`;
+    return `<section class="gameHero">
+      <button id="gameMyProfile" class="gameHeroProfile">
+        ${face({ ...p, tint: state.me.tint, shape: state.me.shape }, true)}
+        <span class="gameIdentity"><strong>${h(p.nickname || p.name)}</strong><small>@${h(state.me.nick)}</small></span>
+      </button>
+      <div class="gameBalance"><b>${I("coins", 21)}${p.coins}</b><span>SSAIT Coins</span></div>
+    </section>`;
   }
   async function home(load = true) {
     view2("home", loading2());
@@ -1712,7 +1718,7 @@ async function openGames() {
     if (load) await refresh();
     if (!alive(e2)) return;
     const d = ctx.hub;
-    body.innerHTML = hero() + stats() + `<section class="gameSection"><div class="gameSectionTitle"><h2>\u041C\u0438\u043D\u0438-\u0438\u0433\u0440\u044B</h2><span>6 \u043C\u0438\u043D\u0438-\u0438\u0433\u0440</span></div><div class="gameGrid">${gamesCatalog.map(([id, title, sub, icon]) => `<button id="play-${id}" class="gameCard gameCard-${id}"><span class="gameCardArt">${I(icon, 48)}<i></i><i></i></span><h3>${title}</h3><p>${sub}</p><span class="gameCardPlay">${d.solo.some((g) => g.kind === id) ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u0418\u0433\u0440\u0430\u0442\u044C"} ${I("play", 16)}</span></button>`).join("")}</div></section><section class="gameSection"><h2>\u041C\u0430\u0442\u0447\u0438 \u0441 \u0434\u0440\u0443\u0437\u044C\u044F\u043C\u0438</h2><div id="gameInvites">${invitations(d.active)}</div></section><p class="gameFootnote">\u041E\u0447\u043A\u0438 \u0438 \u043C\u043E\u043D\u0435\u0442\u044B \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u044E\u0442\u0441\u044F \u0437\u0430 \u043F\u0435\u0440\u0432\u044B\u0435 20 \u043F\u0430\u0440\u0442\u0438\u0439 \u0432 \u0434\u0435\u043D\u044C. \u0421 \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u043E\u043C \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0435\u0440\u0432\u044B\u0435 3 \u043F\u0430\u0440\u0442\u0438\u0438. \u0414\u0435\u043D\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 00:00 \u041C\u0421\u041A.</p>`;
+    body.innerHTML = hero() + stats() + `<section class="gameSection"><div class="gameSectionTitle"><h2>\u041C\u0438\u043D\u0438-\u0438\u0433\u0440\u044B</h2></div><div class="gameGrid">${gamesCatalog.map(([id, title, sub, icon]) => `<button id="play-${id}" class="gameCard gameCard-${id}"><span class="gameCardArt">${I(icon, 35)}</span><h3>${title}</h3><p>${sub}</p><span class="gameCardPlay">${d.solo.some((g) => g.kind === id) ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u0418\u0433\u0440\u0430\u0442\u044C"} ${I("play", 16)}</span></button>`).join("")}</div></section><section class="gameSection"><h2>\u041C\u0430\u0442\u0447\u0438 \u0441 \u0434\u0440\u0443\u0437\u044C\u044F\u043C\u0438</h2><div id="gameInvites">${invitations(d.active)}</div></section><p class="gameFootnote">\u041E\u0447\u043A\u0438 \u0438 \u043C\u043E\u043D\u0435\u0442\u044B \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u044E\u0442\u0441\u044F \u0437\u0430 \u043F\u0435\u0440\u0432\u044B\u0435 20 \u043F\u0430\u0440\u0442\u0438\u0439 \u0432 \u0434\u0435\u043D\u044C. \u0421 \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u043E\u043C \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0435\u0440\u0432\u044B\u0435 3 \u043F\u0430\u0440\u0442\u0438\u0438. \u0414\u0435\u043D\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 00:00 \u041C\u0421\u041A.</p>`;
     action("gameMyProfile", () => profileView(false));
     gamesCatalog.forEach(([kind]) => action("play-" + kind, () => kind === "ttt" || kind === "rps" ? invite(kind) : start(kind)));
     wireInvites();

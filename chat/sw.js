@@ -31,14 +31,14 @@
   }
 
   // web/sw.js
-  var CACHE = "ssait-chat-v71";
+  var CACHE = "ssait-chat-v72";
   var shell = [
     "./",
     "./install.html",
     "./check-update.js?v=2",
     "./audio.js?v=22",
-    "./style.css?v=71",
-    "./client.js?v=71",
+    "./style.css?v=72",
+    "./client.js?v=72",
     "../shared/snow.js?v=6",
     "./winter.webp",
     "./shader-violet.webp",

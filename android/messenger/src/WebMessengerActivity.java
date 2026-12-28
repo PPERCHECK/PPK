@@ -16,7 +16,7 @@ import org.json.*;
 
 public final class WebMessengerActivity extends Activity {
     private static final String HOME="https://ssait.ru/chat/";
-    private static final String VERSION="1.8.0";
+    private static final String VERSION="1.8.1";
     private WebView web;
     private FrameLayout stage;
     private View video;
@@ -86,8 +86,8 @@ public final class WebMessengerActivity extends Activity {
         web.setBackgroundColor(0xff000000);
         if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
-        if(prefs.getInt("bundledInterfaceBuild",0)<27){
-            prefs.edit().putInt("bundledInterfaceBuild",27).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
+        if(prefs.getInt("bundledInterfaceBuild",0)<28){
+            prefs.edit().putInt("bundledInterfaceBuild",28).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
         }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -181,16 +181,16 @@ public final class WebMessengerActivity extends Activity {
         });
         stage.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
         String url=getIntent().getDataString();
-        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=27");
+        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=28");
         MessageJob.schedule(this);
     }
     private void refreshInterface(boolean ask) {
         if(web==null || !trusted(web.getUrl()))return;
-        web.evaluateJavascript("!!(document.querySelector('#endCall')||document.querySelector('#inlineRecording:not([hidden])')||document.querySelector('#write')?.value||document.querySelector('dialog[open]'))",busy->{
+        web.evaluateJavascript("!!(document.querySelector('#endCall')||document.querySelector('#inlineRecording:not([hidden])')||document.querySelector('#write')?.value||document.querySelector('dialog[open]')||Array.from(document.querySelectorAll('.auth input')).some(input=>input.value!==input.defaultValue || input.checked!==input.defaultChecked))",busy->{
             if(destroyed)return;
             if("true".equals(busy)) {
                 if(ask)new AlertDialog.Builder(this).setTitle("Обновить интерфейс?")
-                    .setMessage("Открыто окно, черновик или звонок. Обновить страницу сейчас?")
+                    .setMessage("Есть несохранённые данные или активный звонок. Обновить интерфейс сейчас?")
                     .setNegativeButton("Позже",null).setPositiveButton("Обновить",(d,w)->reloadInterface()).show();
                 else Toast.makeText(this,"Доступно обновление. Откройте настройки → Обновить интерфейс.",Toast.LENGTH_LONG).show();
             } else reloadInterface();
