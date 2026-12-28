@@ -52,115 +52,6 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
 
-// node_modules/@ui-sdk/core/dist/foundation/platform/style.js
-function pageNonce(doc) {
-  if (nonces.has(doc)) {
-    return nonces.get(doc);
-  }
-  let meta;
-  for (let at = doc; at && !meta; at = at.defaultView?.frameElement?.ownerDocument) {
-    meta = at.head?.querySelector('meta[property="csp-nonce"]');
-  }
-  const nonce = meta ? meta.nonce || meta.getAttribute("nonce") || "" : null;
-  nonces.set(doc, nonce);
-  return nonce;
-}
-function writeStyle(doc, id, css) {
-  if (!doc.head) {
-    return;
-  }
-  const view3 = doc.defaultView;
-  if (pageNonce(doc) === "" && view3 && "adoptedStyleSheets" in doc) {
-    adoptStyle(doc, view3, id, css);
-  } else {
-    appendStyle(doc, id, css);
-  }
-}
-function appendStyle(doc, id, css) {
-  const existing = doc.getElementById(id);
-  if (existing) {
-    if (styleText.get(existing) === css) {
-      return;
-    }
-    if (existing.textContent !== css) {
-      existing.textContent = css;
-    }
-    styleText.set(existing, css);
-    return;
-  }
-  const style = doc.createElement("style");
-  style.id = id;
-  const nonce = pageNonce(doc);
-  if (nonce) {
-    style.nonce = nonce;
-  }
-  style.textContent = css;
-  styleText.set(style, css);
-  const ours = doc.head.querySelectorAll(':scope > style[id^="ui-sdk-"]');
-  if (ours.length) {
-    ours[ours.length - 1].after(style);
-  } else {
-    doc.head.prepend(style);
-  }
-}
-function adoptStyle(doc, view3, id, css) {
-  let sheets = adopted().get(doc);
-  if (!sheets) {
-    adopted().set(doc, sheets = /* @__PURE__ */ new Map());
-  }
-  let entry2 = sheets.get(id);
-  if (!entry2) {
-    sheets.set(id, entry2 = { sheet: new view3.CSSStyleSheet(), css: "" });
-  }
-  if (entry2.css !== css) {
-    entry2.sheet.replaceSync(css);
-    entry2.css = css;
-  }
-  if (!doc.adoptedStyleSheets.includes(entry2.sheet)) {
-    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, entry2.sheet];
-  }
-}
-function enforceHidden(doc) {
-  writeStyle(
-    doc,
-    "ui-sdk-hidden",
-    '@layer ui-sdk { :where([data-slot][hidden]:not([hidden="until-found"])) { display: none !important } }'
-  );
-}
-var adopted, nonces, styleText;
-var init_style = __esm({
-  "node_modules/@ui-sdk/core/dist/foundation/platform/style.js"() {
-    adopted = () => globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.styles@1")] ??= /* @__PURE__ */ new WeakMap();
-    nonces = /* @__PURE__ */ new WeakMap();
-    styleText = /* @__PURE__ */ new WeakMap();
-  }
-});
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/events.js
-function on(target, type, listener, options3) {
-  target.addEventListener(type, listener, options3);
-  return () => target.removeEventListener(type, listener, options3);
-}
-function isComposing(event) {
-  const key2 = "nativeEvent" in event ? event.nativeEvent : event;
-  return key2.isComposing === true || key2.keyCode === 229;
-}
-var init_events = __esm({
-  "node_modules/@ui-sdk/core/dist/foundation/kernel/events.js"() {
-  }
-});
-
-// node_modules/@ui-sdk/core/dist/foundation/platform/env.js
-function isRTL(el) {
-  return !!el && isBrowser && getComputedStyle(el).direction === "rtl";
-}
-var isBrowser;
-var init_env = __esm({
-  "node_modules/@ui-sdk/core/dist/foundation/platform/env.js"() {
-    isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
-  }
-});
-
 // node_modules/react/cjs/react.production.js
 var require_react_production = __commonJS({
   "node_modules/react/cjs/react.production.js"(exports) {
@@ -682,6 +573,115 @@ var require_jsx_runtime = __commonJS({
     } else {
       module.exports = null;
     }
+  }
+});
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/style.js
+function pageNonce(doc) {
+  if (nonces.has(doc)) {
+    return nonces.get(doc);
+  }
+  let meta;
+  for (let at = doc; at && !meta; at = at.defaultView?.frameElement?.ownerDocument) {
+    meta = at.head?.querySelector('meta[property="csp-nonce"]');
+  }
+  const nonce = meta ? meta.nonce || meta.getAttribute("nonce") || "" : null;
+  nonces.set(doc, nonce);
+  return nonce;
+}
+function writeStyle(doc, id, css) {
+  if (!doc.head) {
+    return;
+  }
+  const view3 = doc.defaultView;
+  if (pageNonce(doc) === "" && view3 && "adoptedStyleSheets" in doc) {
+    adoptStyle(doc, view3, id, css);
+  } else {
+    appendStyle(doc, id, css);
+  }
+}
+function appendStyle(doc, id, css) {
+  const existing = doc.getElementById(id);
+  if (existing) {
+    if (styleText.get(existing) === css) {
+      return;
+    }
+    if (existing.textContent !== css) {
+      existing.textContent = css;
+    }
+    styleText.set(existing, css);
+    return;
+  }
+  const style = doc.createElement("style");
+  style.id = id;
+  const nonce = pageNonce(doc);
+  if (nonce) {
+    style.nonce = nonce;
+  }
+  style.textContent = css;
+  styleText.set(style, css);
+  const ours = doc.head.querySelectorAll(':scope > style[id^="ui-sdk-"]');
+  if (ours.length) {
+    ours[ours.length - 1].after(style);
+  } else {
+    doc.head.prepend(style);
+  }
+}
+function adoptStyle(doc, view3, id, css) {
+  let sheets = adopted().get(doc);
+  if (!sheets) {
+    adopted().set(doc, sheets = /* @__PURE__ */ new Map());
+  }
+  let entry2 = sheets.get(id);
+  if (!entry2) {
+    sheets.set(id, entry2 = { sheet: new view3.CSSStyleSheet(), css: "" });
+  }
+  if (entry2.css !== css) {
+    entry2.sheet.replaceSync(css);
+    entry2.css = css;
+  }
+  if (!doc.adoptedStyleSheets.includes(entry2.sheet)) {
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, entry2.sheet];
+  }
+}
+function enforceHidden(doc) {
+  writeStyle(
+    doc,
+    "ui-sdk-hidden",
+    '@layer ui-sdk { :where([data-slot][hidden]:not([hidden="until-found"])) { display: none !important } }'
+  );
+}
+var adopted, nonces, styleText;
+var init_style = __esm({
+  "node_modules/@ui-sdk/core/dist/foundation/platform/style.js"() {
+    adopted = () => globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.styles@1")] ??= /* @__PURE__ */ new WeakMap();
+    nonces = /* @__PURE__ */ new WeakMap();
+    styleText = /* @__PURE__ */ new WeakMap();
+  }
+});
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/events.js
+function on(target, type, listener, options3) {
+  target.addEventListener(type, listener, options3);
+  return () => target.removeEventListener(type, listener, options3);
+}
+function isComposing(event) {
+  const key2 = "nativeEvent" in event ? event.nativeEvent : event;
+  return key2.isComposing === true || key2.keyCode === 229;
+}
+var init_events = __esm({
+  "node_modules/@ui-sdk/core/dist/foundation/kernel/events.js"() {
+  }
+});
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/env.js
+function isRTL(el) {
+  return !!el && isBrowser && getComputedStyle(el).direction === "rtl";
+}
+var isBrowser;
+var init_env = __esm({
+  "node_modules/@ui-sdk/core/dist/foundation/platform/env.js"() {
+    isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
   }
 });
 
@@ -14752,4031 +14752,11 @@ var require_client = __commonJS({
   }
 });
 
-// node_modules/@ui-sdk/core/dist/foundation/focus/collection.js
-var orientationOf = (value, fallback2) => value === "horizontal" || value === "vertical" ? value : fallback2;
-function stepFor(key2, orientation, rtl) {
-  if (orientation === "both") {
-    return radioStep(key2, rtl) ?? (key2 === "Home" ? "first" : key2 === "End" ? "last" : void 0);
-  }
-  const forward2 = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-  const backward = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
-  if (key2 === forward2) {
-    return 1;
-  }
-  if (key2 === backward) {
-    return -1;
-  }
-  if (key2 === "Home") {
-    return "first";
-  }
-  if (key2 === "End") {
-    return "last";
-  }
-}
-function radioStep(key2, rtl) {
-  if (key2 === "ArrowDown" || key2 === (rtl ? "ArrowLeft" : "ArrowRight")) {
-    return 1;
-  }
-  if (key2 === "ArrowUp" || key2 === (rtl ? "ArrowRight" : "ArrowLeft")) {
-    return -1;
-  }
-}
-function rovingStop(items, remembered = null) {
-  const focusable = items.filter((item) => item.focusable);
-  if (remembered !== null && focusable.some((item) => item.key === remembered)) {
-    return remembered;
-  }
-  const enabled = focusable.filter((item) => !item.disabled);
-  return (enabled.find((item) => item.preferred) ?? enabled[0] ?? focusable[0])?.key ?? null;
-}
-function moveIndex(index, step2, count, loop) {
-  if (step2 === "first") {
-    return 0;
-  }
-  if (step2 === "last") {
-    return count - 1;
-  }
-  const next = index + step2;
-  if (loop) {
-    return (next % count + count) % count;
-  }
-  return Math.max(0, Math.min(count - 1, next));
-}
-function scrollToShow(scroll, viewport, start, size, before = 0, after = 0) {
-  if (start - before < scroll) {
-    return Math.max(0, start - before);
-  }
-  if (start + size + after > scroll + viewport) {
-    return Math.max(0, start + size + after - viewport);
-  }
-  return scroll;
-}
+// web/vendor/liquid-glass/glass-card.tsx
+var import_react3 = __toESM(require_react(), 1);
 
-// node_modules/@ui-sdk/core/dist/foundation/kernel/after-bind.js
-var pending = /* @__PURE__ */ new Set();
-function afterBind(write) {
-  pending.add(write);
-  queueMicrotask(() => {
-    if (pending.delete(write)) {
-      write();
-    }
-  });
-}
-function runBindWrites() {
-  for (const write of pending) {
-    pending.delete(write);
-    write();
-  }
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/dev-stub.js
-var dev = false;
-function emit(_event) {
-}
-function warn(_message, _from, _detail) {
-}
-function warnMissing(slots, _from) {
-  return slots;
-}
-function checkRoles(_slots, _from) {
-}
-function checkRole(_definition, _slot, _own, _role, _from, _live) {
-}
-function checkFocus(_focus, _slot, _el, _from) {
-}
-function expectControlled(_instance, _info, _current) {
-}
-function forgetControlled(_instance) {
-}
-function heardControlled(_instance, _options) {
-}
-function measured(read) {
-  read();
-}
-var isMeasuring = () => false;
-function checkEvent(_reason, _event, _from) {
-}
-function checkPrevented(_name, _prevented, _details, _from) {
-}
-function checkControlled(_from, _keys, _options) {
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
-init_style();
-init_events();
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/store.js
-var changedInPlace = /* @__PURE__ */ new WeakSet();
-function sameValue(a, b) {
-  if (Object.is(a, b)) {
-    return true;
-  }
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
-    return false;
-  }
-  if (changedInPlace.has(a) || changedInPlace.has(b)) {
-    return false;
-  }
-  return a.every((item, index) => Object.is(item, b[index]));
-}
-var isPlainObject = (value) => {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-};
-function sameSlotState(a, b) {
-  return sameWithin(a, b, void 0);
-}
-function sameWithin(a, b, open) {
-  if (Object.is(a, b)) {
-    return true;
-  }
-  const arrays = Array.isArray(a) && Array.isArray(b);
-  if (!arrays && !(isPlainObject(a) && isPlainObject(b))) {
-    return false;
-  }
-  if (open) {
-    for (let index = 0; index < open.length; index += 2) {
-      if (open[index] === a && open[index + 1] === b) {
-        return true;
-      }
-    }
-  }
-  const within2 = open ?? [];
-  within2.push(a, b);
-  try {
-    if (arrays) {
-      const left2 = a;
-      const right2 = b;
-      if (left2.length !== right2.length || changedInPlace.has(left2) || changedInPlace.has(right2)) {
-        return false;
-      }
-      for (let index = 0; index < left2.length; index++) {
-        if (!sameWithin(left2[index], right2[index], within2)) {
-          return false;
-        }
-      }
-      return true;
-    }
-    const left = a;
-    const right = b;
-    const keys = Object.keys(left);
-    if (keys.length !== Object.keys(right).length) {
-      return false;
-    }
-    for (const key2 of keys) {
-      if (!(key2 in right) || !sameWithin(left[key2], right[key2], within2)) {
-        return false;
-      }
-    }
-    return true;
-  } finally {
-    within2.length -= 2;
-  }
-}
-function createStore(initial, live2) {
-  let state2 = initial;
-  let renders2 = 0;
-  let writes2 = 0;
-  let followed2;
-  let merged;
-  let reading = false;
-  let viewed;
-  const listeners = /* @__PURE__ */ new Set();
-  const skipping = /* @__PURE__ */ new Map();
-  let fanout;
-  const store = {
-    get() {
-      return viewed ?? withFollowed();
-    },
-    // `delivered` marks keys `follow` already delivers, which parts that read
-    // them through the framework skip.
-    set(patch, delivered = false) {
-      if (followed2 && !delivered && !reading) {
-        const over = withFollowed();
-        if (over !== state2) {
-          const rest = { ...over };
-          for (const key2 in patch) {
-            delete rest[key2];
-          }
-          store.set(rest, true);
-        }
-      }
-      const changed = [];
-      for (const key2 in patch) {
-        if (!sameValue(state2[key2], patch[key2])) {
-          changed.push(key2);
-        }
-      }
-      if (!changed.length) {
-        return;
-      }
-      const previous = state2;
-      state2 = { ...state2, ...patch };
-      const liveOnly = changed.every((key2) => live2.includes(key2));
-      notify2(changed, previous, liveOnly, delivered);
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    // The listeners of parts that select values, which `kernel/selects.ts` installs once.
-    setFanout(next) {
-      fanout = next;
-    },
-    // Keys `get()` reads from `read` from now on, ahead of `set`, like a
-    // framework's props it hands over from an effect. `read` gets the state
-    // the store holds.
-    follow(read) {
-      followed2 = read;
-    },
-    // Runs `read` with `get()` returning `next`, for state derived from state
-    // the store doesn't hold yet, like what the framework is rendering.
-    view(next, read) {
-      const before = viewed;
-      viewed = next;
-      try {
-        return read();
-      } finally {
-        viewed = before;
-      }
-    }
-  };
-  function withFollowed() {
-    if (!followed2 || reading) {
-      return state2;
-    }
-    reading = true;
-    let over;
-    try {
-      over = followed2(state2);
-    } finally {
-      reading = false;
-    }
-    if (!over) {
-      return state2;
-    }
-    if (merged?.state === state2 && merged.over === over) {
-      return merged.result;
-    }
-    let result = state2;
-    for (const key2 in over) {
-      if (!sameValue(state2[key2], over[key2])) {
-        result = { ...state2, ...over };
-        break;
-      }
-    }
-    merged = { state: state2, over, result };
-    return result;
-  }
-  function notify2(changed, previous, liveOnly, delivered) {
-    if (!liveOnly) {
-      renders2++;
-    }
-    if (!delivered) {
-      writes2++;
-    }
-    const run = (listener) => listener(liveOnly, delivered, changed);
-    listeners.forEach(run);
-    for (const [skip, group2] of skipping) {
-      if (!changed.length || changed.some((key2) => !Object.hasOwn(skip, key2))) {
-        group2.forEach(run);
-      }
-    }
-    fanout?.(changed, previous, run);
-  }
-  held.set(store, {
-    state: () => state2,
-    renders: () => renders2,
-    writes: () => writes2,
-    touch: () => notify2([], state2, false, false),
-    skipping
-  });
-  return store;
-}
-var held = /* @__PURE__ */ new WeakMap();
-function subscribeSkipping(store, skip, listener) {
-  return join(held.get(store).skipping, skip, listener);
-}
-function join(groups, group2, listener) {
-  let members = groups.get(group2);
-  if (!members) {
-    groups.set(group2, members = /* @__PURE__ */ new Set());
-  }
-  members.add(listener);
-  return () => {
-    members.delete(listener);
-    if (!members.size && groups.get(group2) === members) {
-      groups.delete(group2);
-    }
-  };
-}
-var heldState = (store) => held.get(store).state();
-var renders = (store) => held.get(store).renders();
-var standFor = (owner, store) => {
-  held.set(owner, held.get(store));
-};
-var touch = (store) => held.get(store).touch();
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/selects.js
-var isReader = (values) => typeof values === "object" && values !== null && !Array.isArray(values);
-var narrowedStores = /* @__PURE__ */ new WeakMap();
-function narrowedOf(store) {
-  const found2 = narrowedStores.get(store);
-  if (found2) {
-    return found2;
-  }
-  const narrowed = {
-    selectors: /* @__PURE__ */ new Map(),
-    selecting: /* @__PURE__ */ new Map()
-  };
-  narrowedStores.set(store, narrowed);
-  store.setFanout((changed, previous, run) => {
-    const state2 = store.get();
-    for (const key2 of changed) {
-      const movers = narrowed.selecting.get(key2);
-      if (!movers) {
-        continue;
-      }
-      const notify2 = (value) => narrowed.selectors.get(`${String(key2)}:${value}`)?.forEach(run);
-      const before = previous[key2];
-      for (const [moved, naming] of movers) {
-        if (moved(before, state2[key2], notify2) === true) {
-          naming.forEach(run);
-        }
-      }
-    }
-  });
-  return narrowed;
-}
-function selects(reads) {
-  const narrowing = Object.entries(reads).filter(
-    ([, values]) => isReader(values) || typeof values === "function" || values.length > 0
-  );
-  const valuesOf = (values, partView) => isReader(values) ? values.values(partView) : typeof values === "function" ? values(partView) : values;
-  const selected2 = (part, props) => {
-    const partView = view(part, props);
-    return narrowing.map(
-      ([key2, values]) => [key2, valuesOf(values, partView)]
-    );
-  };
-  return {
-    /**
-     * The values a part reads each key it lists by, an empty list for a key it
-     * never reads. A key it doesn't list, it reads whole.
-     */
-    reading(part, props) {
-      const partView = view(part, props);
-      return new Map(
-        Object.entries(reads).flatMap(
-          ([key2, values]) => isReader(values) ? [] : [[key2, valuesOf(values, partView)]]
-        )
-      );
-    },
-    /** The values a part selects on, which it subscribes again for when they change. */
-    selection(part, props) {
-      const values = selected2(part, props);
-      return values.length ? JSON.stringify(values) : "";
-    },
-    /**
-     * Runs `listener` when a change can affect the part: a key it selects on
-     * took or left one of its values, or any other key changed. Every part of
-     * the slot skips the listed keys as one group.
-     */
-    subscribe(part, listener, props) {
-      const cleanups = [subscribeSkipping(part.store, reads, listener)];
-      for (const [key2, values] of selected2(part, props)) {
-        const reader2 = reads[key2];
-        const moved = isReader(reader2) ? reader2.moved : eachMoved;
-        cleanups.push(
-          ...values.map(
-            (value) => select(part.store, key2, value, listener, moved)
-          )
-        );
-        if (moved !== eachMoved) {
-          cleanups.push(joinMover(part.store, key2, moved, listener));
-        }
-      }
-      return () => cleanups.forEach((cleanup2) => cleanup2());
-    }
-  };
-}
-function select(store, key2, value, listener, moved = eachMoved) {
-  const leaveMover = joinMover(store, key2, moved, () => {
-  });
-  const leave = join(
-    narrowedOf(store).selectors,
-    `${String(key2)}:${value}`,
-    listener
-  );
-  return () => {
-    leave();
-    leaveMover();
-  };
-}
-function joinMover(store, key2, moved, listener) {
-  const { selecting } = narrowedOf(store);
-  let movers = selecting.get(key2);
-  if (!movers) {
-    selecting.set(key2, movers = /* @__PURE__ */ new Map());
-  }
-  const leave = join(movers, moved, listener);
-  return () => {
-    leave();
-    if (!movers.size && selecting.get(key2) === movers) {
-      selecting.delete(key2);
-    }
-  };
-}
-function eachMoved(before, after, notify2) {
-  if (before == null) {
-    before = emptyLike(after, before);
-  } else if (after == null) {
-    after = emptyLike(before, after);
-  }
-  if (isRecord(before) && isRecord(after)) {
-    for (const name in before) {
-      if (!Object.hasOwn(after, name) || !Object.is(before[name], after[name])) {
-        notify2(name);
-      }
-    }
-    for (const name in after) {
-      if (!Object.hasOwn(before, name)) {
-        notify2(name);
-      }
-    }
-    return;
-  }
-  if (!Array.isArray(before) || !Array.isArray(after)) {
-    return [before, after].forEach(notify2);
-  }
-  let start = 0;
-  let end = 0;
-  while (start < before.length && before[start] === after[start]) {
-    start++;
-  }
-  while (end < before.length - start && end < after.length - start && before[before.length - 1 - end] === after[after.length - 1 - end]) {
-    end++;
-  }
-  for (const values of [before, after]) {
-    for (let index = start; index < values.length - end; index++) {
-      notify2(values[index]);
-    }
-  }
-}
-var isRecord = (value) => !!value && Object.getPrototypeOf(value) === Object.prototype;
-var noItems = [];
-var noEntries = {};
-var emptyLike = (other, missing) => Array.isArray(other) ? noItems : isRecord(other) ? noEntries : missing;
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
-var ownerOf = (part) => part.owner;
-var definitionOf = (part) => ownerOf(part).slots[part.slot];
-var view = (part, props) => ({
-  id: part.id,
-  key: part.key,
-  props,
-  api: part.api
-});
-var context = (part, props = part.props) => ({
-  el: part.el,
-  id: part.id,
-  key: part.key,
-  props,
-  store: part.store,
-  api: part.api
-});
-function lease(part) {
-  const { parts: parts2 } = part.owner;
-  const mapKey = `${part.slot}:${part.key}`;
-  if (!parts2.has(mapKey)) {
-    parts2.set(mapKey, part);
-  }
-  part.leases++;
-  let held2 = true;
-  return () => {
-    if (!held2) {
-      return;
-    }
-    held2 = false;
-    if (--part.leases) {
-      return;
-    }
-    const { owner } = part;
-    if (!owner.released.length) {
-      queueMicrotask(() => sweep(owner));
-    }
-    owner.released.push(part);
-  };
-}
-function provisional(part) {
-  const { owner } = part;
-  if (!owner.released.length) {
-    queueMicrotask(() => sweep(owner));
-  }
-  owner.released.push(part);
-}
-function sweep(owner) {
-  for (const part of owner.released) {
-    const mapKey = `${part.slot}:${part.key}`;
-    if (!part.leases && owner.parts.get(mapKey) === part) {
-      owner.parts.delete(mapKey);
-    }
-  }
-  owner.released = [];
-}
-function attrs(part, props = part.props, state2 = part.store.get()) {
-  const definition = definitionOf(part);
-  const context2 = view(part, props);
-  const own = definition.attrs?.(state2, context2);
-  const declared = definition.role;
-  const role2 = typeof declared === "function" ? declared(state2, context2) : declared;
-  if (dev) {
-    checkRole(
-      definition,
-      part.slot,
-      own,
-      role2,
-      { component: ownerOf(part).label, id: part.id },
-      definition.live?.read(state2, context2)
-    );
-  }
-  const { name } = ownerOf(part);
-  const result = {
-    "data-slot": part.slot === "root" ? name : `${name}-${part.slot}`,
-    ...declared === void 0 ? void 0 : { role: role2 },
-    ...own
-  };
-  if (declared !== void 0) {
-    result.role = role2;
-  }
-  return aliased(part, result);
-}
-var authorOwned = /* @__PURE__ */ new Set([
-  "aria-label",
-  "aria-labelledby",
-  "aria-description",
-  "title",
-  "autocomplete",
-  "autocapitalize",
-  "autocorrect",
-  "spellcheck",
-  "inputmode",
-  "enterkeyhint"
-]);
-function yieldToAuthor(attrs2, given) {
-  let result;
-  for (const name in attrs2) {
-    if (attrs2[name] !== void 0 && authorOwned.has(name) && given(name)) {
-      ;
-      (result ??= { ...attrs2 })[name] = void 0;
-    }
-  }
-  return result ?? attrs2;
-}
-var madeLabel = (value) => typeof value === "string" && value.split(/\s+/).every((id) => id.startsWith("ui-sdk-"));
-function partState(part, props = part.props, state2 = part.store.get()) {
-  return definitionOf(part).state?.(state2, view(part, props)) ?? {};
-}
-function present(part, props = part.props, state2 = part.store.get()) {
-  return definitionOf(part).present?.(state2, view(part, props)) ?? true;
-}
-function liveAttrs(part, props = part.props) {
-  return aliased(
-    part,
-    definitionOf(part).live?.read(part.store.get(), view(part, props)) ?? {}
-  );
-}
-var directNames = (part) => definitionOf(part).direct?.names;
-var selectedKeys = (part, props = part.props) => definitionOf(part).selects?.selection(part, props) ?? "";
-var skipNone = {};
-function subscribe(part, listener, props = part.props) {
-  const narrowed = definitionOf(part).selects;
-  const cleanups = [
-    lease(part),
-    narrowed ? narrowed.subscribe(part, listener, props) : subscribeSkipping(part.store, skipNone, listener)
-  ];
-  return () => cleanups.forEach((cleanup2) => cleanup2());
-}
-function handlers(part) {
-  const { on: events2, press: activate } = definitionOf(part);
-  const result = {};
-  for (const type in events2) {
-    const handler = events2[type];
-    result[type] = (event) => {
-      if (event.defaultPrevented || composing(event)) {
-        return;
-      }
-      ownerOf(part).sleeping?.wake();
-      handler(event, context(part));
-    };
-  }
-  if (typeof activate === "function" && !result.click) {
-    result.click = (event) => {
-      if (!event.defaultPrevented) {
-        ownerOf(part).sleeping?.wake();
-        activate(context(part), event);
-      }
-    };
-  }
-  return result;
-}
-function commit(part, props) {
-  if (part.props === props) {
-    return;
-  }
-  part.props = props;
-  propsRendered(part);
-}
-function propsRendered(part) {
-  part.propsListeners?.forEach((listener) => listener());
-}
-function onProps(part, listener) {
-  const listeners = part.propsListeners ??= /* @__PURE__ */ new Set();
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-var hidingSlots = /* @__PURE__ */ new WeakMap();
-function canHide(part) {
-  const definition = definitionOf(part);
-  let hides = hidingSlots.get(definition);
-  if (hides === void 0) {
-    hides = !!definition.attrs && "hidden" in definition.attrs(part.store.get(), view(part, part.props));
-    hidingSlots.set(definition, hides);
-  }
-  return hides;
-}
-function bind(part, el, host2 = { by: "core" }) {
-  const kept = part;
-  const { parts: parts2 } = kept.owner;
-  const mapKey = `${part.slot}:${part.key}`;
-  if (!part.el && (parts2.get(mapKey) ?? kept) === kept) {
-    parts2.delete(mapKey);
-    parts2.set(mapKey, kept);
-  }
-  if (dev) {
-    checkShared(part, part.el, el);
-    const { focus } = definitionOf(part);
-    checkFocus(
-      typeof focus === "function" ? focus(part.store.get(), view(part, part.props)) : focus,
-      part.slot,
-      el,
-      {
-        component: ownerOf(part).label,
-        id: part.id
-      }
-    );
-  }
-  const binding = {};
-  part.el = el;
-  kept.binding = binding;
-  const cleanups = [lease(kept)];
-  if (canHide(part)) {
-    enforceHidden(el.ownerDocument);
-  }
-  for (const [type, handler] of Object.entries(handlers(part))) {
-    if (host2.by === "core" || host2.attaches !== "all" && !host2.attaches.includes(type)) {
-      cleanups.push(on(el, type, handler));
-    }
-  }
-  const definition = definitionOf(part);
-  if (definition.live) {
-    cleanups.push(definition.live.attach(part, el));
-  }
-  if (host2.by === "framework" && definition.direct) {
-    cleanups.push(definition.direct.attach(part, el));
-  }
-  const early = definition.asleep?.(el, part);
-  if (early) {
-    cleanups.push(early);
-  }
-  const late = () => {
-    const cleanup2 = definition.bind?.(el, part);
-    if (cleanup2) {
-      cleanups.push(cleanup2);
-    }
-  };
-  const { sleeping } = kept.owner;
-  if (sleeping && definition.bind) {
-    sleeping.binds.add(late);
-    cleanups.push(() => sleeping.binds.delete(late));
-  } else {
-    late();
-  }
-  if (definition.attrs && typeof MutationObserver !== "undefined") {
-    cleanups.push(followId(kept, el));
-  }
-  return () => {
-    cleanups.forEach((cleanup2) => cleanup2());
-    if (kept.binding !== binding) {
-      return;
-    }
-    part.el = kept.binding = void 0;
-    if (kept.own !== void 0) {
-      readIdLater(kept);
-    }
-  };
-}
-function checkShared(part, bound, el) {
-  if (!part.key || !bound || bound === el) {
-    return;
-  }
-  queueMicrotask(() => {
-    if (part.el !== el || !bound.isConnected || !el.isConnected) {
-      return;
-    }
-    const { parts: parts2, label } = ownerOf(part);
-    for (const other of parts2.values()) {
-      if (other.el === bound) {
-        return;
-      }
-    }
-    warn(
-      `two "${part.slot}" parts share the key "${part.key}". Give each an id or a unique value.`,
-      {
-        component: label,
-        id: part.id
-      }
-    );
-  });
-}
-function ref(part, host2) {
-  const kept = part;
-  if (kept.ref) {
-    return kept.ref;
-  }
-  let current = null;
-  let unbind = () => {
-  };
-  return kept.ref = (el) => {
-    if (el === current) {
-      return;
-    }
-    if (dev && el) {
-      checkShared(part, current, el);
-    }
-    unbind();
-    current = el;
-    unbind = el ? bind(part, el, host2) : () => {
-    };
-  };
-}
-var references = [
-  "aria-activedescendant",
-  "aria-controls",
-  "aria-describedby",
-  "aria-details",
-  "aria-errormessage",
-  "aria-flowto",
-  "aria-labelledby",
-  "aria-owns",
-  "for",
-  "headers"
-];
-var madeId = (part) => definitionOf(part).attrs?.(
-  part.store.get(),
-  view(part, { ...part.props, id: void 0 })
-).id;
-function aliased(part, attrs2) {
-  const { owner } = part;
-  if (!owner.named?.size || !references.some((name) => attrs2[name])) {
-    return attrs2;
-  }
-  const aliases = aliasesOf(owner, part.store);
-  if (!aliases.size) {
-    return attrs2;
-  }
-  const result = { ...attrs2 };
-  for (const name of references) {
-    const ids = result[name];
-    if (ids) {
-      result[name] = ids.split(" ").map((id) => aliases.get(id) ?? id).join(" ");
-    }
-  }
-  return result;
-}
-function aliasesOf(owner, store) {
-  const version3 = renders(store);
-  if (owner.aliases?.version === version3) {
-    return owner.aliases.map;
-  }
-  const map = /* @__PURE__ */ new Map();
-  for (const part of owner.named) {
-    const made = madeId(part);
-    if (made !== void 0 && made !== part.own) {
-      map.set(made, part.own);
-    }
-  }
-  owner.aliases = { version: version3, map };
-  return map;
-}
-function followId(part, el) {
-  if (el.hasAttribute("id") || part.own !== void 0) {
-    readIdLater(part);
-  }
-  const observer = new MutationObserver(() => readIdLater(part));
-  observer.observe(el, { attributeFilter: ["id"] });
-  return () => observer.disconnect();
-}
-function readIdLater(part) {
-  const { owner } = part;
-  if (!owner.unread) {
-    owner.unread = /* @__PURE__ */ new Set();
-    afterBind(() => readIds(owner, part.store));
-  }
-  owner.unread.add(part);
-}
-function readIds(owner, store) {
-  const parts2 = owner.unread;
-  owner.unread = void 0;
-  let renamed = owner.renamed === true;
-  owner.renamed = void 0;
-  for (const part of parts2) {
-    renamed = rename(part, part.el && idOf(part.el)) || renamed;
-  }
-  if (renamed) {
-    touch(store);
-  }
-}
-var idOf = (el) => el.localName === "form" ? el.getAttribute("id") : el.id;
-function takeOwnId(part, id) {
-  if (part.el || typeof id !== "string" || !definitionOf(part).attrs) {
-    return;
-  }
-  if (rename(part, id)) {
-    ownerOf(part).renamed = true;
-  }
-}
-function rename(part, id) {
-  const made = madeId(part);
-  const own = id && id !== made ? id : void 0;
-  if (own === part.own) {
-    return false;
-  }
-  const { owner } = part;
-  part.own = own;
-  owner.named ??= /* @__PURE__ */ new Set();
-  if (own === void 0) {
-    owner.named.delete(part);
-  } else {
-    owner.named.add(part);
-  }
-  owner.aliases = void 0;
-  return made !== void 0;
-}
-function composing(event) {
-  return (event.type === "keydown" || event.type === "keyup") && isComposing(event);
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/motion/presence.js
-var pendingResets = /* @__PURE__ */ new WeakMap();
-function animateIn(el, done) {
-  pendingResets.get(el)?.();
-  const running = el.getAnimations?.({ subtree: true }).filter(isTransition);
-  const settled2 = running?.every((animation) => targetOf(animation) !== el);
-  el.setAttribute("data-starting-style", "");
-  if (running && settled2) {
-    for (const animation of el.getAnimations({ subtree: true })) {
-      if (isTransition(animation) && !running.some((moving) => continues(animation, moving))) {
-        animation.finish();
-      }
-    }
-  }
-  let stopWaiting;
-  let timer2;
-  const frame = requestAnimationFrame(
-    () => timer2 = setTimeout(() => {
-      el.removeAttribute("data-starting-style");
-      if (done) {
-        stopWaiting = whenFinished(el, done);
-      }
-    })
-  );
-  return () => {
-    cancelAnimationFrame(frame);
-    clearTimeout(timer2);
-    stopWaiting?.();
-    el.removeAttribute("data-starting-style");
-  };
-}
-var isTransition = (animation) => "transitionProperty" in animation;
-var targetOf = (animation) => animation.effect?.target;
-var continues = (animation, moving) => targetOf(animation) === targetOf(moving) && animation.transitionProperty === moving.transitionProperty;
-function seconds(value) {
-  return value.split(",").map((part) => {
-    const number = parseFloat(part) || 0;
-    return part.trim().endsWith("ms") ? number / 1e3 : number;
-  });
-}
-function longest(el) {
-  return Math.max(
-    durationOf(getComputedStyle(el)),
-    durationOf(getComputedStyle(el, "::backdrop"))
-  );
-}
-function durationOf(style) {
-  const pairs = (durations, delays, iterations = "1") => {
-    const d = seconds(durations);
-    const l = seconds(delays);
-    const n = iterations.split(",").map((part) => part.trim() === "infinite" ? 1 : parseFloat(part) || 1);
-    return d.map(
-      (duration2, index) => (duration2 * (n[index % n.length] ?? 1) + (l[index % l.length] ?? 0)) * 1e3
-    );
-  };
-  return Math.max(
-    0,
-    ...pairs(style.transitionDuration, style.transitionDelay),
-    ...pairs(
-      style.animationDuration,
-      style.animationDelay,
-      style.animationIterationCount
-    )
-  );
-}
-function remaining(animations) {
-  let longestLeft = 0;
-  for (const animation of animations) {
-    const timing = animation.effect?.getComputedTiming();
-    const end = Number(timing?.endTime);
-    if (!timing || !Number.isFinite(end)) {
-      continue;
-    }
-    longestLeft = Math.max(longestLeft, end - (Number(timing.localTime) || 0));
-  }
-  return longestLeft;
-}
-function whenFinished(el, done) {
-  let finished = false;
-  const animations = el.getAnimations({ subtree: true });
-  const finish = () => {
-    if (finished) {
-      return;
-    }
-    finished = true;
-    clearTimeout(timer2);
-    done();
-  };
-  const timer2 = animations.length ? setTimeout(finish, Math.max(longest(el), remaining(animations)) + 50) : void 0;
-  if (!animations.length) {
-    measured(finish);
-  } else {
-    Promise.allSettled(animations.map((animation) => animation.finished)).then(
-      finish
-    );
-  }
-  return () => {
-    finished = true;
-    clearTimeout(timer2);
-  };
-}
-function animateOut(el, done) {
-  pendingResets.get(el)?.();
-  el.removeAttribute("data-starting-style");
-  el.setAttribute("data-ending-style", "");
-  const wasInert = el.hasAttribute("inert");
-  el.setAttribute("inert", "");
-  const Observer = el.ownerDocument?.defaultView?.MutationObserver;
-  let written = false;
-  const owner = Observer && new Observer(() => written = true);
-  owner?.observe(el, { attributeFilter: ["inert"] });
-  let frame = 0;
-  const reset = () => {
-    cancelAnimationFrame(frame);
-    pendingResets.delete(el);
-    el.removeAttribute("data-ending-style");
-    written ||= !!owner?.takeRecords().length;
-    owner?.disconnect();
-    if (!written) {
-      el.toggleAttribute("inert", wasInert);
-    }
-  };
-  let isAnimating = false;
-  const stop2 = whenFinished(el, () => {
-    if (!isAnimating) {
-      reset();
-      return done();
-    }
-    pendingResets.set(el, reset);
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(reset);
-    });
-    done();
-  });
-  isAnimating = true;
-  return () => {
-    stop2();
-    reset();
-  };
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/motion/panel.js
-function hiddenAttrs(shown, findable2) {
-  return { hidden: shown ? void 0 : findable2 ? "until-found" : "" };
-}
-function bindFindable(el, panel) {
-  const keep2 = () => {
-    if (panel.shown()) {
-      return;
-    }
-    const hidden2 = el.getAttribute("hidden");
-    if (panel.findable()) {
-      if (hidden2 !== "until-found") {
-        el.setAttribute("hidden", "until-found");
-      }
-    } else if (hidden2 === "until-found") {
-      el.setAttribute("hidden", "");
-    }
-  };
-  keep2();
-  const observer = typeof MutationObserver === "undefined" ? void 0 : new MutationObserver(keep2);
-  observer?.observe(el, { attributes: true, attributeFilter: ["hidden"] });
-  el.addEventListener("beforematch", panel.reveal);
-  return Object.assign(
-    () => {
-      observer?.disconnect();
-      el.removeEventListener("beforematch", panel.reveal);
-    },
-    // Call when the panel's state changes.
-    { check: keep2 }
-  );
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/attrs.js
-function idPart(value) {
-  return value.replace(/[\s%]/g, encodeURIComponent);
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/details.js
-var programmaticReasons = /* @__PURE__ */ new Set([
-  "image-load",
-  "image-error",
-  "imperative",
-  "item-removed",
-  "unmount",
-  "reset",
-  "restore",
-  "timeout",
-  "resize",
-  "page-hide"
-]);
-var cause;
-function resolveSource(reason, eventSource) {
-  if (cause === "agent") {
-    return cause;
-  }
-  if (programmaticReasons.has(reason)) {
-    return "programmatic";
-  }
-  if (eventSource) {
-    const source = eventSource();
-    return source === "programmatic" && cause ? cause : source;
-  }
-  return cause ?? "programmatic";
-}
-function withSource(source, run) {
-  const outer = cause;
-  cause = source;
-  try {
-    return run();
-  } finally {
-    cause = outer;
-  }
-}
-function createDetails(given, source, cancelable = true) {
-  if (!cancelable) {
-    return { ...given, source };
-  }
-  let canceled = false;
-  return {
-    ...given,
-    source,
-    cancel: () => {
-      canceled = true;
-    },
-    get canceled() {
-      return canceled;
-    }
-  };
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/trusted.js
-var trusted = (event) => event.isTrusted;
-
-// node_modules/@ui-sdk/core/dist/foundation/platform/button.js
-function buttonElement(el) {
-  if (el.tagName === "BUTTON") {
-    return "button";
-  }
-  if (el.matches("a[href]")) {
-    return "link";
-  }
-  return "other";
-}
-function opensElsewhere(event, el) {
-  if (!event || !el || !(event instanceof MouseEvent) || !el.matches("a[href]")) {
-    return false;
-  }
-  const target = el.getAttribute("target");
-  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0 || el.hasAttribute("download") || !!target && target !== "_self";
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/platform/layout.js
-var isTransformed = (style) => style.transform !== "none" || style.translate !== "none" || style.scale !== "none" || style.rotate !== "none";
-function movesRects(node, parent) {
-  for (let el = node; el && el !== parent; ) {
-    const scrolled = el !== node && (el.scrollLeft || el.scrollTop);
-    if (scrolled || isTransformed(getComputedStyle(el))) {
-      return true;
-    }
-    el = el.parentElement;
-  }
-  return false;
-}
-function offsetIn(node, parent) {
-  const offset = {
-    x: node.offsetLeft + parent.clientLeft,
-    y: node.offsetTop + parent.clientTop
-  };
-  if (parent === node.ownerDocument.body || movesRects(node, parent)) {
-    return offset;
-  }
-  const rect = node.getBoundingClientRect();
-  const parentRect = parent.getBoundingClientRect();
-  const size = layoutSize(parent);
-  const x = (rect.left - parentRect.left) * size.width / parentRect.width + parent.scrollLeft;
-  const y = (rect.top - parentRect.top) * size.height / parentRect.height + parent.scrollTop;
-  return {
-    x: Math.abs(x - offset.x) < 1 ? x : offset.x,
-    y: Math.abs(y - offset.y) < 1 ? y : offset.y
-  };
-}
-function layoutOrigin(el) {
-  let x = 0;
-  let y = 0;
-  for (let node = el; node; node = node.offsetParent) {
-    const parent = node.offsetParent;
-    if (!parent) {
-      x += node.offsetLeft;
-      y += node.offsetTop;
-      continue;
-    }
-    const offset = offsetIn(node, parent);
-    x += offset.x;
-    y += offset.y;
-  }
-  return { x, y };
-}
-function layoutSize(el) {
-  const style = getComputedStyle(el);
-  const total = (...names2) => names2.reduce(
-    (sum, name) => sum + (parseFloat(style.getPropertyValue(name)) || 0),
-    0
-  );
-  const contentBox = style.boxSizing !== "border-box";
-  const width = parseFloat(style.width) + (contentBox ? total(
-    "padding-left",
-    "padding-right",
-    "border-left-width",
-    "border-right-width"
-  ) : 0);
-  const height = parseFloat(style.height) + (contentBox ? total(
-    "padding-top",
-    "padding-bottom",
-    "border-top-width",
-    "border-bottom-width"
-  ) : 0);
-  return {
-    width: Number.isFinite(width) ? width : el.offsetWidth,
-    height: Number.isFinite(height) ? height : el.offsetHeight
-  };
-}
-function layoutBox(el, container) {
-  const at = layoutOrigin(el);
-  const origin = layoutOrigin(container);
-  const left = at.x - origin.x - container.clientLeft;
-  const top = at.y - origin.y - container.clientTop;
-  const { width, height } = layoutSize(el);
-  const area = { width: container.scrollWidth, height: container.scrollHeight };
-  return {
-    left,
-    top,
-    width,
-    height,
-    right: area.width - (left + width),
-    bottom: area.height - (top + height)
-  };
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/selection/indicator.js
-function bindIndicator(options3) {
-  const update = () => {
-    const list2 = options3.list();
-    const item = options3.active();
-    options3.write(item && list2 ? layoutBox(item, list2) : void 0);
-  };
-  const observer = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(update);
-  const observed = /* @__PURE__ */ new Set();
-  const remeasure = () => {
-    const list2 = options3.list();
-    const targets2 = new Set(
-      list2 ? [list2, ...list2.querySelectorAll(options3.itemSelector)] : []
-    );
-    for (const target of observed) {
-      if (!targets2.has(target)) {
-        observed.delete(target);
-        observer?.unobserve(target);
-      }
-    }
-    for (const target of targets2) {
-      if (observed.has(target)) {
-        continue;
-      }
-      observed.add(target);
-      observer?.observe(target);
-    }
-    update();
-  };
-  const unsubscribe = options3.subscribe(remeasure);
-  queueMicrotask(remeasure);
-  return () => {
-    unsubscribe();
-    observer?.disconnect();
-  };
-}
-function directionBetween(from, to, orientation) {
-  if (!from || !to) {
-    return "none";
-  }
-  const [a, b] = orientation === "vertical" ? [from.top, to.top] : [from.left, to.left];
-  if (b === a) {
-    return "none";
-  }
-  if (orientation === "vertical") {
-    return b > a ? "down" : "up";
-  }
-  return b > a ? "right" : "left";
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/text/name-check-stub.js
-function checkName(_el, _part, _from) {
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/lists/item-icon.js
-init_style();
-var marks = /* @__PURE__ */ new WeakMap();
-function mark(el, attribute) {
-  let counts = marks.get(el);
-  if (!counts) {
-    marks.set(el, counts = {});
-  }
-  counts[attribute] = (counts[attribute] ?? 0) + 1;
-  if (counts[attribute] === 1) {
-    el.setAttribute(attribute, "");
-  }
-  return () => {
-    counts[attribute]--;
-    if (counts[attribute] === 0) {
-      el.removeAttribute(attribute);
-    }
-  };
-}
-function addMirrorRule(doc) {
-  writeStyle(
-    doc,
-    "ui-sdk-mirror",
-    "@layer ui-sdk{:where([data-mirror][aria-hidden]){display:inline-block}:where([data-mirror][aria-hidden]:dir(rtl)){scale:-1 1}}"
-  );
-}
-function placeIcon(el, placement, subscribe2, found2) {
-  let unmarkItem;
-  let unmarkList;
-  let unsubscribe;
-  let active = true;
-  const place = () => {
-    const item = el.parentElement?.closest(placement.item);
-    if (!item) {
-      return false;
-    }
-    if (!unmarkItem) {
-      unmarkItem = mark(item, "data-has-icon");
-      found2(item);
-    }
-    if (!placement.list) {
-      return true;
-    }
-    const list2 = item.parentElement?.closest(placement.list);
-    if (list2) {
-      unmarkList = mark(list2, "data-has-icons");
-    }
-    return !!list2;
-  };
-  const placeOnChange = () => {
-    if (!place()) {
-      return;
-    }
-    unsubscribe?.();
-    unsubscribe = void 0;
-  };
-  if (!place()) {
-    queueMicrotask(() => {
-      if (active && !place()) {
-        unsubscribe = subscribe2(placeOnChange);
-      }
-    });
-  }
-  return () => {
-    active = false;
-    unsubscribe?.();
-    unmarkItem?.();
-    unmarkList?.();
-  };
-}
-function itemIconPart(placement) {
-  return {
-    // An icon's id is made for it, and its item is the one it's inside.
-    props: {
-      mirror: "boolean",
-      id: "id",
-      item: { kind: "string", from: "item.value" }
-    },
-    state: (state2, { props }) => ({ mirror: !!props.mirror }),
-    attrs: (state2, { props }) => ({
-      "aria-hidden": "true",
-      "data-mirror": props.mirror ? "" : void 0
-    }),
-    bind(el, { api: api2, props, id, store }) {
-      addMirrorRule(el.ownerDocument);
-      const found2 = (item) => dev && queueMicrotask(() => {
-        if (item.isConnected) {
-          checkName(item, "An item with only an icon", {
-            component: placement.component,
-            id
-          });
-        }
-      });
-      const unplace = placeIcon(el, placement, store.subscribe, found2);
-      const unregister = placement.register?.(el, { api: api2, props });
-      return () => {
-        unplace();
-        unregister?.();
-      };
-    }
-  };
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/focus/roving-focus.js
-init_env();
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/order.js
-var following = 4;
-var isAfter = (node, later) => !!(node.compareDocumentPosition(later) & following);
-var documentOrder = (a, b) => isAfter(a, b) ? -1 : 1;
-var walkFrom = 16;
-var walkPerEntry = 32;
-function inDocumentOrder(entries) {
-  let container = entries.length < walkFrom ? null : entries[0].el.parentNode;
-  while (container && !entries.every(({ el }) => container.contains(el))) {
-    container = container.parentNode;
-  }
-  if (container) {
-    const byElement = new Map(
-      entries.map((entry2) => [entry2.el, entry2])
-    );
-    const sorted = [];
-    const walker = entries[0].el.ownerDocument.createTreeWalker(container, 1);
-    let budget = entries.length * walkPerEntry;
-    for (let node = container; node && budget--; node = walker.nextNode()) {
-      const entry2 = byElement.get(node);
-      if (entry2 && sorted.push(entry2) === entries.length) {
-        return sorted;
-      }
-    }
-  }
-  return entries.sort((a, b) => documentOrder(a.el, b.el));
-}
-function createOrder() {
-  const entries = /* @__PURE__ */ new Map();
-  let order;
-  let joined = [];
-  let left = false;
-  let moves;
-  const watched = /* @__PURE__ */ new Set();
-  const current = (entry2) => entries.get(entry2.key) === entry2;
-  function watch2(added, list2) {
-    moves ??= new MutationObserver(() => order = void 0);
-    const last = list2[list2.length - 1]?.el;
-    for (const { el } of added) {
-      for (let node = el.parentNode; node && !watched.has(node); node = node.parentNode) {
-        watched.add(node);
-        moves.observe(node, { childList: true });
-        if (node.contains(last)) {
-          break;
-        }
-      }
-    }
-  }
-  function sorted() {
-    const all = [...entries.values()];
-    const list2 = inDocumentOrder(all.filter((entry2) => entry2.el.isConnected));
-    if (list2.length < all.length) {
-      return list2;
-    }
-    if (typeof MutationObserver !== "undefined") {
-      moves?.disconnect();
-      watched.clear();
-      watch2(list2, list2);
-    }
-    return order = list2;
-  }
-  function updated(kept) {
-    const added = joined.filter(current);
-    if (added.some((entry2) => !entry2.el.isConnected)) {
-      return;
-    }
-    const list2 = kept.filter(current);
-    if (added.length * Math.log2(list2.length + 2) > list2.length) {
-      return;
-    }
-    for (const entry2 of added) {
-      let low = 0;
-      let high = list2.length;
-      while (low < high) {
-        const middle = low + high >> 1;
-        if (isAfter(list2[middle].el, entry2.el)) {
-          low = middle + 1;
-        } else {
-          high = middle;
-        }
-      }
-      list2.splice(low, 0, entry2);
-    }
-    if (moves) {
-      watch2(added, list2);
-    }
-    return list2;
-  }
-  return {
-    /** The entries in the page, in document order. Shared until one is added, removed or moved. */
-    list() {
-      if (moves?.takeRecords().length) {
-        order = void 0;
-      }
-      if (order && (joined.length || left)) {
-        order = updated(order);
-      }
-      joined = [];
-      left = false;
-      return order ?? sorted();
-    },
-    /** Adds an entry, or replaces the one with its key. Returns its removal. */
-    add(entry2) {
-      if (order && entries.has(entry2.key)) {
-        left = true;
-      }
-      entries.set(entry2.key, entry2);
-      if (order) {
-        joined.push(entry2);
-      }
-      return () => {
-        if (!current(entry2)) {
-          return;
-        }
-        entries.delete(entry2.key);
-        left = true;
-        if (!entries.size) {
-          moves?.disconnect();
-          watched.clear();
-          order = void 0;
-        }
-      };
-    },
-    get: (key2) => entries.get(key2),
-    size: () => entries.size
-  };
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/focus/roving-focus.js
-function createClaim() {
-  let claimed;
-  return (key2, eligible) => {
-    if (claimed === void 0 && eligible) {
-      claimed = key2;
-    }
-    return claimed === key2;
-  };
-}
-function createRovingFocus(context2, options3) {
-  const { store } = context2;
-  const key2 = options3.key;
-  const remember2 = options3.remember ?? true;
-  const order = createOrder();
-  const claim = createClaim();
-  let remembered = null;
-  let moving = false;
-  const setStop = (itemKey) => {
-    moving = true;
-    store.set({ [key2]: itemKey });
-    moving = false;
-  };
-  let pending4 = null;
-  let holder = null;
-  const orientation = () => options3.orientation?.() ?? "vertical";
-  const isDisabled = (item) => options3.disabled?.(item) ?? false;
-  const isFocusable = (item) => options3.focusable?.(item) ?? true;
-  const isPreferred = (item) => options3.preferred?.(item) ?? false;
-  function stopFor(preferred = isPreferred) {
-    const list2 = order.list();
-    if (!list2.length) {
-      return;
-    }
-    if (pending4 && !list2.some(({ part }) => part.key === pending4.key && isFocusable(part))) {
-      return;
-    }
-    const candidates2 = list2.map(({ part }) => ({
-      key: part.key,
-      disabled: isDisabled(part),
-      focusable: isFocusable(part),
-      preferred: preferred(part)
-    }));
-    return rovingStop(candidates2, remembered);
-  }
-  function check() {
-    const stop22 = stopFor();
-    if (stop22 !== void 0) {
-      setStop(stop22);
-    }
-  }
-  let queued2 = false;
-  let joined = false;
-  function queue2(joinedOrLeft) {
-    joined ||= joinedOrLeft;
-    if (queued2) {
-      return;
-    }
-    queued2 = true;
-    afterBind(() => {
-      queued2 = false;
-      check();
-      focusPending();
-      if (joined) {
-        options3.onItemsChange?.();
-      }
-      joined = false;
-    });
-  }
-  function moveTo(itemKey, from) {
-    const move = pending4 = { key: itemKey, from };
-    const before = remembered;
-    if (remember2) {
-      remembered = itemKey;
-    }
-    setStop(itemKey);
-    setTimeout(() => {
-      focusPending();
-      if (pending4 !== move) {
-        return;
-      }
-      pending4 = null;
-      if (remembered === itemKey) {
-        remembered = before;
-      }
-      queue2(false);
-    });
-  }
-  const focusOn = (el) => {
-    el.focus();
-    return el.ownerDocument.activeElement === el;
-  };
-  function focusPending() {
-    if (!pending4) {
-      return;
-    }
-    const item = order.list().find(({ part }) => part.key === pending4.key);
-    if (!item || !isFocusable(item.part)) {
-      return;
-    }
-    const active = item.el.ownerDocument.activeElement;
-    const untouched = active === pending4.from || active === null || active === item.el.ownerDocument.body;
-    if (!untouched || focusOn(item.el)) {
-      pending4 = null;
-    }
-  }
-  let stop2 = store.get()[key2];
-  context2.onDestroy(
-    store.subscribe(() => {
-      const was = stop2;
-      stop2 = store.get()[key2];
-      if (stop2 === null && was !== null && !moving) {
-        remembered = null;
-      }
-      if (stop2 === was && order.size()) {
-        queue2(false);
-      }
-    })
-  );
-  function focusables2() {
-    return order.list().filter(({ part }) => isFocusable(part)).map(({ part, el }) => ({ key: part.key, props: part.props, el }));
-  }
-  const roving = {
-    /** Joins a bound part to the group. Call it from the item slot's `bind` and return its cleanup. */
-    bind(el, part) {
-      const leave = order.add({ key: part.key, el, part });
-      if (pending4?.left && pending4.from === el) {
-        const was = pending4.key;
-        pending4.key = part.key;
-        if (remembered === was) {
-          remembered = part.key;
-        }
-        if (store.get()[key2] === was) {
-          setStop(part.key);
-        }
-        if (el.ownerDocument.activeElement === el) {
-          holder = el;
-        }
-      }
-      const focused = () => {
-        holder = el;
-        if (remember2) {
-          roving.remember(part.key);
-        }
-      };
-      const blurred = () => {
-        if (holder === el) {
-          holder = null;
-        }
-      };
-      el.addEventListener("focus", focused);
-      el.addEventListener("blur", blurred);
-      let wasDisabled = isDisabled(part);
-      let wasPreferred = isPreferred(part);
-      const unwatch = onProps(part, () => {
-        if (isDisabled(part) === wasDisabled && isPreferred(part) === wasPreferred) {
-          return;
-        }
-        wasDisabled = isDisabled(part);
-        wasPreferred = isPreferred(part);
-        queue2(false);
-      });
-      queue2(true);
-      return () => {
-        unwatch();
-        el.removeEventListener("focus", focused);
-        el.removeEventListener("blur", blurred);
-        const doc = el.ownerDocument;
-        const had = !!doc && (doc.activeElement === el || holder === el && doc.activeElement === doc.body);
-        if (holder === el) {
-          holder = null;
-        }
-        leave();
-        if (had && !pending4 && store.get()[key2] === part.key) {
-          const wait = pending4 = { key: part.key, from: el, left: true };
-          setTimeout(() => {
-            if (pending4 !== wait) {
-              return;
-            }
-            pending4 = null;
-            queue2(false);
-          });
-        }
-        queue2(true);
-      };
-    },
-    /** The item's `tabindex`: `"0"` for the item with the stop, `"-1"` for the rest. Pure, so `attrs` can call it. */
-    tabIndex(state2, part) {
-      const stop22 = state2[key2] ?? null;
-      if (stop22 !== null) {
-        return stop22 === part.key ? "0" : "-1";
-      }
-      const eligible = options3.claims ? options3.claims(state2, part) : !isDisabled(part) && isFocusable(part);
-      return claim(part.key, eligible) ? "0" : "-1";
-    },
-    /**
-     * Moves focus for a key pressed on an item's element. Returns the key it
-     * moved to, the key it moved from and whether Shift was held, so the
-     * caller can extend a selection, or `undefined` when the key isn't the
-     * group's. At either end without `loop`, `key` is `from`.
-     */
-    keydown(event, el) {
-      if (event.defaultPrevented || event.altKey) {
-        return;
-      }
-      const list2 = focusables2();
-      const from = list2.find((item) => item.el === el);
-      if (!from) {
-        return;
-      }
-      const rtl = isRTL(el);
-      let to;
-      if (options3.move) {
-        to = options3.move(event, { from, items: list2, rtl });
-      } else if (!event.ctrlKey && !event.metaKey) {
-        const step2 = stepFor(event.key, orientation(), rtl);
-        if (step2 !== void 0) {
-          to = list2[moveIndex(
-            list2.indexOf(from),
-            step2,
-            list2.length,
-            options3.loop?.() ?? false
-          )]?.key;
-        }
-      }
-      if (to === void 0) {
-        return;
-      }
-      event.preventDefault();
-      const next = list2.find((item) => item.key === to);
-      if (!next || next !== from && !focusOn(next.el)) {
-        moveTo(to, el);
-      }
-      return { key: to, from: from.key, shift: event.shiftKey };
-    },
-    /** The items that can take focus now, in document order, with their elements. */
-    items: focusables2,
-    /**
-     * Focuses an item, or the one with the stop, or the first. An item that
-     * isn't rendered or focusable yet takes the stop now and focus once it can.
-     */
-    focus(itemKey) {
-      if (itemKey !== void 0) {
-        const item = order.list().find(({ part }) => part.key === itemKey);
-        if (item && isFocusable(item.part) && focusOn(item.el)) {
-          return;
-        }
-        moveTo(
-          itemKey,
-          typeof document === "undefined" ? null : document.activeElement
-        );
-        return;
-      }
-      const list2 = order.list();
-      (list2.find((item) => item.key === stop2) ?? list2[0])?.el.focus();
-    },
-    /**
-     * Moves the stop to an item as if focus had landed on it, for an item
-     * whose focus went elsewhere, like a menubar trigger whose menu took it.
-     * A group that doesn't `remember` ignores it, since its stop follows the
-     * preferred item.
-     */
-    remember(itemKey) {
-      if (!remember2) {
-        return;
-      }
-      remembered = itemKey;
-      setStop(itemKey);
-    },
-    /** Moves the stop to where the group's rules put it now. It also runs on its own after items join or leave and after state changes. */
-    check,
-    /**
-     * Where the group's rules would put the stop if `preferred` said which
-     * items are preferred, like the tab a value from options selects, without
-     * moving it. Undefined while the bound items can't decide it, like when
-     * none is preferred yet: the item may be about to bind, as when its value
-     * changed, and the group decides once it has.
-     */
-    stopFor: (preferred) => order.list().some(({ part }) => preferred(part)) ? stopFor(preferred) : void 0
-  };
-  return roving;
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/focus/tabbable.js
-var candidates = [
-  "a[href]",
-  "area[href]",
-  "button",
-  "input:not([type='hidden'])",
-  "select",
-  "textarea",
-  "iframe",
-  "summary",
-  "audio[controls]",
-  "video[controls]",
-  "[contenteditable]:not([contenteditable='false'])",
-  "[tabindex]"
-].join(",");
-var focusables = 'a[href],button,input:not([type="hidden"]),select,textarea,iframe,summary,[contenteditable]:not([contenteditable="false"]),[tabindex]';
-var ownTabStops = /* @__PURE__ */ new WeakSet();
-function takesFocus(node, root2) {
-  const inert = node.closest("[inert]");
-  return node.tabIndex >= 0 && !node.matches(":disabled") && !(inert !== root2 && root2.contains(inert));
-}
-function holdsFocusableNode(node, root2) {
-  if (!(node instanceof Element)) {
-    return false;
-  }
-  return node.matches(focusables) && takesFocus(node, root2) || holdsFocusable(node, root2);
-}
-function holdsFocusable(el, root2 = el) {
-  return Array.from(el.querySelectorAll(focusables)).some(
-    (node) => takesFocus(node, root2)
-  );
-}
-function bindTabStop(el, wanted, {
-  skipWhenHolding = false
-} = {}) {
-  const authored = el.hasAttribute("tabindex") && !ownTabStops.has(el);
-  let holds = holdsFocusable(el);
-  const check = () => {
-    if (authored) {
-      return;
-    }
-    const stop2 = wanted() && !holds ? "0" : skipWhenHolding ? "-1" : null;
-    if (el.getAttribute("tabindex") === stop2) {
-      return;
-    }
-    if (stop2 === null) {
-      el.removeAttribute("tabindex");
-      ownTabStops.delete(el);
-    } else {
-      el.setAttribute("tabindex", stop2);
-      ownTabStops.add(el);
-    }
-  };
-  check();
-  if (typeof MutationObserver === "undefined") {
-    return { check, stop: () => {
-    } };
-  }
-  const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      if (record.target === el && record.type === "attributes") {
-        continue;
-      }
-      if (record.type === "attributes" || holds && record.removedNodes.length) {
-        holds = holdsFocusable(el);
-        break;
-      }
-      if (!holds) {
-        holds = Array.from(record.addedNodes).some(
-          (node) => holdsFocusableNode(node, el)
-        );
-      }
-    }
-    check();
-  });
-  observer.observe(el, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: [
-      "tabindex",
-      "disabled",
-      "href",
-      "contenteditable",
-      "inert"
-    ]
-  });
-  return { check, stop: () => observer.disconnect() };
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/keep.js
-var lifecycles = /* @__PURE__ */ new WeakMap();
-var making;
-var deferring = false;
-var destroying = 0;
-function whileDestroying(run) {
-  destroying++;
-  try {
-    run();
-  } finally {
-    destroying--;
-  }
-}
-function withLifecycle(make) {
-  const outer = making;
-  const lifecycle = { starts: [] };
-  making = lifecycle;
-  let instance;
-  try {
-    instance = make();
-  } finally {
-    making = outer;
-  }
-  lifecycles.set(instance, lifecycle);
-  if (outer) {
-    outer.starts.push(() => {
-      keep(instance);
-      return () => release(instance);
-    });
-  } else if (!deferring && typeof document !== "undefined") {
-    keep(instance);
-  }
-  return instance;
-}
-function unwatched(make) {
-  const outer = deferring;
-  deferring = true;
-  try {
-    return make();
-  } finally {
-    deferring = outer;
-  }
-}
-function whenKept(start) {
-  if (making) {
-    making.starts.push(start);
-  } else if (dev) {
-    warn(
-      "`whenKept` runs only while an instance is made, so this work never starts."
-    );
-  }
-}
-function extendLifecycle(instance, run) {
-  const outer = making;
-  const added = { starts: [] };
-  making = added;
-  try {
-    run();
-  } finally {
-    making = outer;
-  }
-  const lifecycle = lifecycles.get(instance);
-  if (!lifecycle) {
-    return;
-  }
-  lifecycle.starts.push(...added.starts);
-  for (const start of lifecycle.stops ? added.starts : []) {
-    const stop2 = start();
-    if (stop2) {
-      lifecycle.stops.push(stop2);
-    }
-  }
-}
-function keep(instance) {
-  const lifecycle = lifecycles.get(instance);
-  if (!lifecycle || lifecycle.stops) {
-    return;
-  }
-  const stops2 = lifecycle.stops = [];
-  for (const start of lifecycle.starts) {
-    const stop2 = start();
-    if (stop2) {
-      stops2.push(stop2);
-    }
-  }
-}
-function release(instance) {
-  const lifecycle = lifecycles.get(instance);
-  const stops2 = lifecycle?.stops;
-  if (!stops2) {
-    return;
-  }
-  lifecycle.stops = void 0;
-  stops2.forEach((stop2) => stop2());
-}
-function discard(instance) {
-  release(instance);
-  lifecycles.delete(instance);
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/controller.js
-var attach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.attach");
-var detach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.detach");
-function attachController(controller, api2) {
-  ;
-  controller?.[attach]?.(api2);
-}
-function detachController(controller, api2) {
-  ;
-  controller?.[detach]?.(api2);
-}
-function connectController(context2, api2) {
-  let current = context2.options().controller;
-  let kept = false;
-  whenKept(() => {
-    kept = true;
-    attachController(current, api2);
-    return () => {
-      kept = false;
-      detachController(current, api2);
-    };
-  });
-  context2.onOptions(({ controller }) => {
-    if (controller === current) {
-      return;
-    }
-    detachController(current, api2);
-    current = controller;
-    if (kept) {
-      attachController(controller, api2);
-    }
-  });
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/derive.js
-var derivations = /* @__PURE__ */ new WeakMap();
-function register(store, derivation) {
-  let list2 = derivations.get(store);
-  if (!list2) {
-    derivations.set(store, list2 = []);
-  }
-  list2.push(derivation);
-}
-function deriveFromOptions(context2, keys, derive) {
-  register(context2.store, {
-    from: "options",
-    keys,
-    derive
-  });
-}
-function withDerived(store, options3, synced, state2) {
-  const list2 = derivations.get(store);
-  if (!list2) {
-    return synced;
-  }
-  let result = synced ?? {};
-  for (const derivation of list2) {
-    if (!synced && derivation.from === "state") {
-      continue;
-    }
-    const next = { ...state2, ...result };
-    const derived = derivation.from === "state" ? store.view(next, () => derivation.derive(next)) : derivation.derive(result, state2, options3);
-    result = { ...result };
-    for (const key2 of derivation.keys) {
-      if (derived && key2 in derived) {
-        result[key2] = derived[key2];
-      } else if (derivation.from === "state") {
-        result[key2] = next[key2];
-      }
-    }
-  }
-  return synced || Object.keys(result).length ? result : void 0;
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/watchers.js
-var watchers = {};
-var earlier = /* @__PURE__ */ new Set();
-var watchLater = /* @__PURE__ */ new WeakMap();
-function watchWhileKept(instance, parts2, definition) {
-  let unwatch;
-  let waiting2;
-  const untrack = () => {
-    unwatch?.();
-    unwatch = void 0;
-    if (waiting2) {
-      earlier.delete(waiting2);
-    }
-    waiting2 = void 0;
-  };
-  whenKept(() => {
-    if (watchers.add) {
-      unwatch = watchers.add(instance, parts2, definition);
-    } else if (typeof document !== "undefined") {
-      earlier.add(waiting2 = new WeakRef(instance));
-      watchLater.set(
-        instance,
-        () => unwatch = watchers.add?.(instance, parts2, definition)
-      );
-      if (earlier.size % 1e3 === 0) {
-        for (const old of earlier) {
-          if (!old.deref()) {
-            earlier.delete(old);
-          }
-        }
-      }
-    }
-    return untrack;
-  });
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/primitive.js
-function definePrimitive(definition) {
-  const slots = definition.slots((slot) => slot);
-  const name = definition.name;
-  const label = definition.label ?? name;
-  if (dev) {
-    checkRoles(slots, { component: label });
-  }
-  const make = (initialOptions) => {
-    let options3 = initialOptions;
-    const id = initialOptions.id;
-    const store = createStore(
-      { ...definition.state(options3), ...definition.sync?.(options3) },
-      definition.live ?? []
-    );
-    const destroys = [];
-    const optionsListeners = [];
-    const from = { component: label, id };
-    const controlled = dev ? (definition.controlled ?? ["open", "value", "checked"]).filter(
-      (key2) => key2 in store.get()
-    ) : [];
-    if (dev) {
-      checkControlled(from, controlled, options3);
-    }
-    const own = Object.create(
-      dev ? warnMissing(slots, from) : slots
-    );
-    const used = /* @__PURE__ */ new Set();
-    function use(feature2) {
-      if (used.has(feature2)) {
-        return;
-      }
-      used.add(feature2);
-      Object.assign(own, feature2.slots);
-      wake();
-      feature2.extend?.(api2);
-    }
-    const owner = {
-      name,
-      label,
-      slots: own,
-      parts: /* @__PURE__ */ new Map(),
-      released: []
-    };
-    const { parts: parts2 } = owner;
-    function keyOf(props = {}) {
-      return props.id ?? (props.value == null ? "" : String(props.value));
-    }
-    let viewedParts;
-    function part(slot, props = {}, rendering = false) {
-      const key2 = keyOf(props);
-      const mapKey = `${slot}:${key2}`;
-      let found2 = parts2.get(mapKey);
-      if (!found2) {
-        parts2.set(
-          mapKey,
-          found2 = {
-            slot,
-            key: key2,
-            id,
-            // Read when used, since an asleep instance builds its api later.
-            get api() {
-              return api2;
-            },
-            store,
-            props,
-            el: void 0,
-            owner,
-            leases: 0
-          }
-        );
-        if (rendering) {
-          provisional(found2);
-        }
-      } else if (rendering) {
-        return found2;
-      }
-      found2.props = props;
-      propsRendered(found2);
-      return found2;
-    }
-    function element(slot, key2) {
-      if (key2 === void 0) {
-        for (const part2 of parts2.values()) {
-          if (part2.slot === slot && part2.el?.isConnected) {
-            return part2.el;
-          }
-        }
-        return;
-      }
-      const el = parts2.get(`${slot}:${key2}`)?.el;
-      return el?.isConnected ? el : void 0;
-    }
-    const context2 = {
-      id,
-      label,
-      store,
-      options: () => options3,
-      onOptions: (listener) => optionsListeners.push(listener),
-      onDestroy: (cleanup2) => destroys.push(cleanup2),
-      parts: () => parts2.values(),
-      element,
-      props: (slot, key2 = "") => {
-        const shown = viewedParts?.[slot];
-        return shown && keyOf(shown) === key2 ? shown : parts2.get(`${slot}:${key2}`)?.props;
-      }
-    };
-    let api2 = void 0;
-    function build() {
-      api2 = definition.api(context2);
-      connectController(context2, api2);
-      if (dev) {
-        for (const action of definition.agent?.actions ?? []) {
-          if (typeof api2[action] !== "function") {
-            warn(
-              `lists \`${action}\` in \`agent.actions\`, but its api has no such method.`,
-              from
-            );
-          }
-        }
-      }
-    }
-    function wake() {
-      const { sleeping } = owner;
-      if (!sleeping) {
-        return;
-      }
-      owner.sleeping = void 0;
-      extendLifecycle(instance, build);
-      for (const bind3 of [...sleeping.binds]) {
-        bind3();
-      }
-    }
-    if (definition.asleep?.(options3)) {
-      owner.sleeping = { wake, binds: /* @__PURE__ */ new Set() };
-    } else {
-      build();
-    }
-    let handing2 = false;
-    let following2 = false;
-    let destroyed = false;
-    const syncFrom = (options22, state2) => withDerived(store, options22, definition.sync?.(options22), state2);
-    const instance = {
-      // Type-only. Lets adapters read slot props, state and api types.
-      types: void 0,
-      name,
-      id,
-      get: store.get,
-      subscribe: store.subscribe,
-      get api() {
-        wake();
-        return api2;
-      },
-      part,
-      use,
-      // The state `next` would make, or undefined when it makes none new, so
-      // a framework can render a controlled value before it commits it.
-      preview(next) {
-        const synced = syncFrom({ ...next, id }, store.get());
-        const current = store.get();
-        for (const key2 in synced) {
-          if (!sameValue(current[key2], synced[key2])) {
-            return { ...current, ...synced };
-          }
-        }
-      },
-      // Runs `read` with `get()` returning `state`, and the api reading the
-      // parts in `around` with the props given there, so a framework that
-      // renders a preview reads the api, like a list's items or a radio
-      // group's value, from it too.
-      view(state2, read, around) {
-        const outer = viewedParts;
-        viewedParts = around;
-        try {
-          return store.view(state2, read);
-        } finally {
-          viewedParts = outer;
-        }
-      },
-      setOptions(next) {
-        const held2 = heldState(store);
-        const arriving = next.id === id ? next : { ...next, id };
-        const shown = dev && following2 ? syncFrom(arriving, held2) : void 0;
-        options3 = arriving;
-        if (dev) {
-          checkControlled(from, controlled, options3);
-        }
-        if (owner.sleeping && !definition.asleep(options3)) {
-          wake();
-        }
-        const synced = syncFrom(options3, held2);
-        if (dev && shown) {
-          const torn = tornKeys(shown, synced);
-          if (torn.length) {
-            emit({ type: "relay", ...from, keys: torn });
-          }
-        }
-        let source;
-        handing2 = true;
-        try {
-          for (const listener of optionsListeners) {
-            source = listener(options3, synced) ?? source;
-          }
-          const landing = heldState(store) === held2 ? synced : syncFrom(options3, heldState(store));
-          if (landing) {
-            withSource(source, () => store.set(landing, true));
-          }
-        } finally {
-          handing2 = false;
-        }
-      },
-      // The state a new instance with `next` would start at. The web adapter
-      // reads a form reset's defaults from it when properties set before
-      // connecting started an element elsewhere.
-      startState: (next) => definition.state({ ...next, id }),
-      // Reads the keys `sync` makes from `current`, a framework's props, from
-      // now on: state has them the moment the props change, before
-      // `setOptions` hands them over from an effect, and parts the framework
-      // renders read them through it rather than hear the store. Pass the same
-      // object while the props stay the same. Returns a read of what `sync`
-      // makes of them. Given the options an earlier read had as `before`, it
-      // reads what those make of the same state, so a framework tells what
-      // the props changed from what state did.
-      follow(current) {
-        following2 = true;
-        let last;
-        let synced;
-        const read = (state2 = heldState(store), before) => {
-          if (before) {
-            return syncFrom({ ...before, id }, state2);
-          }
-          if (destroyed) {
-            return synced;
-          }
-          const options22 = current();
-          if (last?.options !== options22 || last.state !== state2) {
-            last = { options: options22, state: state2 };
-            synced = syncFrom({ ...options22, id }, state2);
-          }
-          return synced;
-        };
-        store.follow(read);
-        if (dev) {
-          store.subscribe((_2, delivered, keys) => {
-            if (handing2 && !delivered && !isMeasuring()) {
-              emit({ type: "relay", ...from, keys: [...keys] });
-            }
-          });
-        }
-        return read;
-      },
-      // The instance left the page. Stops what it started outside itself for
-      // good, then runs its `onDestroy` callbacks, which settle what waits on
-      // it, like a popup's pending `open()`. Adapters call it once the
-      // component unmounts, and a second call does nothing.
-      destroy() {
-        if (destroyed) {
-          return;
-        }
-        destroyed = true;
-        discard(instance);
-        whileDestroying(() => destroys.forEach((cleanup2) => cleanup2()));
-        if (dev) {
-          emit({ type: "instance", action: "destroy", ...from, controlled });
-        }
-      }
-    };
-    standFor(instance, store);
-    watchWhileKept(instance, parts2, definition);
-    if (dev) {
-      emit({ type: "instance", action: "create", ...from, controlled });
-    }
-    return instance;
-  };
-  const create2 = (initialOptions) => withLifecycle(() => make(initialOptions));
-  Object.defineProperty(create2, "name", { value: name });
-  return Object.assign(create2, {
-    options: definition.options,
-    slots
-  });
-}
-function tornKeys(shown, landed) {
-  const before = shown;
-  const after = landed ?? {};
-  const keys = /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)]);
-  return [...keys].filter((key2) => !sameValue(before[key2], after[key2]));
-}
-var schemas = /* @__PURE__ */ new WeakMap();
-function schemaOf(primitive) {
-  let schema = schemas.get(primitive);
-  if (!schema) {
-    const { options: options3, slots = {} } = primitive;
-    schema = {
-      options: { debug: "boolean", ...options3 },
-      slots: Object.fromEntries(
-        Object.entries(slots).map(([slot, def]) => [
-          slot,
-          def.props ?? {}
-        ])
-      )
-    };
-    schemas.set(primitive, schema);
-  }
-  return schema;
-}
-var renderVersion = (instance) => renders(instance);
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/live.js
-function live(read) {
-  return {
-    read,
-    /**
-     * Writes the attributes to `el` now and on every change the part hears.
-     * Returns the cleanup, which removes them again.
-     */
-    attach(part, el) {
-      const channel = `live:${part.id}`;
-      const write = () => applyAttrs(el, liveAttrs(part), channel);
-      write();
-      const unsubscribe = subscribe(part, write);
-      return () => {
-        unsubscribe();
-        applyAttrs(el, {}, channel);
-      };
-    }
-  };
-}
-var applied = /* @__PURE__ */ new WeakMap();
-var found = /* @__PURE__ */ new WeakMap();
-var writing;
-function applyAttrs(el, attrs2, channel = "render") {
-  writeAttrs(el, attrs2, channel, false);
-}
-function writeAttrs(el, attrs2, channel, release2) {
-  const outer = writing;
-  writing = el;
-  try {
-    writeChannel(el, attrs2, channel, release2);
-  } finally {
-    writing = outer;
-  }
-}
-function writeChannel(el, attrs2, channel, release2) {
-  const channels = applied.get(el) ?? {};
-  const previous = channels[channel] ?? /* @__PURE__ */ new Map();
-  const written = /* @__PURE__ */ new Map();
-  const styles2 = attrs2.style === void 0 ? [] : styleDeclarations(attrs2.style);
-  for (const [property, value] of styles2) {
-    written.set(`style:${property}`, value);
-  }
-  for (const [name, value] of Object.entries(attrs2)) {
-    if (value !== void 0 && name !== "style") {
-      written.set(name, value);
-    }
-  }
-  const id = written.has("id") || previous.has("id") ? el.getAttribute("id") : null;
-  const keeps = keepsId(id, channels, channel);
-  if (keeps) {
-    written.delete("id");
-  }
-  const authors = /* @__PURE__ */ new Set();
-  const read = /* @__PURE__ */ new Map();
-  for (const name of /* @__PURE__ */ new Set([...written.keys(), ...previous.keys()])) {
-    if (!authorOwned.has(name)) {
-      continue;
-    }
-    const current = el.getAttribute(name);
-    read.set(name, current);
-    if (current === null || current === written.get(name) || name === "aria-labelledby" && madeLabel(current)) {
-      continue;
-    }
-    if (!Object.values(channels).some((wrote) => wrote.get(name) === current)) {
-      authors.add(name);
-    }
-  }
-  for (const name of authors) {
-    written.delete(name);
-  }
-  for (const name of previous.keys()) {
-    if (written.has(name) || authors.has(name) || name === "id" && keeps) {
-      continue;
-    }
-    if (name.startsWith("style:")) {
-      el.style.removeProperty(name.slice(6));
-      continue;
-    }
-    if (!release2) {
-      el.removeAttribute(name);
-      keepFound(el, channel, name, null);
-      continue;
-    }
-    const current = el.getAttribute(name);
-    if (current !== previous.get(name)) {
-      continue;
-    }
-    const original = found.get(el)?.[channel]?.get(name);
-    if (original === void 0) {
-      el.removeAttribute(name);
-    } else if (current !== original) {
-      el.setAttribute(name, original);
-    }
-  }
-  for (const [property, value] of styles2) {
-    if (el.style.getPropertyValue(property) !== value) {
-      el.style.setProperty(property, value);
-    }
-  }
-  for (const [name, value] of Object.entries(attrs2)) {
-    if (value === void 0 || !written.has(name)) {
-      continue;
-    }
-    const current = name === "id" ? id : read.has(name) ? read.get(name) : el.getAttribute(name);
-    if (current !== (previous.get(name) ?? null)) {
-      keepFound(el, channel, name, current);
-    }
-    if (current === value) {
-      continue;
-    }
-    if (name === "value" && isTextField(el) && el.value !== value) {
-      el.value = value;
-    }
-    el.setAttribute(name, value);
-  }
-  channels[channel] = written;
-  applied.set(el, channels);
-  if (release2) {
-    delete found.get(el)?.[channel];
-  }
-}
-function keepFound(el, channel, name, value) {
-  const kept = value == null || name === "id" ? void 0 : references.includes(name) ? authoredIds(value) : value;
-  if (kept === void 0) {
-    return void found.get(el)?.[channel]?.delete(name);
-  }
-  let channels = found.get(el);
-  if (!channels) {
-    found.set(el, channels = {});
-  }
-  ;
-  (channels[channel] ??= /* @__PURE__ */ new Map()).set(name, kept);
-}
-var authoredIds = (ids) => ids.split(/\s+/).filter((id) => id && !id.startsWith("ui-sdk-")).join(" ") || void 0;
-function keepsId(id, channels, channel) {
-  if (id === null || id === channels[channel]?.get("id")) {
-    return false;
-  }
-  return !id.startsWith("ui-sdk-") || Object.values(channels).some((written) => written.get("id") === id);
-}
-var isTextField = (el) => el.localName === "textarea" || el.localName === "input" && el.type !== "file";
-function styleDeclarations(css) {
-  const declarations = [];
-  for (const declaration of css.split(";")) {
-    const index = declaration.indexOf(":");
-    if (index > 0) {
-      declarations.push([
-        declaration.slice(0, index).trim(),
-        declaration.slice(index + 1).trim()
-      ]);
-    }
-  }
-  return declarations;
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/modality.js
-var modality = "pointer";
-var installed = false;
-var scheduled = false;
-var windowLeft = false;
-var lastPointer = "mouse";
-var pointerPressed = false;
-var forgetPointerPress = () => pointerPressed = false;
-var keyTarget = null;
-var forgetKeyTarget = () => keyTarget = null;
-function noteKey(event) {
-  if (event.key !== "Enter" && event.key !== " ") {
-    return;
-  }
-  keyTarget = event.target;
-  setTimeout(forgetKeyTarget);
-}
-function noteKeydown(event) {
-  noteKey(event);
-  windowLeft = false;
-  const modifierOnly = event.metaKey || event.ctrlKey || event.altKey || /^(Meta|Control|Alt|Shift)$/.test(event.key);
-  if (event.key === "Tab" || !modifierOnly) {
-    modality = "keyboard";
-  }
-}
-function notePress(event) {
-  modality = "pointer";
-  windowLeft = false;
-  if (!("pointerType" in event)) {
-    if (!pointerPressed) {
-      lastPointer = "touch";
-    }
-    return;
-  }
-  pointerPressed = true;
-  setTimeout(forgetPointerPress);
-  const type = event.pointerType;
-  lastPointer = isSyntheticPointer(event) ? "virtual" : type === "touch" || type === "pen" ? type : "mouse";
-}
-function install() {
-  if (installed || typeof document === "undefined") {
-    return;
-  }
-  installed = true;
-  document.addEventListener("keydown", noteKeydown, true);
-  document.addEventListener("keyup", noteKey, true);
-  document.addEventListener("pointerdown", notePress, true);
-  document.addEventListener("touchstart", notePress, {
-    capture: true,
-    passive: true
-  });
-  window.addEventListener("blur", (event) => {
-    if (event.target === window) {
-      windowLeft = true;
-    }
-  });
-}
-function trackInput() {
-  if (installed || scheduled) {
-    return;
-  }
-  scheduled = true;
-  queueMicrotask(install);
-}
-function isSyntheticPointer(event) {
-  if (event.type === "pointermove") {
-    return false;
-  }
-  if (event.width === 0 && event.height === 0 && event.pressure === 0) {
-    return true;
-  }
-  return event.pointerType === "mouse" && event.width === 1 && event.height === 1 && event.pressure === 0 && event.detail === 0;
-}
-function clickSource(event) {
-  if (event.detail > 0) {
-    return lastPointer;
-  }
-  const fromKey = !!keyTarget && keyTarget.contains(event.target);
-  return fromKey ? "keyboard" : "virtual";
-}
-var currentSource = () => modality === "keyboard" ? "keyboard" : lastPointer;
-function sourceOf(event) {
-  install();
-  if (!event) {
-    return currentSource();
-  }
-  if (!trusted(event)) {
-    return "programmatic";
-  }
-  if (event.type.startsWith("key")) {
-    return "keyboard";
-  }
-  if (event.type.startsWith("touch")) {
-    return "touch";
-  }
-  if (event.type === "click") {
-    return clickSource(event);
-  }
-  const pointerType = event.pointerType;
-  if (pointerType === "mouse" || pointerType === "touch" || pointerType === "pen") {
-    return isSyntheticPointer(event) ? "virtual" : pointerType;
-  }
-  if ("button" in event) {
-    return lastPointer;
-  }
-  return currentSource();
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/option-names.js
-var capitalized = (key2) => `${key2[0].toUpperCase()}${key2.slice(1)}`;
-var callbackName = (key2, kind) => `on${capitalized(key2)}${kind}`;
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/change.js
-function debug(context2, key2, value, reason, source) {
-  if (dev && context2.options().debug) {
-    console.debug(
-      `[ui-sdk] ${context2.label}#${context2.id} ${key2}: ${String(value)} (${reason}, ${source})`
-    );
-  }
-}
-function changeFrom(context2, source) {
-  const { store, options: options3 } = context2;
-  const requested = /* @__PURE__ */ new Map();
-  const asked = /* @__PURE__ */ new Map();
-  const changing = /* @__PURE__ */ new Map();
-  context2.onOptions((next, synced) => {
-    if (dev) {
-      heardControlled(requested, next);
-    }
-    if (!synced) {
-      return;
-    }
-    let source2;
-    for (const [key2, entry2] of requested) {
-      if (!(key2 in synced)) {
-        continue;
-      }
-      if (sameValue(synced[key2], entry2.value)) {
-        source2 = entry2.source;
-      }
-      requested.delete(key2);
-    }
-    return source2;
-  });
-  if (dev) {
-    context2.onDestroy(() => forgetControlled(requested));
-  }
-  return (key2, value, details) => {
-    if (changing.has(key2) && sameValue(changing.get(key2), value)) {
-      return false;
-    }
-    const ask = (asked.get(key2) ?? 0) + 1;
-    asked.set(key2, ask);
-    const previous = store.get()[key2];
-    if (sameValue(previous, value)) {
-      return false;
-    }
-    const { reason, event } = details;
-    const callbackDetails = createDetails(
-      details,
-      details.source ?? source(reason, event)
-    );
-    if (dev) {
-      checkEvent(reason, event, { component: context2.label, id: context2.id });
-    }
-    debug(context2, key2, value, reason, callbackDetails.source);
-    const current = options3();
-    const isControlled = current[key2] !== void 0;
-    const outer = changing.has(key2);
-    const outerValue = changing.get(key2);
-    changing.set(key2, value);
-    try {
-      withSource(callbackDetails.source, () => {
-        const name = callbackName(key2, "Change");
-        const callback = current[name];
-        if (typeof callback === "function") {
-          const prevented2 = dev && !!event?.defaultPrevented;
-          callback(value, callbackDetails);
-          if (dev) {
-            checkPrevented(name, prevented2, callbackDetails, {
-              component: context2.label,
-              id: context2.id
-            });
-          }
-        }
-        const askedInside = asked.get(key2) !== ask;
-        if (!callbackDetails.canceled && !isControlled && !askedInside) {
-          store.set({ [key2]: value });
-        }
-      });
-    } finally {
-      if (outer) {
-        changing.set(key2, outerValue);
-      } else {
-        changing.delete(key2);
-      }
-    }
-    if (dev) {
-      emit({
-        type: "change",
-        component: context2.label,
-        id: context2.id,
-        key: key2,
-        value,
-        reason,
-        source: callbackDetails.source,
-        canceled: callbackDetails.canceled,
-        controlled: isControlled
-      });
-    }
-    if (callbackDetails.canceled) {
-      return false;
-    }
-    watchers.change?.(context2.id, key2, value, callbackDetails, previous);
-    if (isControlled) {
-      requested.set(key2, { value, source: callbackDetails.source });
-      if (dev) {
-        expectControlled(
-          requested,
-          {
-            component: context2.label,
-            id: context2.id,
-            key: key2,
-            value,
-            reason,
-            source: callbackDetails.source
-          },
-          () => options3()[key2]
-        );
-      }
-    }
-    return true;
-  };
-}
-
-// node_modules/@ui-sdk/core/dist/foundation/kernel/input-source.js
-var changeSource = (reason, event) => resolveSource(reason, event && (() => sourceOf(event)));
-function inputSource() {
-  trackInput();
-  return changeSource;
-}
-function createChange(context2, source = inputSource()) {
-  return changeFrom(context2, source);
-}
-
-// node_modules/@ui-sdk/core/dist/components/tabs/tabs.js
-var indicatorVariables = [
-  "left",
-  "right",
-  "top",
-  "bottom",
-  "width",
-  "height"
-];
-function writeIndicator(el, rect) {
-  for (const name of indicatorVariables) {
-    if (rect) {
-      el.style.setProperty(`--active-tab-${name}`, `${rect[name]}px`);
-    } else {
-      el.style.removeProperty(`--active-tab-${name}`);
-    }
-  }
-}
-function tabsApiBody(context2) {
-  const { id, store, options: options3, element, props } = context2;
-  const change = createChange(context2);
-  const panels = /* @__PURE__ */ new Set();
-  let changed = false;
-  let checked = false;
-  let awaited = options3().defaultValue ?? null;
-  let standIn = null;
-  const tabsChanged = /* @__PURE__ */ new Set();
-  const orientation = () => store.get().orientation;
-  const controlled = () => options3().value !== void 0;
-  const enabled = (tab) => !tab.props?.disabled;
-  const roving = createRovingFocus(context2, {
-    slot: "tab",
-    key: "stop",
-    orientation,
-    loop: () => options3().loop ?? true,
-    remember: false,
-    disabled: (tab) => !enabled(tab),
-    preferred: (tab) => store.get().value === tab.key,
-    claims: (state2, tab) => state2.value === null ? enabled(tab) : state2.value === tab.key,
-    onItemsChange: check
-  });
-  let navigation2;
-  const tabs22 = roving.items;
-  function check() {
-    const list2 = tabs22();
-    if (list2.length) {
-      const initial = !checked;
-      checked = true;
-      const has = (key2) => list2.some((tab) => tab.key === key2);
-      let { value } = store.get();
-      if (controlled()) {
-        awaited = null;
-      }
-      if (awaited !== null && has(awaited)) {
-        const from = value;
-        value = awaited;
-        awaited = standIn = null;
-        if (from !== value) {
-          store.set({ value });
-        }
-      }
-      const streamed = awaited !== null && value === awaited && !!list2[0].el.ownerDocument.getElementById(
-        `${id}-tab-${idPart(awaited)}`
-      );
-      if (!controlled() && !has(value) && !streamed) {
-        const first = list2.find(enabled);
-        if (first && initial) {
-          standIn = awaited === null ? null : first.key;
-          store.set({ value: first.key });
-        } else if (first) {
-          change("value", first.key, { reason: "item-removed" });
-        }
-      }
-    }
-    for (const listener of tabsChanged) {
-      listener();
-    }
-  }
-  function shows(state2, key2) {
-    if (checked || state2.value !== null || controlled()) {
-      return state2.value === key2;
-    }
-    const tab = props("tab", key2);
-    return !!tab && roving.tabIndex(state2, { key: key2, props: tab }) === "0";
-  }
-  function reveal(value) {
-    const list2 = element("list");
-    const tab = value === null ? void 0 : element("tab", value);
-    if (!list2 || !tab || tab.contains(document.activeElement)) {
-      return;
-    }
-    if (list2.scrollWidth <= list2.clientWidth && list2.scrollHeight <= list2.clientHeight) {
-      return;
-    }
-    const rect = layoutBox(tab, list2);
-    list2.scrollLeft = scrollToShow(
-      list2.scrollLeft,
-      list2.clientWidth,
-      rect.left,
-      rect.width
-    );
-    list2.scrollTop = scrollToShow(
-      list2.scrollTop,
-      list2.clientHeight,
-      rect.top,
-      rect.height
-    );
-  }
-  function selecting(state2, value) {
-    const from = state2.value;
-    const rect = (key2) => key2 === null ? void 0 : element("tab", key2)?.getBoundingClientRect();
-    return {
-      direction: directionBetween(
-        rect(from),
-        rect(value),
-        state2.orientation
-      ),
-      exiting: [
-        ...state2.exiting.filter((key2) => key2 !== value),
-        ...from !== null && panels.has(from) && !state2.exiting.includes(from) ? [from] : []
-      ]
-    };
-  }
-  deriveFromOptions(
-    context2,
-    ["direction", "exiting", "stop"],
-    (synced, state2) => {
-      if (!("value" in synced) || synced.value === state2.value) {
-        return;
-      }
-      const value = synced.value ?? null;
-      const stop2 = roving.stopFor((tab) => tab.key === value);
-      return { ...selecting(state2, value), ...stop2 !== void 0 && { stop: stop2 } };
-    }
-  );
-  let previous = store.get().value;
-  store.subscribe(() => {
-    const state2 = store.get();
-    if (state2.value === previous) {
-      return;
-    }
-    const from = previous;
-    previous = state2.value;
-    if (state2.value !== standIn) {
-      awaited = null;
-    }
-    changed = true;
-    store.set(selecting({ ...state2, value: from }, state2.value));
-    roving.check();
-    reveal(state2.value);
-  });
-  function select2(value, { reason = "imperative", event } = {}) {
-    if (value !== null && props("tab", value)?.disabled) {
-      return false;
-    }
-    return change("value", value, { reason, event });
-  }
-  const api2 = {
-    getValue: () => store.get().value,
-    setValue: select2,
-    select: select2,
-    // Moves focus to the tab that holds the tab stop, the selected one unless it left.
-    focus: () => roving.focus(),
-    internal: {
-      id,
-      options: options3,
-      orientation,
-      shows,
-      isChanged: () => changed,
-      listElement: () => element("list"),
-      tabElement: (value) => element("tab", value),
-      onTabsChange(listener) {
-        tabsChanged.add(listener);
-        return () => tabsChanged.delete(listener);
-      },
-      roving,
-      registerPanel(key2) {
-        panels.add(key2);
-        store.set({ panels: [...panels] });
-        return () => {
-          panels.delete(key2);
-          const { exiting } = store.get();
-          store.set({
-            panels: [...panels],
-            exiting: exiting.filter((value) => value !== key2)
-          });
-        };
-      },
-      setElement(key2, el) {
-        const element2 = buttonElement(el);
-        const { elements } = store.get();
-        if ((elements[key2] ?? "button") !== element2) {
-          store.set({ elements: { ...elements, [key2]: element2 } });
-        }
-      },
-      finishExit(key2) {
-        store.set({
-          exiting: store.get().exiting.filter((value) => value !== key2)
-        });
-      },
-      // How a press selects: as a press, or as the arrow key that clicked a link tab.
-      pressDetails: (event) => navigation2 ? { reason: "list-navigation", event: navigation2 } : { reason: "item-press", event },
-      onKeyDown(event) {
-        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-          return;
-        }
-        const current = tabs22().find((tab) => tab.el === event.target);
-        if (!current) {
-          return;
-        }
-        const el = current.el;
-        if (event.key === "Enter" || event.key === " ") {
-          const native = el.tagName === "BUTTON" || event.key === "Enter" && el.matches("a[href]");
-          if (native) {
-            return;
-          }
-          event.preventDefault();
-          if (el.matches("a[href]")) {
-            el.click();
-          } else if (enabled(current)) {
-            select2(current.key, { reason: "item-press", event });
-          }
-          return;
-        }
-        const moved = roving.keydown(event, el);
-        const next = moved && moved.key !== moved.from ? tabs22().find((tab) => tab.key === moved.key) : void 0;
-        if (!next || options3().activation === "manual" || !enabled(next)) {
-          return;
-        }
-        if (next.el.matches("a[href]")) {
-          navigation2 = event;
-          try {
-            next.el.click();
-          } finally {
-            navigation2 = void 0;
-          }
-        } else {
-          select2(next.key, { reason: "list-navigation", event });
-        }
-      }
-    }
-  };
-  return api2;
-}
-var tabsApi = tabsApiBody;
-var findable = (state2, props) => props.hiddenUntilFound ?? state2.hiddenUntilFound;
-var tabsPrimitive = /* @__PURE__ */ definePrimitive({
-  name: "tabs",
-  options: {
-    value: "string",
-    defaultValue: "string",
-    onValueChange: "callback",
-    orientation: "string",
-    activation: "string",
-    loop: "boolean",
-    hiddenUntilFound: "boolean",
-    controller: "value"
-  },
-  state: (options3) => ({
-    value: options3.defaultValue ?? null,
-    orientation: orientationOf(options3.orientation, "horizontal"),
-    hiddenUntilFound: options3.hiddenUntilFound ?? false,
-    direction: "none",
-    exiting: [],
-    stop: null,
-    panels: [],
-    elements: {}
-  }),
-  live: ["panels"],
-  sync: (options3) => ({
-    orientation: orientationOf(options3.orientation, "horizontal"),
-    hiddenUntilFound: options3.hiddenUntilFound ?? false,
-    ...options3.value === void 0 ? {} : { value: options3.value }
-  }),
-  api: tabsApi,
-  slots: (slot) => ({
-    root: slot({
-      state: (state2, { api: api2 }) => ({
-        value: state2.value,
-        orientation: api2.internal.orientation(),
-        direction: state2.direction
-      }),
-      attrs: (state2, { api: api2 }) => ({
-        "data-orientation": api2.internal.orientation(),
-        "data-activation-direction": state2.direction
-      })
-    }),
-    list: slot({
-      role: "tablist",
-      keys: (state2) => [
-        ...state2.orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"],
-        "Home",
-        "End",
-        "Enter",
-        " "
-      ],
-      state: (state2, { api: api2 }) => ({ orientation: api2.internal.orientation() }),
-      attrs: (state2, { api: api2 }) => ({
-        "aria-orientation": api2.internal.orientation() === "vertical" ? "vertical" : void 0,
-        "data-orientation": api2.internal.orientation(),
-        "data-activation-direction": state2.direction
-      }),
-      on: {
-        keydown: (event, { api: api2 }) => api2.internal.onKeyDown(event)
-      }
-    }),
-    tab: slot({
-      role: "tab",
-      focus: "roving",
-      props: { value: "string", disabled: "boolean" },
-      // Until there's a stop, the selected tab holds it, or with nothing
-      // selected, the first enabled one claims it: those hear a change to null.
-      // Tabs never read which panels are exiting, which changes on every
-      // switch, and point only at their own panel.
-      selects: selects({
-        value: ({ key: key2 }) => [key2, null],
-        stop: ({ key: key2 }) => [key2, null],
-        exiting: [],
-        panels: ({ key: key2 }) => [key2],
-        elements: ({ key: key2 }) => [key2]
-      }),
-      state: (state2, { key: key2, props, api: api2 }) => ({
-        selected: api2.internal.shows(state2, key2),
-        disabled: !!props.disabled
-      }),
-      attrs: (state2, { id, key: key2, props, api: api2 }) => {
-        const selected2 = api2.internal.shows(state2, key2);
-        return {
-          id: `${id}-tab-${idPart(key2)}`,
-          // On a link, `type` names the linked file's kind, so only a button gets one.
-          type: (state2.elements[key2] ?? "button") === "button" ? "button" : void 0,
-          tabindex: api2.internal.roving.tabIndex(state2, { key: key2, props }),
-          "aria-selected": String(selected2),
-          "aria-disabled": props.disabled ? "true" : void 0,
-          "data-selected": selected2 ? "" : void 0,
-          "data-disabled": props.disabled ? "" : void 0,
-          "data-orientation": api2.internal.orientation(),
-          "data-activation-direction": state2.direction
-        };
-      },
-      // Only panels in the page can be pointed at.
-      live: live((state2, { id, key: key2 }) => ({
-        "aria-controls": state2.panels.includes(key2) ? `${id}-panel-${idPart(key2)}` : void 0
-      })),
-      press({ api: api2, el, key: key2, props }, event) {
-        if (props.disabled) {
-          event?.preventDefault();
-          return;
-        }
-        if (opensElsewhere(event, el)) {
-          return;
-        }
-        if (el && document.activeElement !== el) {
-          el.focus({ preventScroll: true });
-        }
-        api2.select(key2, api2.internal.pressDetails(event));
-      },
-      bind(el, part) {
-        part.api.internal.setElement(part.key, el);
-        return part.api.internal.roving.bind(el, part);
-      }
-    }),
-    "tab-icon": slot(
-      itemIconPart({
-        component: "tabs",
-        item: '[role="tab"]',
-        list: '[role="tablist"]'
-      })
-    ),
-    indicator: slot({
-      role: "presentation",
-      state: (state2, { api: api2 }) => ({
-        orientation: api2.internal.orientation(),
-        direction: state2.direction
-      }),
-      attrs: (state2, { api: api2 }) => ({
-        "data-orientation": api2.internal.orientation(),
-        "data-activation-direction": state2.direction
-      }),
-      bind(el, { api: api2, store }) {
-        let value = store.get().value;
-        return bindIndicator({
-          list: () => api2.internal.listElement() ?? el.parentElement,
-          active: () => {
-            const { value: value2 } = store.get();
-            return value2 === null ? void 0 : api2.internal.tabElement(value2);
-          },
-          itemSelector: '[role="tab"]',
-          subscribe(remeasure) {
-            const unsubscribe = store.subscribe(() => {
-              if (store.get().value === value) {
-                return;
-              }
-              value = store.get().value;
-              el.setAttribute(
-                "data-activation-direction",
-                store.get().direction
-              );
-              remeasure();
-            });
-            const offTabsChange = api2.internal.onTabsChange(remeasure);
-            return () => {
-              unsubscribe();
-              offTabsChange();
-            };
-          },
-          write: (box) => writeIndicator(el, box)
-        });
-      }
-    }),
-    panel: slot({
-      role: "tabpanel",
-      props: {
-        value: "string",
-        keepMounted: "boolean",
-        hiddenUntilFound: "boolean"
-      },
-      // Panels never read the tab stop, which moves with every arrow key, or
-      // which panels are in the page, and only ask whether they're exiting.
-      // The one showing through the claim hears a change to or from null.
-      selects: selects({
-        value: ({ key: key2 }) => [key2, null],
-        stop: [],
-        exiting: ({ key: key2 }) => [key2],
-        panels: [],
-        elements: []
-      }),
-      present: (state2, { key: key2, props, api: api2 }) => !!props.keepMounted || findable(state2, props) || api2.internal.shows(state2, key2) || state2.exiting.includes(key2),
-      state: (state2, { key: key2, api: api2 }) => ({
-        selected: api2.internal.shows(state2, key2)
-      }),
-      attrs: (state2, { id, key: key2, props, api: api2 }) => ({
-        id: `${id}-panel-${idPart(key2)}`,
-        "aria-labelledby": `${id}-tab-${idPart(key2)}`,
-        ...hiddenAttrs(
-          api2.internal.shows(state2, key2) || state2.exiting.includes(key2),
-          findable(state2, props)
-        ),
-        "data-selected": api2.internal.shows(state2, key2) ? "" : void 0,
-        "data-orientation": api2.internal.orientation(),
-        "data-activation-direction": state2.direction
-      }),
-      bind(el, part) {
-        const { api: api2, key: key2, store } = part;
-        const cleanups = [api2.internal.registerPanel(key2)];
-        const found2 = bindFindable(el, {
-          shown: () => api2.internal.shows(store.get(), key2) || store.get().exiting.includes(key2),
-          findable: () => findable(store.get(), part.props),
-          reveal: (event) => api2.select(key2, { reason: "find-in-page", event })
-        });
-        cleanups.push(
-          found2,
-          subscribe(part, found2.check),
-          onProps(part, found2.check)
-        );
-        const tabStop = bindTabStop(el, () => true);
-        cleanups.push(tabStop.stop);
-        let stop2;
-        let selected2 = api2.internal.shows(store.get(), key2);
-        if (selected2 && api2.internal.isChanged()) {
-          stop2 = animateIn(el);
-        }
-        cleanups.push(
-          subscribe(part, () => {
-            const { exiting } = store.get();
-            if (api2.internal.shows(store.get(), key2) === selected2) {
-              return;
-            }
-            selected2 = !selected2;
-            stop2?.();
-            stop2 = void 0;
-            el.toggleAttribute("data-selected", selected2);
-            if (selected2) {
-              stop2 = animateIn(el);
-            } else if (exiting.includes(key2)) {
-              stop2 = animateOut(el, () => {
-                stop2 = void 0;
-                api2.internal.finishExit(key2);
-              });
-            }
-          })
-        );
-        cleanups.push(() => stop2?.());
-        return () => cleanups.forEach((cleanup2) => cleanup2());
-      }
-    })
-  }),
-  agent: { actions: ["setValue"], closed: true, reveals: true }
-});
-var tabs = tabsPrimitive;
-
-// node_modules/@ui-sdk/react/dist/use-primitive.js
-var React2 = __toESM(require_react(), 1);
-
-// node_modules/@ui-sdk/react/dist/render-element.js
-var React = __toESM(require_react(), 1);
-function prevented(event) {
-  const handled2 = event;
-  return !!(handled2?.isDefaultPrevented?.() ?? handled2?.defaultPrevented);
-}
-function mergeProps(...sources) {
-  const result = {};
-  for (const source of sources) {
-    for (const key2 in source) {
-      const value = source[key2];
-      if (value === void 0) {
-        continue;
-      }
-      const earlier2 = result[key2];
-      if (earlier2 === void 0) {
-        result[key2] = value;
-      } else if (key2 === "className" && earlier2) {
-        result.className = `${earlier2} ${value}`;
-      } else if (key2 === "style" && earlier2) {
-        result.style = mergeStyles(earlier2, value);
-      } else if (key2 === "ref" && earlier2) {
-        result.ref = mergeRefs(earlier2, value);
-      } else if (/^on[A-Z]/.test(key2) && typeof earlier2 === "function" && typeof value === "function") {
-        result[key2] = (...args) => {
-          value(...args);
-          if (!prevented(args[0])) {
-            earlier2(...args);
-          }
-        };
-      } else {
-        result[key2] = value;
-      }
-    }
-  }
-  return result;
-}
-function mergeStyles(earlier2, later) {
-  if (typeof earlier2 !== "function" && typeof later !== "function") {
-    return { ...earlier2, ...later };
-  }
-  const resolve = (style, state2) => typeof style === "function" ? style(state2) : style;
-  return (state2) => ({
-    ...resolve(earlier2, state2),
-    ...resolve(later, state2)
-  });
-}
-var mergedRefs = /* @__PURE__ */ new WeakMap();
-function setRef(ref2, el) {
-  if (typeof ref2 === "function") {
-    return ref2(el);
-  }
-  if (ref2) {
-    ;
-    ref2.current = el;
-  }
-}
-function mergeRefs(a, b) {
-  if (!a || !b) {
-    return a ?? b;
-  }
-  let inner = mergedRefs.get(a);
-  if (!inner) {
-    mergedRefs.set(a, inner = /* @__PURE__ */ new WeakMap());
-  }
-  let merged = inner.get(b);
-  if (!merged) {
-    merged = (el) => {
-      const cleanups = [setRef(a, el), setRef(b, el)];
-      return () => cleanups.forEach(
-        (cleanup2, index) => typeof cleanup2 === "function" ? cleanup2() : setRef(index ? b : a, null)
-      );
-    };
-    inner.set(b, merged);
-  }
-  return merged;
-}
-function resolveLazy(render) {
-  let value = render;
-  let lazy2 = value;
-  while (lazy2?.$$typeof === /* @__PURE__ */ Symbol.for("react.lazy")) {
-    value = lazy2._init(lazy2._payload);
-    lazy2 = value;
-  }
-  return value;
-}
-function renderElement(tag, props, render, state2 = {}) {
-  if (typeof props.className === "function") {
-    props = { ...props, className: props.className(state2) };
-  }
-  if (typeof props.style === "function") {
-    props = { ...props, style: props.style(state2) };
-  }
-  if (typeof props.children === "function") {
-    props = { ...props, children: props.children(state2) };
-  }
-  if (typeof render === "function") {
-    return render(props, state2);
-  }
-  const element = resolveLazy(render);
-  if (element) {
-    return React.cloneElement(
-      element,
-      mergeProps(props, element.props)
-    );
-  }
-  return React.createElement(tag, props);
-}
-
-// node_modules/@ui-sdk/react/dist/use-primitive.js
-var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
-var camelCase = (names2, prefix = "") => Object.fromEntries(
-  names2.split(" ").map((name) => [name.toLowerCase(), prefix + name])
-);
-var propNames = {
-  class: "className",
-  for: "htmlFor",
-  checked: "defaultChecked",
-  .../* @__PURE__ */ camelCase(
-    "tabIndex readOnly inputMode enterKeyHint autoComplete autoCapitalize autoCorrect spellCheck contentEditable maxLength minLength"
-  )
-};
-var booleans = /* @__PURE__ */ new Set([
-  "hidden",
-  "disabled",
-  "readonly",
-  "required",
-  "inert",
-  "checked",
-  "multiple"
-]);
-var styles = /* @__PURE__ */ new Map();
-function styleObject(css) {
-  let style = styles.get(css);
-  if (style) {
-    return style;
-  }
-  style = {};
-  for (const declaration of css.split(";")) {
-    const index = declaration.indexOf(":");
-    if (index === -1) {
-      continue;
-    }
-    const name = declaration.slice(0, index).trim();
-    style[name.startsWith("--") ? name : name.replace(/-(\w)/g, (_2, char) => char.toUpperCase())] = declaration.slice(index + 1).trim();
-  }
-  if (styles.size >= 500) {
-    styles.clear();
-  }
-  styles.set(css, style);
-  return style;
-}
-var eventProps = /* @__PURE__ */ Object.assign(
-  /* @__PURE__ */ camelCase(
-    "Click KeyDown KeyUp ContextMenu PointerDown MouseDown PointerUp PointerMove",
-    "on"
-  ),
-  {
-    dblclick: "onDoubleClick",
-    focusin: "onFocus",
-    focusout: "onBlur",
-    input: "onChange",
-    submit: "onSubmit"
-  }
-);
-var host = {
-  by: "framework",
-  attaches: /* @__PURE__ */ Object.keys(eventProps)
-};
-function toReactProps(attrs2) {
-  const props = {};
-  for (const name in attrs2) {
-    const value = attrs2[name];
-    if (value === void 0) {
-      continue;
-    }
-    props[propNames[name] ?? name] = booleans.has(name) ? true : name === "style" ? styleObject(value) : value;
-  }
-  return props;
-}
-function usePrimitive(primitive, options3) {
-  const id = `ui-sdk-${React2.useId()}`;
-  const create2 = (from = {}) => unwatched(
-    () => primitive({
-      ...options3,
-      ...from,
-      controller: void 0,
-      id
-    })
-  );
-  const [instance, setInstance] = React2.useState(() => create2());
-  React2.useLayoutEffect(() => keep(instance), [instance]);
-  const next = { ...options3, id };
-  const outers = outersOf(options3);
-  const base = instance.get();
-  const state2 = within(outers, () => instance.preview(next));
-  const preview = state2 && {
-    options: next,
-    outers,
-    base,
-    state: state2,
-    handed: false,
-    pending: /* @__PURE__ */ new Set()
-  };
-  React2.useLayoutEffect(() => {
-    handOver(instance, next, preview, outers);
-  });
-  const life = React2.useRef({ mounted: 0, destroyed: false });
-  React2.useEffect(() => {
-    const own = life.current;
-    own.mounted++;
-    hidden.delete(instance);
-    owners?.unregister(own);
-    if (own.destroyed) {
-      own.destroyed = false;
-      setInstance(create2(carried(primitive, instance, options3)));
-    }
-    return () => {
-      own.mounted--;
-      queueMicrotask(() => {
-        if (own.mounted || own.destroyed) {
-          return;
-        }
-        release(instance);
-        const leave = () => {
-          own.destroyed = true;
-          instance.destroy();
-        };
-        if (!anchors.has(instance)) {
-          owners?.register(own, instance, own);
-        } else if (inPage(instance)) {
-          hide(instance, leave);
-        } else {
-          leave();
-        }
-      });
-    };
-  }, [instance]);
-  React2.useEffect(() => runBindWrites());
-  const stable = React2.useMemo(() => {
-    const handle = {
-      primitive,
-      instance,
-      get state() {
-        return stateIn(this);
-      },
-      // Read when used, since reading it wakes an asleep instance.
-      get api() {
-        return instance.api;
-      }
-    };
-    return handle;
-  }, [instance]);
-  if (!preview) {
-    return stable;
-  }
-  const previewing = extendHandle(stable, {});
-  previews.set(previewing, preview);
-  return previewing;
-}
-var previews = /* @__PURE__ */ new WeakMap();
-var handing;
-function handOver(instance, options3, preview, outers) {
-  if (preview) {
-    preview.handed = true;
-  }
-  const outer = handing;
-  handing = preview;
-  try {
-    within(outers, () => instance.setOptions(options3));
-  } finally {
-    handing = outer;
-  }
-}
-var readers = /* @__PURE__ */ new WeakMap();
-function outersOf(options3) {
-  let outers;
-  for (const key2 in options3) {
-    const outer = readers.get(options3[key2]);
-    if (outer) {
-      ;
-      (outers ??= []).push(outer);
-    }
-  }
-  return outers;
-}
-function within(outers, read) {
-  if (!outers) {
-    return read();
-  }
-  let run = read;
-  for (const outer of outers) {
-    const inner = run;
-    run = () => readIn(outer, inner);
-  }
-  return run();
-}
-function extendHandle(handle, extra) {
-  const copy2 = Object.defineProperties({}, {
-    ...Object.getOwnPropertyDescriptors(handle),
-    ...Object.getOwnPropertyDescriptors(extra),
-    state: { get: () => stateIn(copy2), enumerable: true }
-  });
-  const preview = previews.get(handle);
-  if (preview) {
-    previews.set(copy2, preview);
-  }
-  return copy2;
-}
-function stateIn(handle) {
-  const { instance } = handle;
-  const current = instance.get();
-  const preview = previews.get(handle);
-  if (!preview || preview.handed) {
-    return current;
-  }
-  if (preview.base !== current) {
-    preview.base = current;
-    preview.state = within(
-      preview.outers,
-      () => instance.preview(preview.options)
-    );
-  }
-  return preview.state ?? current;
-}
-function readIn(handle, read, around) {
-  const state2 = stateIn(handle);
-  if (state2 === handle.instance.get() && !around) {
-    return read(state2);
-  }
-  return handle.instance.view(state2, () => read(state2), around);
-}
-var anchors = /* @__PURE__ */ new WeakMap();
-var inPage = (instance) => !!anchors.get(instance)?.isConnected;
-var owners = typeof FinalizationRegistry === "undefined" ? void 0 : new FinalizationRegistry(
-  (instance) => instance.destroy()
-);
-var hidden = /* @__PURE__ */ new Map();
-var sweeping;
-function hide(instance, leave) {
-  hidden.set(instance, leave);
-  sweeping ??= setInterval(() => {
-    for (const [instance2, leave2] of hidden) {
-      if (inPage(instance2)) {
-        continue;
-      }
-      hidden.delete(instance2);
-      leave2();
-    }
-    if (hidden.size) {
-      return;
-    }
-    clearInterval(sweeping);
-    sweeping = void 0;
-  }, 1e3);
-}
-function carried(primitive, instance, options3) {
-  const schema = schemaOf(primitive).options;
-  const state2 = instance.get();
-  const defaults = {};
-  for (const key2 in state2) {
-    const fallback2 = `default${key2[0].toUpperCase()}${key2.slice(1)}`;
-    if (fallback2 in schema && options3[key2] === void 0) {
-      defaults[fallback2] = state2[key2];
-    }
-  }
-  return defaults;
-}
-var heldRefs = /* @__PURE__ */ new WeakMap();
-function heldRef(part) {
-  let held2 = heldRefs.get(part);
-  if (held2) {
-    return held2;
-  }
-  const bindTo = ref(part, host);
-  let releasing = false;
-  held2 = (el) => {
-    releasing = !el;
-    if (el) {
-      return bindTo(el);
-    }
-    queueMicrotask(() => {
-      if (releasing) {
-        bindTo(null);
-      }
-    });
-  };
-  heldRefs.set(part, held2);
-  return held2;
-}
-function elementProps(part, props, user, state2) {
-  takeOwnId(part, user.id);
-  const handlers2 = {};
-  for (const [type, handler] of Object.entries(handlers(part))) {
-    const prop = eventProps[type];
-    if (!prop) {
-      continue;
-    }
-    handlers2[prop] = (event) => {
-      handler(event.nativeEvent);
-      if (event.nativeEvent.defaultPrevented && !event.isDefaultPrevented()) {
-        event.preventDefault();
-      }
-    };
-  }
-  const own = yieldToAuthor(
-    attrs(part, props, state2),
-    (name) => user[propNames[name] ?? name] != null
-  );
-  return mergeProps(handlers2, user, toReactProps(own), {
-    id: user.id,
-    ref: heldRef(part)
-  });
-}
-function sameAttrs(a, b, skip = []) {
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every((key2) => a[key2] === b[key2] || skip.includes(key2));
-}
-var rechecks = /* @__PURE__ */ new WeakMap();
-function changesValues(before, after) {
-  for (const key2 in { ...before, ...after }) {
-    if (typeof before[key2] === "function" && typeof after[key2] === "function") {
-      continue;
-    }
-    if (!sameValue(before[key2], after[key2])) {
-      return true;
-    }
-  }
-  return false;
-}
-function usePartState(handle, name, props, around) {
-  const { instance } = handle;
-  const [, rerender] = React2.useReducer((count) => count + 1, 0);
-  const part = instance.part(name, props, true);
-  const rendered = readIn(
-    handle,
-    (showing) => ({
-      handle,
-      around,
-      props,
-      snapshot: partState(part, props, showing),
-      // The keys this render read, filled in as it reads them.
-      read: /* @__PURE__ */ new Set(),
-      attrs: attrs(part, props, showing),
-      present: present(part, props, showing),
-      version: renderVersion(instance)
-    }),
-    around
-  );
-  const state2 = new Proxy(rendered.snapshot, {
-    get(target, key2) {
-      if (typeof key2 === "string") {
-        rendered.read.add(key2);
-      }
-      return target[key2];
-    }
-  });
-  const last = React2.useRef(rendered);
-  const preview = previews.get(handle);
-  if (preview && !preview.handed) {
-    preview.pending.add(last);
-  }
-  const check = React2.useCallback(
-    (full, props2 = false) => {
-      const shown = last.current;
-      const outdated = readIn(
-        shown.handle,
-        (now) => {
-          if (shown.read.size) {
-            const next = partState(
-              part,
-              shown.props,
-              now
-            );
-            for (const key2 of shown.read) {
-              if (sameSlotState(next[key2], shown.snapshot[key2])) {
-                continue;
-              }
-              shown.snapshot = next;
-              return true;
-            }
-          }
-          const shows = present(part, shown.props, now);
-          if (shows !== shown.present) {
-            return true;
-          }
-          if (renderVersion(instance) === shown.version && !props2) {
-            return false;
-          }
-          shown.version = renderVersion(instance);
-          return shows && !sameAttrs(
-            attrs(part, shown.props, now),
-            shown.attrs,
-            full ? void 0 : directNames(part)
-          );
-        },
-        shown.around
-      );
-      if (outdated) {
-        rerender();
-      }
-    },
-    [instance, part]
-  );
-  React2.useLayoutEffect(() => {
-    const changed = part.props !== props && changesValues(part.props, props);
-    commit(part, props);
-    preview?.pending.delete(last);
-    if (part.el && !inPage(instance)) {
-      anchors.set(instance, part.el);
-    }
-    last.current = rendered;
-    check(true);
-    if (changed) {
-      rechecks.get(instance)?.forEach((recheck) => recheck());
-    }
-  });
-  const selected2 = selectedKeys(part, props);
-  React2.useLayoutEffect(() => {
-    const recheck = () => check(true, true);
-    let all = rechecks.get(instance);
-    if (!all) {
-      rechecks.set(instance, all = /* @__PURE__ */ new Set());
-    }
-    all.add(recheck);
-    const unsubscribe = subscribe(
-      part,
-      () => {
-        if (!handing?.pending.has(last)) {
-          check(false);
-        }
-      },
-      last.current.props
-    );
-    return () => {
-      all.delete(recheck);
-      unsubscribe();
-    };
-  }, [part, selected2, check]);
-  return state2;
-}
-var kindOf = (spec) => typeof spec === "object" ? spec.kind : spec;
-var fromOf = (spec, key2) => {
-  if (typeof spec !== "object") {
-    return void 0;
-  }
-  const [slot, prop = key2] = spec.from.split(".");
-  return { slot, prop };
-};
-var pascal = (name) => name.replace(/(^|-)(\w)/g, (_2, _dash, char) => char.toUpperCase());
-function split(props, schema) {
-  const named = {};
-  const rest = {};
-  for (const key2 in props) {
-    ;
-    (key2 in schema ? named : rest)[key2] = props[key2];
-  }
-  return [named, rest];
-}
-var scopes = /* @__PURE__ */ new WeakMap();
-function scopeOf(primitive) {
-  let scope = scopes.get(primitive);
-  if (!scope) {
-    scopes.set(
-      primitive,
-      scope = {
-        context: React2.createContext(null),
-        provides: /* @__PURE__ */ new Set(),
-        keyed: /* @__PURE__ */ new Set()
-      }
-    );
-  }
-  return scope;
-}
-function HandleScope({
-  handle,
-  children
-}) {
-  const { context: context2 } = scopeOf(handle.primitive);
-  const scope = React2.useMemo(() => ({ handle, around: {} }), [handle]);
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(context2.Provider, { value: scope, children });
-}
-function usePart(handle, slot, slotProps, props = {}, tag = "div") {
-  const primitive = typeof handle === "function" ? handle : handle.primitive;
-  const { context: context2, provides, keyed } = scopeOf(primitive);
-  const scope = React2.useContext(context2);
-  const owner = typeof handle === "function" ? scope?.handle : handle;
-  if (!owner) {
-    throw new Error(
-      `The ${primitive.name} ${slot} part must be used inside its root.`
-    );
-  }
-  const { render, ...rest } = props;
-  const own = React2.useMemo(
-    () => ({ handle: owner, around: {} }),
-    [owner]
-  );
-  const inside = scope?.handle === owner ? scope : own;
-  const around = keyed.has(slot) ? { ...slotProps, value: slotProps.id } : slotProps;
-  const provided = provides.has(slot) ? {
-    handle: owner,
-    around: { ...inside.around, [slot]: around },
-    shown: { ...inside.shown, [slot]: slotProps }
-  } : inside;
-  const state2 = usePartState(
-    owner,
-    slot,
-    slotProps,
-    provided.shown
-  );
-  const part = owner.instance.part(slot, slotProps, true);
-  React2.useLayoutEffect(() => () => ref(part, host)(null), [part]);
-  const merged = readIn(
-    owner,
-    (showing) => {
-      if (!present(part, slotProps, showing)) {
-        return void 0;
-      }
-      const rendered = resolveLazy(render);
-      const renderId = React2.isValidElement(rendered) ? rendered.props.id : void 0;
-      const user = renderId === void 0 ? rest : { ...rest, id: renderId };
-      return elementProps(part, slotProps, user, showing);
-    },
-    provided.shown
-  );
-  const element = merged ? renderElement(tag, merged, render, state2) : null;
-  if (provided === scope) {
-    return element;
-  }
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(context2.Provider, { value: provided, children: element });
-}
-function createParts(primitive, tags) {
-  const schema = schemaOf(primitive);
-  const { context: context2, provides, keyed } = scopeOf(primitive);
-  for (const [slot, props] of Object.entries(schema.slots)) {
-    for (const key2 in props) {
-      const from = fromOf(props[key2], key2);
-      if (from) {
-        provides.add(from.slot);
-      }
-      if (kindOf(props[key2]) === "key") {
-        keyed.add(slot);
-      }
-    }
-  }
-  const name = pascal(primitive.name ?? "");
-  const parts2 = {};
-  function Root(props) {
-    const [options3, rest] = split(props, schema.options);
-    const handle = usePrimitive(
-      primitive,
-      options3
-    );
-    if (tags.root) {
-      return usePart(
-        handle,
-        "root",
-        ...split(rest, schema.slots.root ?? {}),
-        tags.root
-      );
-    }
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HandleScope, { handle, children: props.children });
-  }
-  Root.displayName = name;
-  parts2.Root = Root;
-  for (const [slot, tag] of Object.entries(tags)) {
-    if (slot === "root") {
-      continue;
-    }
-    const own = schema.slots[slot] ?? {};
-    const ids = Object.keys(own).filter((key22) => kindOf(own[key22]) === "id");
-    const key2 = Object.keys(own).find((key22) => kindOf(own[key22]) === "key");
-    const Part = (props) => {
-      const [slotProps, rest] = split(props, own);
-      if (props.id !== void 0) {
-        rest.id = props.id;
-      }
-      for (const key22 of ids) {
-        const id = React2.useId();
-        slotProps[key22] ??= id;
-      }
-      const scope = React2.useContext(context2);
-      if (key2) {
-        slotProps.id ??= scope?.handle.api?.internal.keyOf(slotProps[key2]);
-      }
-      for (const prop in own) {
-        const spec = own[prop];
-        const from = fromOf(spec, prop);
-        if (!from || slotProps[prop] !== void 0) {
-          continue;
-        }
-        const around = scope?.around[from.slot];
-        if (!around && spec.required) {
-          throw new Error(
-            `<${Part.displayName}> must be used inside <${name}${pascal(from.slot)}>.`
-          );
-        }
-        slotProps[prop] = around?.[from.prop];
-      }
-      return usePart(
-        primitive,
-        slot,
-        slotProps,
-        rest,
-        tag
-      );
-    };
-    Part.displayName = name + pascal(slot);
-    parts2[pascal(slot)] = Part;
-  }
-  return parts2;
-}
-
-// node_modules/@ui-sdk/react/dist/tabs.js
-var parts = createParts(tabs, {
-  root: "div",
-  list: "div",
-  tab: "button",
-  "tab-icon": "span",
-  indicator: "span",
-  panel: "div"
-});
-var Tabs = parts.Root;
-var TabsList = parts.List;
-var TabsTab = parts.Tab;
-var TabsTabIcon = parts.TabIcon;
-var TabsIndicator = parts.Indicator;
-var TabsPanel = parts.Panel;
-
-// web/vendor/liquid-glass/glass-tab-bar.tsx
-var import_react4 = __toESM(require_react(), 1);
+// web/vendor/liquid-glass/glass-layer.tsx
+var import_react2 = __toESM(require_react(), 1);
 
 // web/vendor/liquid-glass/dom-snapshot.ts
 var CORNERS = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"];
@@ -23043,9 +19023,6 @@ function getGlassEngine() {
   return engine;
 }
 
-// web/vendor/liquid-glass/glass-layer.tsx
-var import_react2 = __toESM(require_react(), 1);
-
 // web/vendor/liquid-glass/glass-adapt.ts
 var SETTLE = { frosted: 0.29, clear: 0.55, hold: 0.35, fade: 0.5 };
 var CLEAR = { dim: 0.35, busy: 0.25, frost: 3 };
@@ -23180,7 +19157,7 @@ function createAdapting(clear, dark) {
 
 // web/vendor/liquid-glass/glass-surface.tsx
 var import_react = __toESM(require_react(), 1);
-var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
 var DEFAULT_SURFACE = "hybrid";
 var SurfaceContext = (0, import_react.createContext)(null);
 function useGlassSurface(own, otherwise = "liquid") {
@@ -23238,7 +19215,7 @@ function faceOf(surface, width, height, dark, floating = false, amount = 0.5) {
 }
 
 // web/vendor/liquid-glass/glass-layer.tsx
-var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var PRESS_SCALE = 1.08;
 var HOVER_SCALE = 1.04;
 var HOVER_GROW = 0.08;
@@ -23299,7 +19276,7 @@ ${TEMPO_CSS}
 @media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-draw]{animation:none}[data-glass-in],[data-glass-letter]{animation:glass-fade .15s ease-out both}[data-glass-spin]{animation:glass-breathe 1.6s ease-in-out infinite}}
 `;
 function GlassStyles() {
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("style", { href: "liquid-glass", precedence: "default", children: GLASS_CSS });
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("style", { href: "liquid-glass", precedence: "default", children: GLASS_CSS });
 }
 function GlassLayer({
   material = "clear",
@@ -24134,9 +20111,9 @@ function GlassLayer({
       unlit();
     };
   }, [material, backdrop, live2, roomX, roomY, fixedWidth, except, trigger, disabled, swell, flash, pull]);
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(GlassStyles, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(GlassStyles, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
       "canvas",
       {
         ref: canvasRef,
@@ -24147,9 +20124,4110 @@ function GlassLayer({
   ] });
 }
 
-// web/vendor/liquid-glass/glass-lens.tsx
-var import_react3 = __toESM(require_react(), 1);
+// web/vendor/liquid-glass/glass-card.tsx
+var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+var CARD_OPTICS = {
+  bendMode: "radial",
+  // Light glass has neither line: their colours and widths stay, so a `borderAlpha` or an
+  // `outlineAlpha` of yours is all it takes to draw one.
+  borderColor: "#000000",
+  borderAlpha: 0,
+  borderWidth: 0.95,
+  outlineColor: "#000000",
+  outlineAlpha: 0,
+  outlineWidth: 0.1,
+  frostMix: 1,
+  frostEdge: 1,
+  saturation: 1.5,
+  refraction: 1,
+  bendDepth: 0.7,
+  bendCurve: 12,
+  dispersion: 0,
+  magnify: 0,
+  light: 0,
+  cursorLight: false,
+  shadow: 0
+};
+var SHADOW2 = "0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)";
+var TINT = 0.85;
+var DARK = { tintColor: "#282828", tint: 0.62, borderColor: "#ffffff", borderAlpha: 0.45, outlineColor: "#000000", outlineAlpha: 0.17 };
+var BLUR = 3;
+var fallback = {
+  // Text follows the glass's own tone once it draws, so it reads on any backdrop.
+  clear: "border border-transparent bg-white/(--glass-card-tint) text-neutral-900 backdrop-blur-(--glass-card-blur) backdrop-saturate-150 dark:border-white/45 dark:bg-[#282828]/(--glass-card-tint-dark) dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
+  tinted: ""
+};
+var AMOUNT = { clear: 0, default: 0.5, tinted: 1 };
+function GlassCard({ children, material = "clear", surface: ownSurface, tintAmount = "default", tintColor, adaptive = true, tint, blur: ownBlur, live: live2 = false, optics, className = "", style, ...rest }) {
+  const around = useGlassSurface(ownSurface === "clear" ? void 0 : ownSurface, tint === void 0 && ownBlur === void 0 && !optics ? "frosted" : "liquid");
+  const surface = ownSurface === "clear" ? ownSurface : around;
+  const made = { amount: typeof tintAmount === "number" ? tintAmount : AMOUNT[tintAmount], color: tintColor, adaptive };
+  const blur = ownBlur ?? BLUR;
+  const corners = /(^|\s)!?rounded-/.test(className) ? "" : "rounded-[28px]";
+  const look = {
+    "--glass-card-tint": `${Math.min(1, Math.max(0, tint ?? TINT)) * 100}%`,
+    "--glass-card-tint-dark": `${Math.min(1, Math.max(0, tint ?? DARK.tint)) * 100}%`,
+    "--glass-card-blur": `${Math.max(0, blur)}px`
+  };
+  const glass = (0, import_react3.useMemo)(
+    () => ({
+      ...CARD_OPTICS,
+      ...optics,
+      dark: {
+        tintColor: DARK.tintColor,
+        tint: tint ?? DARK.tint,
+        borderColor: optics?.borderColor ?? DARK.borderColor,
+        borderAlpha: optics?.borderAlpha ?? DARK.borderAlpha,
+        outlineColor: optics?.outlineColor ?? DARK.outlineColor,
+        outlineAlpha: optics?.outlineAlpha ?? DARK.outlineAlpha,
+        ...optics?.dark
+      }
+    }),
+    [optics, tint]
+  );
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { "data-glass-host": "", className: `${corners} ${fallback[material]} ${className}`, style: { ...look, ...style }, ...rest, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(GlassLayer, { material, surface, darkSurface: surface === "hybrid" ? "liquid" : void 0, look: made, tint: tint ?? TINT, blur, live: live2, swell: false, optics: glass }),
+    (surface !== "frosted" && surface !== "clear" || material !== "clear") && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      "span",
+      {
+        "aria-hidden": true,
+        className: `pointer-events-none absolute inset-0 rounded-[inherit] ${surface === "hybrid" && material === "clear" ? "hidden dark:block [[data-glass-tone=dark]>&]:block [[data-glass-tone=light]>&]:hidden" : ""}`,
+        style: { zIndex: -2, boxShadow: SHADOW2 }
+      }
+    ),
+    children
+  ] });
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/focus/collection.js
+var orientationOf = (value, fallback3) => value === "horizontal" || value === "vertical" ? value : fallback3;
+function stepFor(key2, orientation, rtl) {
+  if (orientation === "both") {
+    return radioStep(key2, rtl) ?? (key2 === "Home" ? "first" : key2 === "End" ? "last" : void 0);
+  }
+  const forward2 = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+  const backward = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+  if (key2 === forward2) {
+    return 1;
+  }
+  if (key2 === backward) {
+    return -1;
+  }
+  if (key2 === "Home") {
+    return "first";
+  }
+  if (key2 === "End") {
+    return "last";
+  }
+}
+function radioStep(key2, rtl) {
+  if (key2 === "ArrowDown" || key2 === (rtl ? "ArrowLeft" : "ArrowRight")) {
+    return 1;
+  }
+  if (key2 === "ArrowUp" || key2 === (rtl ? "ArrowRight" : "ArrowLeft")) {
+    return -1;
+  }
+}
+function rovingStop(items, remembered = null) {
+  const focusable = items.filter((item) => item.focusable);
+  if (remembered !== null && focusable.some((item) => item.key === remembered)) {
+    return remembered;
+  }
+  const enabled = focusable.filter((item) => !item.disabled);
+  return (enabled.find((item) => item.preferred) ?? enabled[0] ?? focusable[0])?.key ?? null;
+}
+function moveIndex(index, step2, count, loop) {
+  if (step2 === "first") {
+    return 0;
+  }
+  if (step2 === "last") {
+    return count - 1;
+  }
+  const next = index + step2;
+  if (loop) {
+    return (next % count + count) % count;
+  }
+  return Math.max(0, Math.min(count - 1, next));
+}
+function scrollToShow(scroll, viewport, start, size, before = 0, after = 0) {
+  if (start - before < scroll) {
+    return Math.max(0, start - before);
+  }
+  if (start + size + after > scroll + viewport) {
+    return Math.max(0, start + size + after - viewport);
+  }
+  return scroll;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/after-bind.js
+var pending = /* @__PURE__ */ new Set();
+function afterBind(write) {
+  pending.add(write);
+  queueMicrotask(() => {
+    if (pending.delete(write)) {
+      write();
+    }
+  });
+}
+function runBindWrites() {
+  for (const write of pending) {
+    pending.delete(write);
+    write();
+  }
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/dev-stub.js
+var dev = false;
+function emit(_event) {
+}
+function warn(_message, _from, _detail) {
+}
+function warnMissing(slots, _from) {
+  return slots;
+}
+function checkRoles(_slots, _from) {
+}
+function checkRole(_definition, _slot, _own, _role, _from, _live) {
+}
+function checkFocus(_focus, _slot, _el, _from) {
+}
+function expectControlled(_instance, _info, _current) {
+}
+function forgetControlled(_instance) {
+}
+function heardControlled(_instance, _options) {
+}
+function measured(read) {
+  read();
+}
+var isMeasuring = () => false;
+function checkEvent(_reason, _event, _from) {
+}
+function checkPrevented(_name, _prevented, _details, _from) {
+}
+function checkControlled(_from, _keys, _options) {
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
+init_style();
+init_events();
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/store.js
+var changedInPlace = /* @__PURE__ */ new WeakSet();
+function sameValue(a, b) {
+  if (Object.is(a, b)) {
+    return true;
+  }
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+    return false;
+  }
+  if (changedInPlace.has(a) || changedInPlace.has(b)) {
+    return false;
+  }
+  return a.every((item, index) => Object.is(item, b[index]));
+}
+var isPlainObject = (value) => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+};
+function sameSlotState(a, b) {
+  return sameWithin(a, b, void 0);
+}
+function sameWithin(a, b, open) {
+  if (Object.is(a, b)) {
+    return true;
+  }
+  const arrays = Array.isArray(a) && Array.isArray(b);
+  if (!arrays && !(isPlainObject(a) && isPlainObject(b))) {
+    return false;
+  }
+  if (open) {
+    for (let index = 0; index < open.length; index += 2) {
+      if (open[index] === a && open[index + 1] === b) {
+        return true;
+      }
+    }
+  }
+  const within2 = open ?? [];
+  within2.push(a, b);
+  try {
+    if (arrays) {
+      const left2 = a;
+      const right2 = b;
+      if (left2.length !== right2.length || changedInPlace.has(left2) || changedInPlace.has(right2)) {
+        return false;
+      }
+      for (let index = 0; index < left2.length; index++) {
+        if (!sameWithin(left2[index], right2[index], within2)) {
+          return false;
+        }
+      }
+      return true;
+    }
+    const left = a;
+    const right = b;
+    const keys = Object.keys(left);
+    if (keys.length !== Object.keys(right).length) {
+      return false;
+    }
+    for (const key2 of keys) {
+      if (!(key2 in right) || !sameWithin(left[key2], right[key2], within2)) {
+        return false;
+      }
+    }
+    return true;
+  } finally {
+    within2.length -= 2;
+  }
+}
+function createStore(initial, live2) {
+  let state2 = initial;
+  let renders2 = 0;
+  let writes2 = 0;
+  let followed2;
+  let merged;
+  let reading = false;
+  let viewed;
+  const listeners = /* @__PURE__ */ new Set();
+  const skipping = /* @__PURE__ */ new Map();
+  let fanout;
+  const store = {
+    get() {
+      return viewed ?? withFollowed();
+    },
+    // `delivered` marks keys `follow` already delivers, which parts that read
+    // them through the framework skip.
+    set(patch, delivered = false) {
+      if (followed2 && !delivered && !reading) {
+        const over = withFollowed();
+        if (over !== state2) {
+          const rest = { ...over };
+          for (const key2 in patch) {
+            delete rest[key2];
+          }
+          store.set(rest, true);
+        }
+      }
+      const changed = [];
+      for (const key2 in patch) {
+        if (!sameValue(state2[key2], patch[key2])) {
+          changed.push(key2);
+        }
+      }
+      if (!changed.length) {
+        return;
+      }
+      const previous = state2;
+      state2 = { ...state2, ...patch };
+      const liveOnly = changed.every((key2) => live2.includes(key2));
+      notify2(changed, previous, liveOnly, delivered);
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    // The listeners of parts that select values, which `kernel/selects.ts` installs once.
+    setFanout(next) {
+      fanout = next;
+    },
+    // Keys `get()` reads from `read` from now on, ahead of `set`, like a
+    // framework's props it hands over from an effect. `read` gets the state
+    // the store holds.
+    follow(read) {
+      followed2 = read;
+    },
+    // Runs `read` with `get()` returning `next`, for state derived from state
+    // the store doesn't hold yet, like what the framework is rendering.
+    view(next, read) {
+      const before = viewed;
+      viewed = next;
+      try {
+        return read();
+      } finally {
+        viewed = before;
+      }
+    }
+  };
+  function withFollowed() {
+    if (!followed2 || reading) {
+      return state2;
+    }
+    reading = true;
+    let over;
+    try {
+      over = followed2(state2);
+    } finally {
+      reading = false;
+    }
+    if (!over) {
+      return state2;
+    }
+    if (merged?.state === state2 && merged.over === over) {
+      return merged.result;
+    }
+    let result = state2;
+    for (const key2 in over) {
+      if (!sameValue(state2[key2], over[key2])) {
+        result = { ...state2, ...over };
+        break;
+      }
+    }
+    merged = { state: state2, over, result };
+    return result;
+  }
+  function notify2(changed, previous, liveOnly, delivered) {
+    if (!liveOnly) {
+      renders2++;
+    }
+    if (!delivered) {
+      writes2++;
+    }
+    const run = (listener) => listener(liveOnly, delivered, changed);
+    listeners.forEach(run);
+    for (const [skip, group2] of skipping) {
+      if (!changed.length || changed.some((key2) => !Object.hasOwn(skip, key2))) {
+        group2.forEach(run);
+      }
+    }
+    fanout?.(changed, previous, run);
+  }
+  held.set(store, {
+    state: () => state2,
+    renders: () => renders2,
+    writes: () => writes2,
+    touch: () => notify2([], state2, false, false),
+    skipping
+  });
+  return store;
+}
+var held = /* @__PURE__ */ new WeakMap();
+function subscribeSkipping(store, skip, listener) {
+  return join(held.get(store).skipping, skip, listener);
+}
+function join(groups, group2, listener) {
+  let members = groups.get(group2);
+  if (!members) {
+    groups.set(group2, members = /* @__PURE__ */ new Set());
+  }
+  members.add(listener);
+  return () => {
+    members.delete(listener);
+    if (!members.size && groups.get(group2) === members) {
+      groups.delete(group2);
+    }
+  };
+}
+var heldState = (store) => held.get(store).state();
+var renders = (store) => held.get(store).renders();
+var standFor = (owner, store) => {
+  held.set(owner, held.get(store));
+};
+var touch = (store) => held.get(store).touch();
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/selects.js
+var isReader = (values) => typeof values === "object" && values !== null && !Array.isArray(values);
+var narrowedStores = /* @__PURE__ */ new WeakMap();
+function narrowedOf(store) {
+  const found2 = narrowedStores.get(store);
+  if (found2) {
+    return found2;
+  }
+  const narrowed = {
+    selectors: /* @__PURE__ */ new Map(),
+    selecting: /* @__PURE__ */ new Map()
+  };
+  narrowedStores.set(store, narrowed);
+  store.setFanout((changed, previous, run) => {
+    const state2 = store.get();
+    for (const key2 of changed) {
+      const movers = narrowed.selecting.get(key2);
+      if (!movers) {
+        continue;
+      }
+      const notify2 = (value) => narrowed.selectors.get(`${String(key2)}:${value}`)?.forEach(run);
+      const before = previous[key2];
+      for (const [moved, naming] of movers) {
+        if (moved(before, state2[key2], notify2) === true) {
+          naming.forEach(run);
+        }
+      }
+    }
+  });
+  return narrowed;
+}
+function selects(reads) {
+  const narrowing = Object.entries(reads).filter(
+    ([, values]) => isReader(values) || typeof values === "function" || values.length > 0
+  );
+  const valuesOf = (values, partView) => isReader(values) ? values.values(partView) : typeof values === "function" ? values(partView) : values;
+  const selected2 = (part, props) => {
+    const partView = view(part, props);
+    return narrowing.map(
+      ([key2, values]) => [key2, valuesOf(values, partView)]
+    );
+  };
+  return {
+    /**
+     * The values a part reads each key it lists by, an empty list for a key it
+     * never reads. A key it doesn't list, it reads whole.
+     */
+    reading(part, props) {
+      const partView = view(part, props);
+      return new Map(
+        Object.entries(reads).flatMap(
+          ([key2, values]) => isReader(values) ? [] : [[key2, valuesOf(values, partView)]]
+        )
+      );
+    },
+    /** The values a part selects on, which it subscribes again for when they change. */
+    selection(part, props) {
+      const values = selected2(part, props);
+      return values.length ? JSON.stringify(values) : "";
+    },
+    /**
+     * Runs `listener` when a change can affect the part: a key it selects on
+     * took or left one of its values, or any other key changed. Every part of
+     * the slot skips the listed keys as one group.
+     */
+    subscribe(part, listener, props) {
+      const cleanups = [subscribeSkipping(part.store, reads, listener)];
+      for (const [key2, values] of selected2(part, props)) {
+        const reader2 = reads[key2];
+        const moved = isReader(reader2) ? reader2.moved : eachMoved;
+        cleanups.push(
+          ...values.map(
+            (value) => select(part.store, key2, value, listener, moved)
+          )
+        );
+        if (moved !== eachMoved) {
+          cleanups.push(joinMover(part.store, key2, moved, listener));
+        }
+      }
+      return () => cleanups.forEach((cleanup2) => cleanup2());
+    }
+  };
+}
+function select(store, key2, value, listener, moved = eachMoved) {
+  const leaveMover = joinMover(store, key2, moved, () => {
+  });
+  const leave = join(
+    narrowedOf(store).selectors,
+    `${String(key2)}:${value}`,
+    listener
+  );
+  return () => {
+    leave();
+    leaveMover();
+  };
+}
+function joinMover(store, key2, moved, listener) {
+  const { selecting } = narrowedOf(store);
+  let movers = selecting.get(key2);
+  if (!movers) {
+    selecting.set(key2, movers = /* @__PURE__ */ new Map());
+  }
+  const leave = join(movers, moved, listener);
+  return () => {
+    leave();
+    if (!movers.size && selecting.get(key2) === movers) {
+      selecting.delete(key2);
+    }
+  };
+}
+function eachMoved(before, after, notify2) {
+  if (before == null) {
+    before = emptyLike(after, before);
+  } else if (after == null) {
+    after = emptyLike(before, after);
+  }
+  if (isRecord(before) && isRecord(after)) {
+    for (const name in before) {
+      if (!Object.hasOwn(after, name) || !Object.is(before[name], after[name])) {
+        notify2(name);
+      }
+    }
+    for (const name in after) {
+      if (!Object.hasOwn(before, name)) {
+        notify2(name);
+      }
+    }
+    return;
+  }
+  if (!Array.isArray(before) || !Array.isArray(after)) {
+    return [before, after].forEach(notify2);
+  }
+  let start = 0;
+  let end = 0;
+  while (start < before.length && before[start] === after[start]) {
+    start++;
+  }
+  while (end < before.length - start && end < after.length - start && before[before.length - 1 - end] === after[after.length - 1 - end]) {
+    end++;
+  }
+  for (const values of [before, after]) {
+    for (let index = start; index < values.length - end; index++) {
+      notify2(values[index]);
+    }
+  }
+}
+var isRecord = (value) => !!value && Object.getPrototypeOf(value) === Object.prototype;
+var noItems = [];
+var noEntries = {};
+var emptyLike = (other, missing) => Array.isArray(other) ? noItems : isRecord(other) ? noEntries : missing;
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
+var ownerOf = (part) => part.owner;
+var definitionOf = (part) => ownerOf(part).slots[part.slot];
+var view = (part, props) => ({
+  id: part.id,
+  key: part.key,
+  props,
+  api: part.api
+});
+var context = (part, props = part.props) => ({
+  el: part.el,
+  id: part.id,
+  key: part.key,
+  props,
+  store: part.store,
+  api: part.api
+});
+function lease(part) {
+  const { parts: parts2 } = part.owner;
+  const mapKey = `${part.slot}:${part.key}`;
+  if (!parts2.has(mapKey)) {
+    parts2.set(mapKey, part);
+  }
+  part.leases++;
+  let held2 = true;
+  return () => {
+    if (!held2) {
+      return;
+    }
+    held2 = false;
+    if (--part.leases) {
+      return;
+    }
+    const { owner } = part;
+    if (!owner.released.length) {
+      queueMicrotask(() => sweep(owner));
+    }
+    owner.released.push(part);
+  };
+}
+function provisional(part) {
+  const { owner } = part;
+  if (!owner.released.length) {
+    queueMicrotask(() => sweep(owner));
+  }
+  owner.released.push(part);
+}
+function sweep(owner) {
+  for (const part of owner.released) {
+    const mapKey = `${part.slot}:${part.key}`;
+    if (!part.leases && owner.parts.get(mapKey) === part) {
+      owner.parts.delete(mapKey);
+    }
+  }
+  owner.released = [];
+}
+function attrs(part, props = part.props, state2 = part.store.get()) {
+  const definition = definitionOf(part);
+  const context2 = view(part, props);
+  const own = definition.attrs?.(state2, context2);
+  const declared = definition.role;
+  const role2 = typeof declared === "function" ? declared(state2, context2) : declared;
+  if (dev) {
+    checkRole(
+      definition,
+      part.slot,
+      own,
+      role2,
+      { component: ownerOf(part).label, id: part.id },
+      definition.live?.read(state2, context2)
+    );
+  }
+  const { name } = ownerOf(part);
+  const result = {
+    "data-slot": part.slot === "root" ? name : `${name}-${part.slot}`,
+    ...declared === void 0 ? void 0 : { role: role2 },
+    ...own
+  };
+  if (declared !== void 0) {
+    result.role = role2;
+  }
+  return aliased(part, result);
+}
+var authorOwned = /* @__PURE__ */ new Set([
+  "aria-label",
+  "aria-labelledby",
+  "aria-description",
+  "title",
+  "autocomplete",
+  "autocapitalize",
+  "autocorrect",
+  "spellcheck",
+  "inputmode",
+  "enterkeyhint"
+]);
+function yieldToAuthor(attrs2, given) {
+  let result;
+  for (const name in attrs2) {
+    if (attrs2[name] !== void 0 && authorOwned.has(name) && given(name)) {
+      ;
+      (result ??= { ...attrs2 })[name] = void 0;
+    }
+  }
+  return result ?? attrs2;
+}
+var madeLabel = (value) => typeof value === "string" && value.split(/\s+/).every((id) => id.startsWith("ui-sdk-"));
+function partState(part, props = part.props, state2 = part.store.get()) {
+  return definitionOf(part).state?.(state2, view(part, props)) ?? {};
+}
+function present(part, props = part.props, state2 = part.store.get()) {
+  return definitionOf(part).present?.(state2, view(part, props)) ?? true;
+}
+function liveAttrs(part, props = part.props) {
+  return aliased(
+    part,
+    definitionOf(part).live?.read(part.store.get(), view(part, props)) ?? {}
+  );
+}
+var directNames = (part) => definitionOf(part).direct?.names;
+var selectedKeys = (part, props = part.props) => definitionOf(part).selects?.selection(part, props) ?? "";
+var skipNone = {};
+function subscribe(part, listener, props = part.props) {
+  const narrowed = definitionOf(part).selects;
+  const cleanups = [
+    lease(part),
+    narrowed ? narrowed.subscribe(part, listener, props) : subscribeSkipping(part.store, skipNone, listener)
+  ];
+  return () => cleanups.forEach((cleanup2) => cleanup2());
+}
+function handlers(part) {
+  const { on: events2, press: activate } = definitionOf(part);
+  const result = {};
+  for (const type in events2) {
+    const handler = events2[type];
+    result[type] = (event) => {
+      if (event.defaultPrevented || composing(event)) {
+        return;
+      }
+      ownerOf(part).sleeping?.wake();
+      handler(event, context(part));
+    };
+  }
+  if (typeof activate === "function" && !result.click) {
+    result.click = (event) => {
+      if (!event.defaultPrevented) {
+        ownerOf(part).sleeping?.wake();
+        activate(context(part), event);
+      }
+    };
+  }
+  return result;
+}
+function commit(part, props) {
+  if (part.props === props) {
+    return;
+  }
+  part.props = props;
+  propsRendered(part);
+}
+function propsRendered(part) {
+  part.propsListeners?.forEach((listener) => listener());
+}
+function onProps(part, listener) {
+  const listeners = part.propsListeners ??= /* @__PURE__ */ new Set();
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+var hidingSlots = /* @__PURE__ */ new WeakMap();
+function canHide(part) {
+  const definition = definitionOf(part);
+  let hides = hidingSlots.get(definition);
+  if (hides === void 0) {
+    hides = !!definition.attrs && "hidden" in definition.attrs(part.store.get(), view(part, part.props));
+    hidingSlots.set(definition, hides);
+  }
+  return hides;
+}
+function bind(part, el, host2 = { by: "core" }) {
+  const kept = part;
+  const { parts: parts2 } = kept.owner;
+  const mapKey = `${part.slot}:${part.key}`;
+  if (!part.el && (parts2.get(mapKey) ?? kept) === kept) {
+    parts2.delete(mapKey);
+    parts2.set(mapKey, kept);
+  }
+  if (dev) {
+    checkShared(part, part.el, el);
+    const { focus } = definitionOf(part);
+    checkFocus(
+      typeof focus === "function" ? focus(part.store.get(), view(part, part.props)) : focus,
+      part.slot,
+      el,
+      {
+        component: ownerOf(part).label,
+        id: part.id
+      }
+    );
+  }
+  const binding = {};
+  part.el = el;
+  kept.binding = binding;
+  const cleanups = [lease(kept)];
+  if (canHide(part)) {
+    enforceHidden(el.ownerDocument);
+  }
+  for (const [type, handler] of Object.entries(handlers(part))) {
+    if (host2.by === "core" || host2.attaches !== "all" && !host2.attaches.includes(type)) {
+      cleanups.push(on(el, type, handler));
+    }
+  }
+  const definition = definitionOf(part);
+  if (definition.live) {
+    cleanups.push(definition.live.attach(part, el));
+  }
+  if (host2.by === "framework" && definition.direct) {
+    cleanups.push(definition.direct.attach(part, el));
+  }
+  const early = definition.asleep?.(el, part);
+  if (early) {
+    cleanups.push(early);
+  }
+  const late = () => {
+    const cleanup2 = definition.bind?.(el, part);
+    if (cleanup2) {
+      cleanups.push(cleanup2);
+    }
+  };
+  const { sleeping } = kept.owner;
+  if (sleeping && definition.bind) {
+    sleeping.binds.add(late);
+    cleanups.push(() => sleeping.binds.delete(late));
+  } else {
+    late();
+  }
+  if (definition.attrs && typeof MutationObserver !== "undefined") {
+    cleanups.push(followId(kept, el));
+  }
+  return () => {
+    cleanups.forEach((cleanup2) => cleanup2());
+    if (kept.binding !== binding) {
+      return;
+    }
+    part.el = kept.binding = void 0;
+    if (kept.own !== void 0) {
+      readIdLater(kept);
+    }
+  };
+}
+function checkShared(part, bound, el) {
+  if (!part.key || !bound || bound === el) {
+    return;
+  }
+  queueMicrotask(() => {
+    if (part.el !== el || !bound.isConnected || !el.isConnected) {
+      return;
+    }
+    const { parts: parts2, label } = ownerOf(part);
+    for (const other of parts2.values()) {
+      if (other.el === bound) {
+        return;
+      }
+    }
+    warn(
+      `two "${part.slot}" parts share the key "${part.key}". Give each an id or a unique value.`,
+      {
+        component: label,
+        id: part.id
+      }
+    );
+  });
+}
+function ref(part, host2) {
+  const kept = part;
+  if (kept.ref) {
+    return kept.ref;
+  }
+  let current = null;
+  let unbind = () => {
+  };
+  return kept.ref = (el) => {
+    if (el === current) {
+      return;
+    }
+    if (dev && el) {
+      checkShared(part, current, el);
+    }
+    unbind();
+    current = el;
+    unbind = el ? bind(part, el, host2) : () => {
+    };
+  };
+}
+var references = [
+  "aria-activedescendant",
+  "aria-controls",
+  "aria-describedby",
+  "aria-details",
+  "aria-errormessage",
+  "aria-flowto",
+  "aria-labelledby",
+  "aria-owns",
+  "for",
+  "headers"
+];
+var madeId = (part) => definitionOf(part).attrs?.(
+  part.store.get(),
+  view(part, { ...part.props, id: void 0 })
+).id;
+function aliased(part, attrs2) {
+  const { owner } = part;
+  if (!owner.named?.size || !references.some((name) => attrs2[name])) {
+    return attrs2;
+  }
+  const aliases = aliasesOf(owner, part.store);
+  if (!aliases.size) {
+    return attrs2;
+  }
+  const result = { ...attrs2 };
+  for (const name of references) {
+    const ids = result[name];
+    if (ids) {
+      result[name] = ids.split(" ").map((id) => aliases.get(id) ?? id).join(" ");
+    }
+  }
+  return result;
+}
+function aliasesOf(owner, store) {
+  const version3 = renders(store);
+  if (owner.aliases?.version === version3) {
+    return owner.aliases.map;
+  }
+  const map = /* @__PURE__ */ new Map();
+  for (const part of owner.named) {
+    const made = madeId(part);
+    if (made !== void 0 && made !== part.own) {
+      map.set(made, part.own);
+    }
+  }
+  owner.aliases = { version: version3, map };
+  return map;
+}
+function followId(part, el) {
+  if (el.hasAttribute("id") || part.own !== void 0) {
+    readIdLater(part);
+  }
+  const observer = new MutationObserver(() => readIdLater(part));
+  observer.observe(el, { attributeFilter: ["id"] });
+  return () => observer.disconnect();
+}
+function readIdLater(part) {
+  const { owner } = part;
+  if (!owner.unread) {
+    owner.unread = /* @__PURE__ */ new Set();
+    afterBind(() => readIds(owner, part.store));
+  }
+  owner.unread.add(part);
+}
+function readIds(owner, store) {
+  const parts2 = owner.unread;
+  owner.unread = void 0;
+  let renamed = owner.renamed === true;
+  owner.renamed = void 0;
+  for (const part of parts2) {
+    renamed = rename(part, part.el && idOf(part.el)) || renamed;
+  }
+  if (renamed) {
+    touch(store);
+  }
+}
+var idOf = (el) => el.localName === "form" ? el.getAttribute("id") : el.id;
+function takeOwnId(part, id) {
+  if (part.el || typeof id !== "string" || !definitionOf(part).attrs) {
+    return;
+  }
+  if (rename(part, id)) {
+    ownerOf(part).renamed = true;
+  }
+}
+function rename(part, id) {
+  const made = madeId(part);
+  const own = id && id !== made ? id : void 0;
+  if (own === part.own) {
+    return false;
+  }
+  const { owner } = part;
+  part.own = own;
+  owner.named ??= /* @__PURE__ */ new Set();
+  if (own === void 0) {
+    owner.named.delete(part);
+  } else {
+    owner.named.add(part);
+  }
+  owner.aliases = void 0;
+  return made !== void 0;
+}
+function composing(event) {
+  return (event.type === "keydown" || event.type === "keyup") && isComposing(event);
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/motion/presence.js
+var pendingResets = /* @__PURE__ */ new WeakMap();
+function animateIn(el, done) {
+  pendingResets.get(el)?.();
+  const running = el.getAnimations?.({ subtree: true }).filter(isTransition);
+  const settled2 = running?.every((animation) => targetOf(animation) !== el);
+  el.setAttribute("data-starting-style", "");
+  if (running && settled2) {
+    for (const animation of el.getAnimations({ subtree: true })) {
+      if (isTransition(animation) && !running.some((moving) => continues(animation, moving))) {
+        animation.finish();
+      }
+    }
+  }
+  let stopWaiting;
+  let timer2;
+  const frame = requestAnimationFrame(
+    () => timer2 = setTimeout(() => {
+      el.removeAttribute("data-starting-style");
+      if (done) {
+        stopWaiting = whenFinished(el, done);
+      }
+    })
+  );
+  return () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer2);
+    stopWaiting?.();
+    el.removeAttribute("data-starting-style");
+  };
+}
+var isTransition = (animation) => "transitionProperty" in animation;
+var targetOf = (animation) => animation.effect?.target;
+var continues = (animation, moving) => targetOf(animation) === targetOf(moving) && animation.transitionProperty === moving.transitionProperty;
+function seconds(value) {
+  return value.split(",").map((part) => {
+    const number = parseFloat(part) || 0;
+    return part.trim().endsWith("ms") ? number / 1e3 : number;
+  });
+}
+function longest(el) {
+  return Math.max(
+    durationOf(getComputedStyle(el)),
+    durationOf(getComputedStyle(el, "::backdrop"))
+  );
+}
+function durationOf(style) {
+  const pairs = (durations, delays, iterations = "1") => {
+    const d = seconds(durations);
+    const l = seconds(delays);
+    const n = iterations.split(",").map((part) => part.trim() === "infinite" ? 1 : parseFloat(part) || 1);
+    return d.map(
+      (duration2, index) => (duration2 * (n[index % n.length] ?? 1) + (l[index % l.length] ?? 0)) * 1e3
+    );
+  };
+  return Math.max(
+    0,
+    ...pairs(style.transitionDuration, style.transitionDelay),
+    ...pairs(
+      style.animationDuration,
+      style.animationDelay,
+      style.animationIterationCount
+    )
+  );
+}
+function remaining(animations) {
+  let longestLeft = 0;
+  for (const animation of animations) {
+    const timing = animation.effect?.getComputedTiming();
+    const end = Number(timing?.endTime);
+    if (!timing || !Number.isFinite(end)) {
+      continue;
+    }
+    longestLeft = Math.max(longestLeft, end - (Number(timing.localTime) || 0));
+  }
+  return longestLeft;
+}
+function whenFinished(el, done) {
+  let finished = false;
+  const animations = el.getAnimations({ subtree: true });
+  const finish = () => {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    clearTimeout(timer2);
+    done();
+  };
+  const timer2 = animations.length ? setTimeout(finish, Math.max(longest(el), remaining(animations)) + 50) : void 0;
+  if (!animations.length) {
+    measured(finish);
+  } else {
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(
+      finish
+    );
+  }
+  return () => {
+    finished = true;
+    clearTimeout(timer2);
+  };
+}
+function animateOut(el, done) {
+  pendingResets.get(el)?.();
+  el.removeAttribute("data-starting-style");
+  el.setAttribute("data-ending-style", "");
+  const wasInert = el.hasAttribute("inert");
+  el.setAttribute("inert", "");
+  const Observer = el.ownerDocument?.defaultView?.MutationObserver;
+  let written = false;
+  const owner = Observer && new Observer(() => written = true);
+  owner?.observe(el, { attributeFilter: ["inert"] });
+  let frame = 0;
+  const reset = () => {
+    cancelAnimationFrame(frame);
+    pendingResets.delete(el);
+    el.removeAttribute("data-ending-style");
+    written ||= !!owner?.takeRecords().length;
+    owner?.disconnect();
+    if (!written) {
+      el.toggleAttribute("inert", wasInert);
+    }
+  };
+  let isAnimating = false;
+  const stop2 = whenFinished(el, () => {
+    if (!isAnimating) {
+      reset();
+      return done();
+    }
+    pendingResets.set(el, reset);
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(reset);
+    });
+    done();
+  });
+  isAnimating = true;
+  return () => {
+    stop2();
+    reset();
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/motion/panel.js
+function hiddenAttrs(shown, findable2) {
+  return { hidden: shown ? void 0 : findable2 ? "until-found" : "" };
+}
+function bindFindable(el, panel) {
+  const keep2 = () => {
+    if (panel.shown()) {
+      return;
+    }
+    const hidden2 = el.getAttribute("hidden");
+    if (panel.findable()) {
+      if (hidden2 !== "until-found") {
+        el.setAttribute("hidden", "until-found");
+      }
+    } else if (hidden2 === "until-found") {
+      el.setAttribute("hidden", "");
+    }
+  };
+  keep2();
+  const observer = typeof MutationObserver === "undefined" ? void 0 : new MutationObserver(keep2);
+  observer?.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+  el.addEventListener("beforematch", panel.reveal);
+  return Object.assign(
+    () => {
+      observer?.disconnect();
+      el.removeEventListener("beforematch", panel.reveal);
+    },
+    // Call when the panel's state changes.
+    { check: keep2 }
+  );
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/attrs.js
+function idPart(value) {
+  return value.replace(/[\s%]/g, encodeURIComponent);
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/details.js
+var programmaticReasons = /* @__PURE__ */ new Set([
+  "image-load",
+  "image-error",
+  "imperative",
+  "item-removed",
+  "unmount",
+  "reset",
+  "restore",
+  "timeout",
+  "resize",
+  "page-hide"
+]);
+var cause;
+function resolveSource(reason, eventSource) {
+  if (cause === "agent") {
+    return cause;
+  }
+  if (programmaticReasons.has(reason)) {
+    return "programmatic";
+  }
+  if (eventSource) {
+    const source = eventSource();
+    return source === "programmatic" && cause ? cause : source;
+  }
+  return cause ?? "programmatic";
+}
+function withSource(source, run) {
+  const outer = cause;
+  cause = source;
+  try {
+    return run();
+  } finally {
+    cause = outer;
+  }
+}
+function createDetails(given, source, cancelable = true) {
+  if (!cancelable) {
+    return { ...given, source };
+  }
+  let canceled = false;
+  return {
+    ...given,
+    source,
+    cancel: () => {
+      canceled = true;
+    },
+    get canceled() {
+      return canceled;
+    }
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/trusted.js
+var trusted = (event) => event.isTrusted;
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/button.js
+function buttonElement(el) {
+  if (el.tagName === "BUTTON") {
+    return "button";
+  }
+  if (el.matches("a[href]")) {
+    return "link";
+  }
+  return "other";
+}
+function opensElsewhere(event, el) {
+  if (!event || !el || !(event instanceof MouseEvent) || !el.matches("a[href]")) {
+    return false;
+  }
+  const target = el.getAttribute("target");
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0 || el.hasAttribute("download") || !!target && target !== "_self";
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/platform/layout.js
+var isTransformed = (style) => style.transform !== "none" || style.translate !== "none" || style.scale !== "none" || style.rotate !== "none";
+function movesRects(node, parent) {
+  for (let el = node; el && el !== parent; ) {
+    const scrolled = el !== node && (el.scrollLeft || el.scrollTop);
+    if (scrolled || isTransformed(getComputedStyle(el))) {
+      return true;
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+function offsetIn(node, parent) {
+  const offset = {
+    x: node.offsetLeft + parent.clientLeft,
+    y: node.offsetTop + parent.clientTop
+  };
+  if (parent === node.ownerDocument.body || movesRects(node, parent)) {
+    return offset;
+  }
+  const rect = node.getBoundingClientRect();
+  const parentRect = parent.getBoundingClientRect();
+  const size = layoutSize(parent);
+  const x = (rect.left - parentRect.left) * size.width / parentRect.width + parent.scrollLeft;
+  const y = (rect.top - parentRect.top) * size.height / parentRect.height + parent.scrollTop;
+  return {
+    x: Math.abs(x - offset.x) < 1 ? x : offset.x,
+    y: Math.abs(y - offset.y) < 1 ? y : offset.y
+  };
+}
+function layoutOrigin(el) {
+  let x = 0;
+  let y = 0;
+  for (let node = el; node; node = node.offsetParent) {
+    const parent = node.offsetParent;
+    if (!parent) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      continue;
+    }
+    const offset = offsetIn(node, parent);
+    x += offset.x;
+    y += offset.y;
+  }
+  return { x, y };
+}
+function layoutSize(el) {
+  const style = getComputedStyle(el);
+  const total = (...names2) => names2.reduce(
+    (sum, name) => sum + (parseFloat(style.getPropertyValue(name)) || 0),
+    0
+  );
+  const contentBox = style.boxSizing !== "border-box";
+  const width = parseFloat(style.width) + (contentBox ? total(
+    "padding-left",
+    "padding-right",
+    "border-left-width",
+    "border-right-width"
+  ) : 0);
+  const height = parseFloat(style.height) + (contentBox ? total(
+    "padding-top",
+    "padding-bottom",
+    "border-top-width",
+    "border-bottom-width"
+  ) : 0);
+  return {
+    width: Number.isFinite(width) ? width : el.offsetWidth,
+    height: Number.isFinite(height) ? height : el.offsetHeight
+  };
+}
+function layoutBox(el, container) {
+  const at = layoutOrigin(el);
+  const origin = layoutOrigin(container);
+  const left = at.x - origin.x - container.clientLeft;
+  const top = at.y - origin.y - container.clientTop;
+  const { width, height } = layoutSize(el);
+  const area = { width: container.scrollWidth, height: container.scrollHeight };
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: area.width - (left + width),
+    bottom: area.height - (top + height)
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/selection/indicator.js
+function bindIndicator(options3) {
+  const update = () => {
+    const list2 = options3.list();
+    const item = options3.active();
+    options3.write(item && list2 ? layoutBox(item, list2) : void 0);
+  };
+  const observer = typeof ResizeObserver === "undefined" ? void 0 : new ResizeObserver(update);
+  const observed = /* @__PURE__ */ new Set();
+  const remeasure = () => {
+    const list2 = options3.list();
+    const targets2 = new Set(
+      list2 ? [list2, ...list2.querySelectorAll(options3.itemSelector)] : []
+    );
+    for (const target of observed) {
+      if (!targets2.has(target)) {
+        observed.delete(target);
+        observer?.unobserve(target);
+      }
+    }
+    for (const target of targets2) {
+      if (observed.has(target)) {
+        continue;
+      }
+      observed.add(target);
+      observer?.observe(target);
+    }
+    update();
+  };
+  const unsubscribe = options3.subscribe(remeasure);
+  queueMicrotask(remeasure);
+  return () => {
+    unsubscribe();
+    observer?.disconnect();
+  };
+}
+function directionBetween(from, to, orientation) {
+  if (!from || !to) {
+    return "none";
+  }
+  const [a, b] = orientation === "vertical" ? [from.top, to.top] : [from.left, to.left];
+  if (b === a) {
+    return "none";
+  }
+  if (orientation === "vertical") {
+    return b > a ? "down" : "up";
+  }
+  return b > a ? "right" : "left";
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/text/name-check-stub.js
+function checkName(_el, _part, _from) {
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/lists/item-icon.js
+init_style();
+var marks = /* @__PURE__ */ new WeakMap();
+function mark(el, attribute) {
+  let counts = marks.get(el);
+  if (!counts) {
+    marks.set(el, counts = {});
+  }
+  counts[attribute] = (counts[attribute] ?? 0) + 1;
+  if (counts[attribute] === 1) {
+    el.setAttribute(attribute, "");
+  }
+  return () => {
+    counts[attribute]--;
+    if (counts[attribute] === 0) {
+      el.removeAttribute(attribute);
+    }
+  };
+}
+function addMirrorRule(doc) {
+  writeStyle(
+    doc,
+    "ui-sdk-mirror",
+    "@layer ui-sdk{:where([data-mirror][aria-hidden]){display:inline-block}:where([data-mirror][aria-hidden]:dir(rtl)){scale:-1 1}}"
+  );
+}
+function placeIcon(el, placement, subscribe2, found2) {
+  let unmarkItem;
+  let unmarkList;
+  let unsubscribe;
+  let active = true;
+  const place = () => {
+    const item = el.parentElement?.closest(placement.item);
+    if (!item) {
+      return false;
+    }
+    if (!unmarkItem) {
+      unmarkItem = mark(item, "data-has-icon");
+      found2(item);
+    }
+    if (!placement.list) {
+      return true;
+    }
+    const list2 = item.parentElement?.closest(placement.list);
+    if (list2) {
+      unmarkList = mark(list2, "data-has-icons");
+    }
+    return !!list2;
+  };
+  const placeOnChange = () => {
+    if (!place()) {
+      return;
+    }
+    unsubscribe?.();
+    unsubscribe = void 0;
+  };
+  if (!place()) {
+    queueMicrotask(() => {
+      if (active && !place()) {
+        unsubscribe = subscribe2(placeOnChange);
+      }
+    });
+  }
+  return () => {
+    active = false;
+    unsubscribe?.();
+    unmarkItem?.();
+    unmarkList?.();
+  };
+}
+function itemIconPart(placement) {
+  return {
+    // An icon's id is made for it, and its item is the one it's inside.
+    props: {
+      mirror: "boolean",
+      id: "id",
+      item: { kind: "string", from: "item.value" }
+    },
+    state: (state2, { props }) => ({ mirror: !!props.mirror }),
+    attrs: (state2, { props }) => ({
+      "aria-hidden": "true",
+      "data-mirror": props.mirror ? "" : void 0
+    }),
+    bind(el, { api: api2, props, id, store }) {
+      addMirrorRule(el.ownerDocument);
+      const found2 = (item) => dev && queueMicrotask(() => {
+        if (item.isConnected) {
+          checkName(item, "An item with only an icon", {
+            component: placement.component,
+            id
+          });
+        }
+      });
+      const unplace = placeIcon(el, placement, store.subscribe, found2);
+      const unregister = placement.register?.(el, { api: api2, props });
+      return () => {
+        unplace();
+        unregister?.();
+      };
+    }
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/focus/roving-focus.js
+init_env();
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/order.js
+var following = 4;
+var isAfter = (node, later) => !!(node.compareDocumentPosition(later) & following);
+var documentOrder = (a, b) => isAfter(a, b) ? -1 : 1;
+var walkFrom = 16;
+var walkPerEntry = 32;
+function inDocumentOrder(entries) {
+  let container = entries.length < walkFrom ? null : entries[0].el.parentNode;
+  while (container && !entries.every(({ el }) => container.contains(el))) {
+    container = container.parentNode;
+  }
+  if (container) {
+    const byElement = new Map(
+      entries.map((entry2) => [entry2.el, entry2])
+    );
+    const sorted = [];
+    const walker = entries[0].el.ownerDocument.createTreeWalker(container, 1);
+    let budget = entries.length * walkPerEntry;
+    for (let node = container; node && budget--; node = walker.nextNode()) {
+      const entry2 = byElement.get(node);
+      if (entry2 && sorted.push(entry2) === entries.length) {
+        return sorted;
+      }
+    }
+  }
+  return entries.sort((a, b) => documentOrder(a.el, b.el));
+}
+function createOrder() {
+  const entries = /* @__PURE__ */ new Map();
+  let order;
+  let joined = [];
+  let left = false;
+  let moves;
+  const watched = /* @__PURE__ */ new Set();
+  const current = (entry2) => entries.get(entry2.key) === entry2;
+  function watch2(added, list2) {
+    moves ??= new MutationObserver(() => order = void 0);
+    const last = list2[list2.length - 1]?.el;
+    for (const { el } of added) {
+      for (let node = el.parentNode; node && !watched.has(node); node = node.parentNode) {
+        watched.add(node);
+        moves.observe(node, { childList: true });
+        if (node.contains(last)) {
+          break;
+        }
+      }
+    }
+  }
+  function sorted() {
+    const all = [...entries.values()];
+    const list2 = inDocumentOrder(all.filter((entry2) => entry2.el.isConnected));
+    if (list2.length < all.length) {
+      return list2;
+    }
+    if (typeof MutationObserver !== "undefined") {
+      moves?.disconnect();
+      watched.clear();
+      watch2(list2, list2);
+    }
+    return order = list2;
+  }
+  function updated(kept) {
+    const added = joined.filter(current);
+    if (added.some((entry2) => !entry2.el.isConnected)) {
+      return;
+    }
+    const list2 = kept.filter(current);
+    if (added.length * Math.log2(list2.length + 2) > list2.length) {
+      return;
+    }
+    for (const entry2 of added) {
+      let low = 0;
+      let high = list2.length;
+      while (low < high) {
+        const middle = low + high >> 1;
+        if (isAfter(list2[middle].el, entry2.el)) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+      list2.splice(low, 0, entry2);
+    }
+    if (moves) {
+      watch2(added, list2);
+    }
+    return list2;
+  }
+  return {
+    /** The entries in the page, in document order. Shared until one is added, removed or moved. */
+    list() {
+      if (moves?.takeRecords().length) {
+        order = void 0;
+      }
+      if (order && (joined.length || left)) {
+        order = updated(order);
+      }
+      joined = [];
+      left = false;
+      return order ?? sorted();
+    },
+    /** Adds an entry, or replaces the one with its key. Returns its removal. */
+    add(entry2) {
+      if (order && entries.has(entry2.key)) {
+        left = true;
+      }
+      entries.set(entry2.key, entry2);
+      if (order) {
+        joined.push(entry2);
+      }
+      return () => {
+        if (!current(entry2)) {
+          return;
+        }
+        entries.delete(entry2.key);
+        left = true;
+        if (!entries.size) {
+          moves?.disconnect();
+          watched.clear();
+          order = void 0;
+        }
+      };
+    },
+    get: (key2) => entries.get(key2),
+    size: () => entries.size
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/focus/roving-focus.js
+function createClaim() {
+  let claimed;
+  return (key2, eligible) => {
+    if (claimed === void 0 && eligible) {
+      claimed = key2;
+    }
+    return claimed === key2;
+  };
+}
+function createRovingFocus(context2, options3) {
+  const { store } = context2;
+  const key2 = options3.key;
+  const remember2 = options3.remember ?? true;
+  const order = createOrder();
+  const claim = createClaim();
+  let remembered = null;
+  let moving = false;
+  const setStop = (itemKey) => {
+    moving = true;
+    store.set({ [key2]: itemKey });
+    moving = false;
+  };
+  let pending4 = null;
+  let holder = null;
+  const orientation = () => options3.orientation?.() ?? "vertical";
+  const isDisabled = (item) => options3.disabled?.(item) ?? false;
+  const isFocusable = (item) => options3.focusable?.(item) ?? true;
+  const isPreferred = (item) => options3.preferred?.(item) ?? false;
+  function stopFor(preferred = isPreferred) {
+    const list2 = order.list();
+    if (!list2.length) {
+      return;
+    }
+    if (pending4 && !list2.some(({ part }) => part.key === pending4.key && isFocusable(part))) {
+      return;
+    }
+    const candidates2 = list2.map(({ part }) => ({
+      key: part.key,
+      disabled: isDisabled(part),
+      focusable: isFocusable(part),
+      preferred: preferred(part)
+    }));
+    return rovingStop(candidates2, remembered);
+  }
+  function check() {
+    const stop22 = stopFor();
+    if (stop22 !== void 0) {
+      setStop(stop22);
+    }
+  }
+  let queued2 = false;
+  let joined = false;
+  function queue2(joinedOrLeft) {
+    joined ||= joinedOrLeft;
+    if (queued2) {
+      return;
+    }
+    queued2 = true;
+    afterBind(() => {
+      queued2 = false;
+      check();
+      focusPending();
+      if (joined) {
+        options3.onItemsChange?.();
+      }
+      joined = false;
+    });
+  }
+  function moveTo(itemKey, from) {
+    const move = pending4 = { key: itemKey, from };
+    const before = remembered;
+    if (remember2) {
+      remembered = itemKey;
+    }
+    setStop(itemKey);
+    setTimeout(() => {
+      focusPending();
+      if (pending4 !== move) {
+        return;
+      }
+      pending4 = null;
+      if (remembered === itemKey) {
+        remembered = before;
+      }
+      queue2(false);
+    });
+  }
+  const focusOn = (el) => {
+    el.focus();
+    return el.ownerDocument.activeElement === el;
+  };
+  function focusPending() {
+    if (!pending4) {
+      return;
+    }
+    const item = order.list().find(({ part }) => part.key === pending4.key);
+    if (!item || !isFocusable(item.part)) {
+      return;
+    }
+    const active = item.el.ownerDocument.activeElement;
+    const untouched = active === pending4.from || active === null || active === item.el.ownerDocument.body;
+    if (!untouched || focusOn(item.el)) {
+      pending4 = null;
+    }
+  }
+  let stop2 = store.get()[key2];
+  context2.onDestroy(
+    store.subscribe(() => {
+      const was = stop2;
+      stop2 = store.get()[key2];
+      if (stop2 === null && was !== null && !moving) {
+        remembered = null;
+      }
+      if (stop2 === was && order.size()) {
+        queue2(false);
+      }
+    })
+  );
+  function focusables2() {
+    return order.list().filter(({ part }) => isFocusable(part)).map(({ part, el }) => ({ key: part.key, props: part.props, el }));
+  }
+  const roving = {
+    /** Joins a bound part to the group. Call it from the item slot's `bind` and return its cleanup. */
+    bind(el, part) {
+      const leave = order.add({ key: part.key, el, part });
+      if (pending4?.left && pending4.from === el) {
+        const was = pending4.key;
+        pending4.key = part.key;
+        if (remembered === was) {
+          remembered = part.key;
+        }
+        if (store.get()[key2] === was) {
+          setStop(part.key);
+        }
+        if (el.ownerDocument.activeElement === el) {
+          holder = el;
+        }
+      }
+      const focused = () => {
+        holder = el;
+        if (remember2) {
+          roving.remember(part.key);
+        }
+      };
+      const blurred = () => {
+        if (holder === el) {
+          holder = null;
+        }
+      };
+      el.addEventListener("focus", focused);
+      el.addEventListener("blur", blurred);
+      let wasDisabled = isDisabled(part);
+      let wasPreferred = isPreferred(part);
+      const unwatch = onProps(part, () => {
+        if (isDisabled(part) === wasDisabled && isPreferred(part) === wasPreferred) {
+          return;
+        }
+        wasDisabled = isDisabled(part);
+        wasPreferred = isPreferred(part);
+        queue2(false);
+      });
+      queue2(true);
+      return () => {
+        unwatch();
+        el.removeEventListener("focus", focused);
+        el.removeEventListener("blur", blurred);
+        const doc = el.ownerDocument;
+        const had = !!doc && (doc.activeElement === el || holder === el && doc.activeElement === doc.body);
+        if (holder === el) {
+          holder = null;
+        }
+        leave();
+        if (had && !pending4 && store.get()[key2] === part.key) {
+          const wait = pending4 = { key: part.key, from: el, left: true };
+          setTimeout(() => {
+            if (pending4 !== wait) {
+              return;
+            }
+            pending4 = null;
+            queue2(false);
+          });
+        }
+        queue2(true);
+      };
+    },
+    /** The item's `tabindex`: `"0"` for the item with the stop, `"-1"` for the rest. Pure, so `attrs` can call it. */
+    tabIndex(state2, part) {
+      const stop22 = state2[key2] ?? null;
+      if (stop22 !== null) {
+        return stop22 === part.key ? "0" : "-1";
+      }
+      const eligible = options3.claims ? options3.claims(state2, part) : !isDisabled(part) && isFocusable(part);
+      return claim(part.key, eligible) ? "0" : "-1";
+    },
+    /**
+     * Moves focus for a key pressed on an item's element. Returns the key it
+     * moved to, the key it moved from and whether Shift was held, so the
+     * caller can extend a selection, or `undefined` when the key isn't the
+     * group's. At either end without `loop`, `key` is `from`.
+     */
+    keydown(event, el) {
+      if (event.defaultPrevented || event.altKey) {
+        return;
+      }
+      const list2 = focusables2();
+      const from = list2.find((item) => item.el === el);
+      if (!from) {
+        return;
+      }
+      const rtl = isRTL(el);
+      let to;
+      if (options3.move) {
+        to = options3.move(event, { from, items: list2, rtl });
+      } else if (!event.ctrlKey && !event.metaKey) {
+        const step2 = stepFor(event.key, orientation(), rtl);
+        if (step2 !== void 0) {
+          to = list2[moveIndex(
+            list2.indexOf(from),
+            step2,
+            list2.length,
+            options3.loop?.() ?? false
+          )]?.key;
+        }
+      }
+      if (to === void 0) {
+        return;
+      }
+      event.preventDefault();
+      const next = list2.find((item) => item.key === to);
+      if (!next || next !== from && !focusOn(next.el)) {
+        moveTo(to, el);
+      }
+      return { key: to, from: from.key, shift: event.shiftKey };
+    },
+    /** The items that can take focus now, in document order, with their elements. */
+    items: focusables2,
+    /**
+     * Focuses an item, or the one with the stop, or the first. An item that
+     * isn't rendered or focusable yet takes the stop now and focus once it can.
+     */
+    focus(itemKey) {
+      if (itemKey !== void 0) {
+        const item = order.list().find(({ part }) => part.key === itemKey);
+        if (item && isFocusable(item.part) && focusOn(item.el)) {
+          return;
+        }
+        moveTo(
+          itemKey,
+          typeof document === "undefined" ? null : document.activeElement
+        );
+        return;
+      }
+      const list2 = order.list();
+      (list2.find((item) => item.key === stop2) ?? list2[0])?.el.focus();
+    },
+    /**
+     * Moves the stop to an item as if focus had landed on it, for an item
+     * whose focus went elsewhere, like a menubar trigger whose menu took it.
+     * A group that doesn't `remember` ignores it, since its stop follows the
+     * preferred item.
+     */
+    remember(itemKey) {
+      if (!remember2) {
+        return;
+      }
+      remembered = itemKey;
+      setStop(itemKey);
+    },
+    /** Moves the stop to where the group's rules put it now. It also runs on its own after items join or leave and after state changes. */
+    check,
+    /**
+     * Where the group's rules would put the stop if `preferred` said which
+     * items are preferred, like the tab a value from options selects, without
+     * moving it. Undefined while the bound items can't decide it, like when
+     * none is preferred yet: the item may be about to bind, as when its value
+     * changed, and the group decides once it has.
+     */
+    stopFor: (preferred) => order.list().some(({ part }) => preferred(part)) ? stopFor(preferred) : void 0
+  };
+  return roving;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/focus/tabbable.js
+var candidates = [
+  "a[href]",
+  "area[href]",
+  "button",
+  "input:not([type='hidden'])",
+  "select",
+  "textarea",
+  "iframe",
+  "summary",
+  "audio[controls]",
+  "video[controls]",
+  "[contenteditable]:not([contenteditable='false'])",
+  "[tabindex]"
+].join(",");
+var focusables = 'a[href],button,input:not([type="hidden"]),select,textarea,iframe,summary,[contenteditable]:not([contenteditable="false"]),[tabindex]';
+var ownTabStops = /* @__PURE__ */ new WeakSet();
+function takesFocus(node, root2) {
+  const inert = node.closest("[inert]");
+  return node.tabIndex >= 0 && !node.matches(":disabled") && !(inert !== root2 && root2.contains(inert));
+}
+function holdsFocusableNode(node, root2) {
+  if (!(node instanceof Element)) {
+    return false;
+  }
+  return node.matches(focusables) && takesFocus(node, root2) || holdsFocusable(node, root2);
+}
+function holdsFocusable(el, root2 = el) {
+  return Array.from(el.querySelectorAll(focusables)).some(
+    (node) => takesFocus(node, root2)
+  );
+}
+function bindTabStop(el, wanted, {
+  skipWhenHolding = false
+} = {}) {
+  const authored = el.hasAttribute("tabindex") && !ownTabStops.has(el);
+  let holds = holdsFocusable(el);
+  const check = () => {
+    if (authored) {
+      return;
+    }
+    const stop2 = wanted() && !holds ? "0" : skipWhenHolding ? "-1" : null;
+    if (el.getAttribute("tabindex") === stop2) {
+      return;
+    }
+    if (stop2 === null) {
+      el.removeAttribute("tabindex");
+      ownTabStops.delete(el);
+    } else {
+      el.setAttribute("tabindex", stop2);
+      ownTabStops.add(el);
+    }
+  };
+  check();
+  if (typeof MutationObserver === "undefined") {
+    return { check, stop: () => {
+    } };
+  }
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.target === el && record.type === "attributes") {
+        continue;
+      }
+      if (record.type === "attributes" || holds && record.removedNodes.length) {
+        holds = holdsFocusable(el);
+        break;
+      }
+      if (!holds) {
+        holds = Array.from(record.addedNodes).some(
+          (node) => holdsFocusableNode(node, el)
+        );
+      }
+    }
+    check();
+  });
+  observer.observe(el, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: [
+      "tabindex",
+      "disabled",
+      "href",
+      "contenteditable",
+      "inert"
+    ]
+  });
+  return { check, stop: () => observer.disconnect() };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/keep.js
+var lifecycles = /* @__PURE__ */ new WeakMap();
+var making;
+var deferring = false;
+var destroying = 0;
+function whileDestroying(run) {
+  destroying++;
+  try {
+    run();
+  } finally {
+    destroying--;
+  }
+}
+function withLifecycle(make) {
+  const outer = making;
+  const lifecycle = { starts: [] };
+  making = lifecycle;
+  let instance;
+  try {
+    instance = make();
+  } finally {
+    making = outer;
+  }
+  lifecycles.set(instance, lifecycle);
+  if (outer) {
+    outer.starts.push(() => {
+      keep(instance);
+      return () => release(instance);
+    });
+  } else if (!deferring && typeof document !== "undefined") {
+    keep(instance);
+  }
+  return instance;
+}
+function unwatched(make) {
+  const outer = deferring;
+  deferring = true;
+  try {
+    return make();
+  } finally {
+    deferring = outer;
+  }
+}
+function whenKept(start) {
+  if (making) {
+    making.starts.push(start);
+  } else if (dev) {
+    warn(
+      "`whenKept` runs only while an instance is made, so this work never starts."
+    );
+  }
+}
+function extendLifecycle(instance, run) {
+  const outer = making;
+  const added = { starts: [] };
+  making = added;
+  try {
+    run();
+  } finally {
+    making = outer;
+  }
+  const lifecycle = lifecycles.get(instance);
+  if (!lifecycle) {
+    return;
+  }
+  lifecycle.starts.push(...added.starts);
+  for (const start of lifecycle.stops ? added.starts : []) {
+    const stop2 = start();
+    if (stop2) {
+      lifecycle.stops.push(stop2);
+    }
+  }
+}
+function keep(instance) {
+  const lifecycle = lifecycles.get(instance);
+  if (!lifecycle || lifecycle.stops) {
+    return;
+  }
+  const stops2 = lifecycle.stops = [];
+  for (const start of lifecycle.starts) {
+    const stop2 = start();
+    if (stop2) {
+      stops2.push(stop2);
+    }
+  }
+}
+function release(instance) {
+  const lifecycle = lifecycles.get(instance);
+  const stops2 = lifecycle?.stops;
+  if (!stops2) {
+    return;
+  }
+  lifecycle.stops = void 0;
+  stops2.forEach((stop2) => stop2());
+}
+function discard(instance) {
+  release(instance);
+  lifecycles.delete(instance);
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/controller.js
+var attach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.attach");
+var detach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.detach");
+function attachController(controller, api2) {
+  ;
+  controller?.[attach]?.(api2);
+}
+function detachController(controller, api2) {
+  ;
+  controller?.[detach]?.(api2);
+}
+function connectController(context2, api2) {
+  let current = context2.options().controller;
+  let kept = false;
+  whenKept(() => {
+    kept = true;
+    attachController(current, api2);
+    return () => {
+      kept = false;
+      detachController(current, api2);
+    };
+  });
+  context2.onOptions(({ controller }) => {
+    if (controller === current) {
+      return;
+    }
+    detachController(current, api2);
+    current = controller;
+    if (kept) {
+      attachController(controller, api2);
+    }
+  });
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/derive.js
+var derivations = /* @__PURE__ */ new WeakMap();
+function register(store, derivation) {
+  let list2 = derivations.get(store);
+  if (!list2) {
+    derivations.set(store, list2 = []);
+  }
+  list2.push(derivation);
+}
+function deriveFromOptions(context2, keys, derive) {
+  register(context2.store, {
+    from: "options",
+    keys,
+    derive
+  });
+}
+function withDerived(store, options3, synced, state2) {
+  const list2 = derivations.get(store);
+  if (!list2) {
+    return synced;
+  }
+  let result = synced ?? {};
+  for (const derivation of list2) {
+    if (!synced && derivation.from === "state") {
+      continue;
+    }
+    const next = { ...state2, ...result };
+    const derived = derivation.from === "state" ? store.view(next, () => derivation.derive(next)) : derivation.derive(result, state2, options3);
+    result = { ...result };
+    for (const key2 of derivation.keys) {
+      if (derived && key2 in derived) {
+        result[key2] = derived[key2];
+      } else if (derivation.from === "state") {
+        result[key2] = next[key2];
+      }
+    }
+  }
+  return synced || Object.keys(result).length ? result : void 0;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/watchers.js
+var watchers = {};
+var earlier = /* @__PURE__ */ new Set();
+var watchLater = /* @__PURE__ */ new WeakMap();
+function watchWhileKept(instance, parts2, definition) {
+  let unwatch;
+  let waiting2;
+  const untrack = () => {
+    unwatch?.();
+    unwatch = void 0;
+    if (waiting2) {
+      earlier.delete(waiting2);
+    }
+    waiting2 = void 0;
+  };
+  whenKept(() => {
+    if (watchers.add) {
+      unwatch = watchers.add(instance, parts2, definition);
+    } else if (typeof document !== "undefined") {
+      earlier.add(waiting2 = new WeakRef(instance));
+      watchLater.set(
+        instance,
+        () => unwatch = watchers.add?.(instance, parts2, definition)
+      );
+      if (earlier.size % 1e3 === 0) {
+        for (const old of earlier) {
+          if (!old.deref()) {
+            earlier.delete(old);
+          }
+        }
+      }
+    }
+    return untrack;
+  });
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/primitive.js
+function definePrimitive(definition) {
+  const slots = definition.slots((slot) => slot);
+  const name = definition.name;
+  const label = definition.label ?? name;
+  if (dev) {
+    checkRoles(slots, { component: label });
+  }
+  const make = (initialOptions) => {
+    let options3 = initialOptions;
+    const id = initialOptions.id;
+    const store = createStore(
+      { ...definition.state(options3), ...definition.sync?.(options3) },
+      definition.live ?? []
+    );
+    const destroys = [];
+    const optionsListeners = [];
+    const from = { component: label, id };
+    const controlled = dev ? (definition.controlled ?? ["open", "value", "checked"]).filter(
+      (key2) => key2 in store.get()
+    ) : [];
+    if (dev) {
+      checkControlled(from, controlled, options3);
+    }
+    const own = Object.create(
+      dev ? warnMissing(slots, from) : slots
+    );
+    const used = /* @__PURE__ */ new Set();
+    function use(feature2) {
+      if (used.has(feature2)) {
+        return;
+      }
+      used.add(feature2);
+      Object.assign(own, feature2.slots);
+      wake();
+      feature2.extend?.(api2);
+    }
+    const owner = {
+      name,
+      label,
+      slots: own,
+      parts: /* @__PURE__ */ new Map(),
+      released: []
+    };
+    const { parts: parts2 } = owner;
+    function keyOf(props = {}) {
+      return props.id ?? (props.value == null ? "" : String(props.value));
+    }
+    let viewedParts;
+    function part(slot, props = {}, rendering = false) {
+      const key2 = keyOf(props);
+      const mapKey = `${slot}:${key2}`;
+      let found2 = parts2.get(mapKey);
+      if (!found2) {
+        parts2.set(
+          mapKey,
+          found2 = {
+            slot,
+            key: key2,
+            id,
+            // Read when used, since an asleep instance builds its api later.
+            get api() {
+              return api2;
+            },
+            store,
+            props,
+            el: void 0,
+            owner,
+            leases: 0
+          }
+        );
+        if (rendering) {
+          provisional(found2);
+        }
+      } else if (rendering) {
+        return found2;
+      }
+      found2.props = props;
+      propsRendered(found2);
+      return found2;
+    }
+    function element(slot, key2) {
+      if (key2 === void 0) {
+        for (const part2 of parts2.values()) {
+          if (part2.slot === slot && part2.el?.isConnected) {
+            return part2.el;
+          }
+        }
+        return;
+      }
+      const el = parts2.get(`${slot}:${key2}`)?.el;
+      return el?.isConnected ? el : void 0;
+    }
+    const context2 = {
+      id,
+      label,
+      store,
+      options: () => options3,
+      onOptions: (listener) => optionsListeners.push(listener),
+      onDestroy: (cleanup2) => destroys.push(cleanup2),
+      parts: () => parts2.values(),
+      element,
+      props: (slot, key2 = "") => {
+        const shown = viewedParts?.[slot];
+        return shown && keyOf(shown) === key2 ? shown : parts2.get(`${slot}:${key2}`)?.props;
+      }
+    };
+    let api2 = void 0;
+    function build() {
+      api2 = definition.api(context2);
+      connectController(context2, api2);
+      if (dev) {
+        for (const action of definition.agent?.actions ?? []) {
+          if (typeof api2[action] !== "function") {
+            warn(
+              `lists \`${action}\` in \`agent.actions\`, but its api has no such method.`,
+              from
+            );
+          }
+        }
+      }
+    }
+    function wake() {
+      const { sleeping } = owner;
+      if (!sleeping) {
+        return;
+      }
+      owner.sleeping = void 0;
+      extendLifecycle(instance, build);
+      for (const bind3 of [...sleeping.binds]) {
+        bind3();
+      }
+    }
+    if (definition.asleep?.(options3)) {
+      owner.sleeping = { wake, binds: /* @__PURE__ */ new Set() };
+    } else {
+      build();
+    }
+    let handing2 = false;
+    let following2 = false;
+    let destroyed = false;
+    const syncFrom = (options22, state2) => withDerived(store, options22, definition.sync?.(options22), state2);
+    const instance = {
+      // Type-only. Lets adapters read slot props, state and api types.
+      types: void 0,
+      name,
+      id,
+      get: store.get,
+      subscribe: store.subscribe,
+      get api() {
+        wake();
+        return api2;
+      },
+      part,
+      use,
+      // The state `next` would make, or undefined when it makes none new, so
+      // a framework can render a controlled value before it commits it.
+      preview(next) {
+        const synced = syncFrom({ ...next, id }, store.get());
+        const current = store.get();
+        for (const key2 in synced) {
+          if (!sameValue(current[key2], synced[key2])) {
+            return { ...current, ...synced };
+          }
+        }
+      },
+      // Runs `read` with `get()` returning `state`, and the api reading the
+      // parts in `around` with the props given there, so a framework that
+      // renders a preview reads the api, like a list's items or a radio
+      // group's value, from it too.
+      view(state2, read, around) {
+        const outer = viewedParts;
+        viewedParts = around;
+        try {
+          return store.view(state2, read);
+        } finally {
+          viewedParts = outer;
+        }
+      },
+      setOptions(next) {
+        const held2 = heldState(store);
+        const arriving = next.id === id ? next : { ...next, id };
+        const shown = dev && following2 ? syncFrom(arriving, held2) : void 0;
+        options3 = arriving;
+        if (dev) {
+          checkControlled(from, controlled, options3);
+        }
+        if (owner.sleeping && !definition.asleep(options3)) {
+          wake();
+        }
+        const synced = syncFrom(options3, held2);
+        if (dev && shown) {
+          const torn = tornKeys(shown, synced);
+          if (torn.length) {
+            emit({ type: "relay", ...from, keys: torn });
+          }
+        }
+        let source;
+        handing2 = true;
+        try {
+          for (const listener of optionsListeners) {
+            source = listener(options3, synced) ?? source;
+          }
+          const landing = heldState(store) === held2 ? synced : syncFrom(options3, heldState(store));
+          if (landing) {
+            withSource(source, () => store.set(landing, true));
+          }
+        } finally {
+          handing2 = false;
+        }
+      },
+      // The state a new instance with `next` would start at. The web adapter
+      // reads a form reset's defaults from it when properties set before
+      // connecting started an element elsewhere.
+      startState: (next) => definition.state({ ...next, id }),
+      // Reads the keys `sync` makes from `current`, a framework's props, from
+      // now on: state has them the moment the props change, before
+      // `setOptions` hands them over from an effect, and parts the framework
+      // renders read them through it rather than hear the store. Pass the same
+      // object while the props stay the same. Returns a read of what `sync`
+      // makes of them. Given the options an earlier read had as `before`, it
+      // reads what those make of the same state, so a framework tells what
+      // the props changed from what state did.
+      follow(current) {
+        following2 = true;
+        let last;
+        let synced;
+        const read = (state2 = heldState(store), before) => {
+          if (before) {
+            return syncFrom({ ...before, id }, state2);
+          }
+          if (destroyed) {
+            return synced;
+          }
+          const options22 = current();
+          if (last?.options !== options22 || last.state !== state2) {
+            last = { options: options22, state: state2 };
+            synced = syncFrom({ ...options22, id }, state2);
+          }
+          return synced;
+        };
+        store.follow(read);
+        if (dev) {
+          store.subscribe((_2, delivered, keys) => {
+            if (handing2 && !delivered && !isMeasuring()) {
+              emit({ type: "relay", ...from, keys: [...keys] });
+            }
+          });
+        }
+        return read;
+      },
+      // The instance left the page. Stops what it started outside itself for
+      // good, then runs its `onDestroy` callbacks, which settle what waits on
+      // it, like a popup's pending `open()`. Adapters call it once the
+      // component unmounts, and a second call does nothing.
+      destroy() {
+        if (destroyed) {
+          return;
+        }
+        destroyed = true;
+        discard(instance);
+        whileDestroying(() => destroys.forEach((cleanup2) => cleanup2()));
+        if (dev) {
+          emit({ type: "instance", action: "destroy", ...from, controlled });
+        }
+      }
+    };
+    standFor(instance, store);
+    watchWhileKept(instance, parts2, definition);
+    if (dev) {
+      emit({ type: "instance", action: "create", ...from, controlled });
+    }
+    return instance;
+  };
+  const create2 = (initialOptions) => withLifecycle(() => make(initialOptions));
+  Object.defineProperty(create2, "name", { value: name });
+  return Object.assign(create2, {
+    options: definition.options,
+    slots
+  });
+}
+function tornKeys(shown, landed) {
+  const before = shown;
+  const after = landed ?? {};
+  const keys = /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)]);
+  return [...keys].filter((key2) => !sameValue(before[key2], after[key2]));
+}
+var schemas = /* @__PURE__ */ new WeakMap();
+function schemaOf(primitive) {
+  let schema = schemas.get(primitive);
+  if (!schema) {
+    const { options: options3, slots = {} } = primitive;
+    schema = {
+      options: { debug: "boolean", ...options3 },
+      slots: Object.fromEntries(
+        Object.entries(slots).map(([slot, def]) => [
+          slot,
+          def.props ?? {}
+        ])
+      )
+    };
+    schemas.set(primitive, schema);
+  }
+  return schema;
+}
+var renderVersion = (instance) => renders(instance);
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/live.js
+function live(read) {
+  return {
+    read,
+    /**
+     * Writes the attributes to `el` now and on every change the part hears.
+     * Returns the cleanup, which removes them again.
+     */
+    attach(part, el) {
+      const channel = `live:${part.id}`;
+      const write = () => applyAttrs(el, liveAttrs(part), channel);
+      write();
+      const unsubscribe = subscribe(part, write);
+      return () => {
+        unsubscribe();
+        applyAttrs(el, {}, channel);
+      };
+    }
+  };
+}
+var applied = /* @__PURE__ */ new WeakMap();
+var found = /* @__PURE__ */ new WeakMap();
+var writing;
+function applyAttrs(el, attrs2, channel = "render") {
+  writeAttrs(el, attrs2, channel, false);
+}
+function writeAttrs(el, attrs2, channel, release2) {
+  const outer = writing;
+  writing = el;
+  try {
+    writeChannel(el, attrs2, channel, release2);
+  } finally {
+    writing = outer;
+  }
+}
+function writeChannel(el, attrs2, channel, release2) {
+  const channels = applied.get(el) ?? {};
+  const previous = channels[channel] ?? /* @__PURE__ */ new Map();
+  const written = /* @__PURE__ */ new Map();
+  const styles2 = attrs2.style === void 0 ? [] : styleDeclarations(attrs2.style);
+  for (const [property, value] of styles2) {
+    written.set(`style:${property}`, value);
+  }
+  for (const [name, value] of Object.entries(attrs2)) {
+    if (value !== void 0 && name !== "style") {
+      written.set(name, value);
+    }
+  }
+  const id = written.has("id") || previous.has("id") ? el.getAttribute("id") : null;
+  const keeps = keepsId(id, channels, channel);
+  if (keeps) {
+    written.delete("id");
+  }
+  const authors = /* @__PURE__ */ new Set();
+  const read = /* @__PURE__ */ new Map();
+  for (const name of /* @__PURE__ */ new Set([...written.keys(), ...previous.keys()])) {
+    if (!authorOwned.has(name)) {
+      continue;
+    }
+    const current = el.getAttribute(name);
+    read.set(name, current);
+    if (current === null || current === written.get(name) || name === "aria-labelledby" && madeLabel(current)) {
+      continue;
+    }
+    if (!Object.values(channels).some((wrote) => wrote.get(name) === current)) {
+      authors.add(name);
+    }
+  }
+  for (const name of authors) {
+    written.delete(name);
+  }
+  for (const name of previous.keys()) {
+    if (written.has(name) || authors.has(name) || name === "id" && keeps) {
+      continue;
+    }
+    if (name.startsWith("style:")) {
+      el.style.removeProperty(name.slice(6));
+      continue;
+    }
+    if (!release2) {
+      el.removeAttribute(name);
+      keepFound(el, channel, name, null);
+      continue;
+    }
+    const current = el.getAttribute(name);
+    if (current !== previous.get(name)) {
+      continue;
+    }
+    const original = found.get(el)?.[channel]?.get(name);
+    if (original === void 0) {
+      el.removeAttribute(name);
+    } else if (current !== original) {
+      el.setAttribute(name, original);
+    }
+  }
+  for (const [property, value] of styles2) {
+    if (el.style.getPropertyValue(property) !== value) {
+      el.style.setProperty(property, value);
+    }
+  }
+  for (const [name, value] of Object.entries(attrs2)) {
+    if (value === void 0 || !written.has(name)) {
+      continue;
+    }
+    const current = name === "id" ? id : read.has(name) ? read.get(name) : el.getAttribute(name);
+    if (current !== (previous.get(name) ?? null)) {
+      keepFound(el, channel, name, current);
+    }
+    if (current === value) {
+      continue;
+    }
+    if (name === "value" && isTextField(el) && el.value !== value) {
+      el.value = value;
+    }
+    el.setAttribute(name, value);
+  }
+  channels[channel] = written;
+  applied.set(el, channels);
+  if (release2) {
+    delete found.get(el)?.[channel];
+  }
+}
+function keepFound(el, channel, name, value) {
+  const kept = value == null || name === "id" ? void 0 : references.includes(name) ? authoredIds(value) : value;
+  if (kept === void 0) {
+    return void found.get(el)?.[channel]?.delete(name);
+  }
+  let channels = found.get(el);
+  if (!channels) {
+    found.set(el, channels = {});
+  }
+  ;
+  (channels[channel] ??= /* @__PURE__ */ new Map()).set(name, kept);
+}
+var authoredIds = (ids) => ids.split(/\s+/).filter((id) => id && !id.startsWith("ui-sdk-")).join(" ") || void 0;
+function keepsId(id, channels, channel) {
+  if (id === null || id === channels[channel]?.get("id")) {
+    return false;
+  }
+  return !id.startsWith("ui-sdk-") || Object.values(channels).some((written) => written.get("id") === id);
+}
+var isTextField = (el) => el.localName === "textarea" || el.localName === "input" && el.type !== "file";
+function styleDeclarations(css) {
+  const declarations = [];
+  for (const declaration of css.split(";")) {
+    const index = declaration.indexOf(":");
+    if (index > 0) {
+      declarations.push([
+        declaration.slice(0, index).trim(),
+        declaration.slice(index + 1).trim()
+      ]);
+    }
+  }
+  return declarations;
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/modality.js
+var modality = "pointer";
+var installed = false;
+var scheduled = false;
+var windowLeft = false;
+var lastPointer = "mouse";
+var pointerPressed = false;
+var forgetPointerPress = () => pointerPressed = false;
+var keyTarget = null;
+var forgetKeyTarget = () => keyTarget = null;
+function noteKey(event) {
+  if (event.key !== "Enter" && event.key !== " ") {
+    return;
+  }
+  keyTarget = event.target;
+  setTimeout(forgetKeyTarget);
+}
+function noteKeydown(event) {
+  noteKey(event);
+  windowLeft = false;
+  const modifierOnly = event.metaKey || event.ctrlKey || event.altKey || /^(Meta|Control|Alt|Shift)$/.test(event.key);
+  if (event.key === "Tab" || !modifierOnly) {
+    modality = "keyboard";
+  }
+}
+function notePress(event) {
+  modality = "pointer";
+  windowLeft = false;
+  if (!("pointerType" in event)) {
+    if (!pointerPressed) {
+      lastPointer = "touch";
+    }
+    return;
+  }
+  pointerPressed = true;
+  setTimeout(forgetPointerPress);
+  const type = event.pointerType;
+  lastPointer = isSyntheticPointer(event) ? "virtual" : type === "touch" || type === "pen" ? type : "mouse";
+}
+function install() {
+  if (installed || typeof document === "undefined") {
+    return;
+  }
+  installed = true;
+  document.addEventListener("keydown", noteKeydown, true);
+  document.addEventListener("keyup", noteKey, true);
+  document.addEventListener("pointerdown", notePress, true);
+  document.addEventListener("touchstart", notePress, {
+    capture: true,
+    passive: true
+  });
+  window.addEventListener("blur", (event) => {
+    if (event.target === window) {
+      windowLeft = true;
+    }
+  });
+}
+function trackInput() {
+  if (installed || scheduled) {
+    return;
+  }
+  scheduled = true;
+  queueMicrotask(install);
+}
+function isSyntheticPointer(event) {
+  if (event.type === "pointermove") {
+    return false;
+  }
+  if (event.width === 0 && event.height === 0 && event.pressure === 0) {
+    return true;
+  }
+  return event.pointerType === "mouse" && event.width === 1 && event.height === 1 && event.pressure === 0 && event.detail === 0;
+}
+function clickSource(event) {
+  if (event.detail > 0) {
+    return lastPointer;
+  }
+  const fromKey = !!keyTarget && keyTarget.contains(event.target);
+  return fromKey ? "keyboard" : "virtual";
+}
+var currentSource = () => modality === "keyboard" ? "keyboard" : lastPointer;
+function sourceOf(event) {
+  install();
+  if (!event) {
+    return currentSource();
+  }
+  if (!trusted(event)) {
+    return "programmatic";
+  }
+  if (event.type.startsWith("key")) {
+    return "keyboard";
+  }
+  if (event.type.startsWith("touch")) {
+    return "touch";
+  }
+  if (event.type === "click") {
+    return clickSource(event);
+  }
+  const pointerType = event.pointerType;
+  if (pointerType === "mouse" || pointerType === "touch" || pointerType === "pen") {
+    return isSyntheticPointer(event) ? "virtual" : pointerType;
+  }
+  if ("button" in event) {
+    return lastPointer;
+  }
+  return currentSource();
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/option-names.js
+var capitalized = (key2) => `${key2[0].toUpperCase()}${key2.slice(1)}`;
+var callbackName = (key2, kind) => `on${capitalized(key2)}${kind}`;
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/change.js
+function debug(context2, key2, value, reason, source) {
+  if (dev && context2.options().debug) {
+    console.debug(
+      `[ui-sdk] ${context2.label}#${context2.id} ${key2}: ${String(value)} (${reason}, ${source})`
+    );
+  }
+}
+function changeFrom(context2, source) {
+  const { store, options: options3 } = context2;
+  const requested = /* @__PURE__ */ new Map();
+  const asked = /* @__PURE__ */ new Map();
+  const changing = /* @__PURE__ */ new Map();
+  context2.onOptions((next, synced) => {
+    if (dev) {
+      heardControlled(requested, next);
+    }
+    if (!synced) {
+      return;
+    }
+    let source2;
+    for (const [key2, entry2] of requested) {
+      if (!(key2 in synced)) {
+        continue;
+      }
+      if (sameValue(synced[key2], entry2.value)) {
+        source2 = entry2.source;
+      }
+      requested.delete(key2);
+    }
+    return source2;
+  });
+  if (dev) {
+    context2.onDestroy(() => forgetControlled(requested));
+  }
+  return (key2, value, details) => {
+    if (changing.has(key2) && sameValue(changing.get(key2), value)) {
+      return false;
+    }
+    const ask = (asked.get(key2) ?? 0) + 1;
+    asked.set(key2, ask);
+    const previous = store.get()[key2];
+    if (sameValue(previous, value)) {
+      return false;
+    }
+    const { reason, event } = details;
+    const callbackDetails = createDetails(
+      details,
+      details.source ?? source(reason, event)
+    );
+    if (dev) {
+      checkEvent(reason, event, { component: context2.label, id: context2.id });
+    }
+    debug(context2, key2, value, reason, callbackDetails.source);
+    const current = options3();
+    const isControlled = current[key2] !== void 0;
+    const outer = changing.has(key2);
+    const outerValue = changing.get(key2);
+    changing.set(key2, value);
+    try {
+      withSource(callbackDetails.source, () => {
+        const name = callbackName(key2, "Change");
+        const callback = current[name];
+        if (typeof callback === "function") {
+          const prevented2 = dev && !!event?.defaultPrevented;
+          callback(value, callbackDetails);
+          if (dev) {
+            checkPrevented(name, prevented2, callbackDetails, {
+              component: context2.label,
+              id: context2.id
+            });
+          }
+        }
+        const askedInside = asked.get(key2) !== ask;
+        if (!callbackDetails.canceled && !isControlled && !askedInside) {
+          store.set({ [key2]: value });
+        }
+      });
+    } finally {
+      if (outer) {
+        changing.set(key2, outerValue);
+      } else {
+        changing.delete(key2);
+      }
+    }
+    if (dev) {
+      emit({
+        type: "change",
+        component: context2.label,
+        id: context2.id,
+        key: key2,
+        value,
+        reason,
+        source: callbackDetails.source,
+        canceled: callbackDetails.canceled,
+        controlled: isControlled
+      });
+    }
+    if (callbackDetails.canceled) {
+      return false;
+    }
+    watchers.change?.(context2.id, key2, value, callbackDetails, previous);
+    if (isControlled) {
+      requested.set(key2, { value, source: callbackDetails.source });
+      if (dev) {
+        expectControlled(
+          requested,
+          {
+            component: context2.label,
+            id: context2.id,
+            key: key2,
+            value,
+            reason,
+            source: callbackDetails.source
+          },
+          () => options3()[key2]
+        );
+      }
+    }
+    return true;
+  };
+}
+
+// node_modules/@ui-sdk/core/dist/foundation/kernel/input-source.js
+var changeSource = (reason, event) => resolveSource(reason, event && (() => sourceOf(event)));
+function inputSource() {
+  trackInput();
+  return changeSource;
+}
+function createChange(context2, source = inputSource()) {
+  return changeFrom(context2, source);
+}
+
+// node_modules/@ui-sdk/core/dist/components/tabs/tabs.js
+var indicatorVariables = [
+  "left",
+  "right",
+  "top",
+  "bottom",
+  "width",
+  "height"
+];
+function writeIndicator(el, rect) {
+  for (const name of indicatorVariables) {
+    if (rect) {
+      el.style.setProperty(`--active-tab-${name}`, `${rect[name]}px`);
+    } else {
+      el.style.removeProperty(`--active-tab-${name}`);
+    }
+  }
+}
+function tabsApiBody(context2) {
+  const { id, store, options: options3, element, props } = context2;
+  const change = createChange(context2);
+  const panels = /* @__PURE__ */ new Set();
+  let changed = false;
+  let checked = false;
+  let awaited = options3().defaultValue ?? null;
+  let standIn = null;
+  const tabsChanged = /* @__PURE__ */ new Set();
+  const orientation = () => store.get().orientation;
+  const controlled = () => options3().value !== void 0;
+  const enabled = (tab) => !tab.props?.disabled;
+  const roving = createRovingFocus(context2, {
+    slot: "tab",
+    key: "stop",
+    orientation,
+    loop: () => options3().loop ?? true,
+    remember: false,
+    disabled: (tab) => !enabled(tab),
+    preferred: (tab) => store.get().value === tab.key,
+    claims: (state2, tab) => state2.value === null ? enabled(tab) : state2.value === tab.key,
+    onItemsChange: check
+  });
+  let navigation2;
+  const tabs22 = roving.items;
+  function check() {
+    const list2 = tabs22();
+    if (list2.length) {
+      const initial = !checked;
+      checked = true;
+      const has = (key2) => list2.some((tab) => tab.key === key2);
+      let { value } = store.get();
+      if (controlled()) {
+        awaited = null;
+      }
+      if (awaited !== null && has(awaited)) {
+        const from = value;
+        value = awaited;
+        awaited = standIn = null;
+        if (from !== value) {
+          store.set({ value });
+        }
+      }
+      const streamed = awaited !== null && value === awaited && !!list2[0].el.ownerDocument.getElementById(
+        `${id}-tab-${idPart(awaited)}`
+      );
+      if (!controlled() && !has(value) && !streamed) {
+        const first = list2.find(enabled);
+        if (first && initial) {
+          standIn = awaited === null ? null : first.key;
+          store.set({ value: first.key });
+        } else if (first) {
+          change("value", first.key, { reason: "item-removed" });
+        }
+      }
+    }
+    for (const listener of tabsChanged) {
+      listener();
+    }
+  }
+  function shows(state2, key2) {
+    if (checked || state2.value !== null || controlled()) {
+      return state2.value === key2;
+    }
+    const tab = props("tab", key2);
+    return !!tab && roving.tabIndex(state2, { key: key2, props: tab }) === "0";
+  }
+  function reveal(value) {
+    const list2 = element("list");
+    const tab = value === null ? void 0 : element("tab", value);
+    if (!list2 || !tab || tab.contains(document.activeElement)) {
+      return;
+    }
+    if (list2.scrollWidth <= list2.clientWidth && list2.scrollHeight <= list2.clientHeight) {
+      return;
+    }
+    const rect = layoutBox(tab, list2);
+    list2.scrollLeft = scrollToShow(
+      list2.scrollLeft,
+      list2.clientWidth,
+      rect.left,
+      rect.width
+    );
+    list2.scrollTop = scrollToShow(
+      list2.scrollTop,
+      list2.clientHeight,
+      rect.top,
+      rect.height
+    );
+  }
+  function selecting(state2, value) {
+    const from = state2.value;
+    const rect = (key2) => key2 === null ? void 0 : element("tab", key2)?.getBoundingClientRect();
+    return {
+      direction: directionBetween(
+        rect(from),
+        rect(value),
+        state2.orientation
+      ),
+      exiting: [
+        ...state2.exiting.filter((key2) => key2 !== value),
+        ...from !== null && panels.has(from) && !state2.exiting.includes(from) ? [from] : []
+      ]
+    };
+  }
+  deriveFromOptions(
+    context2,
+    ["direction", "exiting", "stop"],
+    (synced, state2) => {
+      if (!("value" in synced) || synced.value === state2.value) {
+        return;
+      }
+      const value = synced.value ?? null;
+      const stop2 = roving.stopFor((tab) => tab.key === value);
+      return { ...selecting(state2, value), ...stop2 !== void 0 && { stop: stop2 } };
+    }
+  );
+  let previous = store.get().value;
+  store.subscribe(() => {
+    const state2 = store.get();
+    if (state2.value === previous) {
+      return;
+    }
+    const from = previous;
+    previous = state2.value;
+    if (state2.value !== standIn) {
+      awaited = null;
+    }
+    changed = true;
+    store.set(selecting({ ...state2, value: from }, state2.value));
+    roving.check();
+    reveal(state2.value);
+  });
+  function select2(value, { reason = "imperative", event } = {}) {
+    if (value !== null && props("tab", value)?.disabled) {
+      return false;
+    }
+    return change("value", value, { reason, event });
+  }
+  const api2 = {
+    getValue: () => store.get().value,
+    setValue: select2,
+    select: select2,
+    // Moves focus to the tab that holds the tab stop, the selected one unless it left.
+    focus: () => roving.focus(),
+    internal: {
+      id,
+      options: options3,
+      orientation,
+      shows,
+      isChanged: () => changed,
+      listElement: () => element("list"),
+      tabElement: (value) => element("tab", value),
+      onTabsChange(listener) {
+        tabsChanged.add(listener);
+        return () => tabsChanged.delete(listener);
+      },
+      roving,
+      registerPanel(key2) {
+        panels.add(key2);
+        store.set({ panels: [...panels] });
+        return () => {
+          panels.delete(key2);
+          const { exiting } = store.get();
+          store.set({
+            panels: [...panels],
+            exiting: exiting.filter((value) => value !== key2)
+          });
+        };
+      },
+      setElement(key2, el) {
+        const element2 = buttonElement(el);
+        const { elements } = store.get();
+        if ((elements[key2] ?? "button") !== element2) {
+          store.set({ elements: { ...elements, [key2]: element2 } });
+        }
+      },
+      finishExit(key2) {
+        store.set({
+          exiting: store.get().exiting.filter((value) => value !== key2)
+        });
+      },
+      // How a press selects: as a press, or as the arrow key that clicked a link tab.
+      pressDetails: (event) => navigation2 ? { reason: "list-navigation", event: navigation2 } : { reason: "item-press", event },
+      onKeyDown(event) {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+          return;
+        }
+        const current = tabs22().find((tab) => tab.el === event.target);
+        if (!current) {
+          return;
+        }
+        const el = current.el;
+        if (event.key === "Enter" || event.key === " ") {
+          const native = el.tagName === "BUTTON" || event.key === "Enter" && el.matches("a[href]");
+          if (native) {
+            return;
+          }
+          event.preventDefault();
+          if (el.matches("a[href]")) {
+            el.click();
+          } else if (enabled(current)) {
+            select2(current.key, { reason: "item-press", event });
+          }
+          return;
+        }
+        const moved = roving.keydown(event, el);
+        const next = moved && moved.key !== moved.from ? tabs22().find((tab) => tab.key === moved.key) : void 0;
+        if (!next || options3().activation === "manual" || !enabled(next)) {
+          return;
+        }
+        if (next.el.matches("a[href]")) {
+          navigation2 = event;
+          try {
+            next.el.click();
+          } finally {
+            navigation2 = void 0;
+          }
+        } else {
+          select2(next.key, { reason: "list-navigation", event });
+        }
+      }
+    }
+  };
+  return api2;
+}
+var tabsApi = tabsApiBody;
+var findable = (state2, props) => props.hiddenUntilFound ?? state2.hiddenUntilFound;
+var tabsPrimitive = /* @__PURE__ */ definePrimitive({
+  name: "tabs",
+  options: {
+    value: "string",
+    defaultValue: "string",
+    onValueChange: "callback",
+    orientation: "string",
+    activation: "string",
+    loop: "boolean",
+    hiddenUntilFound: "boolean",
+    controller: "value"
+  },
+  state: (options3) => ({
+    value: options3.defaultValue ?? null,
+    orientation: orientationOf(options3.orientation, "horizontal"),
+    hiddenUntilFound: options3.hiddenUntilFound ?? false,
+    direction: "none",
+    exiting: [],
+    stop: null,
+    panels: [],
+    elements: {}
+  }),
+  live: ["panels"],
+  sync: (options3) => ({
+    orientation: orientationOf(options3.orientation, "horizontal"),
+    hiddenUntilFound: options3.hiddenUntilFound ?? false,
+    ...options3.value === void 0 ? {} : { value: options3.value }
+  }),
+  api: tabsApi,
+  slots: (slot) => ({
+    root: slot({
+      state: (state2, { api: api2 }) => ({
+        value: state2.value,
+        orientation: api2.internal.orientation(),
+        direction: state2.direction
+      }),
+      attrs: (state2, { api: api2 }) => ({
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      })
+    }),
+    list: slot({
+      role: "tablist",
+      keys: (state2) => [
+        ...state2.orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"],
+        "Home",
+        "End",
+        "Enter",
+        " "
+      ],
+      state: (state2, { api: api2 }) => ({ orientation: api2.internal.orientation() }),
+      attrs: (state2, { api: api2 }) => ({
+        "aria-orientation": api2.internal.orientation() === "vertical" ? "vertical" : void 0,
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      }),
+      on: {
+        keydown: (event, { api: api2 }) => api2.internal.onKeyDown(event)
+      }
+    }),
+    tab: slot({
+      role: "tab",
+      focus: "roving",
+      props: { value: "string", disabled: "boolean" },
+      // Until there's a stop, the selected tab holds it, or with nothing
+      // selected, the first enabled one claims it: those hear a change to null.
+      // Tabs never read which panels are exiting, which changes on every
+      // switch, and point only at their own panel.
+      selects: selects({
+        value: ({ key: key2 }) => [key2, null],
+        stop: ({ key: key2 }) => [key2, null],
+        exiting: [],
+        panels: ({ key: key2 }) => [key2],
+        elements: ({ key: key2 }) => [key2]
+      }),
+      state: (state2, { key: key2, props, api: api2 }) => ({
+        selected: api2.internal.shows(state2, key2),
+        disabled: !!props.disabled
+      }),
+      attrs: (state2, { id, key: key2, props, api: api2 }) => {
+        const selected2 = api2.internal.shows(state2, key2);
+        return {
+          id: `${id}-tab-${idPart(key2)}`,
+          // On a link, `type` names the linked file's kind, so only a button gets one.
+          type: (state2.elements[key2] ?? "button") === "button" ? "button" : void 0,
+          tabindex: api2.internal.roving.tabIndex(state2, { key: key2, props }),
+          "aria-selected": String(selected2),
+          "aria-disabled": props.disabled ? "true" : void 0,
+          "data-selected": selected2 ? "" : void 0,
+          "data-disabled": props.disabled ? "" : void 0,
+          "data-orientation": api2.internal.orientation(),
+          "data-activation-direction": state2.direction
+        };
+      },
+      // Only panels in the page can be pointed at.
+      live: live((state2, { id, key: key2 }) => ({
+        "aria-controls": state2.panels.includes(key2) ? `${id}-panel-${idPart(key2)}` : void 0
+      })),
+      press({ api: api2, el, key: key2, props }, event) {
+        if (props.disabled) {
+          event?.preventDefault();
+          return;
+        }
+        if (opensElsewhere(event, el)) {
+          return;
+        }
+        if (el && document.activeElement !== el) {
+          el.focus({ preventScroll: true });
+        }
+        api2.select(key2, api2.internal.pressDetails(event));
+      },
+      bind(el, part) {
+        part.api.internal.setElement(part.key, el);
+        return part.api.internal.roving.bind(el, part);
+      }
+    }),
+    "tab-icon": slot(
+      itemIconPart({
+        component: "tabs",
+        item: '[role="tab"]',
+        list: '[role="tablist"]'
+      })
+    ),
+    indicator: slot({
+      role: "presentation",
+      state: (state2, { api: api2 }) => ({
+        orientation: api2.internal.orientation(),
+        direction: state2.direction
+      }),
+      attrs: (state2, { api: api2 }) => ({
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      }),
+      bind(el, { api: api2, store }) {
+        let value = store.get().value;
+        return bindIndicator({
+          list: () => api2.internal.listElement() ?? el.parentElement,
+          active: () => {
+            const { value: value2 } = store.get();
+            return value2 === null ? void 0 : api2.internal.tabElement(value2);
+          },
+          itemSelector: '[role="tab"]',
+          subscribe(remeasure) {
+            const unsubscribe = store.subscribe(() => {
+              if (store.get().value === value) {
+                return;
+              }
+              value = store.get().value;
+              el.setAttribute(
+                "data-activation-direction",
+                store.get().direction
+              );
+              remeasure();
+            });
+            const offTabsChange = api2.internal.onTabsChange(remeasure);
+            return () => {
+              unsubscribe();
+              offTabsChange();
+            };
+          },
+          write: (box) => writeIndicator(el, box)
+        });
+      }
+    }),
+    panel: slot({
+      role: "tabpanel",
+      props: {
+        value: "string",
+        keepMounted: "boolean",
+        hiddenUntilFound: "boolean"
+      },
+      // Panels never read the tab stop, which moves with every arrow key, or
+      // which panels are in the page, and only ask whether they're exiting.
+      // The one showing through the claim hears a change to or from null.
+      selects: selects({
+        value: ({ key: key2 }) => [key2, null],
+        stop: [],
+        exiting: ({ key: key2 }) => [key2],
+        panels: [],
+        elements: []
+      }),
+      present: (state2, { key: key2, props, api: api2 }) => !!props.keepMounted || findable(state2, props) || api2.internal.shows(state2, key2) || state2.exiting.includes(key2),
+      state: (state2, { key: key2, api: api2 }) => ({
+        selected: api2.internal.shows(state2, key2)
+      }),
+      attrs: (state2, { id, key: key2, props, api: api2 }) => ({
+        id: `${id}-panel-${idPart(key2)}`,
+        "aria-labelledby": `${id}-tab-${idPart(key2)}`,
+        ...hiddenAttrs(
+          api2.internal.shows(state2, key2) || state2.exiting.includes(key2),
+          findable(state2, props)
+        ),
+        "data-selected": api2.internal.shows(state2, key2) ? "" : void 0,
+        "data-orientation": api2.internal.orientation(),
+        "data-activation-direction": state2.direction
+      }),
+      bind(el, part) {
+        const { api: api2, key: key2, store } = part;
+        const cleanups = [api2.internal.registerPanel(key2)];
+        const found2 = bindFindable(el, {
+          shown: () => api2.internal.shows(store.get(), key2) || store.get().exiting.includes(key2),
+          findable: () => findable(store.get(), part.props),
+          reveal: (event) => api2.select(key2, { reason: "find-in-page", event })
+        });
+        cleanups.push(
+          found2,
+          subscribe(part, found2.check),
+          onProps(part, found2.check)
+        );
+        const tabStop = bindTabStop(el, () => true);
+        cleanups.push(tabStop.stop);
+        let stop2;
+        let selected2 = api2.internal.shows(store.get(), key2);
+        if (selected2 && api2.internal.isChanged()) {
+          stop2 = animateIn(el);
+        }
+        cleanups.push(
+          subscribe(part, () => {
+            const { exiting } = store.get();
+            if (api2.internal.shows(store.get(), key2) === selected2) {
+              return;
+            }
+            selected2 = !selected2;
+            stop2?.();
+            stop2 = void 0;
+            el.toggleAttribute("data-selected", selected2);
+            if (selected2) {
+              stop2 = animateIn(el);
+            } else if (exiting.includes(key2)) {
+              stop2 = animateOut(el, () => {
+                stop2 = void 0;
+                api2.internal.finishExit(key2);
+              });
+            }
+          })
+        );
+        cleanups.push(() => stop2?.());
+        return () => cleanups.forEach((cleanup2) => cleanup2());
+      }
+    })
+  }),
+  agent: { actions: ["setValue"], closed: true, reveals: true }
+});
+var tabs = tabsPrimitive;
+
+// node_modules/@ui-sdk/react/dist/use-primitive.js
+var React2 = __toESM(require_react(), 1);
+
+// node_modules/@ui-sdk/react/dist/render-element.js
+var React = __toESM(require_react(), 1);
+function prevented(event) {
+  const handled2 = event;
+  return !!(handled2?.isDefaultPrevented?.() ?? handled2?.defaultPrevented);
+}
+function mergeProps(...sources) {
+  const result = {};
+  for (const source of sources) {
+    for (const key2 in source) {
+      const value = source[key2];
+      if (value === void 0) {
+        continue;
+      }
+      const earlier2 = result[key2];
+      if (earlier2 === void 0) {
+        result[key2] = value;
+      } else if (key2 === "className" && earlier2) {
+        result.className = `${earlier2} ${value}`;
+      } else if (key2 === "style" && earlier2) {
+        result.style = mergeStyles(earlier2, value);
+      } else if (key2 === "ref" && earlier2) {
+        result.ref = mergeRefs(earlier2, value);
+      } else if (/^on[A-Z]/.test(key2) && typeof earlier2 === "function" && typeof value === "function") {
+        result[key2] = (...args) => {
+          value(...args);
+          if (!prevented(args[0])) {
+            earlier2(...args);
+          }
+        };
+      } else {
+        result[key2] = value;
+      }
+    }
+  }
+  return result;
+}
+function mergeStyles(earlier2, later) {
+  if (typeof earlier2 !== "function" && typeof later !== "function") {
+    return { ...earlier2, ...later };
+  }
+  const resolve = (style, state2) => typeof style === "function" ? style(state2) : style;
+  return (state2) => ({
+    ...resolve(earlier2, state2),
+    ...resolve(later, state2)
+  });
+}
+var mergedRefs = /* @__PURE__ */ new WeakMap();
+function setRef(ref2, el) {
+  if (typeof ref2 === "function") {
+    return ref2(el);
+  }
+  if (ref2) {
+    ;
+    ref2.current = el;
+  }
+}
+function mergeRefs(a, b) {
+  if (!a || !b) {
+    return a ?? b;
+  }
+  let inner = mergedRefs.get(a);
+  if (!inner) {
+    mergedRefs.set(a, inner = /* @__PURE__ */ new WeakMap());
+  }
+  let merged = inner.get(b);
+  if (!merged) {
+    merged = (el) => {
+      const cleanups = [setRef(a, el), setRef(b, el)];
+      return () => cleanups.forEach(
+        (cleanup2, index) => typeof cleanup2 === "function" ? cleanup2() : setRef(index ? b : a, null)
+      );
+    };
+    inner.set(b, merged);
+  }
+  return merged;
+}
+function resolveLazy(render) {
+  let value = render;
+  let lazy2 = value;
+  while (lazy2?.$$typeof === /* @__PURE__ */ Symbol.for("react.lazy")) {
+    value = lazy2._init(lazy2._payload);
+    lazy2 = value;
+  }
+  return value;
+}
+function renderElement(tag, props, render, state2 = {}) {
+  if (typeof props.className === "function") {
+    props = { ...props, className: props.className(state2) };
+  }
+  if (typeof props.style === "function") {
+    props = { ...props, style: props.style(state2) };
+  }
+  if (typeof props.children === "function") {
+    props = { ...props, children: props.children(state2) };
+  }
+  if (typeof render === "function") {
+    return render(props, state2);
+  }
+  const element = resolveLazy(render);
+  if (element) {
+    return React.cloneElement(
+      element,
+      mergeProps(props, element.props)
+    );
+  }
+  return React.createElement(tag, props);
+}
+
+// node_modules/@ui-sdk/react/dist/use-primitive.js
 var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+var camelCase = (names2, prefix = "") => Object.fromEntries(
+  names2.split(" ").map((name) => [name.toLowerCase(), prefix + name])
+);
+var propNames = {
+  class: "className",
+  for: "htmlFor",
+  checked: "defaultChecked",
+  .../* @__PURE__ */ camelCase(
+    "tabIndex readOnly inputMode enterKeyHint autoComplete autoCapitalize autoCorrect spellCheck contentEditable maxLength minLength"
+  )
+};
+var booleans = /* @__PURE__ */ new Set([
+  "hidden",
+  "disabled",
+  "readonly",
+  "required",
+  "inert",
+  "checked",
+  "multiple"
+]);
+var styles = /* @__PURE__ */ new Map();
+function styleObject(css) {
+  let style = styles.get(css);
+  if (style) {
+    return style;
+  }
+  style = {};
+  for (const declaration of css.split(";")) {
+    const index = declaration.indexOf(":");
+    if (index === -1) {
+      continue;
+    }
+    const name = declaration.slice(0, index).trim();
+    style[name.startsWith("--") ? name : name.replace(/-(\w)/g, (_2, char) => char.toUpperCase())] = declaration.slice(index + 1).trim();
+  }
+  if (styles.size >= 500) {
+    styles.clear();
+  }
+  styles.set(css, style);
+  return style;
+}
+var eventProps = /* @__PURE__ */ Object.assign(
+  /* @__PURE__ */ camelCase(
+    "Click KeyDown KeyUp ContextMenu PointerDown MouseDown PointerUp PointerMove",
+    "on"
+  ),
+  {
+    dblclick: "onDoubleClick",
+    focusin: "onFocus",
+    focusout: "onBlur",
+    input: "onChange",
+    submit: "onSubmit"
+  }
+);
+var host = {
+  by: "framework",
+  attaches: /* @__PURE__ */ Object.keys(eventProps)
+};
+function toReactProps(attrs2) {
+  const props = {};
+  for (const name in attrs2) {
+    const value = attrs2[name];
+    if (value === void 0) {
+      continue;
+    }
+    props[propNames[name] ?? name] = booleans.has(name) ? true : name === "style" ? styleObject(value) : value;
+  }
+  return props;
+}
+function usePrimitive(primitive, options3) {
+  const id = `ui-sdk-${React2.useId()}`;
+  const create2 = (from = {}) => unwatched(
+    () => primitive({
+      ...options3,
+      ...from,
+      controller: void 0,
+      id
+    })
+  );
+  const [instance, setInstance] = React2.useState(() => create2());
+  React2.useLayoutEffect(() => keep(instance), [instance]);
+  const next = { ...options3, id };
+  const outers = outersOf(options3);
+  const base = instance.get();
+  const state2 = within(outers, () => instance.preview(next));
+  const preview = state2 && {
+    options: next,
+    outers,
+    base,
+    state: state2,
+    handed: false,
+    pending: /* @__PURE__ */ new Set()
+  };
+  React2.useLayoutEffect(() => {
+    handOver(instance, next, preview, outers);
+  });
+  const life = React2.useRef({ mounted: 0, destroyed: false });
+  React2.useEffect(() => {
+    const own = life.current;
+    own.mounted++;
+    hidden.delete(instance);
+    owners?.unregister(own);
+    if (own.destroyed) {
+      own.destroyed = false;
+      setInstance(create2(carried(primitive, instance, options3)));
+    }
+    return () => {
+      own.mounted--;
+      queueMicrotask(() => {
+        if (own.mounted || own.destroyed) {
+          return;
+        }
+        release(instance);
+        const leave = () => {
+          own.destroyed = true;
+          instance.destroy();
+        };
+        if (!anchors.has(instance)) {
+          owners?.register(own, instance, own);
+        } else if (inPage(instance)) {
+          hide(instance, leave);
+        } else {
+          leave();
+        }
+      });
+    };
+  }, [instance]);
+  React2.useEffect(() => runBindWrites());
+  const stable = React2.useMemo(() => {
+    const handle = {
+      primitive,
+      instance,
+      get state() {
+        return stateIn(this);
+      },
+      // Read when used, since reading it wakes an asleep instance.
+      get api() {
+        return instance.api;
+      }
+    };
+    return handle;
+  }, [instance]);
+  if (!preview) {
+    return stable;
+  }
+  const previewing = extendHandle(stable, {});
+  previews.set(previewing, preview);
+  return previewing;
+}
+var previews = /* @__PURE__ */ new WeakMap();
+var handing;
+function handOver(instance, options3, preview, outers) {
+  if (preview) {
+    preview.handed = true;
+  }
+  const outer = handing;
+  handing = preview;
+  try {
+    within(outers, () => instance.setOptions(options3));
+  } finally {
+    handing = outer;
+  }
+}
+var readers = /* @__PURE__ */ new WeakMap();
+function outersOf(options3) {
+  let outers;
+  for (const key2 in options3) {
+    const outer = readers.get(options3[key2]);
+    if (outer) {
+      ;
+      (outers ??= []).push(outer);
+    }
+  }
+  return outers;
+}
+function within(outers, read) {
+  if (!outers) {
+    return read();
+  }
+  let run = read;
+  for (const outer of outers) {
+    const inner = run;
+    run = () => readIn(outer, inner);
+  }
+  return run();
+}
+function extendHandle(handle, extra) {
+  const copy2 = Object.defineProperties({}, {
+    ...Object.getOwnPropertyDescriptors(handle),
+    ...Object.getOwnPropertyDescriptors(extra),
+    state: { get: () => stateIn(copy2), enumerable: true }
+  });
+  const preview = previews.get(handle);
+  if (preview) {
+    previews.set(copy2, preview);
+  }
+  return copy2;
+}
+function stateIn(handle) {
+  const { instance } = handle;
+  const current = instance.get();
+  const preview = previews.get(handle);
+  if (!preview || preview.handed) {
+    return current;
+  }
+  if (preview.base !== current) {
+    preview.base = current;
+    preview.state = within(
+      preview.outers,
+      () => instance.preview(preview.options)
+    );
+  }
+  return preview.state ?? current;
+}
+function readIn(handle, read, around) {
+  const state2 = stateIn(handle);
+  if (state2 === handle.instance.get() && !around) {
+    return read(state2);
+  }
+  return handle.instance.view(state2, () => read(state2), around);
+}
+var anchors = /* @__PURE__ */ new WeakMap();
+var inPage = (instance) => !!anchors.get(instance)?.isConnected;
+var owners = typeof FinalizationRegistry === "undefined" ? void 0 : new FinalizationRegistry(
+  (instance) => instance.destroy()
+);
+var hidden = /* @__PURE__ */ new Map();
+var sweeping;
+function hide(instance, leave) {
+  hidden.set(instance, leave);
+  sweeping ??= setInterval(() => {
+    for (const [instance2, leave2] of hidden) {
+      if (inPage(instance2)) {
+        continue;
+      }
+      hidden.delete(instance2);
+      leave2();
+    }
+    if (hidden.size) {
+      return;
+    }
+    clearInterval(sweeping);
+    sweeping = void 0;
+  }, 1e3);
+}
+function carried(primitive, instance, options3) {
+  const schema = schemaOf(primitive).options;
+  const state2 = instance.get();
+  const defaults = {};
+  for (const key2 in state2) {
+    const fallback3 = `default${key2[0].toUpperCase()}${key2.slice(1)}`;
+    if (fallback3 in schema && options3[key2] === void 0) {
+      defaults[fallback3] = state2[key2];
+    }
+  }
+  return defaults;
+}
+var heldRefs = /* @__PURE__ */ new WeakMap();
+function heldRef(part) {
+  let held2 = heldRefs.get(part);
+  if (held2) {
+    return held2;
+  }
+  const bindTo = ref(part, host);
+  let releasing = false;
+  held2 = (el) => {
+    releasing = !el;
+    if (el) {
+      return bindTo(el);
+    }
+    queueMicrotask(() => {
+      if (releasing) {
+        bindTo(null);
+      }
+    });
+  };
+  heldRefs.set(part, held2);
+  return held2;
+}
+function elementProps(part, props, user, state2) {
+  takeOwnId(part, user.id);
+  const handlers2 = {};
+  for (const [type, handler] of Object.entries(handlers(part))) {
+    const prop = eventProps[type];
+    if (!prop) {
+      continue;
+    }
+    handlers2[prop] = (event) => {
+      handler(event.nativeEvent);
+      if (event.nativeEvent.defaultPrevented && !event.isDefaultPrevented()) {
+        event.preventDefault();
+      }
+    };
+  }
+  const own = yieldToAuthor(
+    attrs(part, props, state2),
+    (name) => user[propNames[name] ?? name] != null
+  );
+  return mergeProps(handlers2, user, toReactProps(own), {
+    id: user.id,
+    ref: heldRef(part)
+  });
+}
+function sameAttrs(a, b, skip = []) {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key2) => a[key2] === b[key2] || skip.includes(key2));
+}
+var rechecks = /* @__PURE__ */ new WeakMap();
+function changesValues(before, after) {
+  for (const key2 in { ...before, ...after }) {
+    if (typeof before[key2] === "function" && typeof after[key2] === "function") {
+      continue;
+    }
+    if (!sameValue(before[key2], after[key2])) {
+      return true;
+    }
+  }
+  return false;
+}
+function usePartState(handle, name, props, around) {
+  const { instance } = handle;
+  const [, rerender] = React2.useReducer((count) => count + 1, 0);
+  const part = instance.part(name, props, true);
+  const rendered = readIn(
+    handle,
+    (showing) => ({
+      handle,
+      around,
+      props,
+      snapshot: partState(part, props, showing),
+      // The keys this render read, filled in as it reads them.
+      read: /* @__PURE__ */ new Set(),
+      attrs: attrs(part, props, showing),
+      present: present(part, props, showing),
+      version: renderVersion(instance)
+    }),
+    around
+  );
+  const state2 = new Proxy(rendered.snapshot, {
+    get(target, key2) {
+      if (typeof key2 === "string") {
+        rendered.read.add(key2);
+      }
+      return target[key2];
+    }
+  });
+  const last = React2.useRef(rendered);
+  const preview = previews.get(handle);
+  if (preview && !preview.handed) {
+    preview.pending.add(last);
+  }
+  const check = React2.useCallback(
+    (full, props2 = false) => {
+      const shown = last.current;
+      const outdated = readIn(
+        shown.handle,
+        (now) => {
+          if (shown.read.size) {
+            const next = partState(
+              part,
+              shown.props,
+              now
+            );
+            for (const key2 of shown.read) {
+              if (sameSlotState(next[key2], shown.snapshot[key2])) {
+                continue;
+              }
+              shown.snapshot = next;
+              return true;
+            }
+          }
+          const shows = present(part, shown.props, now);
+          if (shows !== shown.present) {
+            return true;
+          }
+          if (renderVersion(instance) === shown.version && !props2) {
+            return false;
+          }
+          shown.version = renderVersion(instance);
+          return shows && !sameAttrs(
+            attrs(part, shown.props, now),
+            shown.attrs,
+            full ? void 0 : directNames(part)
+          );
+        },
+        shown.around
+      );
+      if (outdated) {
+        rerender();
+      }
+    },
+    [instance, part]
+  );
+  React2.useLayoutEffect(() => {
+    const changed = part.props !== props && changesValues(part.props, props);
+    commit(part, props);
+    preview?.pending.delete(last);
+    if (part.el && !inPage(instance)) {
+      anchors.set(instance, part.el);
+    }
+    last.current = rendered;
+    check(true);
+    if (changed) {
+      rechecks.get(instance)?.forEach((recheck) => recheck());
+    }
+  });
+  const selected2 = selectedKeys(part, props);
+  React2.useLayoutEffect(() => {
+    const recheck = () => check(true, true);
+    let all = rechecks.get(instance);
+    if (!all) {
+      rechecks.set(instance, all = /* @__PURE__ */ new Set());
+    }
+    all.add(recheck);
+    const unsubscribe = subscribe(
+      part,
+      () => {
+        if (!handing?.pending.has(last)) {
+          check(false);
+        }
+      },
+      last.current.props
+    );
+    return () => {
+      all.delete(recheck);
+      unsubscribe();
+    };
+  }, [part, selected2, check]);
+  return state2;
+}
+var kindOf = (spec) => typeof spec === "object" ? spec.kind : spec;
+var fromOf = (spec, key2) => {
+  if (typeof spec !== "object") {
+    return void 0;
+  }
+  const [slot, prop = key2] = spec.from.split(".");
+  return { slot, prop };
+};
+var pascal = (name) => name.replace(/(^|-)(\w)/g, (_2, _dash, char) => char.toUpperCase());
+function split(props, schema) {
+  const named = {};
+  const rest = {};
+  for (const key2 in props) {
+    ;
+    (key2 in schema ? named : rest)[key2] = props[key2];
+  }
+  return [named, rest];
+}
+var scopes = /* @__PURE__ */ new WeakMap();
+function scopeOf(primitive) {
+  let scope = scopes.get(primitive);
+  if (!scope) {
+    scopes.set(
+      primitive,
+      scope = {
+        context: React2.createContext(null),
+        provides: /* @__PURE__ */ new Set(),
+        keyed: /* @__PURE__ */ new Set()
+      }
+    );
+  }
+  return scope;
+}
+function HandleScope({
+  handle,
+  children
+}) {
+  const { context: context2 } = scopeOf(handle.primitive);
+  const scope = React2.useMemo(() => ({ handle, around: {} }), [handle]);
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(context2.Provider, { value: scope, children });
+}
+function usePart(handle, slot, slotProps, props = {}, tag = "div") {
+  const primitive = typeof handle === "function" ? handle : handle.primitive;
+  const { context: context2, provides, keyed } = scopeOf(primitive);
+  const scope = React2.useContext(context2);
+  const owner = typeof handle === "function" ? scope?.handle : handle;
+  if (!owner) {
+    throw new Error(
+      `The ${primitive.name} ${slot} part must be used inside its root.`
+    );
+  }
+  const { render, ...rest } = props;
+  const own = React2.useMemo(
+    () => ({ handle: owner, around: {} }),
+    [owner]
+  );
+  const inside = scope?.handle === owner ? scope : own;
+  const around = keyed.has(slot) ? { ...slotProps, value: slotProps.id } : slotProps;
+  const provided = provides.has(slot) ? {
+    handle: owner,
+    around: { ...inside.around, [slot]: around },
+    shown: { ...inside.shown, [slot]: slotProps }
+  } : inside;
+  const state2 = usePartState(
+    owner,
+    slot,
+    slotProps,
+    provided.shown
+  );
+  const part = owner.instance.part(slot, slotProps, true);
+  React2.useLayoutEffect(() => () => ref(part, host)(null), [part]);
+  const merged = readIn(
+    owner,
+    (showing) => {
+      if (!present(part, slotProps, showing)) {
+        return void 0;
+      }
+      const rendered = resolveLazy(render);
+      const renderId = React2.isValidElement(rendered) ? rendered.props.id : void 0;
+      const user = renderId === void 0 ? rest : { ...rest, id: renderId };
+      return elementProps(part, slotProps, user, showing);
+    },
+    provided.shown
+  );
+  const element = merged ? renderElement(tag, merged, render, state2) : null;
+  if (provided === scope) {
+    return element;
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(context2.Provider, { value: provided, children: element });
+}
+function createParts(primitive, tags) {
+  const schema = schemaOf(primitive);
+  const { context: context2, provides, keyed } = scopeOf(primitive);
+  for (const [slot, props] of Object.entries(schema.slots)) {
+    for (const key2 in props) {
+      const from = fromOf(props[key2], key2);
+      if (from) {
+        provides.add(from.slot);
+      }
+      if (kindOf(props[key2]) === "key") {
+        keyed.add(slot);
+      }
+    }
+  }
+  const name = pascal(primitive.name ?? "");
+  const parts2 = {};
+  function Root(props) {
+    const [options3, rest] = split(props, schema.options);
+    const handle = usePrimitive(
+      primitive,
+      options3
+    );
+    if (tags.root) {
+      return usePart(
+        handle,
+        "root",
+        ...split(rest, schema.slots.root ?? {}),
+        tags.root
+      );
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(HandleScope, { handle, children: props.children });
+  }
+  Root.displayName = name;
+  parts2.Root = Root;
+  for (const [slot, tag] of Object.entries(tags)) {
+    if (slot === "root") {
+      continue;
+    }
+    const own = schema.slots[slot] ?? {};
+    const ids = Object.keys(own).filter((key22) => kindOf(own[key22]) === "id");
+    const key2 = Object.keys(own).find((key22) => kindOf(own[key22]) === "key");
+    const Part = (props) => {
+      const [slotProps, rest] = split(props, own);
+      if (props.id !== void 0) {
+        rest.id = props.id;
+      }
+      for (const key22 of ids) {
+        const id = React2.useId();
+        slotProps[key22] ??= id;
+      }
+      const scope = React2.useContext(context2);
+      if (key2) {
+        slotProps.id ??= scope?.handle.api?.internal.keyOf(slotProps[key2]);
+      }
+      for (const prop in own) {
+        const spec = own[prop];
+        const from = fromOf(spec, prop);
+        if (!from || slotProps[prop] !== void 0) {
+          continue;
+        }
+        const around = scope?.around[from.slot];
+        if (!around && spec.required) {
+          throw new Error(
+            `<${Part.displayName}> must be used inside <${name}${pascal(from.slot)}>.`
+          );
+        }
+        slotProps[prop] = around?.[from.prop];
+      }
+      return usePart(
+        primitive,
+        slot,
+        slotProps,
+        rest,
+        tag
+      );
+    };
+    Part.displayName = name + pascal(slot);
+    parts2[pascal(slot)] = Part;
+  }
+  return parts2;
+}
+
+// node_modules/@ui-sdk/react/dist/tabs.js
+var parts = createParts(tabs, {
+  root: "div",
+  list: "div",
+  tab: "button",
+  "tab-icon": "span",
+  indicator: "span",
+  panel: "div"
+});
+var Tabs = parts.Root;
+var TabsList = parts.List;
+var TabsTab = parts.Tab;
+var TabsTabIcon = parts.TabIcon;
+var TabsIndicator = parts.Indicator;
+var TabsPanel = parts.Panel;
+
+// web/vendor/liquid-glass/glass-tab-bar.tsx
+var import_react5 = __toESM(require_react(), 1);
+
+// web/vendor/liquid-glass/glass-lens.tsx
+var import_react4 = __toESM(require_react(), 1);
+var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 var OPTION_UNITS = 80;
 var OPTICS = OPTION_UNITS * 1.35 / 120;
 var svgCache2 = /* @__PURE__ */ new WeakMap();
@@ -24484,7 +24562,7 @@ function createTabBarMotion(size, selected2) {
 }
 
 // web/vendor/liquid-glass/glass-tab-bar.tsx
-var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
 var OPTICS2 = { pointerLight: false };
 var FLASH = 0.25;
 var SHADE = 80 * 1.35 / 120;
@@ -24495,10 +24573,10 @@ var ROOM = 40;
 var PAD = { x: 32, top: 20, bottom: 44 };
 var COVERS = 0.25;
 function useTabBar(hostRef, pillRef, canvasRef, index, count, live2, lensGlass) {
-  const selectRef = (0, import_react4.useRef)(null);
-  const liveRef = (0, import_react4.useRef)(live2);
+  const selectRef = (0, import_react5.useRef)(null);
+  const liveRef = (0, import_react5.useRef)(live2);
   liveRef.current = live2;
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     const host2 = hostRef.current;
     const pill = pillRef.current;
     const canvas = canvasRef.current;
@@ -24830,19 +24908,19 @@ function useTabBar(hostRef, pillRef, canvasRef, index, count, live2, lensGlass) 
       selectRef.current = null;
     };
   }, [hostRef, pillRef, canvasRef, count, lensGlass]);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     selectRef.current?.(index);
   }, [index]);
 }
 function Bar({ items, value, surface, lens, tint, blur, optics, live: live2 = false, "aria-label": label }) {
-  const host2 = (0, import_react4.useRef)(null);
-  const pill = (0, import_react4.useRef)(null);
-  const canvas = (0, import_react4.useRef)(null);
+  const host2 = (0, import_react5.useRef)(null);
+  const pill = (0, import_react5.useRef)(null);
+  const canvas = (0, import_react5.useRef)(null);
   const glass = useGlassSurface(surface, tint === void 0 && blur === void 0 && !optics ? DEFAULT_SURFACE : "liquid");
   const index = items.findIndex((item) => item.value === value);
   useTabBar(host2, pill, canvas, index, items.length, live2, lens ?? (glass === "liquid" ? "liquid" : "frosted"));
   const column2 = `(100% - ${2 * ROW_IN}px) / ${items.length}`;
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
     TabsList,
     {
       ref: host2,
@@ -24851,8 +24929,8 @@ function Bar({ items, value, surface, lens, tint, blur, optics, live: live2 = fa
       className: "relative isolate flex h-[62px] w-full touch-pan-y rounded-full bg-white/70 text-neutral-900 ring-1 ring-black/10 backdrop-blur-md ring-inset select-none [-webkit-tap-highlight-color:transparent] dark:bg-neutral-900/70 dark:text-white dark:ring-white/15 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
       style: { padding: `4px ${ROW_IN}px` },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(GlassLayer, { surface: glass, floating: true, tint, blur, live: live2, swell: false, flash: FLASH, slack: { x: 40, y: 40, fixedWidth: true }, optics: optics ? { ...OPTICS2, ...optics } : OPTICS2 }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(GlassLayer, { surface: glass, floating: true, tint, blur, live: live2, swell: false, flash: FLASH, slack: { x: 40, y: 40, fixedWidth: true }, optics: optics ? { ...OPTICS2, ...optics } : OPTICS2 }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
           "span",
           {
             ref: pill,
@@ -24862,26 +24940,26 @@ function Bar({ items, value, surface, lens, tint, blur, optics, live: live2 = fa
             style: { insetInlineStart: `calc(${ROW_IN - PILL_OVER}px + ${Math.max(0, index)} * ${column2})`, ["--tab-bar-pill"]: `calc(${column2} + ${2 * PILL_OVER}px)` }
           }
         ),
-        items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+        items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
           TabsTab,
           {
             value: item.value,
             disabled: item.disabled,
             className: `relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-px rounded-full px-0.5 pt-px text-[10px] leading-3 font-semibold tracking-[.01em] outline-none focus-visible:ring-2 [[data-glass-pointed]_&]:ring-0 focus-visible:ring-[#3291FF] focus-visible:ring-inset data-disabled:cursor-default data-disabled:opacity-40 ${item.value === value ? "text-[color:var(--tab-bar-accent,#0055b3)] dark:text-[color:var(--tab-bar-accent,#7ac0ff)] [[data-glass-moving]_&]:text-inherit" : ""}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { "aria-hidden": true, className: "grid size-7 shrink-0 place-items-center [&>*]:size-full", children: item.icon }),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "max-w-full truncate", children: item.label })
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { "aria-hidden": true, className: "grid size-7 shrink-0 place-items-center [&>*]:size-full", children: item.icon }),
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "max-w-full truncate", children: item.label })
             ]
           },
           item.value
         )),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("canvas", { ref: canvas, "aria-hidden": true, style: { position: "absolute", zIndex: 30, maxWidth: "none", pointerEvents: "none", width: 0, height: 0, opacity: 0 } })
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("canvas", { ref: canvas, "aria-hidden": true, style: { position: "absolute", zIndex: 30, maxWidth: "none", pointerEvents: "none", width: 0, height: 0, opacity: 0 } })
       ]
     }
   );
 }
 function GlassTabBar({ items, value, defaultValue, onValueChange, className = "", style, children, ...bar3 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
     Tabs,
     {
       value,
@@ -24890,18 +24968,18 @@ function GlassTabBar({ items, value, defaultValue, onValueChange, className = ""
         if (next !== null) onValueChange?.(next);
       },
       className: "contents",
-      children: ({ value: chosen }) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+      children: ({ value: chosen }) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(import_jsx_runtime6.Fragment, { children: [
         children,
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: `max-w-full ${className}`, style: { width: items.length * 86 + 2 * ROW_IN, ...style }, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Bar, { items, value: chosen, ...bar3 }) })
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: `max-w-full ${className}`, style: { width: items.length * 86 + 2 * ROW_IN, ...style }, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Bar, { items, value: chosen, ...bar3 }) })
       ] })
     }
   );
 }
 
 // web/lens.js
-var import_react5 = __toESM(require_react(), 1);
+var import_react6 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
-var targets = ".app .searchBox,.app #compose .textField";
+var targets = ".authPage .auth,.app .searchBox,.app #compose .textField";
 var mounts = /* @__PURE__ */ new Map();
 function refresh() {
   document.documentElement.classList.toggle("dark", document.documentElement.dataset.mode === "dark");
@@ -24919,17 +24997,24 @@ function refresh() {
     if (!m) {
       const host2 = document.createElement("span");
       host2.dataset.glassHost = "";
-      host2.className = "ssaitLiquid";
-      host2.setAttribute("aria-hidden", "true");
+      host2.className = "ssaitLiquid" + (element.matches(".auth") ? " ssaitAuthKit" : "");
+      if (!element.matches(".auth")) host2.setAttribute("aria-hidden", "true");
+      const content = element.matches(".auth") ? [...element.childNodes] : null;
       element.prepend(host2);
-      m = { host: host2, root: (0, import_client.createRoot)(host2) };
+      m = { host: host2, root: (0, import_client.createRoot)(host2), content };
       mounts.set(element, m);
     }
     const key2 = blur + document.documentElement.dataset.mode;
     if (m.key === key2) continue;
     m.key = key2;
+    if (element.matches(".auth")) {
+      m.root.render((0, import_react6.createElement)(GlassCard, { className: "ssaitAuthCard", style: { position: "relative", width: "100%", borderRadius: "inherit", isolation: "isolate" } }, (0, import_react6.createElement)("div", { className: "ssaitAuthContent", ref: (node) => {
+        if (node) for (const child of m.content) node.appendChild(child);
+      } })));
+      continue;
+    }
     const button2 = element.matches("button");
-    m.root.render((0, import_react5.createElement)(GlassLayer, {
+    m.root.render((0, import_react6.createElement)(GlassLayer, {
       surface: "hybrid",
       material: "clear",
       trigger: button2 ? "button" : void 0,
@@ -24951,7 +25036,7 @@ function schedule() {
   }
 }
 new MutationObserver((records) => {
-  if (records.some((r2) => [...r2.addedNodes, ...r2.removedNodes].some((n) => n.nodeType === 1 && (n.matches(targets + ",.ssaitLiquid,nav,.searchBox,.threadHead,.textField,.accountTop,.sideHead,.lookTabs") || n.querySelector("nav,.searchBox,.threadHead,.accountTop,.lookTabs,.ssaitLiquid"))))) schedule();
+  if (records.some((r2) => [...r2.addedNodes, ...r2.removedNodes].some((n) => n.nodeType === 1 && (n.matches(targets + ",.ssaitLiquid,nav,.searchBox,.threadHead,.textField,.accountTop,.sideHead,.lookTabs") || n.querySelector(".auth,nav,.searchBox,.threadHead,.accountTop,.lookTabs,.ssaitLiquid"))))) schedule();
 }).observe(document.body, { subtree: true, childList: true });
 new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-mode"] });
 schedule();
@@ -24970,12 +25055,12 @@ function mountDemoControls() {
   const items = buttons.map((b) => ({
     value: b.id,
     label: { "nav-chats": "\u0427\u0430\u0442\u044B", "nav-people": "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "nav-calls": "\u0417\u0432\u043E\u043D\u043A\u0438", "nav-settings": "\u041F\u0440\u043E\u0444\u0438\u043B\u044C" }[b.id],
-    icon: (0, import_react5.createElement)("span", { dangerouslySetInnerHTML: { __html: b.querySelector("svg")?.outerHTML || "" } })
+    icon: (0, import_react6.createElement)("span", { dangerouslySetInnerHTML: { __html: b.querySelector("svg")?.outerHTML || "" } })
   }));
   const selected2 = buttons.find((b) => b.classList.contains("selected"))?.id || items[0]?.value;
   if (bar.selected === selected2) return;
   bar.selected = selected2;
-  bar.root.render((0, import_react5.createElement)(GlassTabBar, {
+  bar.root.render((0, import_react6.createElement)(GlassTabBar, {
     "aria-label": "\u0420\u0430\u0437\u0434\u0435\u043B\u044B SSAIT",
     items,
     value: selected2,
@@ -25016,9 +25101,9 @@ var wallKey = (user, room2) => "background." + user + (room2 ? "." + room2 : "")
 function readLook(read, user, room2) {
   const local = room2 && user ? read(lookKey(user, room2), {}) || {} : {};
   const result = {};
-  for (const [key2, fallback2] of Object.entries(lookDefaults)) {
-    const raw2 = Object.hasOwn(local, key2) ? local[key2] : read(key2, fallback2);
-    result[key2] = lookChoices[key2] ? lookChoices[key2].some(([v]) => String(v) === String(raw2)) ? raw2 : fallback2 : key2 === "skin" ? Object.hasOwn(lookPresets, raw2) ? raw2 : fallback2 : key2 === "mineColor" ? /^#[0-9a-f]{6}$/i.test(raw2) ? raw2 : null : key2 === "wallOpacity" ? Math.max(15, Math.min(100, Number(raw2) || 85)) : raw2;
+  for (const [key2, fallback3] of Object.entries(lookDefaults)) {
+    const raw2 = Object.hasOwn(local, key2) ? local[key2] : read(key2, fallback3);
+    result[key2] = lookChoices[key2] ? lookChoices[key2].some(([v]) => String(v) === String(raw2)) ? raw2 : fallback3 : key2 === "skin" ? Object.hasOwn(lookPresets, raw2) ? raw2 : fallback3 : key2 === "mineColor" ? /^#[0-9a-f]{6}$/i.test(raw2) ? raw2 : null : key2 === "wallOpacity" ? Math.max(15, Math.min(100, Number(raw2) || 85)) : raw2;
   }
   const custom = user ? read(wallKey(user, room2), null) : null;
   result.image = custom || (user ? read(wallKey(user), null) : null);
@@ -25304,11 +25389,11 @@ function signout() {
     history.replaceState(null, "", location.pathname);
   location.reload();
 }
-var prefs = (key2, fallback2 = null) => {
+var prefs = (key2, fallback3 = null) => {
   try {
-    return JSON.parse(localStorage.getItem("ssait.msg." + key2) ?? "null") ?? fallback2;
+    return JSON.parse(localStorage.getItem("ssait.msg." + key2) ?? "null") ?? fallback3;
   } catch {
-    return fallback2;
+    return fallback3;
   }
 };
 var setPref = (key2, value) => {
@@ -26223,7 +26308,7 @@ function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
     } else setPref(name, value);
   };
   const group2 = (name) => `<section class="appearanceGroup lookGroup"><h3>${labels[name]}</h3><div class="lookOptions">${lookChoices[name].map(([value, label]) => `<button type="button" class="lookChoice ${String(look[name]) === String(value) ? "selected" : ""}" data-look="${name}" data-value="${value}" aria-pressed="${String(look[name]) === String(value)}" id="${name + value}">${name === "sendIcon" ? I({ arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" }[value]) : ""}${h(label)}</button>`).join("")}</div></section>`;
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.8", `
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.9", `
  <div class="lookScope"><b>${room2 ? "\u042D\u0442\u043E\u0442 \u0447\u0430\u0442" : "\u0412\u0435\u0441\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440"}</b><small>${room2 ? "\u0412\u0438\u0434 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435."}</small>${state.active ? btn("switchLookScope", room2 ? "\u0414\u043B\u044F \u0432\u0441\u0435\u0433\u043E \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430" : "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430", "palette", "plain") : ""}</div>
  <div class="lookPreview"><div class="lookPreviewHead">${I("messages-square")}<b>\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</b></div><div class="msg"><div class="bubble"><p>\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0430\u043A \u0442\u0435\u0431\u0435 \u043C\u043E\u0439 \u0441\u0442\u0438\u043B\u044C?</p><div class="meta"><time>12:30</time></div></div></div><div class="msg mine"><div class="bubble"><p>\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E</p><div class="meta"><time>12:31</time>${I("check-check", 16)}</div></div></div><div class="lookPreviewComposer"><span>\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435</span><span class="lookSendSample">${I("send-message", 22)}</span></div></div>
  <div class="lookTabs">${[["styles", "\u0421\u0442\u0438\u043B\u0438"], ["details", "\u0414\u0435\u0442\u0430\u043B\u0438"], ["walls", "\u041E\u0431\u043E\u0438"]].map(([key2, title]) => btn("lookTab" + key2, title, "", "tab " + (tab === key2 ? "selected" : ""))).join("")}</div>
@@ -26305,7 +26390,7 @@ function offerLook(value) {
   if (/^#[a-f0-9]{6}$/i.test(params.get("mineColor"))) next.mineColor = params.get("mineColor");
   history.replaceState(null, "", location.pathname);
   if (!next.skin) return toast("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0442\u0435\u043C\u0443");
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.8", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.7.9", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
   bind2("acceptStyle", () => {
     for (const [k, v] of Object.entries(next)) setPref(k, v);
     appearanceSettings();
@@ -29518,11 +29603,11 @@ function login(mode = "login", id = googleId) {
   close();
   root.innerHTML = `<div class="authPage"><header class="siteHead">${logo}<div class="tools">${circle("theme", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u0442\u0435\u043C\u0443", document.documentElement.dataset.mode === "dark" ? "sun" : "moon")}${btn("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download", "btn install")}</div></header>
  <main class="welcome">
- <div class="illustration" aria-hidden="true"><div class="orbits"></div><img src="./scene.webp" alt="" fetchpriority="high"></div>
+ <section class="authStory"><p class="authEyebrow">\u0422\u0412\u041E\u0401 \u041F\u0420\u041E\u0421\u0422\u0420\u0410\u041D\u0421\u0422\u0412\u041E \u0414\u041B\u042F \u041E\u0411\u0429\u0415\u041D\u0418\u042F</p><h2>\u0411\u043B\u0438\u0436\u0435.<br>\u0414\u0430\u0436\u0435 \u043D\u0430 \u0440\u0430\u0441\u0441\u0442\u043E\u044F\u043D\u0438\u0438.</h2><p class="authIntro">\u0427\u0430\u0442\u044B, \u0437\u0432\u043E\u043D\u043A\u0438 \u0438 \u0441\u0432\u043E\u0439 \u0441\u0442\u0438\u043B\u044C \u2014 \u0432 \u043E\u0434\u043D\u043E\u043C \u043C\u0435\u0441\u0442\u0435.</p><div class="illustration" aria-hidden="true"><img src="./scene.webp" alt="" fetchpriority="high"></div></section>
  <div class="auth">
  ${referral ? '<p class="muted">\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 ssait</p>' : ""}
  ${location.hash.startsWith("#join=") ? '<p class="muted">\u0412\u0430\u0441 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u043B\u0438 \u0432 \u0447\u0430\u0442. \u0412\u043E\u0439\u0434\u0438\u0442\u0435 \u0438\u043B\u0438 \u0437\u0430\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0443\u0439\u0442\u0435\u0441\u044C, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0438 \u0440\u0435\u0448\u0438\u0442\u044C, \u0432\u0441\u0442\u0443\u043F\u0430\u0442\u044C \u043B\u0438 \u0432 \u0447\u0430\u0442.</p>' : ""}
- <h1>${profile ? "\u0422\u0432\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C" : recover2 ? "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F" : signup ? "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442" : "\u0421 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435\u043C"}</h1>
+ <p class="authEyebrow">SSA\u0406T MESSENGER</p><h1>${profile ? "\u0422\u0432\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C" : recover2 ? "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F" : signup ? "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442" : "\u0421 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435\u043C"}</h1>
  ${profile ? "" : recover2 ? '<p class="muted">\u0423\u043A\u0430\u0436\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447 \u0438\u0437 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438. \u041F\u0440\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0438 \u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0442\u0441\u044F \u0432\u0441\u0435 \u0434\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0441\u044F \u0434\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430.</p>' : `<div class="segment">${btn("enter", "\u0412\u0445\u043E\u0434", "", enter ? "tab selected" : "tab")}${btn("signup", "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F", "", signup ? "tab selected" : "tab")}</div>`}
  ${(enter || signup) && (new URLSearchParams(location.search).get("app") === "android" || prefs("androidApp")) ? "<small>\u041F\u043E\u0441\u043B\u0435 \u0432\u0445\u043E\u0434\u0430 \u043D\u0430\u0441\u0442\u0440\u043E\u0439 \u0444\u043E\u0442\u043E \u043F\u0440\u043E\u0444\u0438\u043B\u044F \u0438 \u0442\u0435\u043C\u0443 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430.</small>" : ""}
  <form>
@@ -32102,16 +32187,16 @@ var reservedMessageProperties = /* @__PURE__ */ new Set([
   // names reserved by the runtime for the future
   "toObject"
 ]);
-var fallback = (name) => "".concat(name, "$");
+var fallback2 = (name) => "".concat(name, "$");
 var safeMessageProperty = (name) => {
   if (reservedMessageProperties.has(name)) {
-    return fallback(name);
+    return fallback2(name);
   }
   return name;
 };
 var safeObjectProperty = (name) => {
   if (reservedObjectProperties.has(name)) {
-    return fallback(name);
+    return fallback2(name);
   }
   return name;
 };
@@ -55312,16 +55397,16 @@ async function notificationSettings() {
     }
   }
   if (!status.isConnected) return;
-  const fallback2 = fallbackEnabled();
-  status.textContent = statusError || (enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : fallback2 ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442." : Notification.permission === "granted" ? "\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043E. \u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u043D\u0435 \u0430\u043A\u0442\u0438\u0432\u043D\u0430." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.");
-  actions2.innerHTML = btn("push", enabled || fallback2 ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled || fallback2 ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "") + (existing || statusError || fallback2 ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "") + (Notification.permission === "granted" ? btn("localPushTest", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "bell") : "");
+  const fallback3 = fallbackEnabled();
+  status.textContent = statusError || (enabled ? "Push \u0432\u043A\u043B\u044E\u0447\u0451\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : fallback3 ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442." : Notification.permission === "granted" ? "\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043E. \u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u043D\u0435 \u0430\u043A\u0442\u0438\u0432\u043D\u0430." : "Push \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.");
+  actions2.innerHTML = btn("push", enabled || fallback3 ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled || fallback3 ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u0422\u0435\u0441\u0442\u043E\u0432\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435", "send") : "") + (existing || statusError || fallback3 ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "") + (Notification.permission === "granted" ? btn("localPushTest", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "bell") : "");
   const reconnect = async (renew) => {
     try {
       await enablePush({ renew });
       if (status.isConnected) await notificationSettings();
     } catch (e2) {
       if (!status.isConnected) return;
-      if (fallbackEnabled() && !fallback2) {
+      if (fallbackEnabled() && !fallback3) {
         await notificationSettings();
         const updatedStatus = $("#pushStatusText");
         if (updatedStatus) updatedStatus.textContent = e2.message;
@@ -55331,7 +55416,7 @@ async function notificationSettings() {
     }
   };
   bind2("push", async () => {
-    if (enabled || fallback2) {
+    if (enabled || fallback3) {
       await disablePush(existing);
       if (status.isConnected) await notificationSettings();
     } else await reconnect(false);
