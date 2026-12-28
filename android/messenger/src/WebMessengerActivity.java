@@ -16,7 +16,7 @@ import org.json.*;
 
 public final class WebMessengerActivity extends Activity {
     private static final String HOME="https://ssait.ru/chat/";
-    private static final String VERSION="1.7.7";
+    private static final String VERSION="1.7.8";
     private WebView web;
     private FrameLayout stage;
     private View video;
@@ -86,8 +86,8 @@ public final class WebMessengerActivity extends Activity {
         web.setBackgroundColor(0xff081323);
         if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
-        if(prefs.getInt("bundledInterfaceBuild",0)<24){
-            prefs.edit().putInt("bundledInterfaceBuild",24).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
+        if(prefs.getInt("bundledInterfaceBuild",0)<25){
+            prefs.edit().putInt("bundledInterfaceBuild",25).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
         }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -180,7 +180,7 @@ public final class WebMessengerActivity extends Activity {
         });
         stage.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
         String url=getIntent().getDataString();
-        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=24");
+        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=25");
         MessageJob.schedule(this);
     }
     private void refreshInterface(boolean ask) {
