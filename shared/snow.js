@@ -3,6 +3,12 @@
   window.ssaitSnowInstalled = true;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const layers = new Map();
+  // The OLED messenger opts into winter explicitly. Other SSAIT pages keep
+  // their seasonal background without needing a messenger preference.
+  const enabled = () => {
+    const wall = document.documentElement.dataset.wall;
+    return !wall || wall === 'winter';
+  };
   let particle;
   const topLayer = typeof HTMLElement.prototype.showPopover === 'function';
   const flakes = Array.from({length: Math.min(56, Math.max(28, Math.round(innerWidth / 28)))}, () => ({
@@ -65,7 +71,7 @@
   }
   function tick(time) {
     raf=null;
-    if(document.hidden || motion.matches){lastTime=undefined;return;}
+    if(document.hidden || motion.matches || !enabled()){lastTime=undefined;return;}
     const elapsed=lastTime===undefined?0:Math.min(64,Math.max(0,time-lastTime));lastTime=time;
     for(const flake of flakes)flake.y=(flake.y+elapsed/flake.duration)%1;
     // Canvas pixels invalidate the layer independently of DOM/button activity,
@@ -74,14 +80,21 @@
     raf=requestAnimationFrame(tick);
   }
   function wake() {
-    if(document.hidden || motion.matches) {
+    if(document.hidden || motion.matches || !enabled()) {
       if(raf!==null)cancelAnimationFrame(raf);
       raf=null;lastTime=undefined;
-      if(!document.hidden)render();
+      if(!document.hidden && enabled())render();
     } else if(raf===null) {lastTime=undefined;lastDraw=-Infinity;raf=requestAnimationFrame(tick);}
   }
   function sync() {
     queued=false;
+    if(!enabled()) {
+      for (const {layer} of layers.values()) layer.remove();
+      layers.clear();
+      lastSurface='';
+      wake();
+      return;
+    }
     const dialogs=[...document.querySelectorAll('dialog[open]')];
     const wanted=topLayer?[document.body]:[document.body,...dialogs];
     for(const [surface,item] of layers)if(!wanted.includes(surface)||!item.layer.isConnected){item.layer.remove();layers.delete(surface);}
@@ -102,7 +115,7 @@
         [...record.removedNodes].some(node=>node.nodeType===1&&(node.classList.contains('ssait-snow')||node.querySelector?.('.ssait-snow'))) ||
         [...record.addedNodes].some(node=>node.nodeType===1&&(node.matches('dialog')||node.querySelector?.('dialog'))))){lastSurface='';schedule();}
     }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
-    new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+    new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode','data-wall']});
     document.addEventListener('visibilitychange',wake);
     document.addEventListener('toggle',event=>{if(event.target.tagName==='DIALOG'){lastSurface='';schedule();}},true);
     for(const event of ['resize','pageshow','focus'])window.addEventListener(event,schedule);

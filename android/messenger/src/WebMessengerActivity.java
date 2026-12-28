@@ -16,7 +16,7 @@ import org.json.*;
 
 public final class WebMessengerActivity extends Activity {
     private static final String HOME="https://ssait.ru/chat/";
-    private static final String VERSION="1.7.9";
+    private static final String VERSION="1.8.0";
     private WebView web;
     private FrameLayout stage;
     private View video;
@@ -75,19 +75,19 @@ public final class WebMessengerActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs=getSharedPreferences("account",MODE_PRIVATE);
-        getWindow().setStatusBarColor(0xff081323);
-        getWindow().setNavigationBarColor(0xff081323);
+        getWindow().setStatusBarColor(0xff000000);
+        getWindow().setNavigationBarColor(0xff000000);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         stage=new FrameLayout(this);
         setContentView(stage);
         showBoot("Открываем SSAIT…",false);
         try{web=new WebView(this);}catch(RuntimeException missing){showBoot("Android WebView недоступен. Обновите компонент отображения.",true);return;}
         try{android.content.pm.PackageInfo provider=WebView.getCurrentWebViewPackage();if(provider!=null){webComponent=provider.versionName==null?"":provider.versionName;int major=Integer.parseInt(webComponent.split("\\.")[0]);oldWebView=major<100&&(provider.packageName.equals("com.android.webview")||provider.packageName.equals("com.google.android.webview")||provider.packageName.equals("com.android.chrome"));}}catch(Exception ignored){}
-        web.setBackgroundColor(0xff081323);
+        web.setBackgroundColor(0xff000000);
         if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
-        if(prefs.getInt("bundledInterfaceBuild",0)<26){
-            prefs.edit().putInt("bundledInterfaceBuild",26).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
+        if(prefs.getInt("bundledInterfaceBuild",0)<27){
+            prefs.edit().putInt("bundledInterfaceBuild",27).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
         }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -129,6 +129,7 @@ public final class WebMessengerActivity extends Activity {
                 }
                 syncSession();
                 web.evaluateJavascript("window.ssaitApp=Object.freeze({version:"+JSONObject.quote(VERSION)+",refresh:function(){location.href='ssait-app://refresh'}})",null);
+                reportNotificationState();
                 installDownloads();
                 web.evaluateJavascript("if(navigator.serviceWorker){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope.indexOf('https://ssait.ru/chat/')===0)r.unregister()})}).catch(function(){})}",null);
                 timer.removeCallbacks(checkReady);timer.post(checkReady);
@@ -180,7 +181,7 @@ public final class WebMessengerActivity extends Activity {
         });
         stage.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
         String url=getIntent().getDataString();
-        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=26");
+        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=27");
         MessageJob.schedule(this);
     }
     private void refreshInterface(boolean ask) {
@@ -221,11 +222,11 @@ public final class WebMessengerActivity extends Activity {
         if(offline!=null)stage.removeView(offline);
         LinearLayout panel=new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);panel.setGravity(Gravity.CENTER);
-        panel.setPadding(32,32,32,32);panel.setBackgroundColor(0xff081323);
+        panel.setPadding(32,32,32,32);panel.setBackgroundColor(0xff000000);
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.app_icon);panel.addView(mark,new LinearLayout.LayoutParams(72,72));
         TextView heading=new TextView(this);heading.setText("SSAIT");heading.setTextSize(28);heading.setTextColor(Color.WHITE);heading.setGravity(Gravity.CENTER);heading.setPadding(0,20,0,15);panel.addView(heading);
-        bootStatus=new TextView(this);bootStatus.setTextColor(0xffc7d8ed);bootStatus.setTextSize(16);bootStatus.setGravity(Gravity.CENTER);bootStatus.setText(message);panel.addView(bootStatus);
-        TextView version=new TextView(this);version.setText("Мессенджер "+VERSION+(webComponent.isEmpty()?"":" · WebView "+webComponent));version.setTextSize(13);version.setTextColor(0xff8198b5);version.setGravity(Gravity.CENTER);version.setPadding(0,15,0,20);panel.addView(version);
+        bootStatus=new TextView(this);bootStatus.setTextColor(0xffd5c9ff);bootStatus.setTextSize(16);bootStatus.setGravity(Gravity.CENTER);bootStatus.setText(message);panel.addView(bootStatus);
+        TextView version=new TextView(this);version.setText("Мессенджер "+VERSION+(webComponent.isEmpty()?"":" · WebView "+webComponent));version.setTextSize(13);version.setTextColor(0xffa4a4ab);version.setGravity(Gravity.CENTER);version.setPadding(0,15,0,20);panel.addView(version);
         bootActions=new LinearLayout(this);bootActions.setOrientation(LinearLayout.VERTICAL);bootActions.setVisibility(failed?View.VISIBLE:View.GONE);
         bootActions.addView(bootButton("Открыть встроенный интерфейс",()->{prefs.edit().putBoolean("preferRemoteInterface",false).apply();if(bundled!=null)bundled.setRemote(false);reloadInterface();}));
         bootActions.addView(bootButton("Режим совместимости",()->{prefs.edit().putBoolean("softwareRendering",true).putBoolean("preferRemoteInterface",false).apply();if(web!=null)web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);if(bundled!=null)bundled.setRemote(false);reloadInterface();}));
@@ -235,10 +236,36 @@ public final class WebMessengerActivity extends Activity {
         timer.removeCallbacks(loadWatchdog);if(!failed)timer.postDelayed(loadWatchdog,18000);
     }
     private void showOffline(){showBoot("Не удалось загрузить страницу. Откройте встроенный интерфейс. Для связи с сервером проверьте интернет или попробуйте VPN.",true);}
+    private void reportNotificationState() {
+        if (web==null || destroyed || !trusted(web.getUrl())) return;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        NotificationChannel messages = manager.getNotificationChannel("messages");
+        boolean enabled = manager.areNotificationsEnabled() &&
+                (messages == null || messages.getImportance()!=NotificationManager.IMPORTANCE_NONE);
+        web.evaluateJavascript("window.ssaitMessageNotifications="+enabled+
+                ";window.dispatchEvent(new Event('ssait-notifications'))",null);
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        reportNotificationState();
+    }
     private void notificationPermission() {
-        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED
+                && !prefs.getBoolean("askedMessageNotifications",false)) {
+            prefs.edit().putBoolean("askedMessageNotifications",true).apply();
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},204);
-        else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
+            return;
+        }
+        try {
+            NotificationManager manager=getSystemService(NotificationManager.class);
+            NotificationChannel channel=manager.getNotificationChannel("messages");
+            if(manager.areNotificationsEnabled() && channel!=null && channel.getImportance()==NotificationManager.IMPORTANCE_NONE)
+                startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,"messages"));
+            else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
+        } catch (ActivityNotFoundException missing) {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));
+        }
     }
     private void requestMedia(PermissionRequest request) {
         if(!trusted(request.getOrigin().buildUpon().path("/chat/").build().toString())){request.deny();return;}
@@ -261,20 +288,24 @@ public final class WebMessengerActivity extends Activity {
         }
         if(granted.isEmpty())request.deny();else request.grant(granted.toArray(new String[0]));
     }
-    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){super.onRequestPermissionsResult(code,permissions,results);if(code==203)grantMedia();}
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code==203)grantMedia();
+        if(code==204)reportNotificationState();
+    }
     private void installDownloads() {
         web.evaluateJavascript("if(!window.ssaitDownloads){window.ssaitDownloads=true;document.addEventListener('click',function(e){const a=e.target.closest('a[download]');if(!a||!a.href.startsWith('blob:'))return;e.preventDefault();fetch(a.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>prompt('ssait-download:'+JSON.stringify({name:a.download,type:b.type,data:f.result}), '');f.readAsDataURL(b)}).catch(()=>{})},true)}",null);
     }
     private void syncSession() {
         if(web==null||!trusted(web.getUrl()))return;
-        web.evaluateJavascript("JSON.stringify({token:localStorage.getItem('ssait.chat.session'),call:!!document.querySelector('#endCall'),color:document.querySelector('meta[name=theme-color]')?.content})",value->{
+        web.evaluateJavascript("JSON.stringify({token:localStorage.getItem('ssait.chat.session'),notices:window.ssaitNoticeState,call:!!document.querySelector('#endCall'),color:document.querySelector('meta[name=theme-color]')?.content})",value->{
             if(destroyed)return;
             try {
                 Object parsed=new JSONTokener(value).nextValue();
                 if(!(parsed instanceof String))return;
                 JSONObject state=new JSONObject((String)parsed);
                 try{
-                    int color=Color.parseColor(state.optString("color","#081323"));getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
+                    int color=Color.parseColor(state.optString("color","#000000"));getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);
                     int flags=getWindow().getDecorView().getSystemUiVisibility();
                     boolean light=(Color.red(color)*299+Color.green(color)*587+Color.blue(color)*114)>155000;
                     int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
@@ -287,7 +318,11 @@ public final class WebMessengerActivity extends Activity {
                     if(active){WebCallService.owner=new java.lang.ref.WeakReference<>(this);startForegroundService(new Intent(this,WebCallService.class));}
                     else stopService(new Intent(this,WebCallService.class));
                 }
-                if(!token.equals(SessionStore.read(prefs)))SessionStore.save(prefs,token);
+                if(!token.equals(SessionStore.read(prefs))) {
+                    MessageJob.onSignOut(this);
+                    SessionStore.save(prefs,token);
+                }
+                if (!token.isEmpty()) MessageJob.reconcile(this,prefs,state.optJSONObject("notices"),started);
                 if(started && !token.isEmpty() && Build.VERSION.SDK_INT>=33 && !prefs.getBoolean("askedMessageNotifications",false) && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) {
                     prefs.edit().putBoolean("askedMessageNotifications",true).apply();
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},204);
