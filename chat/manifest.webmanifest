@@ -1,7 +1,7 @@
 {
   "id": "/chat/",
-  "name": "ssait — Сообщения",
-  "short_name": "ssait Чат",
+  "name": "SSAIT",
+  "short_name": "SSAIT",
   "lang": "ru",
   "start_url": "/chat/",
   "scope": "/chat/",

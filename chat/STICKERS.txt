@@ -1,0 +1,15 @@
+SSAIT · статичные стикеры
+
+Печенька — 24 авторских стикера SSAIT. Надписи выполнены шрифтом Golos Text, SIL OFL 1.1.
+
+Blobfox, BunHD — Volpeon (Apache License 2.0, STICKERS-APACHE.txt)
+https://volpeon.ink/emojis/blobfox/
+https://volpeon.ink/emojis/bunhd/
+Sources: https://volpeon.ink/assets/emojis/blobfox-a2bab47ce6.svg
+https://volpeon.ink/assets/emojis/bunhd-8ec2d3ea3a.svg
+Original PNGs, selected static variants. Russian search keywords by SSAIT.
+
+Helen — Sapiens Sintéticos (https://www.sapiensinteticos.com)
+https://github.com/inhabitants/stickers/tree/fd5bd93d76f48c4455ae7283b8f84abc1922c7b5/helen-inbt/sem-texto
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · STICKERS-CC.txt
+Selected original WebP files without captions. Russian search keywords by SSAIT.

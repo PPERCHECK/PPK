@@ -71,7 +71,8 @@ final class Release {
     }
 
     static synchronized Release fetch(Context context) throws IOException, JSONException {
-        HttpURLConnection conn = (HttpURLConnection) new URL(BASE+"releases.json").openConnection();
+        HttpURLConnection conn = (HttpURLConnection) new URL(BASE+"releases.json?t="+(System.currentTimeMillis()/60000)).openConnection();
+        conn.setRequestProperty("Cache-Control","no-cache");
         conn.setConnectTimeout(6000);
         conn.setReadTimeout(6000);
         conn.setUseCaches(false);

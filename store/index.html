@@ -1,111 +1,84 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-wall="winter">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#111019">
-  <meta name="description" content="Скачайте ssaitStore и ssait Мессенджер для Android 8 и новее.">
-  <title>Скачать ssaitStore для Android</title>
-  <link rel="icon" href="./logo.png" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Установка SSAIT и ssait Store для Android 8 и новее. Скачать APK, проверить обновления и открыть инструкции для ПК и iPhone.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-src 'none'">
+  <title>ssait Store для Android</title>
+  <link rel="icon" href="/chat/store-bag.png" type="image/png">
+  <link rel="stylesheet" href="/chat/install.css?v=199">
+  <link rel="preload" as="image" href="/chat/object-bag.webp">
+  <script defer src="/shared/snow.js?v=6"></script>
   <style>
-    @font-face{font-family:Onest;src:url(/studio/font/onest-cy.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-052F}
-    @font-face{font-family:Onest;src:url(/studio/font/onest-la.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
-    :root{color-scheme:dark;--bg:#111019;--text:#fcf8ff;--muted:#c0b7ce;--line:#393047;--lavender:#e4d1ff;--peach:#ffb693}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Onest,system-ui,sans-serif}
-    a{color:inherit;text-decoration:none}
-    a:focus-visible{outline:2px solid var(--peach);outline-offset:5px}
-    .wrap{width:min(1120px,calc(100% - 64px));margin-inline:auto}
-    .site-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:84px}
-    .brand,.chat-link{display:inline-flex;align-items:center;gap:10px;font-weight:650}
-    .brand{font-size:20px;letter-spacing:-.04em}
-    .brand img{display:block;width:40px;height:40px}
-    .chat-link{min-height:44px;color:var(--muted);font-size:14px;text-align:right}
-    .chat-link:hover{color:var(--text)}
-    .hero{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;min-height:464px;padding:48px clamp(36px,5.5vw,76px);overflow:hidden;border:1px solid #463657;border-radius:34px;background:radial-gradient(ellipse at 87% 45%,#46305b 0,transparent 58%),linear-gradient(143deg,#251b32,#171321 78%)}
-    .hero-copy{position:relative;z-index:1}
-    .platform{display:flex;align-items:center;gap:9px;color:var(--lavender);font-size:14px;font-weight:600}
-    .platform::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--peach);box-shadow:0 0 16px #ffb69377}
-    h1,h2,p{margin:0}
-    h1{margin-top:7px;font-size:clamp(54px,8.2vw,103px);font-weight:760;letter-spacing:-.078em;line-height:1.03}
-    h1 span{color:var(--lavender)}
-    .intro{max-width:31ch;margin-top:18px;color:var(--muted);font-size:clamp(16px,1.8vw,20px)}
-    .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:10px 20px;border:1px solid transparent;border-radius:14px;font-weight:720;line-height:1.3;transition:background .16s ease,color .16s ease,transform .16s ease}
-    .button:hover{transform:translateY(-2px)}
-    .button:active{transform:translateY(0)}
-    .primary{margin-top:27px;background:var(--peach);color:#2c1822;box-shadow:0 8px 26px #0e09164d}
-    .primary:hover{background:#ffcfb7}
-    .download-arrow{font-size:20px;line-height:1}
-    .art{position:relative;isolation:isolate;display:grid;min-width:0;min-height:340px;place-items:center}
-    .art::before,.art::after{content:"";position:absolute;z-index:-1;width:90%;aspect-ratio:1;border:1px solid #dab8ff39;border-radius:50%;transform:rotate(-25deg) scaleY(.63)}
-    .art::after{width:114%;border-color:#e6c6ff29;transform:rotate(26deg) scaleY(.65)}
-    .app-mark{display:grid;place-items:center;width:clamp(144px,20vw,236px);aspect-ratio:1;transform:rotate(-9deg);border:1px solid #c4a0f293;border-radius:25%;background:linear-gradient(150deg,#48345f,#28233b 73%);box-shadow:0 27px 48px #100a1bb0,inset 0 1px 0 #f5ddff27}
-    .app-mark img{width:88%;height:auto;mix-blend-mode:lighten}
-    .spark{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--peach);box-shadow:0 0 30px #ffb693af}
-    .spark.one{top:22%;right:13%}
-    .spark.two{bottom:22%;left:10%;width:6px;height:6px;background:var(--lavender)}
-    .messenger{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px;margin-top:18px;padding:24px 28px;border:1px solid var(--line);border-radius:23px;background:#1a1624}
-    .messenger img{display:block;width:65px;height:65px;border-radius:18px}
-    .messenger h2{font-size:clamp(19px,2.7vw,25px);line-height:1.2;letter-spacing:-.045em}
-    .messenger p{margin-top:6px;color:var(--muted);font-size:15px}
-    .secondary{min-height:48px;border-color:#5c476e;color:var(--lavender);background:#2b2138}
-    .secondary:hover{background:#3a2a4b}
-    footer{padding:21px 0 26px;color:var(--muted);font-size:13px}
-    @media(max-width:760px){
-      .wrap{width:calc(100% - 36px)}
-      .site-head{min-height:70px}
-      .hero{grid-template-columns:1fr;padding:32px 26px 8px;border-radius:27px}
-      .art{min-height:222px}
-      .art::before{width:min(78%,360px)}
-      .art::after{width:min(102%,410px)}
-      .app-mark{width:145px}
-      .spark.one{right:18%}.spark.two{left:16%}
-      .messenger{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:18px}
-      .messenger img{width:50px;height:50px;border-radius:14px}
-      .messenger .button{grid-column:1/-1;width:100%}
+    main.market{grid-template-columns:1fr minmax(0,438px);max-width:1060px;gap:clamp(32px,6vw,120px)}
+    .display{position:relative;display:grid;place-items:center;isolation:isolate;aspect-ratio:1/1}
+    .display img{display:block;width:88%;user-select:none;filter:drop-shadow(0 10px 24px #0004)}
+    .display .gift,.display .plane{position:absolute;width:37%;right:-2%;bottom:-1%;animation-delay:-2.3s}
+    .display .plane{width:26%;top:0;left:-2%;animation-delay:-4.8s}
+    .display:before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#0c294d,transparent);z-index:-1}
+    h1{font-size:clamp(44px,6vw,72px);letter-spacing:-.06em;font-weight:500;line-height:1.04}
+    p{margin:18px 0 24px;color:#c2c9d0;font-size:17px}
+    .version{color:var(--dim);font-size:13px;text-align:center;margin-top:12px;display:block;font-variant-numeric:tabular-nums}
+    .direct{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:30px;padding:24px 0}
+    .direct img{border-radius:14px;display:block}
+    .direct b{display:block;font-size:17px;font-weight:500;line-height:1.25}
+    .direct .version{text-align:left;margin-top:4px}
+    .direct a{color:var(--frost);width:48px;height:48px;display:grid;place-items:center;background:#111b23;border-radius:14px}
+    .direct a:hover{background:#223344}
+    details{border-top:1px solid var(--line)}
+    summary{color:#bbdaef;font-size:15px;cursor:pointer;min-height:48px;padding-top:14px}
+    details p{font-size:14px;margin:6px 0 16px}
+    details a,footer a{color:var(--frost)}
+    @media(prefers-reduced-motion:no-preference){.display img{animation:hover 6s ease-in-out alternate infinite}}
+    @keyframes hover{0%{transform:translateY(-2%) rotate(-1deg)}100%{transform:translateY(2%) rotate(2deg)}}
+    @media(max-width:780px){
+      main.market{gap:16px;padding:16px 0 24px}
+      .display{width:100%;height:clamp(152px,26dvh,244px);aspect-ratio:auto}
+      .display img{height:100%;width:auto;position:absolute}
+      .display .gift{height:42%;right:5%;width:auto;bottom:2%}
+      .display .plane{height:35%;width:auto;left:8%;top:2%}
+      h1{font-size:42px}
+      p{font-size:15px;margin:12px 0 18px;text-align:center;text-wrap:balance}
+      details p{text-align:left}
+      .direct{margin-top:20px;padding:18px 0}
+      .direct b{font-size:16px}.direct .version{font-size:12px}
     }
-    @media(max-width:370px){
-      .wrap{width:calc(100% - 28px)}
-      .hero{padding-inline:19px}
-      h1{font-size:48px}
-      .primary{width:100%;padding-inline:10px}
-      .chat-link{font-size:13px}
-    }
-    @media(prefers-reduced-motion:reduce){.button{transition:none}.button:hover{transform:none}}
-  .release{display:block;margin-top:12px;color:#c5c6d6;font-variant-numeric:tabular-nums}.messenger small{line-height:2}
+    @media(max-width:390px){.direct{gap:10px;grid-template-columns:46px 1fr auto}.direct img{width:46px;height:46px}.direct b{font-size:15px}}
   </style>
 </head>
 <body>
-<header class="wrap site-head">
-  <a class="brand" href="/"><img src="./logo.png" width="40" height="40" alt="">ssaitStore</a>
-  <a class="chat-link" href="/chat/">Мессенджер в браузере</a>
-</header>
-<main class="wrap">
-  <section class="hero" aria-labelledby="store-title">
-    <div class="hero-copy">
-      <p class="platform">Android 8 и новее</p>
-      <h1 id="store-title">ssait<span>Store</span></h1>
-      <p class="intro">Установите мессенджер из магазина даже без сети. Получайте уведомления о новых версиях.</p>
-      <a class="button primary" href="./ssait-store.apk?v=eaa53d4df5ee" download="ssait-store.apk"><span class="download-arrow" aria-hidden="true">↓</span>Скачать ssaitStore</a>
-      <small class="release">Версия 1.5.1 · 1813,7 КиБ</small>
+  <header class="frame"><a class="brand" href="/chat/"><img width="32" height="32" src="/chat/holiday.svg" alt="">ssait</a>
+    <a class="secondary" href="/chat/install.html">Как установить</a>
+  </header>
+  <main class="frame market">
+    <div class="display" aria-hidden="true">
+      <img alt="" src="/chat/object-bag.webp">
+      <img class="gift" alt="" src="/chat/object-gift.webp">
+      <img class="plane" alt="" src="/chat/object-plane.webp">
     </div>
-    <div class="art" aria-hidden="true">
-      <span class="spark one"></span>
-      <div class="app-mark"><img src="./logo.png" width="192" height="192" alt=""></div>
-      <span class="spark two"></span>
-    </div>
-  </section>
-  <section class="messenger" aria-labelledby="messenger-title">
-    <img src="/chat/192.png" width="65" height="65" alt="">
-    <div>
-      <h2 id="messenger-title">ssait Мессенджер · Бета</h2>
-      <p>Интерфейс сайта: профиль, оформление, рулетка, игры и чаты.<br><small>Версия 1.8.1 · 1743,1 КиБ</small></p>
-    </div>
-    <a class="button secondary" href="./ssait-messenger.apk?v=1d6564e00617" download="ssait-messenger.apk">Скачать мессенджер</a>
-  </section>
-</main>
-<footer class="wrap">После скачивания откройте APK и подтвердите установку в Android.</footer>
+    <section>
+      <h1>ssait Store</h1>
+      <p>Магазин для Android 8 и новее. Мессенджер уже внутри. Когда выйдет новая версия, магазин пришлёт уведомление.</p>
+      <a class="primary" href="./ssait-store.apk?v=34147ca5361f" download="ssait-store.apk">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
+        Скачать магазин
+      </a>
+      <span class="version">Версия 1.6.0 · 7,7 МиБ</span>
+      <div class="direct">
+        <img alt="" src="/chat/192.png?v=199" width="56" height="56">
+        <div><b>SSAIT Мессенджер</b><span class="version">Версия 1.9.9 · 7,4 МиБ</span></div>
+        <a href="./ssait-messenger.apk?v=9bcfab75d655" download="ssait-messenger.apk" aria-label="Скачать только мессенджер" title="Скачать только мессенджер">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
+        </a>
+      </div>
+      <details><summary>Как получать обновления?</summary>
+        <p>Разрешите магазину отправлять уведомления. Проверка запускается при каждом открытии и периодически в фоне. Время фоновой проверки определяет Android.</p>
+        <p>На вкладке «Обновления» выберите приложение. Магазин сверит контрольную сумму и подпись APK. Подтвердите установку в Android.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="frame"><span>Шифрование при передаче · TLS</span><a href="/chat/">Открыть SSAIT</a></footer>
 </body>
 </html>

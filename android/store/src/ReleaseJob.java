@@ -32,13 +32,19 @@ public final class ReleaseJob extends JobService {
             .build());
     }
 
+    static void dismissInstalled(Context context,Release release) {
+        long app=Release.installed(context,Release.PACKAGE);
+        if((app==0 || app>=release.code) && (release.store==null || Release.installed(context,Release.STORE)>=release.store.code))
+            context.getSystemService(NotificationManager.class).cancel(1);
+    }
+
     static synchronized void report(Context context, Release release) {
         SharedPreferences prefs = Release.prefs(context);
         long installed = Release.installed(context,Release.PACKAGE);
         boolean apkUpdate = installed>0 && release.code>installed && prefs.getInt("notifiedCode",0)<release.code;
         boolean storeUpdate = release.store!=null && release.store.code>Release.installed(context,Release.STORE)
                 && prefs.getInt("notifiedStore",0)<release.store.code;
-        if (!apkUpdate && !storeUpdate) return;
+        if (!apkUpdate && !storeUpdate) { dismissInstalled(context,release); return; }
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) return;
         NotificationManager manager = context.getSystemService(NotificationManager.class);

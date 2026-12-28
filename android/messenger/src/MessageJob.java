@@ -13,14 +13,15 @@ public final class MessageJob extends JobService {
 
     static void schedule(Context context) {
         JobScheduler scheduler=context.getSystemService(JobScheduler.class);
-        if(scheduler.getPendingJob(JOB)==null)
+        JobInfo prior=scheduler.getPendingJob(JOB);
+        if(prior==null || !prior.isPersisted())
             scheduler.schedule(new JobInfo.Builder(JOB,new ComponentName(context,MessageJob.class))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(15*60*1000L).build());
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(15*60*1000L).setPersisted(true).build());
     }
     static void onSignOut(Context context) {
         NotificationManager manager=context.getSystemService(NotificationManager.class);
         for (android.service.notification.StatusBarNotification n:manager.getActiveNotifications()) {
-            if (n.getTag()!=null && n.getTag().startsWith("chat.") && n.getId()==1)
+            if (n.getTag()!=null && (n.getTag().startsWith("chat.") || n.getTag().startsWith("ring.")))
                 manager.cancel(n.getTag(),n.getId());
         }
     }
@@ -62,7 +63,7 @@ public final class MessageJob extends JobService {
     @Override public boolean onStartJob(JobParameters params) {
         Thread worker=new Thread(()->{
             boolean retry=false;
-            try { check(); } catch(Exception failure) { retry=true; }
+            try { check(this,new ChatApi(),()->task==Thread.currentThread()); } catch(Exception failure) { retry=true; }
             if(task==Thread.currentThread())jobFinished(params,retry);
         });
         task=worker;worker.start();return true;
@@ -70,16 +71,17 @@ public final class MessageJob extends JobService {
     @Override public boolean onStopJob(JobParameters params) {
         Thread worker=task;task=null;if(worker!=null)worker.interrupt();return true;
     }
-    private void check() throws Exception {
-        SharedPreferences prefs=getSharedPreferences("account",MODE_PRIVATE);
+    interface Current { boolean valid(); }
+    static void check(Context context,ChatApi api,Current current) throws Exception {
+        SharedPreferences prefs=context.getSharedPreferences("account",MODE_PRIVATE);
         String session=SessionStore.read(prefs);
-        NotificationManager manager=getSystemService(NotificationManager.class);
+        NotificationManager manager=context.getSystemService(NotificationManager.class);
         if(session.isEmpty() || !manager.areNotificationsEnabled())return;
-        JSONObject out=new ChatApi().request("sync",new JSONObject().put("online",false),session);
-        if(!session.equals(SessionStore.read(prefs)) || task!=Thread.currentThread())return;
+        JSONObject out=api.request("notificationFeed",new JSONObject(),session);
+        if(!session.equals(SessionStore.read(prefs)) || !current.valid())return;
         JSONObject user=out.optJSONObject("user");
         if(user==null)return;
-        long me=user.getLong("id"), after=prefs.getLong("noticeAfter."+me,Long.MAX_VALUE);
+        long me=user.getLong("id"), after=prefs.getLong("noticeAfter."+me,0);
         JSONArray rooms=out.getJSONArray("rooms");
         JSONArray rows=new JSONArray();
         for(int i=0;i<rooms.length();i++){
@@ -87,37 +89,57 @@ public final class MessageJob extends JobService {
             rows.put(new JSONArray().put(r.getLong("id")).put(Math.max(r.optLong("seen"),r.optLong("cleared")))
                 .put(r.optInt("unread")==0).put(r.optLong("lastId")));
         }
-        reconcile(this,prefs,new JSONObject().put("recipient",me).put("rooms",rows),false);
+        reconcile(context,prefs,new JSONObject().put("recipient",me).put("rooms",rows),false);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Сообщения",NotificationManager.IMPORTANCE_DEFAULT));
         for(int i=0;i<rooms.length();i++){
             JSONObject r=rooms.getJSONObject(i);
-            String mode=r.optString("notifyMode");
-            if(r.optLong("lastId")<=after || r.optLong("sender")==me || r.optInt("unread")==0 ||
-                ChatScreen.flag(r,"muted") || ChatScreen.flag(r,"archived") || mode.equals("none") ||
-                r.optLong("notifyUntil")>System.currentTimeMillis())continue;
-            if(mode.equals("mentions") && !ChatScreen.flag(r,"replyToMe") &&
-                !r.optString("preview").toLowerCase(java.util.Locale.ROOT).contains("@"+user.optString("nick")))continue;
+            if(r.optLong("lastId")<=after || r.optInt("unread")==0)continue;
             long room=r.getLong("id");
-            Intent open=new Intent(this,WebMessengerActivity.class).setAction(Intent.ACTION_VIEW)
-                .setData(Uri.parse("https://ssait.ru/chat/#room="+room));
-            PendingIntent tap=PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
             String tag="chat."+me+"."+room;
-            String sender=r.isNull("senderName")?r.optString("name","ssait"):r.optString("senderName");
+            String sender=r.isNull("senderName")?"SSAIT":r.optString("senderName");
             boolean group="group".equals(r.optString("kind"))||"channel".equals(r.optString("kind"));
             String label=group?"Сообщение в «"+r.optString("name")+"»":"Новое сообщение";
             long id=r.optLong("lastId");
             android.os.Bundle extras=new android.os.Bundle();
             extras.putLong("ssait.message",id);
             synchronized(MessageJob.class) {
-                if(!session.equals(SessionStore.read(prefs)) || task!=Thread.currentThread())return;
+                if(!session.equals(SessionStore.read(prefs)) || !current.valid())return;
                 if(id<=prefs.getLong("read."+tag,0) || id<=prefs.getLong("noticeAfter."+me,0))continue;
-                manager.notify(tag,1,new Notification.Builder(this,CHANNEL)
+                manager.notify(tag,1,new Notification.Builder(context,CHANNEL)
                     .setSmallIcon(R.drawable.ic_message_circle).setContentTitle(sender)
-                    .setCategory(Notification.CATEGORY_MESSAGE).setColor(0xff8664eb)
+                    .setCategory(Notification.CATEGORY_MESSAGE).setColor(0xff56bfff)
                     .setVisibility(Notification.VISIBILITY_PRIVATE).setExtras(extras)
-                    .setContentText(label).setContentIntent(tap).setAutoCancel(true).build());
+                    .setContentText(label).setContentIntent(tap(context,room)).setAutoCancel(true).build());
             }
         }
+        if(!current.valid() || !session.equals(SessionStore.read(prefs)))return;
         baseline(prefs,me,rooms);
+        JSONArray calls=out.optJSONArray("calls");
+        if(calls==null)return;
+        String prefix="ring."+me+".";
+        java.util.Set<String> ringing=new java.util.HashSet<>();
+        for(int i=0;i<calls.length();i++){
+            JSONObject call=calls.getJSONObject(i);
+            String tag=prefix+call.getString("id");
+            ringing.add(tag);
+            synchronized(MessageJob.class){
+                if(!current.valid() || !session.equals(SessionStore.read(prefs)))return;
+                if(prefs.getLong("lastRinging."+me,0)>=call.getLong("started"))continue;
+                manager.createNotificationChannel(new NotificationChannel("ringing","Входящие звонки",NotificationManager.IMPORTANCE_HIGH));
+                manager.notify(tag,2,new Notification.Builder(context,"ringing")
+                    .setSmallIcon(R.drawable.ic_message_circle).setContentTitle(call.optString("name","SSAIT"))
+                    .setVisibility(Notification.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_CALL)
+                    .setContentText("Входящий звонок").setContentIntent(tap(context,call.getLong("room")))
+                    .setTimeoutAfter(Math.max(1000,45000-(out.getLong("now")-call.getLong("started")))).setAutoCancel(true).build());
+                prefs.edit().putLong("lastRinging."+me,call.getLong("started")).apply();
+            }
+        }
+        for(android.service.notification.StatusBarNotification n:manager.getActiveNotifications())
+            if(n.getId()==2 && n.getTag()!=null && n.getTag().startsWith(prefix) && !ringing.contains(n.getTag()))manager.cancel(n.getTag(),2);
+    }
+    private static PendingIntent tap(Context context,long room){
+        Intent open=new Intent(context,WebMessengerActivity.class).setAction(Intent.ACTION_VIEW)
+            .setData(Uri.parse("https://ssait.ru/chat/#room="+room));
+        return PendingIntent.getActivity(context,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
     }
 }

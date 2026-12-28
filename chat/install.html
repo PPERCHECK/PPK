@@ -1,68 +1,37 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#000000">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
-<title>Установка · ssait</title>
-<script src="./pwa-install.js?v=22"></script>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./192.png">
-<link rel="icon" href="./favicon.svg">
-<style>
-@font-face{font-family:Plex;src:url(./plex-cy.woff2);font-weight:100 700;unicode-range:U+0400-045F}
-@font-face{font-family:Plex;src:url(./plex-la.woff2);font-weight:100 700;unicode-range:U+0000-00ff}
-*{box-sizing:border-box}body{margin:0;background:#000000;color:#f6f6f7;font:16px/1.45 Plex,system-ui,sans-serif}
-main{width:min(100%,560px);margin:auto;padding:28px 18px 60px}a{color:inherit;text-decoration:none}
-header,nav,article,figure{display:flex;align-items:center;gap:12px}
-header{margin:32px 0 20px}img{border-radius:16px}h1{font-size:clamp(23px,6vw,32px);line-height:1.12;margin:0;letter-spacing:-.04em}
-nav{background:#181818;padding:4px;border-radius:16px;gap:2px}
-button{border:none;background:none;cursor:pointer;font:inherit;font-weight:500;flex:1;padding:12px 0;border-radius:13px;font-size:14px;color:inherit}
-[aria-pressed=true]{background:#3e2e58;color:#eae1ff;outline:1px solid #7157a4;box-shadow:0 2px 6px #0001}
-article{background:#161616;border-radius:10px;margin:10px 0;padding:16px 12px;gap:14px}
-figure{margin:0;justify-content:center;flex:none;width:78px;height:76px;background:#42291f;color:#ff956b;border-radius:14px}
-svg{width:52px;height:52px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
-small{display:block;color:#b0b1bc;font-size:13px;margin-bottom:4px}p{color:#c4c5cf;font-size:15px}#go{background:#c3afff;color:#191a20;width:100%;margin-top:12px}
-</style>
-<main>
-<a id="back" href="./">← К сообщениям</a>
-<header><img width="60" height="60" src="./192.png" alt=""><h1>Установка ssait</h1></header>
-<nav aria-label="Браузер"><button>Safari</button><button>Chrome iOS</button><button>Android</button></nav>
-<p id="intro"></p>
-<p id="androidStore" hidden><a href="/store/">Открыть ssaitStore и скачать APK</a></p>
-<section></section>
-<button id="go" hidden>Установить приложение</button>
-<p id="hint"></p>
-</main>
-<script>
-const $=q=>document.querySelector(q);
-$('#back').href='./'+location.hash;
-const icons=[
-'M16 7H8Q5 7 5 10V36Q5 39 8 39H40Q43 39 43 36V10Q43 7 40 7H32 M6 30H42 M18 35H30 M19 15L29 21L19 25Z',
-'M16 18H9V42H39V18H32 M24 29V4 M16 12L24 4L32 12',
-'M6 11H42V37H6Z M16 24H32 M24 16V32',
-'M6 24L19 37L42 11',
-'M10 4H38Q41 4 41 7V41Q41 44 38 44H10Q7 44 7 41V7Q7 4 10 4 M31 10H32 M31 16H32 M31 22H32 M15 38H33'
-];
-function show(n){
- const android=n===2;
- document.querySelectorAll('nav button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.onclick=()=>show(i)});
- $('#intro').textContent=android?'На Android откройте эту страницу в Chrome.':'На iPhone откройте эту страницу в '+(n?'Chrome':'Safari')+'. Если ссылка открылась внутри мессенджера, выберите «Открыть в браузере».';
- $('#androidStore').hidden=!android;
- const steps=[
- [android?4:1, android?'Нажмите <b>⋮</b> справа вверху в Chrome.':n?'Нажмите значок <b>«Поделиться»</b> в адресной строке Chrome.':'Нажмите <b>«Поделиться»</b> на панели Safari. Если кнопки нет, откройте меню <b>…</b>.'],
- [2,android?'Выберите <b>«Добавить на главный экран»</b> или «Установить приложение».':'Прокрутите список действий и выберите <b>«На экран „Домой“»</b>.'],
- [3,android?'Нажмите <b>«Установить»</b>. Если Chrome показывает «Создать ярлык», вернитесь к чату в обычной вкладке Chrome и воспользуйтесь кнопкой «Установить», когда она станет доступной.':'Если есть переключатель «Открывать как веб-приложение», включите его. Нажмите <b>«Добавить»</b>.']
- ];
- $('section').innerHTML=steps.map(([icon,text],i)=>`<article><figure><svg aria-hidden="true" viewBox="0 0 48 48"><path d="${icons[icon]}"/></svg></figure><div><small>Шаг ${i+1}</small>${text}</div></article>`).join('');
- $('#hint').textContent=(android?'':'Если пункта нет, откройте «Изменить действия» или попробуйте Safari. ')+'После установки откройте ssait с главного экрана.'+(location.hash.startsWith('#join=')?' Чтобы принять приглашение, вернитесь к сообщениям по ссылке вверху.':'');
-}
-show(/Android/i.test(navigator.userAgent)?2:/CriOS/i.test(navigator.userAgent)?1:0);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
-function updateInstallButton(){ $('#go').hidden = !window.ssaitInstall?.available(); }
-addEventListener('ssait-install-change',updateInstallButton);
-$('#go').onclick=async()=>{await window.ssaitInstall.request();updateInstallButton()};
-updateInstallButton();
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Установка SSAIT</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./192.png">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./install.css?v=199">
+  <script src="./pwa-install.js?v=22"></script>
+  <script defer src="./install.js?v=199"></script>
+  <script defer src="../shared/snow.js?v=6"></script>
+</head>
+<body>
+  <header class="frame"><a class="brand" id="back" href="./"><img width="32" height="32" alt="" src="./holiday.svg">ssait</a>
+    <a class="secondary" id="chat" href="./">К сообщениям</a></header>
+  <main class="frame install">
+    <div id="device" class="device" aria-hidden="true"></div>
+    <section>
+      <h1>Установка SSAIT</h1>
+      <nav aria-label="Устройство">
+        <button type="button" data-platform="pc">ПК</button>
+        <button type="button" data-platform="android">Android</button>
+        <button type="button" data-platform="ios">iOS</button>
+      </nav>
+      <div id="guide" aria-live="polite"></div>
+      <noscript>На Android <a href="/store/">скачайте APK</a>. На iPhone откройте ssait.ru/chat/ в Safari, нажмите «Поделиться» и «На экран Домой». На компьютере откройте чат в Chrome или Edge и выберите установку в меню браузера.</noscript>
+    </section>
+  </main>
+  <footer class="frame"><span>SSAIT · 1.9.9</span><span id="secure">Шифрование при передаче · TLS</span></footer>
+</body>
 </html>

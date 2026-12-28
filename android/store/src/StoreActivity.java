@@ -25,14 +25,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class StoreActivity extends Activity {
-    private static final int PANEL=0xff162337, BG=0xff091220, TEXT=0xfff3f7ff, DIM=0xffa5b8d2;
-    private static final int ICE=0xffaeE3ff, INK=0xff10263f, MID=0xff243751, LILAC=0xffd5c2ff;
+    private static final int PANEL=0xff14191f, BG=0xff000000, TEXT=0xfff3f7ff, DIM=0xffa6b0bd;
+    private static final int ICE=0xff9ad5ff, INK=0xff071b2a, MID=0xff1a2129, GOLD=0xffffc98a;
     private final ExecutorService work=Executors.newSingleThreadExecutor();
     private LinearLayout contents, tabs, bottom;
     private EditText search;
     private TextView status, progress;
     private Release release, downloading, pending;
     private int tab, percent;
+    private Typeface regular, medium;
     private boolean loading, downloads, resumed;
     private String error;
     private int dp(int size) { return Math.round(size*getResources().getDisplayMetrics().density); }
@@ -49,7 +50,7 @@ public final class StoreActivity extends Activity {
         view.setTextSize(size);
         view.setTextColor(color);
         view.setIncludeFontPadding(false);
-        if (bold) view.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        view.setTypeface(bold?medium:regular);
         return view;
     }
     private ImageView image(int drawable,int color,int padding) {
@@ -60,8 +61,8 @@ public final class StoreActivity extends Activity {
         return v;
     }
     private void tool(LinearLayout parent,int drawable,String label,Runnable click) {
-        ImageView v=image(drawable,TEXT,12);
-        v.setBackground(round(0xff2a405b,23));
+        ImageView v=image(drawable,ICE,12);
+        v.setBackground(round(0xff182635,23));
         v.setContentDescription(label);
         v.setOnClickListener(b->click.run());
         LinearLayout.LayoutParams lp=box(dp(46),dp(46));
@@ -79,26 +80,40 @@ public final class StoreActivity extends Activity {
     }
     @Override public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
-        getWindow().setStatusBarColor(0xff192e49);
+        try {regular=Typeface.createFromAsset(getAssets(),"golos.ttf");}
+        catch(RuntimeException missing) {regular=Typeface.DEFAULT;}
+        medium=Build.VERSION.SDK_INT>=28?Typeface.create(regular,580,false):Typeface.create(regular,Typeface.BOLD);
+        PackageInfo installed=Release.installedApp(this,Release.STORE);
+        if(installed!=null){
+            long build=Release.codeOf(installed);
+            if(Release.prefs(this).getLong("shownBuild",0)<build){
+                Release.prefs(this).edit().putLong("shownBuild",build).apply();
+                if(installed.lastUpdateTime>installed.firstInstallTime)toast("ssait Store обновился до "+installed.versionName);
+            }
+        }
+        getWindow().setStatusBarColor(0xff091521);
         getWindow().setNavigationBarColor(BG);
         release=Release.cached(this);
         tab=getIntent().getBooleanExtra("updates",false)?2:0;
         LinearLayout shell=column();
         shell.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xff192e49,0xff0d192a,BG,BG}));
+                new int[]{0xff091521,0xff050d15,BG,BG}));
         shell.setPadding(dp(16),dp(15),dp(16),dp(14));
         LinearLayout header=row();
         header.addView(image(R.drawable.store_logo,0,0),box(dp(40),dp(40)));
-        TextView heading=text("ssaitStore",25,TEXT,true);
+        TextView heading=text("ssait Store",25,TEXT,true);
         heading.setPadding(dp(9),0,0,0);
-        heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setSingleLine(true);
         heading.setAutoSizeTextTypeUniformWithConfiguration(15,26,1,android.util.TypedValue.COMPLEX_UNIT_SP);
         header.addView(heading,flex(dp(40)));
         tool(header,R.drawable.ic_search,"Поиск",this::toggleSearch);
         tool(header,R.drawable.ic_settings,"Настройки магазина",this::settings);
         shell.addView(header);
+        ImageView garland=image(R.drawable.lights,0,0);
+        garland.setScaleType(ImageView.ScaleType.FIT_XY);
+        shell.addView(garland,box(-1,dp(26)));
         search=new EditText(this);
+        search.setTypeface(regular);
         search.setHint("Название приложения");
         search.setSingleLine(true);
         search.setTextColor(TEXT); search.setHintTextColor(DIM); search.setTextSize(16);
@@ -114,12 +129,12 @@ public final class StoreActivity extends Activity {
         searchParams.topMargin=dp(14);
         shell.addView(search,searchParams);
         tabs=row();
-        GradientDrawable strip=round(0xff101e32,25);
-        strip.setStroke(dp(1),0xff435b77);
+        GradientDrawable strip=round(0xff0e171f,25);
+        strip.setStroke(dp(1),0xff2a3949);
         tabs.setBackground(strip);
         tabs.setPadding(dp(4),dp(4),dp(4),dp(4));
         LinearLayout.LayoutParams tabsParams=box(-1,dp(50));
-        tabsParams.topMargin=dp(20);
+        tabsParams.topMargin=dp(7);
         shell.addView(tabs,tabsParams);
         status=text("",13,DIM,false);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -144,6 +159,7 @@ public final class StoreActivity extends Activity {
     @Override protected void onResume() {
         super.onResume(); resumed=true;
         if(!loading) release=Release.cached(this);
+        if(release!=null)ReleaseJob.dismissInstalled(this,release);
         render();
         refresh();
         if(pending!=null) {
@@ -203,7 +219,13 @@ public final class StoreActivity extends Activity {
     private void render() {
         tabs.removeAllViews();
         tabs.setVisibility(downloads?View.GONE:View.VISIBLE);
-        String[] labels={"Все","Установлено","Обновления"};
+        int count=0;
+        if(release!=null){
+            long app=Release.installed(this,Release.PACKAGE);
+            if(app>0&&release.code>app)count++;
+            if(release.store!=null&&release.store.code>Release.installed(this,Release.STORE))count++;
+        }
+        String[] labels={"Все","Установлено","Обновления"+(count==0?"":" · "+count)};
         for(int i=0;i<3;i++) {
             final int choice=i;
             TextView item=pill(labels[i],i==tab);
@@ -258,7 +280,7 @@ public final class StoreActivity extends Activity {
     }
     private void card(boolean store, Release item) {
         String pkg=store?Release.STORE:Release.PACKAGE;
-        String name=store?"ssaitStore":"Мессенджер";
+        String name=store?"ssait Store":"Мессенджер";
         String q=search.getText().toString().trim().toLowerCase(Locale.ROOT);
         if(!("ssait "+name+(store?" магазин":" messenger чаты")).toLowerCase(Locale.ROOT).contains(q))return;
         PackageInfo installed=Release.installedApp(this,pkg);
@@ -269,27 +291,26 @@ public final class StoreActivity extends Activity {
         boolean included=item!=null && item.included(this);
         if(downloads ? !busy && !ready : tab==1 && installed==null || tab==2 && (installed==null || !update)) return;
         LinearLayout card=column();
-        card.setBackground(round(PANEL,28)); card.setPadding(dp(17),dp(18),dp(17),dp(16));
+        card.setBackground(round(PANEL,22)); card.setPadding(dp(17),dp(18),dp(17),dp(16));
         LinearLayout identity=row();
         ImageView icon=image(store?R.drawable.store_logo:R.drawable.messenger_icon,0,0);
         identity.addView(icon,box(dp(68),dp(68)));
         LinearLayout info=column();
         info.setPadding(dp(15),0,0,0);
         TextView heading=text(name,21,TEXT,true);
-        heading.setTypeface(Typeface.DEFAULT_BOLD);
         info.addView(heading);
-        TextView publisher=text("ssait",14,DIM,false);
+        TextView publisher=text(installed==null?"ssait":"Установлено · "+installed.versionName,14,DIM,false);
         publisher.setPadding(0,dp(4),0,0);
         info.addView(publisher);
         String version=update?item.version:installed==null?"":installed.versionName;
-        TextView details=text(version,13,store?LILAC:ICE,true);
-        details.setBackground(round(0xff23354c,12));
+        TextView details=text(version,13,store?GOLD:ICE,true);
+        details.setBackground(round(0xff222c35,12));
         details.setPadding(dp(9),dp(5),dp(9),dp(5));
         LinearLayout.LayoutParams versionParams=box(-2,-2); versionParams.topMargin=dp(7);
-        info.addView(details,versionParams);
+        if(update)info.addView(details,versionParams);
         identity.addView(info,flex(-2));
         card.addView(identity);
-        TextView description=text(store?"Каталог приложений ssait и уведомления о новых версиях.":"Чаты, группы, истории, фото и голосовые сообщения.",15,0xffc7d6e8,false);
+        TextView description=text(store?"Обновления приложений и проверка подписи APK.":"Чаты, истории, игры и поиск стикеров на русском.",15,0xffc7d2df,false);
         description.setLineSpacing(dp(2),1);
         description.setPadding(0,dp(13),0,dp(16));
         card.addView(description);

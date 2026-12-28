@@ -31,16 +31,21 @@
   }
 
   // web/sw.js
-  var CACHE = "ssait-chat-v72";
+  var CACHE = "ssait-chat-v73";
   var shell = [
     "./",
     "./install.html",
-    "./check-update.js?v=2",
+    "./check-update.js?v=3",
     "./audio.js?v=22",
-    "./style.css?v=72",
-    "./client.js?v=72",
+    "./style.css?v=73",
+    "./client.js?v=73",
     "../shared/snow.js?v=6",
-    "./winter.webp",
+    ...["chat", "chat-violet", "chat-orange", "plane", "heart", "at", "burst"].map((key) => "./object-" + key + ".webp"),
+    "./holiday.svg",
+    "./cookie.svg",
+    "./shader-sky.webp",
+    "./install.js?v=199",
+    "./install.css?v=199",
     "./shader-violet.webp",
     "./shader-orange.webp",
     "./favicon.svg",
@@ -53,19 +58,21 @@
     "./maskable.png",
     "./pwa-install.js?v=22",
     "./manifest.webmanifest",
-    "./plex-cy.woff2",
-    "./plex-la.woff2",
+    "./golos-cy.woff2",
+    "./golos-la.woff2",
     "./wall.svg",
     ...Array.from({ length: 12 }, (_, i) => "./face" + (i + 1) + ".webp")
   ];
+  var optional = ["./reaction.woff2", "./pack-biscuit.json", "./pack-blobfox.json", "./pack-bunhd.json", "./pack-helen.json"];
   var allowed = new Set(
-    shell.map((p) => new URL(p, self.registration.scope).href)
+    shell.concat(optional).map((p) => new URL(p, self.registration.scope).href)
   );
   self.addEventListener(
     "install",
     (e) => e.waitUntil(
       (async () => {
-        const cache = await caches.open(CACHE);
+        const cache = await caches.open(CACHE).catch(() => null);
+        if (!cache) return self.skipWaiting();
         await Promise.allSettled(
           shell.map(
             (p) => cache.add(
@@ -84,7 +91,7 @@
     "activate",
     (e) => e.waitUntil(
       (async () => {
-        for (const key of await caches.keys())
+        for (const key of await caches.keys().catch(() => []))
           if (key.startsWith("ssait-chat-") && key !== CACHE)
             await caches.delete(key);
         await self.clients.claim();
@@ -100,13 +107,20 @@
     if (!page && !allowed.has(req.url)) return;
     e.respondWith(
       (async () => {
-        const cache = await caches.open(CACHE);
+        const cache = await caches.open(CACHE).catch(() => null);
+        if (!cache) return fetch(req);
         if (!page) {
           const hit = await cache.match(req);
           if (hit) return hit;
         }
         try {
           const res = await fetch(req, { cache: page ? "no-store" : "no-cache" });
+          if (res.ok && optional.some((p) => new URL(p, self.registration.scope).href === req.url)) {
+            try {
+              await cache.put(req, res.clone());
+            } catch {
+            }
+          }
           if (!page || res.ok) return res;
         } catch {
         }
@@ -169,7 +183,11 @@
       if (type === "message" && Number.isSafeInteger(recipient) && Number.isSafeInteger(messageId)) {
         const { ids } = await loadCursors(recipient);
         if ((ids.get(room) || 0) >= messageId) return;
-        const current = await self.registration.getNotifications?.({ tag: "ssait-message-" + room });
+        let current;
+        try {
+          current = await self.registration.getNotifications?.({ tag: "ssait-message-" + room });
+        } catch {
+        }
         if (current?.some((n) => n.data?.recipient === recipient && n.data?.messageId >= messageId)) return;
       }
       await self.registration.showNotification(...noticeData(self.registration.scope, data));

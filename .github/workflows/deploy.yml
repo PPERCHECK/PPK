@@ -36,9 +36,14 @@ jobs:
 
           catalog = Path('store/releases.json')
           release = json.loads(catalog.read_text())
-          apk = Path('store/ssait-messenger.apk')
-          if hashlib.sha256(apk.read_bytes()).hexdigest() != release['sha256']:
-              raise SystemExit('Messenger APK does not match release metadata')
+          for app, info in [('messenger', release), ('store', release['store'])]:
+              apk = Path('store', f'ssait-{app}.apk')
+              if hashlib.sha256(apk.read_bytes()).hexdigest() != info['sha256']:
+                  raise SystemExit(f'{app} APK does not match release metadata')
+          import zipfile
+          with zipfile.ZipFile('store/ssait-store.apk') as installer:
+              if installer.read('res/raw/messenger_apk.bin') != Path('store/ssait-messenger.apk').read_bytes():
+                  raise SystemExit('Bundled messenger version differs from catalog')
           web = hashlib.sha256()
           for name in ('index.html', 'client.js', 'style.css', 'sw.js'):
               web.update(Path('chat', name).read_bytes())
