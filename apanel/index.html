@@ -26,13 +26,11 @@
       crossorigin
     />
     <link rel="stylesheet" href="/chat/style.css?v=77" />
-    <script defer src="../shared/snow.js?v=6"></script>
-    <script src="/chat/pwa-install.js?v=22"></script>
-    <script defer src="/chat/startup-recovery.js?v=1"></script>
-    <script type="module" src="/chat/client.js?v=199"></script>
-    <script defer src="/chat/check-update.js?v=3"></script>
+    <meta name="robots" content="noindex,nofollow">
+    <style>body[data-admin-page]{overflow:auto;display:block;padding:clamp(16px,4vw,48px)}body[data-admin-page] #modal{display:block;position:static;inset:auto;margin:1rem auto;width:min(100%,1000px);max-width:none;max-height:none;height:auto;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}body[data-admin-page] #modal:empty{display:none}body[data-admin-page] #root{height:auto;max-width:1000px;margin:auto}</style>
+    <script type="module" src="/chat/admin.js"></script>
   </head>
-  <body>
+  <body data-admin-page="true">
     <div id="root">
       <div class="connecting" role="status">
         <div class="biscuit" aria-hidden="true"><img src="/chat/cookie.svg" width="88" height="88" alt=""></div>
@@ -42,7 +40,7 @@
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>
     </div>
-    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <main id="modal" aria-labelledby="modalTitle"></main>
     <dialog id="call" aria-label="Звонок"></dialog>
     <button id="callBar" hidden></button>
     <div id="toast" role="status" hidden></div>

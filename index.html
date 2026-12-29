@@ -6,13 +6,14 @@
     <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="Обработайте фото, соберите PDF, сделайте QR-код или запишите собственный бит. Бесплатные инструменты ssait в браузере."
+      content="SSAIT Messenger — мессенджер с личными и групповыми чатами, звонками и играми. Откройте веб-версию или скачайте приложение для Android."
     />
+    <link rel="canonical" href="https://ssait.ru/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" href="studio/font/onest-cy.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="studio/font/onest-la.woff2" as="font" type="font/woff2" crossorigin />
-    <title>Инструменты — ssait</title>
+    <title>SSAIT Messenger — мессенджер, игры и инструменты</title>
     <script>
       try { document.documentElement.dataset.theme = localStorage.getItem('ssait-theme') || 'light'; } catch {}
     </script>
@@ -38,16 +39,16 @@
         link.href = link.href + '?retry=1';
       }, true);
     </script>
-    <link rel="stylesheet" href="studio/ui.css?v=32" />
+    <link rel="stylesheet" href="studio/ui.css" />
     <link rel="stylesheet" href="studio/edit.css" />
-    <script type="module" src="studio/main.js?v=32"></script>
+    <script type="module" src="studio/main.js"></script>
     <script defer src="offline.js"></script>
   </head>
   <body data-page="home">
     <div id="site">
       <main class="wrap boot">
         <a href="./" class="brand"><img src="favicon.svg" alt="" width="34" height="34" />ssait</a>
-        <h1>Инструменты</h1>
+        <h1>SSAIT Messenger</h1><p>Личные сообщения, групповые чаты, звонки и игры.</p><a href="/chat/">Открыть мессенджер</a>
         <div class="start-links">
           <a href="notepad/">Блокнот</a><a href="focus/">Фокус</a><a href="draw/">Пиксель-арт</a
           ><a href="sound-garden/">Звуки</a><a href="quests/">Задачи</a><a href="games/">Игры</a>
