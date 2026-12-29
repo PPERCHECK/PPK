@@ -16,7 +16,7 @@ import org.json.*;
 
 public final class WebMessengerActivity extends Activity {
     private static final String HOME="https://ssait.ru/chat/";
-    private static final String VERSION="1.9.1";
+    private static final String VERSION="1.9.9";
     private WebView web;
     private FrameLayout stage;
     private View video;

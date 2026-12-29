@@ -28,14 +28,17 @@
     <link rel="stylesheet" href="./style.css?v=77" />
     <script defer src="../shared/snow.js?v=6"></script>
     <script src="./pwa-install.js?v=22"></script>
-    <script type="module" src="./client.js?v=77"></script>
+    <script defer src="./startup-recovery.js?v=1"></script>
+    <script type="module" src="./client.js?v=199"></script>
     <script defer src="./check-update.js?v=3"></script>
   </head>
   <body>
     <div id="root">
       <div class="connecting" role="status">
         <div class="biscuit" aria-hidden="true"><img src="./cookie.svg" width="88" height="88" alt=""></div>
-        <p>Подключаемся к SSAIT…</p>
+        <p id="startupStatus">Подключаемся к SSAIT…</p>
+        <button id="startupRecovery" type="button" hidden>Повторить</button>
+        <small>SSAIT защищает новые сообщения шифрованием при хранении.</small>
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>
     </div>
