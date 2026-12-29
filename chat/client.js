@@ -1903,6 +1903,65 @@ function practice(host, kind) {
   draw();
 }
 
+// web/mines.js
+function playMines(host) {
+  const size = 6, total = size * size, count = 6;
+  let mines, opened, flags, flagMode, ended;
+  function neighbors(i) {
+    return Array.from({ length: total }, (_2, j) => j).filter((j) => j !== i && Math.abs(j % size - i % size) <= 1 && Math.abs(Math.floor(j / size) - Math.floor(i / size)) <= 1);
+  }
+  function reset() {
+    mines = /* @__PURE__ */ new Set();
+    opened = /* @__PURE__ */ new Set();
+    flags = /* @__PURE__ */ new Set();
+    flagMode = false;
+    ended = "";
+    draw();
+  }
+  function draw() {
+    host.innerHTML = '<p role="status">' + (ended || "\u041C\u0438\u043D: 6 \xB7 \u0424\u043B\u0430\u0436\u043A\u043E\u0432: " + flags.size) + '</p><button data-flag aria-pressed="' + flagMode + '">' + (flagMode ? "\u0420\u0435\u0436\u0438\u043C: \u0444\u043B\u0430\u0436\u043A\u0438" : "\u0420\u0435\u0436\u0438\u043C: \u043E\u0442\u043A\u0440\u044B\u0442\u0438\u0435") + '</button><div class="puzzleBoard" style="--cells:6">' + Array.from({ length: total }, (_2, i) => {
+      const label = ended && mines.has(i) ? "\u2739" : flags.has(i) ? "\u2691" : opened.has(i) ? neighbors(i).filter((j) => mines.has(j)).length || "\xB7" : "";
+      return '<button class="piece" data-cell="' + i + '" aria-label="\u041A\u043B\u0435\u0442\u043A\u0430 ' + (i + 1) + " " + label + '" ' + (ended || opened.has(i) ? "disabled" : "") + ">" + label + "</button>";
+    }).join("") + "</div><button data-reset>\u041D\u043E\u0432\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F</button>";
+  }
+  function click(e2) {
+    if (e2.target.closest("[data-reset]")) return reset();
+    if (e2.target.closest("[data-flag]")) {
+      flagMode = !flagMode;
+      return draw();
+    }
+    const cell = e2.target.closest("[data-cell]");
+    if (!cell || ended) return;
+    const i = Number(cell.dataset.cell);
+    if (flagMode) {
+      if (flags.has(i)) flags.delete(i);
+      else if (flags.size < count) flags.add(i);
+      return draw();
+    }
+    if (flags.has(i)) return;
+    if (!mines.size) while (mines.size < count) {
+      const j = Math.floor(Math.random() * total);
+      if (j !== i && !neighbors(i).includes(j)) mines.add(j);
+    }
+    if (mines.has(i)) ended = "\u041C\u0438\u043D\u0430! \u041F\u0430\u0440\u0442\u0438\u044F \u043E\u043A\u043E\u043D\u0447\u0435\u043D\u0430.";
+    else {
+      const queue2 = [i];
+      while (queue2.length) {
+        const j = queue2.pop();
+        if (opened.has(j) || flags.has(j)) continue;
+        opened.add(j);
+        const near = neighbors(j);
+        if (!near.some((k) => mines.has(k))) queue2.push(...near);
+      }
+      if (opened.size === total - count) ended = "\u0412\u0441\u0435 \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u044B\u0435 \u043A\u043B\u0435\u0442\u043A\u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u044B!";
+    }
+    draw();
+  }
+  host.addEventListener("click", click);
+  reset();
+  return () => host.removeEventListener("click", click);
+}
+
 // web/snack-duel.js
 function playChips(host) {
   let phase, traps, mine, opened, botOpened, message;
@@ -2021,12 +2080,14 @@ var puzzleModes = [
   ["lights", "\u041F\u043E\u0433\u0430\u0441\u0438 \u0441\u0432\u0435\u0442"],
   ["slide", "\u041F\u044F\u0442\u043D\u0430\u0448\u043A\u0438"],
   ["slide-small", "\u041F\u0430\u0437\u043B \xB7 3\xD73"],
+  ["mines", "\u0421\u0430\u043F\u0451\u0440"],
   ["pairs", "\u041F\u0430\u0440\u044B"],
   ["chips", "\u0427\u0438\u043F\u0441\u044B \u0441 \u0441\u043E\u0443\u0441\u043E\u043C"]
 ];
-var puzzleIcons = ["route", "map", "lightbulb", "grid-2x2", "puzzle", "copy", "flame"];
+var puzzleIcons = ["route", "map", "lightbulb", "grid-2x2", "puzzle", "flag", "copy", "flame"];
 var puzzleCards = (icon) => puzzleModes.map(([id, title], index) => `<button id="play-${id}" class="gameCard"><span class="gameArt" aria-hidden="true">${icon(puzzleIcons[index], 32)}</span><span class="gameCopy"><strong>${title}</strong><small>${id === "chips" ? "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \u043E\u043D\u043B\u0430\u0439\u043D \u0438\u043B\u0438 \u0441 \u0431\u043E\u0442\u043E\u043C" : "\u041E\u0434\u0438\u043D\u043E\u0447\u043D\u0430\u044F \u0433\u043E\u043B\u043E\u0432\u043E\u043B\u043E\u043C\u043A\u0430"}</small></span></button>`).join("");
 function playPuzzle(host, id) {
+  if (id === "mines") return playMines(host);
   if (id === "pairs") return playPairs(host);
   if (id === "chips") return playChips(host);
   const maze = id.startsWith("maze"), lights = id === "lights";
@@ -2148,7 +2209,7 @@ function face(p, large = false) {
   return `<span class="gameAvatar frame-${h(p.frame || "base")} ${large ? "large" : ""}">${symbol ? `<span class="gameSymbolAvatar">${I(symbol, large ? 38 : 24)}</span>` : avatar({ ...p, id: p.person || p.id }, large ? "big" : "compact")}</span>`;
 }
 async function openGames(invitation, accept = false) {
-  const ctx = { alive: true, epoch: 0, timers: [], clean: [], hub: null, match: null, period: "all", busy: false };
+  const ctx = { alive: true, epoch: 0, timers: [], clean: [], hub: null, match: null, period: "weekly", reactionTimes: /* @__PURE__ */ new Map(), busy: false };
   const stop2 = () => {
     ctx.epoch++;
     ctx.timers.forEach(clearTimeout);
@@ -2547,37 +2608,51 @@ async function openGames(invitation, accept = false) {
     if (run.p.over) end();
   }
   function reaction(g, e2, arena) {
-    let green = g.cue, started = false;
-    arena.innerHTML = `<p class="gameTurn">\u0414\u043E\u0436\u0434\u0438\u0441\u044C \u0437\u0435\u043B\u0451\u043D\u043E\u0433\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0430</p><button id="gameReaction" class="gameReaction ${green ? "ready" : ""}"><span>${I("zap", 52)}</span><b>${green ? "\u0416\u041C\u0418!" : "\u041F\u0440\u0438\u0433\u043E\u0442\u043E\u0432\u044C\u0441\u044F\u2026"}</b><small>\u041D\u0435 \u043D\u0430\u0436\u0438\u043C\u0430\u0439 \u0440\u0430\u043D\u044C\u0448\u0435 \u0432\u0440\u0435\u043C\u0435\u043D\u0438</small></button>`;
-    const pulse = async () => {
-      if (!alive(e2) || green) return;
+    let shown = null, finished = false;
+    arena.innerHTML = '<p class="gameTurn">\u0414\u043E\u0436\u0434\u0438\u0441\u044C \u0437\u0435\u043B\u0451\u043D\u043E\u0433\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0430</p><button id="gameReaction" class="gameReaction"><span>' + I("zap", 52) + "</span><b>\u041F\u0440\u0438\u0433\u043E\u0442\u043E\u0432\u044C\u0441\u044F\u2026</b><small>\u041D\u0435 \u043D\u0430\u0436\u0438\u043C\u0430\u0439 \u0440\u0430\u043D\u044C\u0448\u0435 \u0432\u0440\u0435\u043C\u0435\u043D\u0438</small></button>";
+    const button2 = $("#gameReaction");
+    function cue() {
+      requestAnimationFrame(() => {
+        if (!alive(e2) || finished) return;
+        button2.classList.add("ready");
+        $("b", button2).textContent = "\u0416\u041C\u0418!";
+        $("small", button2).textContent = "\u041D\u0430\u0436\u043C\u0438 \u0441\u0435\u0439\u0447\u0430\u0441";
+        shown = performance.now();
+      });
+    }
+    async function pulse() {
+      if (!alive(e2) || finished) return;
       try {
         const next = await api("gamePulse", { game: g.id });
-        if (!alive(e2)) return;
         if (next.cue) {
-          green = true;
-          const b = $("#gameReaction");
-          b.classList.add("ready");
-          $("b", b).textContent = "\u0416\u041C\u0418!";
-          $("small", b).textContent = "\u041D\u0430\u0436\u043C\u0438 \u0441\u0435\u0439\u0447\u0430\u0441";
+          cue();
           return;
         }
       } catch {
       }
-      later(pulse, 160);
-    };
-    action("gameReaction", () => {
-      if (started) return;
-      started = true;
-      return finish(g, null, e2);
-    });
-    if (!green) later(pulse, 160);
+      if (alive(e2) && !finished) later(pulse, 160);
+    }
+    function tap(event) {
+      if (finished || event.button > 0) return;
+      finished = true;
+      const at = event.timeStamp > 0 && event.timeStamp <= performance.now() ? event.timeStamp : performance.now();
+      const ms = shown === null ? null : Math.max(1, Math.round(at - shown));
+      ctx.reactionTimes.set(g.id, ms);
+      $("b", button2).textContent = ms === null ? "\u0424\u0430\u043B\u044C\u0441\u0442\u0430\u0440\u0442" : ms + " \u043C\u0441";
+      $("small", button2).textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u043C \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u2026";
+      void finish(g, null, e2);
+    }
+    button2.onpointerdown = tap;
+    button2.onclick = tap;
+    if (g.cue) cue();
+    else later(pulse, 160);
   }
   function result(g, arena) {
     const win = g.peer ? g.winner === state.me.id : g.kind === "quiz" ? g.score >= 3 : g.kind === "snake" ? g.score >= 100 : g.kind === "2048" ? g.score >= 256 : g.score > 0 && g.score <= 500;
     const title = g.peer ? g.winner ? win ? "\u041F\u043E\u0431\u0435\u0434\u0430!" : "\u041F\u043E\u0431\u0435\u0434\u0430 \u0434\u0440\u0443\u0433\u0430" : "\u041D\u0438\u0447\u044C\u044F" : g.kind === "reaction" && !g.score ? "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0440\u0430\u043D\u043E \u0438\u043B\u0438 \u043F\u043E\u0437\u0434\u043D\u043E" : win ? "\u041E\u0442\u043B\u0438\u0447\u043D\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F!" : "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D";
-    const value = g.peer ? "" : g.kind === "reaction" ? g.score ? g.score + " \u043C\u0441" : "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437" : g.kind === "quiz" ? g.score + " \u0438\u0437 5" : g.kind === "2048" ? "\u041F\u043B\u0438\u0442\u043A\u0430 " + g.score : g.score + " \u043E\u0447\u043A\u043E\u0432";
-    arena.innerHTML = `<div class="gameResult ${win ? "win" : ""}"><div class="gameResultIcon">${I(win ? "trophy" : "flag", 64)}</div><h2>${title}</h2><strong>${value}</strong><div class="gameEarned"><span>+${g.reward?.points || 0} \u043E\u0447\u043A\u043E\u0432</span><span>${I("coins", 19)} +${g.reward?.coins || 0} Coins</span></div>${g.kind === "reaction" ? '<p class="gameMuted">\u0412\u0440\u0435\u043C\u044F \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443 \u0441\u0438\u0433\u043D\u0430\u043B\u0430 \u043F\u043E \u0441\u0435\u0442\u0438.</p>' : ""}${btn("gameAgain", "\u0421\u044B\u0433\u0440\u0430\u0442\u044C \u0435\u0449\u0451", "rotate-ccw", "gamePrimary")}${btn("gameResultHome", "\u0412 \u0438\u0433\u0440\u043E\u0432\u043E\u0439 \u0446\u0435\u043D\u0442\u0440", "", "gameSoft")}</div>`;
+    const localReaction = ctx.reactionTimes.get(g.id);
+    const value = g.kind === "reaction" && localReaction !== void 0 ? localReaction === null ? "\u0424\u0430\u043B\u044C\u0441\u0442\u0430\u0440\u0442" : localReaction + " \u043C\u0441" : g.peer ? "" : g.kind === "reaction" ? g.score ? g.score + " \u043C\u0441" : "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437" : g.kind === "quiz" ? g.score + " \u0438\u0437 5" : g.kind === "2048" ? "\u041F\u043B\u0438\u0442\u043A\u0430 " + g.score : g.score + " \u043E\u0447\u043A\u043E\u0432";
+    arena.innerHTML = `<div class="gameResult ${win ? "win" : ""}"><div class="gameResultIcon">${I(win ? "trophy" : "flag", 64)}</div><h2>${g.kind === "reaction" && localReaction !== void 0 ? "\u0420\u0435\u0430\u043A\u0446\u0438\u044F" : title}</h2><strong>${value}</strong><div class="gameEarned"><span>+${g.reward?.points || 0} \u043E\u0447\u043A\u043E\u0432</span><span>${I("coins", 19)} +${g.reward?.coins || 0} Coins</span></div>${g.kind === "reaction" ? '<p class="gameMuted">\u041E\u0447\u043A\u0438 \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u044E\u0442\u0441\u044F \u043F\u043E \u0441\u0435\u0440\u0432\u0435\u0440\u043D\u043E\u0439 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0435.</p>' : ""}${btn("gameAgain", "\u0421\u044B\u0433\u0440\u0430\u0442\u044C \u0435\u0449\u0451", "rotate-ccw", "gamePrimary")}${btn("gameResultHome", "\u0412 \u0438\u0433\u0440\u043E\u0432\u043E\u0439 \u0446\u0435\u043D\u0442\u0440", "", "gameSoft")}</div>`;
     action("gameAgain", async () => {
       await refresh();
       g.peer ? invite(g.kind) : start(g.kind, true);
