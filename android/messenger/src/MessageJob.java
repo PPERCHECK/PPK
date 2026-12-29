@@ -34,7 +34,7 @@ public final class MessageJob extends JobService {
         JSONArray rows=snapshot.optJSONArray("rooms");
         if(me<=0 || rows==null)return;
         NotificationManager manager=context.getSystemService(NotificationManager.class);
-        long latest=prefs.getLong("noticeAfter."+me,0);
+
         SharedPreferences.Editor changes=prefs.edit();
         java.util.Map<String,JSONArray> cursors=new java.util.HashMap<>();
         for(int i=0;i<rows.length();i++){
@@ -42,11 +42,11 @@ public final class MessageJob extends JobService {
             if(row==null || row.length()<4 || row.optLong(0)<=0)continue;
             String tag="chat."+me+"."+row.optLong(0);
             cursors.put(tag,row);
-            if(visible)latest=Math.max(latest,row.optLong(3));
+            if(visible && row.optLong(3)>prefs.getLong("after."+tag,0))changes.putLong("after."+tag,row.optLong(3));
             long seen=row.optLong(1);
             if(seen>prefs.getLong("read."+tag,0))changes.putLong("read."+tag,seen);
         }
-        if(visible)changes.putLong("noticeAfter."+me,latest);
+
         changes.apply();
         for(android.service.notification.StatusBarNotification n:manager.getActiveNotifications()){
             JSONArray row=cursors.get(n.getTag());
@@ -56,9 +56,14 @@ public final class MessageJob extends JobService {
         }
     }
     static synchronized void baseline(SharedPreferences prefs,long me,JSONArray rooms) {
-        long latest=prefs.getLong("noticeAfter."+me,0);
-        for(int i=0;i<rooms.length();i++) latest=Math.max(latest,rooms.optJSONObject(i).optLong("lastId"));
-        prefs.edit().putLong("noticeAfter."+me,latest).apply();
+
+        SharedPreferences.Editor edit=prefs.edit();
+        for(int i=0;i<rooms.length();i++){
+            JSONObject room=rooms.optJSONObject(i);
+            String key="after.chat."+me+"."+room.optLong("id");
+            if(room.optLong("lastId")>prefs.getLong(key,0))edit.putLong(key,room.optLong("lastId"));
+        }
+        edit.apply();
     }
     @Override public boolean onStartJob(JobParameters params) {
         Thread worker=new Thread(()->{
@@ -81,7 +86,7 @@ public final class MessageJob extends JobService {
         if(!session.equals(SessionStore.read(prefs)) || !current.valid())return;
         JSONObject user=out.optJSONObject("user");
         if(user==null)return;
-        long me=user.getLong("id"), after=prefs.getLong("noticeAfter."+me,0);
+        long me=user.getLong("id");
         JSONArray rooms=out.getJSONArray("rooms");
         JSONArray rows=new JSONArray();
         for(int i=0;i<rooms.length();i++){
@@ -93,7 +98,7 @@ public final class MessageJob extends JobService {
         manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Сообщения",NotificationManager.IMPORTANCE_DEFAULT));
         for(int i=0;i<rooms.length();i++){
             JSONObject r=rooms.getJSONObject(i);
-            if(r.optLong("lastId")<=after || r.optInt("unread")==0)continue;
+            if(r.optInt("unread")==0)continue;
             long room=r.getLong("id");
             String tag="chat."+me+"."+room;
             String sender=r.isNull("senderName")?"SSAIT":r.optString("senderName");
@@ -104,7 +109,7 @@ public final class MessageJob extends JobService {
             extras.putLong("ssait.message",id);
             synchronized(MessageJob.class) {
                 if(!session.equals(SessionStore.read(prefs)) || !current.valid())return;
-                if(id<=prefs.getLong("read."+tag,0) || id<=prefs.getLong("noticeAfter."+me,0))continue;
+                if(id<=prefs.getLong("read."+tag,0) || id<=prefs.getLong("after."+tag,prefs.getLong("noticeAfter."+me,0)))continue;
                 manager.notify(tag,1,new Notification.Builder(context,CHANNEL)
                     .setSmallIcon(R.drawable.ic_message_circle).setContentTitle(sender)
                     .setCategory(Notification.CATEGORY_MESSAGE).setColor(0xff56bfff)
@@ -113,7 +118,7 @@ public final class MessageJob extends JobService {
             }
         }
         if(!current.valid() || !session.equals(SessionStore.read(prefs)))return;
-        baseline(prefs,me,rooms);
+        if(current.valid() && session.equals(SessionStore.read(prefs)))baseline(prefs,me,rooms);
         JSONArray calls=out.optJSONArray("calls");
         if(calls==null)return;
         String prefix="ring."+me+".";

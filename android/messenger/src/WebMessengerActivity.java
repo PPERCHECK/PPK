@@ -16,7 +16,7 @@ import org.json.*;
 
 public final class WebMessengerActivity extends Activity {
     private static final String HOME="https://ssait.ru/chat/";
-    private static final String VERSION="1.9.9";
+    private static final String VERSION="1.9.1";
     private WebView web;
     private FrameLayout stage;
     private View video;
@@ -94,13 +94,13 @@ public final class WebMessengerActivity extends Activity {
         web.setBackgroundColor(0xff000000);
         if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
-        if(prefs.getInt("bundledInterfaceBuild",0)<29){
+        if(prefs.getInt("bundledInterfaceBuild",0)<30){
             boolean updated=prefs.getInt("bundledInterfaceBuild",0)>0;
             try {
                 android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),0);
                 updated|=installed.lastUpdateTime>installed.firstInstallTime;
             }catch(PackageManager.NameNotFoundException ignored){}
-            prefs.edit().putBoolean("updatedBuildNotice",updated).putInt("bundledInterfaceBuild",29).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
+            prefs.edit().putBoolean("updatedBuildNotice",updated).putInt("bundledInterfaceBuild",30).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
         }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -111,7 +111,7 @@ public final class WebMessengerActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString()+" SSAITApp/"+VERSION);
+        settings.setUserAgentString(settings.getUserAgentString()+" SSAITApp/"+VERSION+" SSAITNotice/2");
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){return bundled.intercept(request);}
@@ -138,8 +138,15 @@ public final class WebMessengerActivity extends Activity {
                     NotificationManager manager=getSystemService(NotificationManager.class);
                     if(!manager.areNotificationsEnabled()){ notificationPermission();return true; }
                     manager.createNotificationChannel(new NotificationChannel("messages","Сообщения",NotificationManager.IMPORTANCE_DEFAULT));
-                    manager.notify(731,new Notification.Builder(WebMessengerActivity.this,"messages").setSmallIcon(R.drawable.ic_message_circle)
-                        .setContentTitle("SSAIT").setContentText("Проверка уведомлений Android").setTimeoutAfter(20000).build());
+                    if(manager.getNotificationChannel("messages").getImportance()==NotificationManager.IMPORTANCE_NONE){
+                        notificationPermission();return true;
+                    }
+                    try {
+                        startForegroundService(new Intent(WebMessengerActivity.this,NoticeTest.class));
+                        Toast.makeText(WebMessengerActivity.this,"Сверните приложение на 10 секунд",Toast.LENGTH_SHORT).show();
+                    } catch(RuntimeException denied){
+                        Toast.makeText(WebMessengerActivity.this,"Android не разрешил фоновую проверку",Toast.LENGTH_LONG).show();
+                    }
                     return true;
                 }
                 if(url.startsWith("https://") || url.startsWith("mailto:") || url.startsWith("tel:"))
@@ -211,7 +218,7 @@ public final class WebMessengerActivity extends Activity {
         });
         stage.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
         String url=getIntent().getDataString();
-        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=29");
+        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=30");
         MessageJob.schedule(this);
     }
     private void refreshInterface(boolean ask) {
@@ -350,7 +357,7 @@ public final class WebMessengerActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
         if(code==203)grantMedia();
-        if(code==204)reportNotificationState();
+        if(code==204){reportNotificationState();startNotices();}
     }
     private void installDownloads() {
         web.evaluateJavascript("if(!window.ssaitDownloads){window.ssaitDownloads=true;document.addEventListener('click',function(e){const a=e.target.closest('a[download]');if(!a||!a.href.startsWith('blob:'))return;e.preventDefault();fetch(a.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>prompt('ssait-download:'+JSON.stringify({name:a.download,type:b.type,data:f.result}), '');f.readAsDataURL(b)}).catch(()=>{})},true)}",null);
