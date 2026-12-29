@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru" data-mode="dark" data-accent="sky">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ssait Чат" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src-attr 'none'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://puter.com https://*.puter.com https://api.ssait.ru https://ssait-chat.neighborlybush64.chatgpt.site https://accounts.google.com https://ssait-rfhvm867.livekit.cloud wss://ssait-rfhvm867.livekit.cloud; script-src 'self' https://accounts.google.com https://js.puter.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; frame-src https://accounts.google.com https://puter.com https://*.puter.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>Серверы SSAIT</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="./golos-cy.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css?v=77" />
+    <script defer src="../shared/snow.js?v=6"></script>
+    <script src="./pwa-install.js?v=22"></script>
+    <script type="module" src="./client.js?v=77"></script>
+    <script defer src="./check-update.js?v=3"></script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="connecting" role="status">
+        <div class="biscuit" aria-hidden="true"><img src="./cookie.svg" width="88" height="88" alt=""></div>
+        <p>Подключаемся к SSAIT…</p>
+        <noscript>Для работы приложения включите JavaScript.</noscript>
+      </div>
+    </div>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <dialog id="call" aria-label="Звонок"></dialog>
+    <button id="callBar" hidden></button>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

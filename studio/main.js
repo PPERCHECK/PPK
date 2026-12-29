@@ -32,6 +32,15 @@ $('#site').innerHTML = `
   </div>
 </div></header>
 <main class="wrap">
+  ${onGames?'':`<section class="ssait-start" id="ssaitStart">
+    <img src="favicon.svg" width="48" height="48" alt="">
+    <div><h1>Вышел мессенджер SSAIT</h1><p>Присоединяйтесь к чатам и звонкам.</p></div>
+    <nav aria-label="Разделы SSAIT">
+      ${nav('chat/', 'MessagesSquare', 'Мессенджер', 'start-chat')}
+      ${nav('#tools', 'Grid2X2', 'Инструменты', 'start-tools')}
+      ${nav('games/', 'Gamepad2', 'Игры', 'start-games')}
+    </nav>
+  </section>`}
   <section id="catalog">
     <div class="title-row">
       <h1 id="heading"></h1>
@@ -278,7 +287,15 @@ async function route() {
   const { signal } = controller;
   workspace.replaceChildren();
   workspace.hidden = !item;
-  list.hidden = !!item;
+  const landing = !onGames && !id;
+  const start = $('#ssaitStart');
+  if (start) start.hidden = !landing;
+  list.hidden = !!item || landing;
+  if (landing) {
+    document.title = 'SSAIT';
+    window.scrollTo(0,0);
+    return;
+  }
   $('#favorites-link').classList.toggle('selected', id === 'favorites');
   if (!item) {
     const name = id === 'favorites' ? 'Избранное' : onGames ? 'Игры' : 'Инструменты';

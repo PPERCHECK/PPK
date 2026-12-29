@@ -68,7 +68,6 @@ public final class MessengerActivity extends MediaScreen {
         if(target==null || call!=null)return;
         JSONObject existing=active(target.optLong("id"));
         show(new AlertDialog.Builder(this).setTitle(str(target,"name"))
-            .setMessage("При прямом соединении участники звонка могут узнать ваш IP-адрес.")
             .setNeutralButton("Отмена",null)
             .setPositiveButton("Аудио",(d,w)->connect(target,existing,false))
             .setNegativeButton("Видео",(d,w)->connect(target,existing,true)).create());
@@ -88,7 +87,6 @@ public final class MessengerActivity extends MediaScreen {
             boolean video=flag(item,"video");
             AlertDialog.Builder dialog=new AlertDialog.Builder(this)
                 .setTitle((video?"Видеозвонок":"Аудиозвонок")+" · "+str(item,"caller"))
-                .setMessage("При прямом соединении собеседник может узнать ваш IP-адрес.")
                 .setPositiveButton("Ответить",(d,w)->connect(target,item,video))
                 .setNegativeButton("Отклонить",(d,w)->action("decline",data("room",target.optLong("id"),
                     "client",UUID.randomUUID().toString(),"call",key),r->refresh()));

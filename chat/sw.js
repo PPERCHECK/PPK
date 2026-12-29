@@ -31,14 +31,15 @@
   }
 
   // web/sw.js
-  var CACHE = "ssait-chat-v75";
+  var CACHE = "ssait-chat-v77";
   var shell = [
     "./",
     "./install.html",
     "./check-update.js?v=3",
     "./audio.js?v=22",
-    "./style.css?v=75",
-    "./client.js?v=75",
+    "./incoming-ring.mp3",
+    "./style.css?v=77",
+    "./client.js?v=77",
     "../shared/snow.js?v=6",
     ...["chat", "chat-violet", "chat-orange", "plane", "heart", "at", "burst"].map((key) => "./object-" + key + ".webp"),
     "./holiday.svg",

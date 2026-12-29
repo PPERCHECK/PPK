@@ -2,111 +2,6 @@ var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
 
-// web/appearance-data.js
-var lookDefaults = { theme: "dark", accent: "sky", skin: "oled", icons: "thin", bubbles: "classic", sendIcon: "arrow", navStyle: "solid", wall: "winter", messageMotion: "soft", receipts: "classic", density: "normal", mobileEnter: "line", font: 18, mineColor: null, wallOpacity: 85 };
-var lookChoices = {
-  theme: [["auto", "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u0430\u044F"], ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"], ["dark", "\u0427\u0451\u0440\u043D\u0430\u044F OLED"]],
-  accent: [["orange", "\u041E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439"], ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"], ["mint", "\u041C\u044F\u0442\u0430"], ["sky", "\u041D\u0435\u0431\u043E"], ["rose", "\u0420\u043E\u0437\u0430"], ["violet", "\u0424\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439"], ["gold", "\u042F\u043D\u0442\u0430\u0440\u044C"], ["slate", "\u0413\u0440\u0430\u0444\u0438\u0442"]],
-  icons: [["thin", "\u0422\u043E\u043D\u043A\u0438\u0435"], ["raised", "\u041E\u0431\u044A\u0451\u043C\u043D\u044B\u0435"], ["pixel", "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435"]],
-  bubbles: [["round", "\u041A\u0440\u0443\u0433\u043B\u044B\u0435"], ["classic", "\u041A\u043B\u0430\u0441\u0441\u0438\u043A\u0430"], ["drop", "\u041A\u0430\u043F\u043B\u0438"], ["square", "\u0421\u0442\u0440\u043E\u0433\u0438\u0435"]],
-  sendIcon: [["arrow", "\u0421\u0442\u0440\u0435\u043B\u043A\u0430"], ["plane", "\u0421\u0430\u043C\u043E\u043B\u0451\u0442\u0438\u043A"], ["rocket", "\u0420\u0430\u043A\u0435\u0442\u0430"], ["star", "\u0417\u0432\u0435\u0437\u0434\u0430"]],
-  navStyle: [["capsule", "\u041A\u0430\u043F\u0441\u0443\u043B\u0430"], ["solid", "\u0421\u043F\u043B\u043E\u0448\u043D\u0430\u044F"]],
-  wall: [["pattern", "\u0420\u0438\u0441\u0443\u043D\u043A\u0438"], ["winter", "\u0417\u0438\u043C\u0430"], ["plain", "\u0427\u0438\u0441\u0442\u044B\u0439"], ["dots", "\u0422\u043E\u0447\u043A\u0438"], ["aurora", "\u0421\u0438\u044F\u043D\u0438\u0435"], ["stars", "\u0417\u0432\u0451\u0437\u0434\u044B"], ["rain", "\u0414\u043E\u0436\u0434\u044C"], ["waves", "\u0412\u043E\u043B\u043D\u044B"]],
-  messageMotion: [["soft", "\u041F\u0440\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0435"], ["slide", "\u0412\u044B\u043B\u0435\u0442"], ["spring", "\u041F\u0440\u0443\u0436\u0438\u043D\u043A\u0430"], ["none", "\u0411\u0435\u0437 \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438"]],
-  receipts: [["subtle", "\u041D\u0435\u0437\u0430\u043C\u0435\u0442\u043D\u044B\u0435"], ["classic", "\u041E\u0431\u044B\u0447\u043D\u044B\u0435"], ["bold", "\u0412\u044B\u0440\u0430\u0437\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435"]],
-  density: [["normal", "\u041E\u0431\u044B\u0447\u043D\u043E"], ["compact", "\u041A\u043E\u043C\u043F\u0430\u043A\u0442\u043D\u043E"]],
-  mobileEnter: [["line", "\u041D\u043E\u0432\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430"], ["send", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C"]],
-  font: [[16, "\u041E\u0431\u044B\u0447\u043D\u044B\u0439"], [18, "\u041A\u0440\u0443\u043F\u043D\u044B\u0439"], [20, "\u0411\u043E\u043B\u044C\u0448\u043E\u0439"]]
-};
-var lookPresets = {
-  oled: { name: "OLED", note: "\u0417\u0438\u043C\u043D\u0438\u0439 \u0444\u043E\u043D, \u0433\u043E\u043B\u0443\u0431\u044B\u0435 \u0437\u043D\u0430\u0447\u043A\u0438", values: { ...lookDefaults } },
-  cosmos: { name: "\u041A\u043E\u0441\u043C\u043E\u0441", note: "\u0417\u0432\u0451\u0437\u0434\u044B, \u0441\u0438\u0440\u0435\u043D\u044C \u0438 \u043F\u043B\u0430\u0432\u043D\u044B\u0435 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F", values: { skin: "cosmos", theme: "dark", accent: "violet", icons: "raised", bubbles: "round", sendIcon: "star", navStyle: "capsule", wall: "stars", messageMotion: "soft", receipts: "bold", mineColor: "#50417c" } },
-  retro: { name: "\u0420\u0435\u0442\u0440\u043E", note: "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u043A\u0438 \u0438 \u044F\u043D\u0442\u0430\u0440\u043D\u044B\u0435 \u0430\u043A\u0446\u0435\u043D\u0442\u044B", values: { skin: "retro", theme: "dark", accent: "gold", icons: "pixel", bubbles: "square", sendIcon: "rocket", navStyle: "solid", wall: "plain", messageMotion: "slide", receipts: "classic", mineColor: "#514219" } },
-  paper: { name: "\u0411\u0443\u043C\u0430\u0433\u0430", note: "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0444\u043E\u043D \u0438 \u043B\u0451\u0433\u043A\u0438\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430", values: { skin: "paper", theme: "light", accent: "sky", icons: "thin", bubbles: "classic", sendIcon: "plane", navStyle: "capsule", wall: "plain", messageMotion: "spring", receipts: "subtle", mineColor: "#d9ebff" } }
-};
-var lookKey = (user, room2) => "appearance." + user + "." + room2;
-var wallKey = (user, room2) => "background." + user + (room2 ? "." + room2 : "");
-function readLook(read, user, room2) {
-  const local = room2 && user ? read(lookKey(user, room2), {}) || {} : {};
-  const result = {};
-  for (const [key2, fallback2] of Object.entries(lookDefaults)) {
-    const raw2 = Object.hasOwn(local, key2) ? local[key2] : read(key2, fallback2);
-    result[key2] = lookChoices[key2] ? lookChoices[key2].some(([v]) => String(v) === String(raw2)) ? raw2 : fallback2 : key2 === "skin" ? Object.hasOwn(lookPresets, raw2) ? raw2 : fallback2 : key2 === "mineColor" ? /^#[0-9a-f]{6}$/i.test(raw2) ? raw2 : null : key2 === "wallOpacity" ? Math.max(15, Math.min(100, Number(raw2) || 85)) : raw2;
-  }
-  const custom = user ? read(wallKey(user, room2), null) : null;
-  result.image = custom || (user ? read(wallKey(user), null) : null);
-  if (local.wall === "photo" || !Object.hasOwn(local, "wall") && read("wall") === "photo") result.wall = "photo";
-  return result;
-}
-var sendSymbols = { arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" };
-var pixelIcons = {
-  "search": '<path d="M4 3h8v2h2v8h-2v2H4v-2H2V5h2ZM14 14h3v3h3v3h2v2h-4v-3h-3v-3h-2"/>',
-  "mic": '<path d="M9 2h6v12H9ZM5 10v6h3v3h8v-3h3v-6M12 19v3m-4 0h8"/>',
-  "smile": '<path d="M5 2h14v3h3v14h-3v3H5v-3H2V5h3ZM7 8v3m10-3v3M7 15v2h10v-2"/>',
-  "messages-square": '<path d="M3 3h18v14H9l-6 5ZM7 8h10M7 12h7"/>',
-  "settings-2": '<path d="M2 7h6m6 0h8M8 4h6v6H8ZM2 17h12m6 0h2m-8-3h6v6h-6Z"/>',
-  "paperclip": '<path d="M8 18V5h3V2h7v3h3v13h-3v4H6v-4H3V7m9 0v10h4V6"/>',
-  "video": '<path d="M2 5h13v14H2Zm13 5h3V7h4v10h-4v-3h-3"/>',
-  "phone": '<path d="M2 2h6v6H5v3h3v3h3v3h5v-3h6v7H12v-3H8v-3H5v-3H2Z"/>',
-  "arrow-up": '<path d="M12 22V2m-8 9h3V8h3V5h4v3h3v3h3"/>',
-  "send": '<path d="M2 2h20v3h-3v3h-3v3h-3v3h-3v3H7v5l-3-7H2Zm2 13h8v7"/>',
-  "star": '<path d="M10 2h4v5h3v2h5v5h-5v7h-5v-3H9v3H4v-7H2V9h5V7h3Z"/>',
-  "circle-dot": '<path d="M5 2h14v3h3v14h-3v3H5v-3H2V5h3Zm4 6h6v8H9Z"/>'
-};
-
-// shared/staff.js
-var adminRights = Object.freeze({ overview: 1, suggestions: 2, badges: 4, announcements: 8 });
-var allAdminRights = Object.values(adminRights).reduce((mask, right) => mask | right, 0);
-var staffBadges = Object.freeze({
-  helper: ["sparkle", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A"],
-  creator: ["pen-line", "\u0410\u0432\u0442\u043E\u0440"],
-  tester: ["settings", "\u0422\u0435\u0441\u0442\u0438\u0440\u043E\u0432\u0449\u0438\u043A"],
-  community: ["heart", "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430"],
-  pioneer: ["rocket", "\u041F\u0435\u0440\u0432\u043E\u043F\u0440\u043E\u0445\u043E\u0434\u0435\u0446"],
-  developer: ["laptop", "\u0420\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u0447\u0438\u043A"],
-  designer: ["palette", "\u0414\u0438\u0437\u0430\u0439\u043D\u0435\u0440"],
-  builder: ["puzzle", "\u0421\u043E\u0437\u0434\u0430\u0442\u0435\u043B\u044C \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432"],
-  moderator: ["shield-check", "\u041C\u043E\u0434\u0435\u0440\u0430\u0442\u043E\u0440 \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430"],
-  curator: ["compass", "\u041A\u0443\u0440\u0430\u0442\u043E\u0440"],
-  event: ["party-popper", "\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440"],
-  games: ["gamepad-2", "\u0418\u0433\u0440\u043E\u043A"],
-  music: ["headphones", "\u041C\u0435\u043B\u043E\u043C\u0430\u043D"],
-  idea: ["lightbulb", "\u0410\u0432\u0442\u043E\u0440 \u0438\u0434\u0435\u0438"],
-  meticulous: ["search", "\u041D\u0430\u0448\u0451\u043B \u0431\u0430\u0433"],
-  contributor: ["gem", "\u0412\u043A\u043B\u0430\u0434 \u0432 ssait"],
-  veteran: ["medal", "\u0412\u0435\u0442\u0435\u0440\u0430\u043D"],
-  star: ["star", "\u0417\u0432\u0435\u0437\u0434\u0430"],
-  lightning: ["zap", "\u041C\u043E\u043B\u043D\u0438\u044F"],
-  comet: ["orbit", "\u041A\u043E\u043C\u0435\u0442\u0430"],
-  moon: ["moon", "\u041B\u0443\u043D\u0430"],
-  flame: ["flame", "\u041E\u0433\u043E\u043D\u0451\u043A"],
-  clover: ["clover", "\u041A\u043B\u0435\u0432\u0435\u0440"],
-  pixel: ["blocks", "\u041F\u0438\u043A\u0441\u0435\u043B\u044C"],
-  lucky: ["dice-5", "\u0423\u0434\u0430\u0447\u0430"],
-  sleepy: ["bed", "\u0421\u043E\u043D\u044F"],
-  satellite: ["satellite", "\u0421\u043F\u0443\u0442\u043D\u0438\u043A"],
-  blueberry: ["cherry", "\u0427\u0435\u0440\u043D\u0438\u043A\u0430"],
-  diamond: ["diamond", "\u0411\u0440\u0438\u043B\u043B\u0438\u0430\u043D\u0442"],
-  explorer: ["telescope", "\u0418\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C"],
-  cinema: ["clapperboard", "\u041A\u0438\u043D\u043E\u043C\u0430\u043D"],
-  captain: ["anchor", "\u041A\u0430\u043F\u0438\u0442\u0430\u043D"],
-  fox: ["ss-fox", "\u041B\u0438\u0441"],
-  cat: ["cat", "\u041A\u043E\u0442"],
-  trophy: ["trophy", "\u0427\u0435\u043C\u043F\u0438\u043E\u043D"],
-  crown: ["crown", "\u041A\u043E\u0440\u043E\u043D\u0430"],
-  frog: ["ss-frog", "\u041B\u044F\u0433\u0443\u0448\u043A\u0430"],
-  galaxy: ["orbit", "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430"],
-  owl: ["ss-owl", "\u0421\u043E\u0432\u0430"],
-  compass: ["navigation", "\u041D\u0430\u0432\u0438\u0433\u0430\u0442\u043E\u0440"],
-  rainbow: ["rainbow", "\u0420\u0430\u0434\u0443\u0433\u0430"],
-  shield: ["shield", "\u0417\u0430\u0449\u0438\u0442\u043D\u0438\u043A"],
-  cherry: ["cherry", "\u0412\u0438\u0448\u043D\u044F"],
-  headphones: ["mic", "\u0413\u043E\u043B\u043E\u0441 \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430"]
-});
-
-// web/glyphs.json
-var glyphs_default = { "ss-fox": '<path d="M2 3 9 7h6l7-4-1 12-9 7-9-7zM3 9l8 9h2l8-9M10 19l2-1 2 1"/>', "ss-frog": '<path d="M4 10a4 4 0 1 1 7-3h2a4 4 0 1 1 7 3c5 7-1 11-8 11S-1 17 4 10Z"/><path d="M7 7h.01M17 7h.01M7 14q5 5 10 0"/>', "ss-owl": '<path d="M3 3l5 2q4-1 8 0l5-2v10q-1 8-9 9-8-1-9-9ZM10 15l2 2 2-2"/><circle cx="8" cy="10" r="3"/><circle cx="16" cy="10" r="3"/>', "ss-bear": '<path d="M4 10a4 4 0 1 1 6-5h4a4 4 0 1 1 6 5c4 7-1 12-8 12S0 17 4 10ZM8 11h.01M16 11h.01M11 16h2"/><ellipse cx="12" cy="17" rx="4" ry="3"/>', "ss-board": '<path d="M2 9q1 3 4 3h12q3 0 4-3"/><circle cx="7" cy="16" r="1.5"/><circle cx="17" cy="16" r="1.5"/>', "ss-ball": '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 5q8 7 0 14M19 5q-8 7 0 14"/>', "ss-clap": '<path d="M3 14 9 8l3 3 5-5a1.5 1.5 0 0 1 2 2l-5 5 5-5a1.5 1.5 0 0 1 2 2l-5 5 2-2a1.5 1.5 0 0 1 2 2l-4 4q-5 5-9 0zM9 2v2M3 5l2 2M14 3l-1 2"/>', "ss-tear": '<circle cx="12" cy="12" r="10"/><path d="M8 9h.01M16 9h.01M9 17q3-4 6 0M6 12v2"/>', "ss-wow": '<circle cx="12" cy="12" r="10"/><path d="M8 9h.01M16 9h.01"/><ellipse cx="12" cy="15" rx="2" ry="3"/>', "ss-hundred": '<path d="m2 8 3-3v10M3 19l18-1"/><ellipse cx="10.5" cy="10" rx="2.5" ry="5"/><ellipse cx="19" cy="10" rx="2.5" ry="5"/>', activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />', anchor: '<path d="M12 22V8" /> <path d="M5 12H2a10 10 0 0 0 20 0h-3" /> <circle cx="12" cy="5" r="3" />', "app-window": '<rect x="2" y="4" width="20" height="16" rx="2" /> <path d="M10 4v4" /> <path d="M2 8h20" /> <path d="M6 4v4" />', archive: '<rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" />', "arrow-down-left": '<path d="M17 7 7 17" /> <path d="M17 17H7V7" />', "arrow-down": '<path d="M12 5v14" /> <path d="m19 12-7 7-7-7" />', "arrow-left": '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />', "arrow-right": '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />', "arrow-up-right": '<path d="M7 7h10v10" /> <path d="M7 17 17 7" />', "arrow-up": '<path d="m5 12 7-7 7 7" /> <path d="M12 19V5" />', "at-sign": '<circle cx="12" cy="12" r="4" /> <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />', "audio-lines": '<path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" />', award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" />', badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />', ban: '<path d="M4.929 4.929 19.07 19.071" /> <circle cx="12" cy="12" r="10" />', bed: '<path d="M2 4v16" /> <path d="M2 8h18a2 2 0 0 1 2 2v10" /> <path d="M2 17h20" /> <path d="M6 8v9" />', "bell-off": '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /> <path d="m2 2 20 20" /> <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" />', bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />', "biceps-flexed": '<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1" /> <path d="M15 14a5 5 0 0 0-7.584 2" /> <path d="M9.964 6.825C8.019 7.977 9.5 13 8 15" />', bike: '<circle cx="18.5" cy="17.5" r="3.5" /> <circle cx="5.5" cy="17.5" r="3.5" /> <circle cx="15" cy="5" r="1" /> <path d="M12 17.5V14l-3-3 4-3 2 3h2" />', bird: '<path d="M16 7h.01" /> <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" /> <path d="m20 7 2 .5-2 .5" /> <path d="M10 18v3" /> <path d="M14 17.75V21" /> <path d="M7 18a6 6 0 0 0 3.84-10.61" />', blocks: '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /> <rect x="14" y="2" width="8" height="8" rx="1" />', bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />', bomb: '<circle cx="11" cy="13" r="9" /> <path d="M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95" /> <path d="m22 2-1.5 1.5" />', "bookmark-check": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /> <path d="m9 10 2 2 4-4" />', bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />', bot: '<path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" />', brain: '<path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" />', bubbles: '<path d="M7.2 14.8a2 2 0 0 1 2 2" /> <circle cx="18.5" cy="8.5" r="3.5" /> <circle cx="7.5" cy="16.5" r="5.5" /> <circle cx="7.5" cy="4.5" r="2.5" />', "cake-slice": '<path d="M16 13H3" /> <path d="M16 17H3" /> <path d="m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6" /> <circle cx="9" cy="7" r="2" />', "calendar-clock": '<path d="M16 14v2.2l1.6 1" /> <path d="M16 2v4" /> <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /> <path d="M3 10h5" /> <path d="M8 2v4" /> <circle cx="16" cy="16" r="6" />', camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" />', cat: '<path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z" /> <path d="M8 14v.5" /> <path d="M16 14v.5" /> <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />', "chart-no-axes-column": '<path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" />', "check-check": '<path d="M18 6 7 17l-5-5" /> <path d="m22 10-7.5 7.5L13 16" />', check: '<path d="M20 6 9 17l-5-5" />', cherry: '<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /> <path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" />', "chevron-down": '<path d="m6 9 6 6 6-6" />', "chevron-left": '<path d="m15 18-6-6 6-6" />', "chevron-right": '<path d="m9 18 6-6-6-6" />', "chevron-up": '<path d="m18 15-6-6-6 6" />', "circle-check": '<circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" />', "circle-dot": '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="1" />', "circle-play": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" />', "circle-plus": '<circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /> <path d="M12 8v8" />', "circle-question-mark": '<circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" />', "circle-slash": '<circle cx="12" cy="12" r="10" /> <line x1="9" x2="15" y1="15" y2="9" />', circle: '<circle cx="12" cy="12" r="10" />', clapperboard: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />', "clock-3": '<path d="M12 6v6h4" /> <circle cx="12" cy="12" r="10" />', clock: '<path d="M12 6v6l4 2" /> <circle cx="12" cy="12" r="10" />', "cloud-rain": '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 14v6" /> <path d="M8 14v6" /> <path d="M12 16v6" />', cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />', clover: '<path d="M16.17 7.83 2 22" /> <path d="M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12" /> <path d="m7.83 7.83 8.34 8.34" />', coffee: '<path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" />', coins: '<circle cx="8" cy="8" r="6" /> <path d="M18.09 10.37A6 6 0 1 1 10.34 18" /> <path d="M7 6h1v4" /> <path d="m16.71 13.88.7.71-2.82 2.82" />', compass: '<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" />', "contact-round": '<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />', contact: '<path d="M16 2v2" /> <path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /> <path d="M8 2v2" /> <circle cx="12" cy="11" r="3" /> <rect x="3" y="4" width="18" height="18" rx="2" />', copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />', cross: '<path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z" />', crown: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" />', delete: '<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /> <path d="m12 9 6 6" /> <path d="m18 9-6 6" />', diamond: '<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z" />', "dice-5": '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <path d="M16 8h.01" /> <path d="M8 8h.01" /> <path d="M8 16h.01" /> <path d="M16 16h.01" /> <path d="M12 12h.01" />', dock: '<path d="M2 8h20" /> <rect width="20" height="16" x="2" y="4" rx="2" /> <path d="M6 16h12" />', download: '<path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" />', drama: '<path d="M10 11h.01" /> <path d="M14 6h.01" /> <path d="M18 6h.01" /> <path d="M6.5 13.1h.01" /> <path d="M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3" /> <path d="M17.4 9.9c-.8.8-2 .8-2.8 0" /> <path d="M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7" /> <path d="M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4" />', droplets: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" />', edit: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', "ellipsis-vertical": '<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />', ellipsis: '<circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" />', eraser: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" />', expand: '<path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" />', "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" />', eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />', "file-down": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" />', file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" />', files: '<path d="M15 2a2 2 0 0 1 1.414.586l4 4A2 2 0 0 1 21 8v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" /> <path d="M15 2v4a2 2 0 0 0 2 2h4" /> <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />', filter: '<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />', flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />', flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />', "flower-2": '<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" />', flower: '<circle cx="12" cy="12" r="3" /> <path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5" /> <path d="M12 7.5V9" /> <path d="M7.5 12H9" /> <path d="M16.5 12H15" /> <path d="M12 16.5V15" /> <path d="m8 8 1.88 1.88" /> <path d="M14.12 9.88 16 8" /> <path d="m8 16 1.88-1.88" /> <path d="M14.12 14.12 16 16" />', folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />', forward: '<path d="m15 17 5-5-5-5" /> <path d="M4 18v-2a4 4 0 0 1 4-4h12" />', frame: '<line x1="22" x2="2" y1="6" y2="6" /> <line x1="22" x2="2" y1="18" y2="18" /> <line x1="6" x2="6" y1="2" y2="22" /> <line x1="18" x2="18" y1="2" y2="22" />', "gamepad-2": '<line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />', gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6" /> <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /> <path d="M2 9h20" />', ghost: '<path d="M9 10h.01" /> <path d="M15 10h.01" /> <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />', gift: '<rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />', "glass-water": '<path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z" /> <path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0" />', glasses: '<circle cx="6" cy="15" r="4" /> <circle cx="18" cy="15" r="4" /> <path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /> <path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2" /> <path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2" />', globe: '<circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" />', "grid-3x3": '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" />', group: '<path d="M3 7V5c0-1.1.9-2 2-2h2" /> <path d="M17 3h2c1.1 0 2 .9 2 2v2" /> <path d="M21 17v2c0 1.1-.9 2-2 2h-2" /> <path d="M7 21H5c-1.1 0-2-.9-2-2v-2" /> <rect width="7" height="5" x="7" y="7" rx="1" /> <rect width="7" height="5" x="10" y="12" rx="1" />', "hand-heart": '<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /> <path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" /> <path d="m2 15 6 6" /> <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />', "hand-metal": '<path d="M18 12.5V10a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1.4" /> <path d="M14 11V9a2 2 0 1 0-4 0v2" /> <path d="M10 10.5V5a2 2 0 1 0-4 0v9" /> <path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5" />', hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /> <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /> <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />', handshake: '<path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" />', hash: '<line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" />', headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />', "heart-crack": '<path d="M12.409 5.824c-.702.792-1.15 1.496-1.415 2.166l2.153 2.156a.5.5 0 0 1 0 .707l-2.293 2.293a.5.5 0 0 0 0 .707L12 15" /> <path d="M13.508 20.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.677.6.6 0 0 0 .818.001A5.5 5.5 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5z" />', "heart-handshake": '<path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762" />', "heart-plus": '<path d="m14.479 19.374-.971.939a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5a5.2 5.2 0 0 1-.219 1.49" /> <path d="M15 15h6" /> <path d="M18 12v6" />', "heart-pulse": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /> <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />', heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />', home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />', hourglass: '<path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />', image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />', images: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" />', inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />', info: '<circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />', "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />', key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /> <path d="m21 2-9.6 9.6" /> <circle cx="7.5" cy="15.5" r="5.5" />', keyboard: '<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />', landmark: '<path d="M10 18v-7" /> <path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" />', laptop: '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /> <path d="M20.054 15.987H3.946" />', laugh: '<circle cx="12" cy="12" r="10" /> <path d="M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" />', layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />', "library-big": '<rect width="8" height="18" x="3" y="3" rx="1" /> <path d="M7 3v18" /> <path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" />', library: '<path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" />', lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" />', link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />', list: '<path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" />', "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56" />', "lock-keyhole": '<circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" />', "log-out": '<path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />', "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />', "maximize-2": '<path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" />', maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />', medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" /> <path d="M11 12 5.12 2.2" /> <path d="m13 12 5.88-9.8" /> <path d="M8 7h8" /> <circle cx="12" cy="17" r="5" /> <path d="M12 18v-2h-.5" />', megaphone: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />', menu: '<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />', "message-circle-more": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h.01" /> <path d="M12 12h.01" /> <path d="M16 12h.01" />', "message-circle-plus": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h8" /> <path d="M12 8v8" />', "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />', "message-square": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />', "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /> <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />', "mic-off": '<path d="M12 19v3" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /> <path d="m2 2 20 20" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" />', mic: '<path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" />', "minimize-2": '<path d="m14 10 7-7" /> <path d="M20 10h-6V4" /> <path d="m3 21 7-7" /> <path d="M4 14h6v6" />', "monitor-down": '<path d="M12 13V7" /> <path d="m15 10-3 3-3-3" /> <rect width="20" height="14" x="2" y="3" rx="2" /> <path d="M12 17v4" /> <path d="M8 21h8" />', "monitor-smartphone": '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" /> <path d="M10 19v-3.96 3.15" /> <path d="M7 19h5" /> <rect width="6" height="10" x="16" y="12" rx="2" />', monitor: '<rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" />', moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />', mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z" />', music: '<path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" />', navigation: '<polygon points="3 11 22 2 13 21 11 13 3 11" />', network: '<rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" />', orbit: '<path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /> <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /> <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" />', "package-check": '<path d="m16 16 2 2 4-4" /> <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" /> <path d="m7.5 4.27 9 5.15" /> <polyline points="3.29 7 12 12 20.71 7" /> <line x1="12" x2="12" y1="22" y2="12" />', paintbrush: '<path d="m14.622 17.897-10.68-2.913" /> <path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z" /> <path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15" />', palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />', panda: '<path d="M11.25 17.25h1.5L12 18z" /> <path d="m15 12 2 2" /> <path d="M18 6.5a.5.5 0 0 0-.5-.5" /> <path d="M20.69 9.67a4.5 4.5 0 1 0-7.04-5.5 8.35 8.35 0 0 0-3.3 0 4.5 4.5 0 1 0-7.04 5.5C2.49 11.2 2 12.88 2 14.5 2 19.47 6.48 22 12 22s10-2.53 10-7.5c0-1.62-.48-3.3-1.3-4.83" /> <path d="M6 6.5a.495.495 0 0 1 .5-.5" /> <path d="m9 12-2 2" />', paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />', "party-popper": '<path d="M5.8 11.3 2 22l10.7-3.79" /> <path d="M4 3h.01" /> <path d="M22 8h.01" /> <path d="M15 2h.01" /> <path d="M22 20h.01" /> <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /> <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /> <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /> <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />', pause: '<rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" />', "paw-print": '<circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />', "pen-line": '<path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />', pen: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />', pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />', "phone-call": '<path d="M13 2a9 9 0 0 1 9 9" /> <path d="M13 6a5 5 0 0 1 5 5" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-missed": '<path d="m16 2 6 6" /> <path d="m22 2-6 6" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-off": '<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272" /> <path d="M22 2 2 22" /> <path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473" />', phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', pin: '<path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />', pizza: '<path d="m12 14-1 1" /> <path d="m13.75 18.25-1.25 1.42" /> <path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12" /> <path d="M18.8 9.3a1 1 0 0 0 2.1 7.7" /> <path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z" />', plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />', plus: '<path d="M5 12h14" /> <path d="M12 5v14" />', popcorn: '<path d="M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4" /> <path d="M10 22 9 8" /> <path d="m14 22 1-14" /> <path d="M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z" />', puzzle: '<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" />', "qr-code": '<rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" />', quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /> <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />', radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478" /> <path d="M19.075 4.933a10 10 0 0 1 0 14.134" /> <path d="M4.925 19.067a10 10 0 0 1 0-14.134" /> <path d="M7.753 16.239a6 6 0 0 1 0-8.478" /> <circle cx="12" cy="12" r="2" />', rainbow: '<path d="M22 17a10 10 0 0 0-20 0" /> <path d="M6 17a6 6 0 0 1 12 0" /> <path d="M10 17a2 2 0 0 1 4 0" />', "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />', repeat: '<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />', reply: '<path d="M20 18v-2a4 4 0 0 0-4-4H4" /> <path d="m9 17-5-5 5-5" />', rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />', rose: '<path d="M17 10h-1a4 4 0 1 1 4-4v.534" /> <path d="M17 6h1a4 4 0 0 1 1.42 7.74l-2.29.87a6 6 0 0 1-5.339-10.68l2.069-1.31" /> <path d="M4.5 17c2.8-.5 4.4 0 5.5.8s1.8 2.2 2.3 3.7c-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2" /> <path d="M9.77 12C4 15 2 22 2 22" /> <circle cx="17" cy="8" r="2" />', "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" />', satellite: '<path d="m13.5 6.5-3.148-3.148a1.205 1.205 0 0 0-1.704 0L6.352 5.648a1.205 1.205 0 0 0 0 1.704L9.5 10.5" /> <path d="M16.5 7.5 19 5" /> <path d="m17.5 10.5 3.148 3.148a1.205 1.205 0 0 1 0 1.704l-2.296 2.296a1.205 1.205 0 0 1-1.704 0L13.5 14.5" /> <path d="M9 21a6 6 0 0 0-6-6" /> <path d="M9.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l4.296-4.296a1.205 1.205 0 0 0 0-1.704l-2.296-2.296a1.205 1.205 0 0 0-1.704 0z" />', save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" />', "scan-face": '<path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <path d="M9 9h.01" /> <path d="M15 9h.01" />', scissors: '<circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" />', "screen-share-off": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m22 3-5 5" /> <path d="m17 3 5 5" />', "screen-share": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m17 8 5-5" /> <path d="M17 3h5v5" />', scroll: '<path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />', search: '<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />', section: '<path d="M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0" /> <path d="M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0" />', send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" />', "settings-2": '<path d="M14 17H5" /> <path d="M19 7h-9" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" />', settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" />', "share-2": '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />', share: '<path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />', "shield-check": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />', "shield-off": '<path d="m2 2 20 20" /> <path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71" /> <path d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264" />', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />', "shopping-bag": '<path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />', shrink: '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /> <path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /> <path d="M15 4.2V9m0 0h4.8M15 9l6-6" /> <path d="M9 4.2V9m0 0H4.2M9 9 3 3" />', signal: '<path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" />', "sliders-horizontal": '<path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" />', smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" />', "smile-plus": '<path d="M22 11v1a10 10 0 1 1-9-10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /> <path d="M16 5h6" /> <path d="M19 2v6" />', smile: '<circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" />', space: '<path d="M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1" />', sparkle: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />', sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', "square-pen": '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', "square-plus": '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" />', square: '<rect width="18" height="18" x="3" y="3" rx="2" />', squircle: '<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9-9-1.8-9-9 1.8-9 9-9" />', star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />', stars: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', sticker: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M14 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />', "sun-medium": '<circle cx="12" cy="12" r="4" /> <path d="M12 3v1" /> <path d="M12 20v1" /> <path d="M3 12h1" /> <path d="M20 12h1" /> <path d="m18.364 5.636-.707.707" /> <path d="m6.343 17.657-.707.707" /> <path d="m5.636 5.636.707.707" /> <path d="m17.657 17.657.707.707" />', sun: '<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />', sunset: '<path d="M12 10V2" /> <path d="m4.93 10.93 1.41 1.41" /> <path d="M2 18h2" /> <path d="M20 18h2" /> <path d="m19.07 10.93-1.41 1.41" /> <path d="M22 22H2" /> <path d="m16 6-4 4-4-4" /> <path d="M16 18a4 4 0 0 0-8 0" />', "switch-camera": '<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /> <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" /> <circle cx="12" cy="12" r="3" /> <path d="m18 22-3-3 3-3" /> <path d="m6 2 3 3-3 3" />', "tablet-smartphone": '<rect width="10" height="14" x="3" y="8" rx="2" /> <path d="M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4" /> <path d="M8 18h.01" />', target: '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" />', telescope: '<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44" /> <path d="m13.56 11.747 4.332-.924" /> <path d="m16 21-3.105-6.21" /> <path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" /> <path d="m6.158 8.633 1.114 4.456" /> <path d="m8 21 3.105-6.21" /> <circle cx="12" cy="13" r="2" />', text: '<path d="M21 5H3" /> <path d="M15 12H3" /> <path d="M17 19H3" />', "thumbs-down": '<path d="M17 14V2" /> <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />', "thumbs-up": '<path d="M7 10v12" /> <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />', timer: '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />', "trash-2": '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />', trophy: '<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978" /> <path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978" /> <path d="M18 9h1.5a1 1 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6 9H4.5a1 1 0 0 1 0-5H6" />', "undo-2": '<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />', upload: '<path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />', "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-round": '<circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" />', user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />', "users-round": '<path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />', verified: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m9 12 2 2 4-4" />', "video-off": '<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196" /> <path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" /> <path d="m2 2 20 20" />', video: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" />', "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />', vote: '<path d="m9 12 2 2 4-4" /> <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /> <path d="M22 19H2" />', waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />', "wifi-off": '<path d="M12 20h.01" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> <path d="M5 12.859a10 10 0 0 1 5.17-2.69" /> <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /> <path d="M2 8.82a15 15 0 0 1 4.177-2.643" /> <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /> <path d="m2 2 20 20" />', x: '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />', zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />' };
-
 // shared/reactions.js
 var reactions = [
   "\u2764\uFE0F",
@@ -247,6 +142,111 @@ var reactionsArt = [
   ["smile-plus", "\u041D\u0435\u043B\u043E\u0432\u043A\u043E"]
 ];
 var reactionSymbols = new Map(reactions.map((value, i) => [value, reactionsArt[i]]));
+
+// web/appearance-data.js
+var lookDefaults = { theme: "dark", accent: "sky", skin: "oled", icons: "thin", bubbles: "classic", sendIcon: "arrow", navStyle: "solid", wall: "winter", messageMotion: "soft", receipts: "classic", density: "normal", mobileEnter: "line", font: 18, mineColor: null, wallOpacity: 85 };
+var lookChoices = {
+  theme: [["auto", "\u0421\u0438\u0441\u0442\u0435\u043C\u043D\u0430\u044F"], ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"], ["dark", "\u0427\u0451\u0440\u043D\u0430\u044F OLED"]],
+  accent: [["orange", "\u041E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439"], ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"], ["mint", "\u041C\u044F\u0442\u0430"], ["sky", "\u041D\u0435\u0431\u043E"], ["rose", "\u0420\u043E\u0437\u0430"], ["violet", "\u0424\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439"], ["gold", "\u042F\u043D\u0442\u0430\u0440\u044C"], ["slate", "\u0413\u0440\u0430\u0444\u0438\u0442"]],
+  icons: [["thin", "\u0422\u043E\u043D\u043A\u0438\u0435"], ["raised", "\u041E\u0431\u044A\u0451\u043C\u043D\u044B\u0435"], ["pixel", "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435"]],
+  bubbles: [["round", "\u041A\u0440\u0443\u0433\u043B\u044B\u0435"], ["classic", "\u041A\u043B\u0430\u0441\u0441\u0438\u043A\u0430"], ["drop", "\u041A\u0430\u043F\u043B\u0438"], ["square", "\u0421\u0442\u0440\u043E\u0433\u0438\u0435"]],
+  sendIcon: [["arrow", "\u0421\u0442\u0440\u0435\u043B\u043A\u0430"], ["plane", "\u0421\u0430\u043C\u043E\u043B\u0451\u0442\u0438\u043A"], ["rocket", "\u0420\u0430\u043A\u0435\u0442\u0430"], ["star", "\u0417\u0432\u0435\u0437\u0434\u0430"]],
+  navStyle: [["capsule", "\u041A\u0430\u043F\u0441\u0443\u043B\u0430"], ["solid", "\u0421\u043F\u043B\u043E\u0448\u043D\u0430\u044F"]],
+  wall: [["pattern", "\u0420\u0438\u0441\u0443\u043D\u043A\u0438"], ["winter", "\u0417\u0438\u043C\u0430"], ["plain", "\u0427\u0438\u0441\u0442\u044B\u0439"], ["dots", "\u0422\u043E\u0447\u043A\u0438"], ["aurora", "\u0421\u0438\u044F\u043D\u0438\u0435"], ["stars", "\u0417\u0432\u0451\u0437\u0434\u044B"], ["rain", "\u0414\u043E\u0436\u0434\u044C"], ["waves", "\u0412\u043E\u043B\u043D\u044B"]],
+  messageMotion: [["soft", "\u041F\u0440\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0435"], ["slide", "\u0412\u044B\u043B\u0435\u0442"], ["spring", "\u041F\u0440\u0443\u0436\u0438\u043D\u043A\u0430"], ["none", "\u0411\u0435\u0437 \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438"]],
+  receipts: [["subtle", "\u041D\u0435\u0437\u0430\u043C\u0435\u0442\u043D\u044B\u0435"], ["classic", "\u041E\u0431\u044B\u0447\u043D\u044B\u0435"], ["bold", "\u0412\u044B\u0440\u0430\u0437\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435"]],
+  density: [["normal", "\u041E\u0431\u044B\u0447\u043D\u043E"], ["compact", "\u041A\u043E\u043C\u043F\u0430\u043A\u0442\u043D\u043E"]],
+  mobileEnter: [["line", "\u041D\u043E\u0432\u0430\u044F \u0441\u0442\u0440\u043E\u043A\u0430"], ["send", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C"]],
+  font: [[16, "\u041E\u0431\u044B\u0447\u043D\u044B\u0439"], [18, "\u041A\u0440\u0443\u043F\u043D\u044B\u0439"], [20, "\u0411\u043E\u043B\u044C\u0448\u043E\u0439"]]
+};
+var lookPresets = {
+  oled: { name: "OLED", note: "\u0417\u0438\u043C\u043D\u0438\u0439 \u0444\u043E\u043D, \u0433\u043E\u043B\u0443\u0431\u044B\u0435 \u0437\u043D\u0430\u0447\u043A\u0438", values: { ...lookDefaults } },
+  cosmos: { name: "\u041A\u043E\u0441\u043C\u043E\u0441", note: "\u0417\u0432\u0451\u0437\u0434\u044B, \u0441\u0438\u0440\u0435\u043D\u044C \u0438 \u043F\u043B\u0430\u0432\u043D\u044B\u0435 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F", values: { skin: "cosmos", theme: "dark", accent: "violet", icons: "raised", bubbles: "round", sendIcon: "star", navStyle: "capsule", wall: "stars", messageMotion: "soft", receipts: "bold", mineColor: "#50417c" } },
+  retro: { name: "\u0420\u0435\u0442\u0440\u043E", note: "\u041F\u0438\u043A\u0441\u0435\u043B\u044C\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u043A\u0438 \u0438 \u044F\u043D\u0442\u0430\u0440\u043D\u044B\u0435 \u0430\u043A\u0446\u0435\u043D\u0442\u044B", values: { skin: "retro", theme: "dark", accent: "gold", icons: "pixel", bubbles: "square", sendIcon: "rocket", navStyle: "solid", wall: "plain", messageMotion: "slide", receipts: "classic", mineColor: "#514219" } },
+  paper: { name: "\u0411\u0443\u043C\u0430\u0433\u0430", note: "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0444\u043E\u043D \u0438 \u043B\u0451\u0433\u043A\u0438\u0435 \u043E\u0431\u043B\u0430\u0447\u043A\u0430", values: { skin: "paper", theme: "light", accent: "sky", icons: "thin", bubbles: "classic", sendIcon: "plane", navStyle: "capsule", wall: "plain", messageMotion: "spring", receipts: "subtle", mineColor: "#d9ebff" } }
+};
+var lookKey = (user, room2) => "appearance." + user + "." + room2;
+var wallKey = (user, room2) => "background." + user + (room2 ? "." + room2 : "");
+function readLook(read, user, room2) {
+  const local = room2 && user ? read(lookKey(user, room2), {}) || {} : {};
+  const result = {};
+  for (const [key2, fallback2] of Object.entries(lookDefaults)) {
+    const raw = Object.hasOwn(local, key2) ? local[key2] : read(key2, fallback2);
+    result[key2] = lookChoices[key2] ? lookChoices[key2].some(([v]) => String(v) === String(raw)) ? raw : fallback2 : key2 === "skin" ? Object.hasOwn(lookPresets, raw) ? raw : fallback2 : key2 === "mineColor" ? /^#[0-9a-f]{6}$/i.test(raw) ? raw : null : key2 === "wallOpacity" ? Math.max(15, Math.min(100, Number(raw) || 85)) : raw;
+  }
+  const custom = user ? read(wallKey(user, room2), null) : null;
+  result.image = custom || (user ? read(wallKey(user), null) : null);
+  if (local.wall === "photo" || !Object.hasOwn(local, "wall") && read("wall") === "photo") result.wall = "photo";
+  return result;
+}
+var sendSymbols = { arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" };
+var pixelIcons = {
+  "search": '<path d="M4 3h8v2h2v8h-2v2H4v-2H2V5h2ZM14 14h3v3h3v3h2v2h-4v-3h-3v-3h-2"/>',
+  "mic": '<path d="M9 2h6v12H9ZM5 10v6h3v3h8v-3h3v-6M12 19v3m-4 0h8"/>',
+  "smile": '<path d="M5 2h14v3h3v14h-3v3H5v-3H2V5h3ZM7 8v3m10-3v3M7 15v2h10v-2"/>',
+  "messages-square": '<path d="M3 3h18v14H9l-6 5ZM7 8h10M7 12h7"/>',
+  "settings-2": '<path d="M2 7h6m6 0h8M8 4h6v6H8ZM2 17h12m6 0h2m-8-3h6v6h-6Z"/>',
+  "paperclip": '<path d="M8 18V5h3V2h7v3h3v13h-3v4H6v-4H3V7m9 0v10h4V6"/>',
+  "video": '<path d="M2 5h13v14H2Zm13 5h3V7h4v10h-4v-3h-3"/>',
+  "phone": '<path d="M2 2h6v6H5v3h3v3h3v3h5v-3h6v7H12v-3H8v-3H5v-3H2Z"/>',
+  "arrow-up": '<path d="M12 22V2m-8 9h3V8h3V5h4v3h3v3h3"/>',
+  "send": '<path d="M2 2h20v3h-3v3h-3v3h-3v3h-3v3H7v5l-3-7H2Zm2 13h8v7"/>',
+  "star": '<path d="M10 2h4v5h3v2h5v5h-5v7h-5v-3H9v3H4v-7H2V9h5V7h3Z"/>',
+  "circle-dot": '<path d="M5 2h14v3h3v14h-3v3H5v-3H2V5h3Zm4 6h6v8H9Z"/>'
+};
+
+// shared/staff.js
+var adminRights = Object.freeze({ overview: 1, suggestions: 2, badges: 4, announcements: 8 });
+var allAdminRights = Object.values(adminRights).reduce((mask, right) => mask | right, 0);
+var staffBadges = Object.freeze({
+  helper: ["sparkle", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A"],
+  creator: ["pen-line", "\u0410\u0432\u0442\u043E\u0440"],
+  tester: ["settings", "\u0422\u0435\u0441\u0442\u0438\u0440\u043E\u0432\u0449\u0438\u043A"],
+  community: ["heart", "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430"],
+  pioneer: ["rocket", "\u041F\u0435\u0440\u0432\u043E\u043F\u0440\u043E\u0445\u043E\u0434\u0435\u0446"],
+  developer: ["laptop", "\u0420\u0430\u0437\u0440\u0430\u0431\u043E\u0442\u0447\u0438\u043A"],
+  designer: ["palette", "\u0414\u0438\u0437\u0430\u0439\u043D\u0435\u0440"],
+  builder: ["puzzle", "\u0421\u043E\u0437\u0434\u0430\u0442\u0435\u043B\u044C \u043F\u0440\u043E\u0435\u043A\u0442\u043E\u0432"],
+  moderator: ["shield-check", "\u041C\u043E\u0434\u0435\u0440\u0430\u0442\u043E\u0440 \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430"],
+  curator: ["compass", "\u041A\u0443\u0440\u0430\u0442\u043E\u0440"],
+  event: ["party-popper", "\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440"],
+  games: ["gamepad-2", "\u0418\u0433\u0440\u043E\u043A"],
+  music: ["headphones", "\u041C\u0435\u043B\u043E\u043C\u0430\u043D"],
+  idea: ["lightbulb", "\u0410\u0432\u0442\u043E\u0440 \u0438\u0434\u0435\u0438"],
+  meticulous: ["search", "\u041D\u0430\u0448\u0451\u043B \u0431\u0430\u0433"],
+  contributor: ["gem", "\u0412\u043A\u043B\u0430\u0434 \u0432 ssait"],
+  veteran: ["medal", "\u0412\u0435\u0442\u0435\u0440\u0430\u043D"],
+  star: ["star", "\u0417\u0432\u0435\u0437\u0434\u0430"],
+  lightning: ["zap", "\u041C\u043E\u043B\u043D\u0438\u044F"],
+  comet: ["orbit", "\u041A\u043E\u043C\u0435\u0442\u0430"],
+  moon: ["moon", "\u041B\u0443\u043D\u0430"],
+  flame: ["flame", "\u041E\u0433\u043E\u043D\u0451\u043A"],
+  clover: ["clover", "\u041A\u043B\u0435\u0432\u0435\u0440"],
+  pixel: ["blocks", "\u041F\u0438\u043A\u0441\u0435\u043B\u044C"],
+  lucky: ["dice-5", "\u0423\u0434\u0430\u0447\u0430"],
+  sleepy: ["bed", "\u0421\u043E\u043D\u044F"],
+  satellite: ["satellite", "\u0421\u043F\u0443\u0442\u043D\u0438\u043A"],
+  blueberry: ["cherry", "\u0427\u0435\u0440\u043D\u0438\u043A\u0430"],
+  diamond: ["diamond", "\u0411\u0440\u0438\u043B\u043B\u0438\u0430\u043D\u0442"],
+  explorer: ["telescope", "\u0418\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C"],
+  cinema: ["clapperboard", "\u041A\u0438\u043D\u043E\u043C\u0430\u043D"],
+  captain: ["anchor", "\u041A\u0430\u043F\u0438\u0442\u0430\u043D"],
+  fox: ["ss-fox", "\u041B\u0438\u0441"],
+  cat: ["cat", "\u041A\u043E\u0442"],
+  trophy: ["trophy", "\u0427\u0435\u043C\u043F\u0438\u043E\u043D"],
+  crown: ["crown", "\u041A\u043E\u0440\u043E\u043D\u0430"],
+  frog: ["ss-frog", "\u041B\u044F\u0433\u0443\u0448\u043A\u0430"],
+  galaxy: ["orbit", "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430"],
+  owl: ["ss-owl", "\u0421\u043E\u0432\u0430"],
+  compass: ["navigation", "\u041D\u0430\u0432\u0438\u0433\u0430\u0442\u043E\u0440"],
+  rainbow: ["rainbow", "\u0420\u0430\u0434\u0443\u0433\u0430"],
+  shield: ["shield", "\u0417\u0430\u0449\u0438\u0442\u043D\u0438\u043A"],
+  cherry: ["cherry", "\u0412\u0438\u0448\u043D\u044F"],
+  headphones: ["mic", "\u0413\u043E\u043B\u043E\u0441 \u0441\u043E\u043E\u0431\u0449\u0435\u0441\u0442\u0432\u0430"]
+});
+
+// web/glyphs.json
+var glyphs_default = { "ss-fox": '<path d="M2 3 9 7h6l7-4-1 12-9 7-9-7zM3 9l8 9h2l8-9M10 19l2-1 2 1"/>', "ss-frog": '<path d="M4 10a4 4 0 1 1 7-3h2a4 4 0 1 1 7 3c5 7-1 11-8 11S-1 17 4 10Z"/><path d="M7 7h.01M17 7h.01M7 14q5 5 10 0"/>', "ss-owl": '<path d="M3 3l5 2q4-1 8 0l5-2v10q-1 8-9 9-8-1-9-9ZM10 15l2 2 2-2"/><circle cx="8" cy="10" r="3"/><circle cx="16" cy="10" r="3"/>', "ss-bear": '<path d="M4 10a4 4 0 1 1 6-5h4a4 4 0 1 1 6 5c4 7-1 12-8 12S0 17 4 10ZM8 11h.01M16 11h.01M11 16h2"/><ellipse cx="12" cy="17" rx="4" ry="3"/>', "ss-board": '<path d="M2 9q1 3 4 3h12q3 0 4-3"/><circle cx="7" cy="16" r="1.5"/><circle cx="17" cy="16" r="1.5"/>', "ss-ball": '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 5q8 7 0 14M19 5q-8 7 0 14"/>', "ss-clap": '<path d="M3 14 9 8l3 3 5-5a1.5 1.5 0 0 1 2 2l-5 5 5-5a1.5 1.5 0 0 1 2 2l-5 5 2-2a1.5 1.5 0 0 1 2 2l-4 4q-5 5-9 0zM9 2v2M3 5l2 2M14 3l-1 2"/>', "ss-tear": '<circle cx="12" cy="12" r="10"/><path d="M8 9h.01M16 9h.01M9 17q3-4 6 0M6 12v2"/>', "ss-wow": '<circle cx="12" cy="12" r="10"/><path d="M8 9h.01M16 9h.01"/><ellipse cx="12" cy="15" rx="2" ry="3"/>', "ss-hundred": '<path d="m2 8 3-3v10M3 19l18-1"/><ellipse cx="10.5" cy="10" rx="2.5" ry="5"/><ellipse cx="19" cy="10" rx="2.5" ry="5"/>', activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />', anchor: '<path d="M12 22V8" /> <path d="M5 12H2a10 10 0 0 0 20 0h-3" /> <circle cx="12" cy="5" r="3" />', "app-window": '<rect x="2" y="4" width="20" height="16" rx="2" /> <path d="M10 4v4" /> <path d="M2 8h20" /> <path d="M6 4v4" />', archive: '<rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" />', "arrow-down-left": '<path d="M17 7 7 17" /> <path d="M17 17H7V7" />', "arrow-down": '<path d="M12 5v14" /> <path d="m19 12-7 7-7-7" />', "arrow-left": '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />', "arrow-right": '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />', "arrow-up-right": '<path d="M7 7h10v10" /> <path d="M7 17 17 7" />', "arrow-up": '<path d="m5 12 7-7 7 7" /> <path d="M12 19V5" />', "at-sign": '<circle cx="12" cy="12" r="4" /> <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />', "audio-lines": '<path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" />', award: '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /> <circle cx="12" cy="8" r="6" />', badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />', ban: '<path d="M4.929 4.929 19.07 19.071" /> <circle cx="12" cy="12" r="10" />', bed: '<path d="M2 4v16" /> <path d="M2 8h18a2 2 0 0 1 2 2v10" /> <path d="M2 17h20" /> <path d="M6 8v9" />', "bell-off": '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742" /> <path d="m2 2 20 20" /> <path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05" />', bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />', "biceps-flexed": '<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1" /> <path d="M15 14a5 5 0 0 0-7.584 2" /> <path d="M9.964 6.825C8.019 7.977 9.5 13 8 15" />', bike: '<circle cx="18.5" cy="17.5" r="3.5" /> <circle cx="5.5" cy="17.5" r="3.5" /> <circle cx="15" cy="5" r="1" /> <path d="M12 17.5V14l-3-3 4-3 2 3h2" />', bird: '<path d="M16 7h.01" /> <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" /> <path d="m20 7 2 .5-2 .5" /> <path d="M10 18v3" /> <path d="M14 17.75V21" /> <path d="M7 18a6 6 0 0 0 3.84-10.61" />', blocks: '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /> <rect x="14" y="2" width="8" height="8" rx="1" />', bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />', bomb: '<circle cx="11" cy="13" r="9" /> <path d="M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95" /> <path d="m22 2-1.5 1.5" />', "bookmark-check": '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /> <path d="m9 10 2 2 4-4" />', bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />', bot: '<path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" />', brain: '<path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5" /> <path d="M17.997 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.464" /> <path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.464" /> <path d="M6.003 5.125a4 4 0 0 0-2.526 5.77" />', bubbles: '<path d="M7.2 14.8a2 2 0 0 1 2 2" /> <circle cx="18.5" cy="8.5" r="3.5" /> <circle cx="7.5" cy="16.5" r="5.5" /> <circle cx="7.5" cy="4.5" r="2.5" />', "cake-slice": '<path d="M16 13H3" /> <path d="M16 17H3" /> <path d="m7.2 7.9-3.388 2.5A2 2 0 0 0 3 12.01V20a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8.654c0-2-2.44-6.026-6.44-8.026a1 1 0 0 0-1.082.057L10.4 5.6" /> <circle cx="9" cy="7" r="2" />', "calendar-clock": '<path d="M16 14v2.2l1.6 1" /> <path d="M16 2v4" /> <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /> <path d="M3 10h5" /> <path d="M8 2v4" /> <circle cx="16" cy="16" r="6" />', camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" />', cat: '<path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z" /> <path d="M8 14v.5" /> <path d="M16 14v.5" /> <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />', "chart-no-axes-column": '<path d="M5 21v-6" /> <path d="M12 21V3" /> <path d="M19 21V9" />', "check-check": '<path d="M18 6 7 17l-5-5" /> <path d="m22 10-7.5 7.5L13 16" />', check: '<path d="M20 6 9 17l-5-5" />', cherry: '<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z" /> <path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /> <path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z" />', "chevron-down": '<path d="m6 9 6 6 6-6" />', "chevron-left": '<path d="m15 18-6-6 6-6" />', "chevron-right": '<path d="m9 18 6-6-6-6" />', "chevron-up": '<path d="m18 15-6-6-6 6" />', "circle-check": '<circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" />', "circle-dot": '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="1" />', "circle-play": '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /> <circle cx="12" cy="12" r="10" />', "circle-plus": '<circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /> <path d="M12 8v8" />', "circle-question-mark": '<circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" />', "circle-slash": '<circle cx="12" cy="12" r="10" /> <line x1="9" x2="15" y1="15" y2="9" />', circle: '<circle cx="12" cy="12" r="10" />', clapperboard: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />', "clock-3": '<path d="M12 6v6h4" /> <circle cx="12" cy="12" r="10" />', clock: '<path d="M12 6v6l4 2" /> <circle cx="12" cy="12" r="10" />', "cloud-rain": '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /> <path d="M16 14v6" /> <path d="M8 14v6" /> <path d="M12 16v6" />', cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />', clover: '<path d="M16.17 7.83 2 22" /> <path d="M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12" /> <path d="m7.83 7.83 8.34 8.34" />', coffee: '<path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" />', coins: '<circle cx="8" cy="8" r="6" /> <path d="M18.09 10.37A6 6 0 1 1 10.34 18" /> <path d="M7 6h1v4" /> <path d="m16.71 13.88.7.71-2.82 2.82" />', compass: '<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /> <circle cx="12" cy="12" r="10" />', "contact-round": '<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />', contact: '<path d="M16 2v2" /> <path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" /> <path d="M8 2v2" /> <circle cx="12" cy="11" r="3" /> <rect x="3" y="4" width="18" height="18" rx="2" />', copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />', cross: '<path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z" />', crown: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" /> <path d="M5 21h14" />', delete: '<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /> <path d="m12 9 6 6" /> <path d="m18 9-6 6" />', diamond: '<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z" />', "dice-5": '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <path d="M16 8h.01" /> <path d="M8 8h.01" /> <path d="M8 16h.01" /> <path d="M16 16h.01" /> <path d="M12 12h.01" />', dock: '<path d="M2 8h20" /> <rect width="20" height="16" x="2" y="4" rx="2" /> <path d="M6 16h12" />', download: '<path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" />', drama: '<path d="M10 11h.01" /> <path d="M14 6h.01" /> <path d="M18 6h.01" /> <path d="M6.5 13.1h.01" /> <path d="M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3" /> <path d="M17.4 9.9c-.8.8-2 .8-2.8 0" /> <path d="M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7" /> <path d="M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4" />', droplets: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" /> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" />', edit: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', "ellipsis-vertical": '<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />', ellipsis: '<circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" />', eraser: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" />', expand: '<path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" />', "eye-off": '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" />', eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" />', "file-down": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" />', file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" />', files: '<path d="M15 2a2 2 0 0 1 1.414.586l4 4A2 2 0 0 1 21 8v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" /> <path d="M15 2v4a2 2 0 0 0 2 2h4" /> <path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" />', filter: '<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />', flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />', flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />', "flower-2": '<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" />', flower: '<circle cx="12" cy="12" r="3" /> <path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5" /> <path d="M12 7.5V9" /> <path d="M7.5 12H9" /> <path d="M16.5 12H15" /> <path d="M12 16.5V15" /> <path d="m8 8 1.88 1.88" /> <path d="M14.12 9.88 16 8" /> <path d="m8 16 1.88-1.88" /> <path d="M14.12 14.12 16 16" />', folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />', forward: '<path d="m15 17 5-5-5-5" /> <path d="M4 18v-2a4 4 0 0 1 4-4h12" />', frame: '<line x1="22" x2="2" y1="6" y2="6" /> <line x1="22" x2="2" y1="18" y2="18" /> <line x1="6" x2="6" y1="2" y2="22" /> <line x1="18" x2="18" y1="2" y2="22" />', "gamepad-2": '<line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />', gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6" /> <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /> <path d="M2 9h20" />', ghost: '<path d="M9 10h.01" /> <path d="M15 10h.01" /> <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />', gift: '<rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />', "glass-water": '<path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z" /> <path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0" />', glasses: '<circle cx="6" cy="15" r="4" /> <circle cx="18" cy="15" r="4" /> <path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /> <path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2" /> <path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2" />', globe: '<circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" />', "grid-3x3": '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" />', group: '<path d="M3 7V5c0-1.1.9-2 2-2h2" /> <path d="M17 3h2c1.1 0 2 .9 2 2v2" /> <path d="M21 17v2c0 1.1-.9 2-2 2h-2" /> <path d="M7 21H5c-1.1 0-2-.9-2-2v-2" /> <rect width="7" height="5" x="7" y="7" rx="1" /> <rect width="7" height="5" x="10" y="12" rx="1" />', "hand-heart": '<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /> <path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" /> <path d="m2 15 6 6" /> <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />', "hand-metal": '<path d="M18 12.5V10a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1.4" /> <path d="M14 11V9a2 2 0 1 0-4 0v2" /> <path d="M10 10.5V5a2 2 0 1 0-4 0v9" /> <path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v5" />', hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /> <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /> <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />', handshake: '<path d="m11 17 2 2a1 1 0 1 0 3-3" /> <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /> <path d="m21 3 1 11h-2" /> <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /> <path d="M3 4h8" />', hash: '<line x1="4" x2="20" y1="9" y2="9" /> <line x1="4" x2="20" y1="15" y2="15" /> <line x1="10" x2="8" y1="3" y2="21" /> <line x1="16" x2="14" y1="3" y2="21" />', headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />', "heart-crack": '<path d="M12.409 5.824c-.702.792-1.15 1.496-1.415 2.166l2.153 2.156a.5.5 0 0 1 0 .707l-2.293 2.293a.5.5 0 0 0 0 .707L12 15" /> <path d="M13.508 20.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.677.6.6 0 0 0 .818.001A5.5 5.5 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5z" />', "heart-handshake": '<path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762" />', "heart-plus": '<path d="m14.479 19.374-.971.939a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5a5.2 5.2 0 0 1-.219 1.49" /> <path d="M15 15h6" /> <path d="M18 12v6" />', "heart-pulse": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /> <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />', heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />', history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" />', home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />', hourglass: '<path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />', image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />', images: '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" />', inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />', info: '<circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" />', "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />', key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /> <path d="m21 2-9.6 9.6" /> <circle cx="7.5" cy="15.5" r="5.5" />', keyboard: '<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />', landmark: '<path d="M10 18v-7" /> <path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" />', laptop: '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z" /> <path d="M20.054 15.987H3.946" />', laugh: '<circle cx="12" cy="12" r="10" /> <path d="M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" />', layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />', "library-big": '<rect width="8" height="18" x="3" y="3" rx="1" /> <path d="M7 3v18" /> <path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" />', library: '<path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" />', lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" />', link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />', list: '<path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" />', "loader-circle": '<path d="M21 12a9 9 0 1 1-6.219-8.56" />', "lock-keyhole": '<circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" />', "log-out": '<path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />', "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />', "maximize-2": '<path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" />', maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />', medal: '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" /> <path d="M11 12 5.12 2.2" /> <path d="m13 12 5.88-9.8" /> <path d="M8 7h8" /> <circle cx="12" cy="17" r="5" /> <path d="M12 18v-2h-.5" />', megaphone: '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" />', menu: '<path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" />', "message-circle-more": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h.01" /> <path d="M12 12h.01" /> <path d="M16 12h.01" />', "message-circle-plus": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /> <path d="M8 12h8" /> <path d="M12 8v8" />', "message-circle": '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />', "message-square": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />', "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /> <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />', "mic-off": '<path d="M12 19v3" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /> <path d="m2 2 20 20" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" />', mic: '<path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" />', "minimize-2": '<path d="m14 10 7-7" /> <path d="M20 10h-6V4" /> <path d="m3 21 7-7" /> <path d="M4 14h6v6" />', "monitor-down": '<path d="M12 13V7" /> <path d="m15 10-3 3-3-3" /> <rect width="20" height="14" x="2" y="3" rx="2" /> <path d="M12 17v4" /> <path d="M8 21h8" />', "monitor-smartphone": '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8" /> <path d="M10 19v-3.96 3.15" /> <path d="M7 19h5" /> <rect width="6" height="10" x="16" y="12" rx="2" />', monitor: '<rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" />', moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />', mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z" />', music: '<path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" />', navigation: '<polygon points="3 11 22 2 13 21 11 13 3 11" />', network: '<rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" />', orbit: '<path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" /> <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" /> <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" />', "package-check": '<path d="m16 16 2 2 4-4" /> <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" /> <path d="m7.5 4.27 9 5.15" /> <polyline points="3.29 7 12 12 20.71 7" /> <line x1="12" x2="12" y1="22" y2="12" />', paintbrush: '<path d="m14.622 17.897-10.68-2.913" /> <path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z" /> <path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15" />', palette: '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />', panda: '<path d="M11.25 17.25h1.5L12 18z" /> <path d="m15 12 2 2" /> <path d="M18 6.5a.5.5 0 0 0-.5-.5" /> <path d="M20.69 9.67a4.5 4.5 0 1 0-7.04-5.5 8.35 8.35 0 0 0-3.3 0 4.5 4.5 0 1 0-7.04 5.5C2.49 11.2 2 12.88 2 14.5 2 19.47 6.48 22 12 22s10-2.53 10-7.5c0-1.62-.48-3.3-1.3-4.83" /> <path d="M6 6.5a.495.495 0 0 1 .5-.5" /> <path d="m9 12-2 2" />', paperclip: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />', "party-popper": '<path d="M5.8 11.3 2 22l10.7-3.79" /> <path d="M4 3h.01" /> <path d="M22 8h.01" /> <path d="M15 2h.01" /> <path d="M22 20h.01" /> <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /> <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /> <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /> <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />', pause: '<rect x="14" y="3" width="5" height="18" rx="1" /> <rect x="5" y="3" width="5" height="18" rx="1" />', "paw-print": '<circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" />', "pen-line": '<path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />', pen: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />', pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />', "phone-call": '<path d="M13 2a9 9 0 0 1 9 9" /> <path d="M13 6a5 5 0 0 1 5 5" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-missed": '<path d="m16 2 6 6" /> <path d="m22 2-6 6" /> <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', "phone-off": '<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272" /> <path d="M22 2 2 22" /> <path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473" />', phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />', pin: '<path d="M12 17v5" /> <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />', pizza: '<path d="m12 14-1 1" /> <path d="m13.75 18.25-1.25 1.42" /> <path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12" /> <path d="M18.8 9.3a1 1 0 0 0 2.1 7.7" /> <path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z" />', plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />', plus: '<path d="M5 12h14" /> <path d="M12 5v14" />', popcorn: '<path d="M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4" /> <path d="M10 22 9 8" /> <path d="m14 22 1-14" /> <path d="M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z" />', puzzle: '<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" />', "qr-code": '<rect width="5" height="5" x="3" y="3" rx="1" /> <rect width="5" height="5" x="16" y="3" rx="1" /> <rect width="5" height="5" x="3" y="16" rx="1" /> <path d="M21 16h-3a2 2 0 0 0-2 2v3" /> <path d="M21 21v.01" /> <path d="M12 7v3a2 2 0 0 1-2 2H7" /> <path d="M3 12h.01" /> <path d="M12 3h.01" /> <path d="M12 16v.01" /> <path d="M16 12h1" /> <path d="M21 12v.01" /> <path d="M12 21v-1" />', quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" /> <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />', radio: '<path d="M16.247 7.761a6 6 0 0 1 0 8.478" /> <path d="M19.075 4.933a10 10 0 0 1 0 14.134" /> <path d="M4.925 19.067a10 10 0 0 1 0-14.134" /> <path d="M7.753 16.239a6 6 0 0 1 0-8.478" /> <circle cx="12" cy="12" r="2" />', rainbow: '<path d="M22 17a10 10 0 0 0-20 0" /> <path d="M6 17a6 6 0 0 1 12 0" /> <path d="M10 17a2 2 0 0 1 4 0" />', "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" />', repeat: '<path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" />', reply: '<path d="M20 18v-2a4 4 0 0 0-4-4H4" /> <path d="m9 17-5-5 5-5" />', rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" /> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" /> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />', rose: '<path d="M17 10h-1a4 4 0 1 1 4-4v.534" /> <path d="M17 6h1a4 4 0 0 1 1.42 7.74l-2.29.87a6 6 0 0 1-5.339-10.68l2.069-1.31" /> <path d="M4.5 17c2.8-.5 4.4 0 5.5.8s1.8 2.2 2.3 3.7c-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2" /> <path d="M9.77 12C4 15 2 22 2 22" /> <circle cx="17" cy="8" r="2" />', "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" />', route: '<circle cx="6" cy="19" r="3" /> <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /> <circle cx="18" cy="5" r="3" />', satellite: '<path d="m13.5 6.5-3.148-3.148a1.205 1.205 0 0 0-1.704 0L6.352 5.648a1.205 1.205 0 0 0 0 1.704L9.5 10.5" /> <path d="M16.5 7.5 19 5" /> <path d="m17.5 10.5 3.148 3.148a1.205 1.205 0 0 1 0 1.704l-2.296 2.296a1.205 1.205 0 0 1-1.704 0L13.5 14.5" /> <path d="M9 21a6 6 0 0 0-6-6" /> <path d="M9.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l4.296-4.296a1.205 1.205 0 0 0 0-1.704l-2.296-2.296a1.205 1.205 0 0 0-1.704 0z" />', save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" />', "scan-face": '<path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <path d="M9 9h.01" /> <path d="M15 9h.01" />', scissors: '<circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" />', "screen-share-off": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m22 3-5 5" /> <path d="m17 3 5 5" />', "screen-share": '<path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3" /> <path d="M8 21h8" /> <path d="M12 17v4" /> <path d="m17 8 5-5" /> <path d="M17 3h5v5" />', scroll: '<path d="M19 17V5a2 2 0 0 0-2-2H4" /> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />', search: '<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />', section: '<path d="M16 5a4 3 0 0 0-8 0c0 4 8 3 8 7a4 3 0 0 1-8 0" /> <path d="M8 19a4 3 0 0 0 8 0c0-4-8-3-8-7a4 3 0 0 1 8 0" />', send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" />', "settings-2": '<path d="M14 17H5" /> <path d="M19 7h-9" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" />', settings: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" />', "share-2": '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />', share: '<path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />', "shield-check": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />', "shield-off": '<path d="m2 2 20 20" /> <path d="M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71" /> <path d="M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264" />', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />', "shopping-bag": '<path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />', shrink: '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /> <path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /> <path d="M15 4.2V9m0 0h4.8M15 9l6-6" /> <path d="M9 4.2V9m0 0H4.2M9 9 3 3" />', signal: '<path d="M2 20h.01" /> <path d="M7 20v-4" /> <path d="M12 20v-8" /> <path d="M17 20V8" /> <path d="M22 4v16" />', "sliders-horizontal": '<path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" />', smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" />', "smile-plus": '<path d="M22 11v1a10 10 0 1 1-9-10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" /> <path d="M16 5h6" /> <path d="M19 2v6" />', smile: '<circle cx="12" cy="12" r="10" /> <path d="M8 14s1.5 2 4 2 4-2 4-2" /> <line x1="9" x2="9.01" y1="9" y2="9" /> <line x1="15" x2="15.01" y1="9" y2="9" />', space: '<path d="M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1" />', sparkle: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />', sparkles: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', "square-pen": '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />', "square-plus": '<rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" />', square: '<rect width="18" height="18" x="3" y="3" rx="2" />', squircle: '<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9-9-1.8-9-9 1.8-9 9-9" />', star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />', stars: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" />', sticker: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M14 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />', "sun-medium": '<circle cx="12" cy="12" r="4" /> <path d="M12 3v1" /> <path d="M12 20v1" /> <path d="M3 12h1" /> <path d="M20 12h1" /> <path d="m18.364 5.636-.707.707" /> <path d="m6.343 17.657-.707.707" /> <path d="m5.636 5.636.707.707" /> <path d="m17.657 17.657.707.707" />', sun: '<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />', sunset: '<path d="M12 10V2" /> <path d="m4.93 10.93 1.41 1.41" /> <path d="M2 18h2" /> <path d="M20 18h2" /> <path d="m19.07 10.93-1.41 1.41" /> <path d="M22 22H2" /> <path d="m16 6-4 4-4-4" /> <path d="M16 18a4 4 0 0 0-8 0" />', "switch-camera": '<path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" /> <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" /> <circle cx="12" cy="12" r="3" /> <path d="m18 22-3-3 3-3" /> <path d="m6 2 3 3-3 3" />', "tablet-smartphone": '<rect width="10" height="14" x="3" y="8" rx="2" /> <path d="M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4" /> <path d="M8 18h.01" />', target: '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="6" /> <circle cx="12" cy="12" r="2" />', telescope: '<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44" /> <path d="m13.56 11.747 4.332-.924" /> <path d="m16 21-3.105-6.21" /> <path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" /> <path d="m6.158 8.633 1.114 4.456" /> <path d="m8 21 3.105-6.21" /> <circle cx="12" cy="13" r="2" />', text: '<path d="M21 5H3" /> <path d="M15 12H3" /> <path d="M17 19H3" />', "thumbs-down": '<path d="M17 14V2" /> <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />', "thumbs-up": '<path d="M7 10v12" /> <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />', timer: '<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />', "trash-2": '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />', trophy: '<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978" /> <path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978" /> <path d="M18 9h1.5a1 1 0 0 0 0-5H18" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6 9H4.5a1 1 0 0 1 0-5H6" />', "undo-2": '<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />', upload: '<path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />', "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" />', "user-round": '<circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" />', user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" />', "users-round": '<path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />', verified: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m9 12 2 2 4-4" />', "video-off": '<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196" /> <path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" /> <path d="m2 2 20 20" />', video: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" />', "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />', vote: '<path d="m9 12 2 2 4-4" /> <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /> <path d="M22 19H2" />', waves: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" /> <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />', "wifi-off": '<path d="M12 20h.01" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /> <path d="M5 12.859a10 10 0 0 1 5.17-2.69" /> <path d="M19 12.859a10 10 0 0 0-2.007-1.523" /> <path d="M2 8.82a15 15 0 0 1 4.177-2.643" /> <path d="M22 8.82a15 15 0 0 0-11.288-3.764" /> <path d="m2 2 20 20" />', x: '<path d="M18 6 6 18" /> <path d="m6 6 12 12" />', zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />' };
 
 // web/connection.js
 var hosts = [
@@ -631,1946 +631,6 @@ function showEmpty(icon, title, text = "", extra = "") {
 function install() {
   if (window.ssaitInstall?.available()) return window.ssaitInstall.request();
   location.href = "./install.html" + location.hash;
-}
-
-// web/media.js
-var voiceBlobs = /* @__PURE__ */ new Map();
-var cache = /* @__PURE__ */ new Map();
-var bytesLabel = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " \u041A\u0411" : (n / 1048576).toFixed(1) + " \u041C\u0411";
-function remember(key2, load) {
-  if (!cache.has(key2)) {
-    const task = load().then((blob) => {
-      const url = URL.createObjectURL(blob);
-      if (blob.type.startsWith("audio/") && blob.size <= 6e6) voiceBlobs.set(url, blob);
-      return url;
-    }).catch((e2) => {
-      cache.delete(key2);
-      throw e2;
-    });
-    cache.set(key2, task);
-    if (cache.size > 90) {
-      const oldest = cache.keys().next().value;
-      cache.get(oldest).then((url) => {
-        voiceBlobs.delete(url);
-        if (!document.querySelector('[src="' + url + '"]'))
-          URL.revokeObjectURL(url);
-      }).catch(() => {
-      });
-      cache.delete(oldest);
-    }
-  }
-  return cache.get(key2);
-}
-var urlFor = (rid, id) => remember(rid + ":" + id, () => api("download", { room: rid, id }));
-var concurrency = 0;
-var queue = [];
-function pump() {
-  while (concurrency < 4 && queue.length) {
-    const el = queue.shift();
-    if (!el.isConnected || el.src) continue;
-    concurrency++;
-    const { photo, room: r2, msg: m } = el.dataset;
-    const job = photo ? remember("a" + photo, () => api("photo", { file: photo })) : urlFor(+r2, +m);
-    job.then((url) => {
-      if (el.isConnected && !el.src) {
-        el.src = url;
-        if (el.matches("video[data-photo]") && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          el.autoplay = false;
-          el.onloadeddata = () => {
-            el.pause();
-            el.currentTime = 0.01;
-          };
-        }
-      }
-    }).catch(() => {
-      el.hidden = true;
-      el.parentElement?.classList.add("missing");
-    }).finally(() => {
-      concurrency--;
-      pump();
-    });
-  }
-}
-var lazy = new IntersectionObserver(
-  (entries) => {
-    for (const x of entries)
-      if (x.isIntersecting) {
-        lazy.unobserve(x.target);
-        queue.push(x.target);
-      }
-    pump();
-  },
-  { rootMargin: "150px" }
-);
-function watch(el) {
-  if (el.nodeType !== 1) return;
-  if (el.matches("img[data-photo], video[data-photo], img[data-msg], video[data-msg]")) lazy.observe(el);
-  for (const x of $$("img[data-photo], video[data-photo], img[data-msg], video[data-msg]", el)) lazy.observe(x);
-}
-new MutationObserver((records) => {
-  for (const r2 of records) {
-    for (const el of r2.addedNodes) watch(el);
-    for (const el of r2.removedNodes)
-      if (el.nodeType === 1) {
-        if (!el.isConnected) for (const a of $$("audio,.clip video", el)) a.pause();
-        lazy.unobserve(el);
-        for (const child of $$("img[data-msg], video[data-msg],img[data-photo],video[data-photo]", el))
-          lazy.unobserve(child);
-      }
-  }
-}).observe(document.body, { childList: true, subtree: true });
-function attachment(m, rid = state.active) {
-  const label = h(m.filename), size = bytesLabel(m.size);
-  if (m.kind === "photo")
-    return `<button type="button" class="photo" data-media="${m.id}" aria-label="\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0444\u043E\u0442\u043E"><img alt="\u0424\u043E\u0442\u043E" data-msg="${m.id}" data-room="${rid}"></button>`;
-  if (m.kind === "voice" || m.kind === "audio")
-    return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo">${m.kind === "voice" ? "" : "<b>" + label + "</b>"}<div class="track"><div class="bars" aria-hidden="true"></div><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"></div><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">${speedLabel(playbackSpeed())}</button></div>`;
-  if (["round", "video"].includes(m.kind))
-    return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="${m.kind === "round" ? "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A" : "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E"}"><video playsinline muted preload="metadata" data-msg="${m.id}" data-room="${rid}"></video>${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
-  return `<button data-media="${m.id}" class="doc">${I("file-down", 26)}<span class="column"><b>${label}</b><small>${size}</small></span></button>`;
-}
-var speeds = [1, 1.25, 1.5, 2, 0.75];
-var activePlayer;
-function voiceBar(player) {
-  let bar2 = $("#voiceBar");
-  if (!bar2) {
-    bar2 = document.createElement("section");
-    bar2.id = "voiceBar";
-    bar2.setAttribute("aria-label", "\u041F\u043B\u0435\u0435\u0440 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E");
-    document.body.append(bar2);
-  }
-  bar2.hidden = false;
-  const audio = player.audio;
-  if (audio.parentNode !== bar2) bar2.append(audio);
-  let controls = $(".voiceBarControls", bar2);
-  if (!controls) {
-    controls = document.createElement("div");
-    controls.className = "voiceBarControls";
-    bar2.append(controls);
-  }
-  controls.innerHTML = circle("miniVoiceToggle", audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430", audio.paused ? "play" : "pause") + btn("miniVoiceJump", player.title, "message-circle") + btn("miniVoiceSpeed", speedLabel(playbackSpeed()), "", "speed") + circle("miniVoiceClose", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043B\u0435\u0435\u0440", "x");
-  bind("miniVoiceToggle", () => audio.paused ? audio.play() : audio.pause());
-  bind("miniVoiceJump", async () => {
-    if (state.active !== player.room) await state.open(player.room);
-    if (state.active === player.room) await state.jump(player.message);
-  });
-  bind("miniVoiceClose", () => {
-    audio.pause();
-    audio.remove();
-    bar2.remove();
-    activePlayer = void 0;
-  });
-}
-function updateBar(player) {
-  if (activePlayer !== player) return;
-  const button2 = $("#miniVoiceToggle");
-  if (!button2) return;
-  button2.innerHTML = I(player.audio.paused ? "play" : "pause");
-  button2.setAttribute("aria-label", player.audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430");
-}
-var playbackSpeed = () => speeds.includes(prefs("voiceSpeed")) ? prefs("voiceSpeed") : 1;
-var speedLabel = (n) => String(n).replace(".", ",") + "\xD7";
-document.addEventListener("click", (e2) => {
-  if (!e2.target.closest(".sound .speed,#miniVoiceSpeed")) return;
-  const rate2 = speeds[(speeds.indexOf(playbackSpeed()) + 1) % speeds.length];
-  setPref("voiceSpeed", rate2);
-  for (const el of $$(".sound .speed,#miniVoiceSpeed")) el.textContent = speedLabel(rate2);
-  for (const audio of $$(".sound audio,#voiceBar audio")) audio.playbackRate = rate2;
-});
-function progress(range) {
-  range.parentElement.style.setProperty("--progress", range.value + "%");
-}
-document.addEventListener("input", (e2) => {
-  if (e2.target.matches(".sound input")) progress(e2.target);
-});
-async function peaks(box, blob) {
-  if (!blob || blob.size > 6e6 || !window.OfflineAudioContext) return;
-  const ctx = new OfflineAudioContext(1, 1, 16e3);
-  const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
-  if (!box.isConnected) return;
-  const data = buffer.getChannelData(0), values = [];
-  for (let i = 0; i < 42; i++) {
-    let max = 0;
-    for (let j = Math.floor(i * data.length / 42); j < (i + 1) * data.length / 42; j += 4)
-      max = Math.max(max, Math.abs(data[j]));
-    values.push(Math.sqrt(max));
-  }
-  const top = Math.max(0.01, ...values);
-  $(".bars", box).innerHTML = values.map((v) => '<i style="height:' + Math.max(10, Math.round(v / top * 100)) + '%"></i>').join("");
-  box.dataset.length = buffer.duration;
-}
-async function audioPlayer(button2, m) {
-  const box = button2.closest(".sound");
-  if (!box || button2.disabled) return;
-  const range = $("input", box), text = $("small", box);
-  const rid = state.active;
-  let audio = activePlayer?.room === rid && activePlayer.message === m.id ? activePlayer.audio : $("audio", box);
-  if (audio) {
-    if (!audio.paused) return audio.pause();
-    return audio.play();
-  }
-  audio = document.createElement("audio");
-  const player = { audio, room: rid, message: m.id, title: m.kind === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435" : m.filename || "\u0410\u0443\u0434\u0438\u043E" };
-  box.append(audio);
-  const length = () => Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.length) || m.duration || 0;
-  const seek = () => {
-    if (length() && audio.readyState) audio.currentTime = length() * Number(range.value) / 100;
-  };
-  range.oninput = seek;
-  audio.onloadedmetadata = () => {
-    audio.playbackRate = playbackSpeed();
-    if (+range.value) seek();
-  };
-  audio.ontimeupdate = () => {
-    if (!length()) return;
-    text.textContent = duration(audio.currentTime) + " / " + duration(length());
-    range.value = 100 * audio.currentTime / length();
-    progress(range);
-  };
-  const reset = () => {
-    button2.innerHTML = I("play", 18);
-    button2.setAttribute("aria-label", "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438");
-  };
-  audio.onpause = () => {
-    reset();
-    updateBar(player);
-  };
-  audio.onended = () => {
-    reset();
-    range.value = 0;
-    progress(range);
-    text.textContent = duration(length());
-    updateBar(player);
-  };
-  audio.onplay = () => {
-    for (const a of $$("audio")) if (a !== audio && !a.closest("#call")) a.pause();
-    if (activePlayer !== player) {
-      activePlayer?.audio.remove();
-      activePlayer = player;
-      voiceBar(player);
-    }
-    updateBar(player);
-    button2.innerHTML = I("pause", 18);
-    button2.setAttribute("aria-label", "\u041F\u0430\u0443\u0437\u0430");
-  };
-  button2.disabled = true;
-  button2.innerHTML = I("loader-circle", 18);
-  try {
-    const url = await urlFor(state.active, m.id);
-    if (!box.isConnected) return;
-    if (m.kind === "voice") peaks(box, voiceBlobs.get(url)).catch(() => {
-    });
-    audio.src = url;
-    audio.defaultPlaybackRate = audio.playbackRate = playbackSpeed();
-    await audio.play();
-  } catch (e2) {
-    reset();
-    audio.remove();
-    throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C.");
-  } finally {
-    button2.disabled = false;
-  }
-}
-function startMeter(stream, context) {
-  const canvas = $("#levels");
-  if (!canvas || !context) return () => {
-  };
-  const ctx = canvas.getContext("2d"), analyser = context.createAnalyser();
-  context.createMediaStreamSource(stream).connect(analyser);
-  analyser.fftSize = 1024;
-  const samples = new Float32Array(analyser.fftSize), bars = Array(48).fill(0);
-  const timer2 = setInterval(() => {
-    if (canvas.dataset.paused) return;
-    analyser.getFloatTimeDomainData(samples);
-    let sum = 0;
-    for (const v of samples) sum += v * v;
-    bars.push(Math.min(1, Math.sqrt(sum / samples.length) * 6));
-    bars.shift();
-    ctx.clearRect(0, 0, 480, 112);
-    ctx.fillStyle = getComputedStyle(canvas).color;
-    bars.forEach((v, i) => {
-      const h3 = 6 + 100 * Math.sqrt(v);
-      ctx.fillRect(i * 10 + 2, 56 - h3 / 2, 6, h3);
-    });
-  }, 65);
-  return () => clearInterval(timer2);
-}
-async function playRound(button2, m) {
-  const v = $("video", button2), rid = state.active;
-  if (!v || button2.disabled) return;
-  if (!v.paused) {
-    v.pause();
-    return;
-  }
-  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
-  for (const a of $$(".clip video,.sound audio,#voiceBar audio")) if (a !== v) a.pause();
-  const status = $("span", button2);
-  const label = () => m.duration ? duration(m.duration) : "\u0412\u0438\u0434\u0435\u043E";
-  const reset = () => {
-    clearTimeout(v.stall);
-    button2.classList.remove("playing");
-    button2.setAttribute("aria-label", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A");
-    status.textContent = label();
-  };
-  v.onpause = v.onended = reset;
-  button2.ontransitionend = (event) => {
-    if (event.propertyName === "width" && button2.classList.contains("playing"))
-      button2.scrollIntoView({ block: "nearest" });
-  };
-  v.onplaying = () => {
-    clearTimeout(v.stall);
-    if (button2.classList.contains("playing")) return;
-    button2.classList.add("playing");
-    button2.setAttribute("aria-label", "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C");
-    button2.scrollIntoView({ block: "nearest" });
-  };
-  v.onwaiting = () => {
-    clearTimeout(v.stall);
-    v.stall = setTimeout(() => {
-      if (!v.paused && v.isConnected) {
-        v.pause();
-        v.removeAttribute("src");
-        v.load();
-        reset();
-        toast("\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u0443\u0436\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437");
-      }
-    }, 6e3);
-  };
-  v.ontimeupdate = () => {
-    if (!v.paused) status.textContent = duration(Math.max(0, (m.duration || v.duration || 0) - v.currentTime));
-  };
-  button2.disabled = true;
-  try {
-    if (!v.src || v.error) {
-      status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026";
-      if (v.error) cache.delete(rid + ":" + m.id);
-      const url = await urlFor(rid, m.id);
-      if (!button2.isConnected || rid !== state.active) return;
-      v.src = url;
-      v.hidden = false;
-    }
-    v.muted = false;
-    if (v.ended) v.currentTime = 0;
-    await v.play();
-  } catch (e2) {
-    reset();
-    if (button2.isConnected) {
-      v.removeAttribute("src");
-      v.load();
-      toast("\u041A\u0440\u0443\u0436\u043E\u043A \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043B\u0441\u044F. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437");
-    }
-  } finally {
-    button2.disabled = false;
-  }
-}
-async function showFile(m, save = false, album = []) {
-  const rid = state.active;
-  if (!save && ["photo", "video", "round"].includes(m.kind)) {
-    const index = album.findIndex((item) => item.id === m.id);
-    const controls = album.length > 1 ? `<div class="row albumControls">
-      ${btn("albumPrev", "\u041D\u0430\u0437\u0430\u0434", "arrow-left")}<small>${index + 1} / ${album.length}</small>${btn("albumNext", "\u0414\u0430\u043B\u0435\u0435", "arrow-right")}</div>` : "";
-    sheet(
-      m.kind === "photo" ? "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F" : "\u0412\u0438\u0434\u0435\u043E",
-      `<div class="viewer">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026</div>${controls}${btn("saveFile", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \xB7 " + bytesLabel(m.size), "download")}`,
-      "gallery"
-    );
-    const target = $(".viewer");
-    if (controls) {
-      const step = (offset) => showFile(album[index + offset], false, album);
-      $("#albumPrev").disabled = index <= 0;
-      $("#albumNext").disabled = index >= album.length - 1;
-      bind("albumPrev", () => step(-1));
-      bind("albumNext", () => step(1));
-      let x;
-      target.ontouchstart = (e2) => {
-        x = e2.touches[0].clientX;
-      };
-      target.ontouchend = (e2) => {
-        const offset = e2.changedTouches[0].clientX - x;
-        if (offset > 70 && index > 0) void step(-1);
-        if (offset < -70 && index < album.length - 1) void step(1);
-      };
-    }
-    let url;
-    try {
-      url = await urlFor(rid, m.id);
-    } catch (e2) {
-      if (target.isConnected) {
-        target.innerHTML = btn("retryFile", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
-        bind("retryFile", () => showFile(m, false, album));
-        bind("saveFile", () => showFile(m, true));
-      }
-      return;
-    }
-    if (!target.isConnected) return;
-    target.innerHTML = m.kind === "photo" ? `<img src="${url}" alt="\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F">` : `<video controls playsinline autoplay src="${url}"></video>`;
-    bind("saveFile", () => saveUrl(url, m.filename));
-    return;
-  }
-  saveUrl(await urlFor(rid, m.id), m.filename);
-}
-function saveUrl(url, name) {
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name || "\u0424\u0430\u0439\u043B";
-  a.rel = "noopener";
-  document.body.append(a);
-  a.click();
-  a.remove();
-}
-async function library() {
-  const rid = state.active, items = [];
-  sheet(
-    "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B",
-    '<div class="stickerTabs" id="fileKinds"><button class="tab selected" data-type="">\u0412\u0441\u0435</button><button class="tab" data-type="photo">\u0424\u043E\u0442\u043E</button><button class="tab" data-type="video">\u0412\u0438\u0434\u0435\u043E</button><button class="tab" data-type="voice">\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435</button><button class="tab" data-type="file">\u0424\u0430\u0439\u043B\u044B</button></div><small hidden id="noKind">\u0421\u0440\u0435\u0434\u0438 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439 \u0441\u043E\u0432\u043F\u0430\u0434\u0435\u043D\u0438\u0439 \u043D\u0435\u0442</small><div id="library" class="stack"></div>' + btn("moreFiles", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0435\u0449\u0451")
-  );
-  const parent = $("#library");
-  const tabs2 = $("#fileKinds");
-  function filter() {
-    const kind = tabs2.querySelector(".selected").dataset.type;
-    const rows = parent.querySelectorAll(".libraryItem");
-    rows.forEach((row2, i) => {
-      const type = items[i].kind;
-      row2.hidden = !!kind && kind !== ({ photo: "photo", video: "video", round: "video", voice: "voice" }[type] || "file");
-    });
-    $("#noKind").hidden = !rows.length || !!parent.querySelector(".libraryItem:not([hidden])");
-  }
-  tabs2.onclick = (e2) => {
-    if (!e2.target.matches("button")) return;
-    tabs2.querySelector(".selected").classList.remove("selected");
-    e2.target.classList.add("selected");
-    filter();
-  };
-  async function more2() {
-    const out = await api("mediaList", { room: rid, before: items.at(-1)?.id });
-    if (!parent.isConnected) return;
-    items.push(...out.items);
-    $("#moreFiles").hidden = out.items.length < 60;
-    parent.insertAdjacentHTML(
-      "beforeend",
-      out.items.map(
-        (m) => `<div class="libraryItem">${attachment(m, rid)}${circle("goto" + m.id, "\u041A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044E", "arrow-up-right")}</div>`
-      ).join("")
-    );
-    filter();
-    if (!items.length)
-      parent.innerHTML = showEmpty("images", "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0444\u0430\u0439\u043B\u043E\u0432");
-    for (const m of out.items)
-      bind("goto" + m.id, () => {
-        close();
-        return state.jump(m.id);
-      });
-  }
-  parent.onclick = safe((e2) => {
-    const b = e2.target.closest("[data-voice],[data-media]");
-    if (!b) return;
-    const m = items.find((m2) => m2.id === +(b.dataset.media || b.dataset.voice));
-    if (m) return b.dataset.voice ? audioPlayer(b, m) : showFile(m);
-  });
-  bind("moreFiles", more2);
-  await more2();
-}
-function choose(accept = "", many = false) {
-  return new Promise((resolve) => {
-    const el = document.createElement("input");
-    el.type = "file";
-    el.accept = accept;
-    el.multiple = many;
-    el.onchange = () => resolve(many ? [...el.files] : el.files[0]);
-    el.oncancel = () => resolve(null);
-    el.click();
-  });
-}
-async function photoFile(file, avatar2 = false, maxSide = 2048) {
-  const img = new Image(), url = URL.createObjectURL(file);
-  img.src = url;
-  try {
-    await img.decode();
-  } catch {
-    throw problem("\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 JPG \u0438\u043B\u0438 PNG.");
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-  const max = avatar2 ? 400 : maxSide;
-  const w = img.naturalWidth, h3 = img.naturalHeight;
-  const source = avatar2 ? Math.min(w, h3) : null;
-  const scale = Math.min(1, max / (source || Math.max(w, h3)));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round((source || w) * scale));
-  canvas.height = Math.max(1, Math.round((source || h3) * scale));
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(
-    img,
-    source ? (w - source) / 2 : 0,
-    source ? (h3 - source) / 2 : 0,
-    source || w,
-    source || h3,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
-  const blob = await new Promise((r2) => canvas.toBlob(r2, "image/webp", 0.89));
-  if (!blob) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0444\u043E\u0442\u043E");
-  return new File(
-    [blob],
-    (avatar2 ? "avatar" : "photo") + (blob.type === "image/webp" ? ".webp" : ".png"),
-    { type: blob.type }
-  );
-}
-function mediaKind(f) {
-  if (/^image\/(jpeg|gif|png|webp|heic|heif|avif)$/.test(f.type)) return "photo";
-  if (/^video\/(mp4|webm|quicktime)$/.test(f.type)) return "video";
-  if (/^audio\/(mp4|ogg|webm|mpeg|wav|x-m4a)$/.test(f.type)) return "audio";
-  return "file";
-}
-function attach(files, manual = "", durationSec = 0) {
-  if (!files?.length) return;
-  if (files.length > 10) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0434\u043E 10 \u0444\u0430\u0439\u043B\u043E\u0432");
-  const rid = state.active;
-  if (files.some((f) => !f.size || f.size > 20 * 1024 * 1024))
-    throw problem("\u041A\u0430\u0436\u0434\u044B\u0439 \u0444\u0430\u0439\u043B \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043E\u0442 1 \u0431\u0430\u0439\u0442\u0430 \u0434\u043E 20 \u041C\u0411");
-  const urls = files.map((f) => URL.createObjectURL(f));
-  if (!manual) files = files.map((f) => {
-    const mime = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mov: "video/quicktime", mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm" }[f.name.split(".").pop().toLowerCase()];
-    return typeof mime === "string" && (!f.type || f.type === "application/octet-stream" || f.type === "video/x-m4v") ? new File([f], f.name, { type: mime }) : f;
-  });
-  const types = files.map((f) => manual || mediaKind(f));
-  const ctl = new AbortController();
-  const label = manual === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : manual === "round" ? "\u0412\u0438\u0434\u0435\u043E\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : files.length > 1 ? "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u044F" : "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435";
-  const cards = files.map((f, i) => {
-    const preview = types[i] === "photo" ? `<img class="preview" alt="\u0424\u043E\u0442\u043E" src="${urls[i]}">` : types[i] === "video" || types[i] === "round" ? `<video class="preview ${types[i]}" controls playsinline src="${urls[i]}"></video>` : ["audio", "voice"].includes(types[i]) ? `<audio class="preview" controls src="${urls[i]}"></audio>` : I("file", 28);
-    return `<div class="previewItem">${preview}<small>${h(f.name)} \xB7 ${bytesLabel(f.size)}</small></div>`;
-  });
-  sheet(
-    label,
-    `<div class="attachments">${cards.join("")}</div><form><textarea name="caption" rows="2" maxlength="4000" placeholder="\u041F\u043E\u0434\u043F\u0438\u0441\u044C" aria-label="\u041F\u043E\u0434\u043F\u0438\u0441\u044C"></textarea>
- ${!manual && types.some((t) => ["photo", "video"].includes(t)) ? '<label class="check"><input name="document" type="checkbox">\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044B \u043A\u0430\u043A \u0444\u0430\u0439\u043B\u044B</label>' : ""}
- <small id="uploadState">\u0414\u043E 20 \u041C\u0411 \u043D\u0430 \u0444\u0430\u0439\u043B</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up")}</form>`,
-    "",
-    () => {
-      ctl.abort();
-      urls.forEach((u) => URL.revokeObjectURL(u));
-    }
-  );
-  const nonces = files.map(() => crypto.randomUUID());
-  const progress2 = $("#uploadState");
-  const album = files.length > 1 && types.every((type) => type === "photo" || type === "video") ? crypto.randomUUID() : void 0;
-  const uploaded = [];
-  let index = 0;
-  form(async ({ caption, document: document2 }) => {
-    for (; index < files.length; index++) {
-      if (rid !== state.active || ctl.signal.aborted) return;
-      let f = files[index], kind = document2 && ["photo", "video"].includes(types[index]) ? "file" : types[index];
-      progress2.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u044E " + (index + 1) + " \u0438\u0437 " + files.length + "\u2026";
-      if (kind === "photo" && f.type !== "image/gif") f = await photoFile(f);
-      const out = uploaded[index] ||= await api(
-        "upload",
-        { room: rid, kind, duration: durationSec },
-        f,
-        ctl.signal
-      );
-      if (ctl.signal.aborted || rid !== state.active) return;
-      await state.send(
-        { file: out.file, album: document2 ? void 0 : album, text: index ? "" : caption, nonce: nonces[index] },
-        false
-      );
-    }
-    if (progress2.isConnected) close();
-  });
-}
-function capture(video = false) {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
-    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u044C");
-  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
-  const rid = state.active;
-  const host = $("#inlineRecording");
-  if (!host || !host.hidden) return;
-  if (modal.open) close();
-  $("#write")?.blur();
-  const picker = $("#picker");
-  if (picker) picker.hidden = true;
-  host.hidden = false;
-  const dock = host.closest(".dockInner");
-  dock.classList.add("isRecording");
-  for (const a of $$(".sound audio,#voiceBar audio")) a.pause();
-  let context, stopMeter, pausedAt = 0, pausedTotal = 0, finished = 0;
-  if (!video && window.AudioContext) try {
-    context = new AudioContext();
-    context.resume().catch(() => {
-    });
-  } catch {
-  }
-  const elapsed = () => Math.max(0, ((finished || pausedAt || Date.now()) - start - pausedTotal) / 1e3);
-  let stream, recorder, start, timer2, cancelled = false;
-  const stop2 = () => {
-    clearInterval(timer2);
-    stopMeter?.();
-    if (context && context.state !== "closed") context.close().catch(() => {
-    });
-    stream?.getTracks().forEach((t) => t.stop());
-  };
-  const controller = new AbortController();
-  const preview = { url: "" };
-  const observer = new MutationObserver(() => {
-    if (!host.isConnected || state.active !== rid) dismiss();
-  });
-  function dismiss() {
-    if (cancelled) return;
-    cancelled = true;
-    controller.abort();
-    observer.disconnect();
-    if (recorder && recorder.state !== "inactive") recorder.stop();
-    stop2();
-    if (preview.url) URL.revokeObjectURL(preview.url);
-    host.replaceChildren();
-    host.hidden = true;
-    dock.classList.remove("isRecording");
-  }
-  observer.observe($("#root"), { subtree: true, childList: true });
-  host.innerHTML = `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : '<canvas id="levels" width="480" height="112" aria-label="\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0430"></canvas>'}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442 \xB7 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439"}</small></div><div class="voiceControls">${video ? "" : btn("pauseRecord", "\u041F\u0430\u0443\u0437\u0430", "pause")}${btn("stopRecord", video ? "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" : "\u0413\u043E\u0442\u043E\u0432\u043E", "square", "btn primary")}</div>${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`;
-  bind("cancelRecord", dismiss);
-  const button2 = $("#stopRecord");
-  button2.disabled = true;
-  if (!video) $("#pauseRecord").disabled = true;
-  return (async () => {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: video ? {
-          facingMode: "user",
-          width: { ideal: 480 },
-          height: { ideal: 480 }
-        } : false,
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
-      });
-      if (cancelled) return stop2();
-      if (video) {
-        $("#mirror").srcObject = stream;
-        $("#mirror").play().catch(() => {
-        });
-      }
-      const options3 = video ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
-      const mimeType = options3.find((t) => MediaRecorder.isTypeSupported(t));
-      const parts = [];
-      recorder = new MediaRecorder(stream, {
-        ...mimeType ? { mimeType } : {},
-        audioBitsPerSecond: 96e3,
-        videoBitsPerSecond: 9e5
-      });
-      recorder.ondataavailable = (e2) => {
-        if (e2.data.size) parts.push(e2.data);
-      };
-      recorder.onerror = () => {
-        if (!cancelled) {
-          dismiss();
-          toast("\u0417\u0430\u043F\u0438\u0441\u044C \u043F\u0440\u0435\u0440\u0432\u0430\u043D\u0430");
-        }
-      };
-      recorder.onstop = safe(() => {
-        stop2();
-        if (cancelled || rid !== state.active) return;
-        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options3[0].split(";")[0];
-        const file = new File(
-          parts,
-          video ? "\u0412\u0438\u0434\u0435\u043E." + type.split("/")[1] : "\u0413\u043E\u043B\u043E\u0441." + (type === "audio/mp4" ? "m4a" : type.split("/")[1]),
-          { type }
-        );
-        if (!file.size) {
-          dismiss();
-          throw problem("\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u043E\u0440\u043E\u0442\u043A\u0430\u044F");
-        }
-        const duration2 = Math.max(1, Math.round(elapsed()));
-        const kind = video ? "round" : "voice";
-        preview.url = URL.createObjectURL(file);
-        host.innerHTML = `<div class="record previewRecording">${video ? `<video class="preview round" playsinline controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A"></video>` : `<audio class="preview" controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C"></audio>`}
-          <small id="recordingStatus" role="status">\u0417\u0430\u043F\u0438\u0441\u044C \u0433\u043E\u0442\u043E\u0432\u0430 \u043A \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0435</small></div>
-          <div class="voiceControls">${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430", "x")}${btn("sendRecording", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up", "btn primary")}</div>`;
-        bind("cancelRecord", dismiss);
-        const nonce = crypto.randomUUID();
-        let uploaded;
-        bind("sendRecording", async () => {
-          const sendButton = $("#sendRecording");
-          const status = $("#recordingStatus");
-          sendButton.disabled = true;
-          status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C\u2026";
-          try {
-            uploaded ||= (await api("upload", { room: rid, kind, duration: duration2 }, file, controller.signal)).file;
-            if (cancelled || state.active !== rid) return;
-            await state.send({ file: uploaded, text: "", nonce }, false);
-            dismiss();
-          } catch (e2) {
-            if (!cancelled) status.textContent = e2.show || e2.status ? e2.message : "\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437.";
-          } finally {
-            sendButton.disabled = false;
-          }
-        });
-      });
-      if (video) recorder.start();
-      else recorder.start(500);
-      start = Date.now();
-      button2.disabled = false;
-      if (!video) {
-        try {
-          stopMeter = startMeter(stream, context);
-        } catch {
-        }
-        const pause = $("#pauseRecord");
-        pause.disabled = false;
-        bind("pauseRecord", () => {
-          if (recorder.state === "recording") {
-            recorder.pause();
-            pausedAt = Date.now();
-            $("#levels").dataset.paused = "yes";
-          } else if (recorder.state === "paused") {
-            recorder.resume();
-            pausedTotal += Date.now() - pausedAt;
-            pausedAt = 0;
-            delete $("#levels").dataset.paused;
-          }
-          const label = pausedAt ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u041F\u0430\u0443\u0437\u0430";
-          pause.innerHTML = I(pausedAt ? "play" : "pause", 18) + label;
-          pause.title = label;
-          pause.setAttribute("aria-label", label);
-        });
-      }
-      const end = () => {
-        finished = pausedAt || Date.now();
-        button2.disabled = true;
-        if (!video) $("#pauseRecord").disabled = true;
-        if (recorder.state !== "inactive") recorder.stop();
-      };
-      bind("stopRecord", end);
-      timer2 = setInterval(() => {
-        const seconds = elapsed();
-        $("#counter").textContent = duration(seconds);
-        if (seconds >= (video ? 60 : 300)) end();
-      }, 250);
-    } catch (e2) {
-      stop2();
-      if (!cancelled) {
-        dismiss();
-        throw e2;
-      }
-    }
-  })();
-}
-
-// web/appearance-settings.js
-var labels = { theme: "\u0422\u0435\u043C\u0430", accent: "\u0426\u0432\u0435\u0442", icons: "\u041D\u0430\u0431\u043E\u0440 \u0437\u043D\u0430\u0447\u043A\u043E\u0432", bubbles: "\u0424\u043E\u0440\u043C\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", sendIcon: "\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", navStyle: "\u041D\u0438\u0436\u043D\u044F\u044F \u043F\u0430\u043D\u0435\u043B\u044C", wall: "\u041E\u0431\u043E\u0438", messageMotion: "\u041F\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", receipts: "\u0412\u0440\u0435\u043C\u044F \u0438 \u0433\u0430\u043B\u043E\u0447\u043A\u0438", density: "\u041F\u043B\u043E\u0442\u043D\u043E\u0441\u0442\u044C", mobileEnter: "Enter \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435", font: "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0435\u043A\u0441\u0442\u0430" };
-function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
-  const user = state.me.id;
-  const look = readLook(prefs, user, room2);
-  const write = (name, value) => {
-    if (room2) {
-      const key2 = lookKey(user, room2);
-      setPref(key2, { ...prefs(key2, {}) || {}, [name]: value });
-    } else setPref(name, value);
-  };
-  const group2 = (name) => `<section class="appearanceGroup lookGroup"><h3>${labels[name]}</h3><div class="lookOptions">${lookChoices[name].map(([value, label]) => `<button type="button" class="lookChoice ${String(look[name]) === String(value) ? "selected" : ""}" data-look="${name}" data-value="${value}" aria-pressed="${String(look[name]) === String(value)}" id="${name + value}">${name === "sendIcon" ? I({ arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" }[value]) : ""}${h(label)}</button>`).join("")}</div></section>`;
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.8.0", `
- <div class="lookScope"><b>${room2 ? "\u042D\u0442\u043E\u0442 \u0447\u0430\u0442" : "\u0412\u0435\u0441\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440"}</b><small>${room2 ? "\u0412\u0438\u0434 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435."}</small>${state.active ? btn("switchLookScope", room2 ? "\u0414\u043B\u044F \u0432\u0441\u0435\u0433\u043E \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430" : "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430", "palette", "plain") : ""}</div>
- <div class="lookPreview"><div class="lookPreviewHead">${I("messages-square")}<b>\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</b></div><div class="msg"><div class="bubble"><p>\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0430\u043A \u0442\u0435\u0431\u0435 \u043C\u043E\u0439 \u0441\u0442\u0438\u043B\u044C?</p><div class="meta"><time>12:30</time></div></div></div><div class="msg mine"><div class="bubble"><p>\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E</p><div class="meta"><time>12:31</time>${I("check-check", 16)}</div></div></div><div class="lookPreviewComposer"><span>\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435</span><span class="lookSendSample">${I("send-message", 22)}</span></div></div>
- <div class="lookTabs">${[["styles", "\u0421\u0442\u0438\u043B\u0438"], ["details", "\u0414\u0435\u0442\u0430\u043B\u0438"], ["walls", "\u041E\u0431\u043E\u0438"]].map(([key2, title]) => btn("lookTab" + key2, title, "", "tab " + (tab === key2 ? "selected" : ""))).join("")}</div>
- ${tab === "styles" ? `<div class="lookPresetGrid">${Object.entries(lookPresets).map(([key2, p]) => `<button type="button" class="lookPreset ${look.skin === key2 ? "selected" : ""}" data-preset="${key2}" aria-pressed="${look.skin === key2}"><span class="lookPresetArt ${key2}"><i></i><i></i><i></i>${I(p.values.sendIcon === "star" ? "star" : p.values.sendIcon === "rocket" ? "rocket" : "send", 24)}</span><b>${p.name}</b><small>${p.note}</small></button>`).join("")}</div>${group2("theme")}${group2("accent")}` : tab === "details" ? ["bubbles", "icons", "sendIcon", "navStyle", "messageMotion", "receipts", "density", "font", "mobileEnter"].map(group2).join("") : `${group2("wall")}<div class="wallTools">${btn("uploadWall", "\u0421\u0432\u043E\u0451 \u0444\u043E\u0442\u043E", "images")}${look.image ? btn("removeWall", "\u0423\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "trash-2") : ""}</div>${look.image ? '<div class="wallPreview"></div>' : ""}<label class="lookColor">\u042F\u0440\u043A\u043E\u0441\u0442\u044C \u0441\u0432\u043E\u0438\u0445 \u043E\u0431\u043E\u0435\u0432<input id="wallOpacity" type="range" min="15" max="100" step="5" value="${look.wallOpacity}"></label><small>\u0421\u0438\u044F\u043D\u0438\u0435, \u0437\u0432\u0451\u0437\u0434\u044B, \u0434\u043E\u0436\u0434\u044C \u0438 \u0432\u043E\u043B\u043D\u044B \u0430\u043D\u0438\u043C\u0438\u0440\u043E\u0432\u0430\u043D\u044B. \u041F\u0440\u0438 \u0443\u043C\u0435\u043D\u044C\u0448\u0435\u043D\u0438\u0438 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435 \u0444\u043E\u043D \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0441\u0442\u0430\u0442\u0438\u0447\u043D\u044B\u043C.</small>`}
- <label class="lookColor">\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439<input id="mineColor" type="color" value="${h(look.mineColor || "#4b6e87")}"></label>${btn("resetMine", "\u0426\u0432\u0435\u0442 \u0438\u0437 \u0442\u0435\u043C\u044B", "", "plain")}
- ${btn("shareStyle", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435\u043C", "share-2")}
- ${btn("resetLook", room2 ? "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u0441\u0442\u0438\u043B\u044C \u0447\u0430\u0442\u0430" : "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0432\u0438\u0434", "rotate-ccw", "btn lookReset")}
- `, "appearanceSheet", () => applyTheme());
-  applyTheme({ appearanceRoom: room2 });
-  bind("shareStyle", () => {
-    const current = readLook(prefs, user, room2);
-    const params = new URLSearchParams();
-    for (const key2 of Object.keys(lookChoices)) if (!["mobileEnter"].includes(key2)) params.set(key2, current[key2]);
-    params.set("skin", current.skin);
-    if (current.mineColor) params.set("mineColor", current.mineColor);
-    return copy("https://ssait.ru/chat/#style=" + encodeURIComponent(params.toString()));
-  });
-  const refresh = () => appearanceSettings({ room: room2, tab });
-  bind("switchLookScope", () => appearanceSettings({ room: room2 ? null : state.active, tab }));
-  for (const key2 of ["styles", "details", "walls"]) bind("lookTab" + key2, () => appearanceSettings({ room: room2, tab: key2 }));
-  for (const el of $$("[data-look]")) bind(el.id, () => {
-    const name = el.dataset.look;
-    write(name, name === "font" ? Number(el.dataset.value) : el.dataset.value);
-    refresh();
-  });
-  for (const el of $$("[data-preset]")) el.onclick = () => {
-    for (const [k, v] of Object.entries(lookPresets[el.dataset.preset].values)) write(k, v);
-    refresh();
-  };
-  $("#mineColor").oninput = (e2) => {
-    write("mineColor", e2.target.value);
-    applyTheme({ appearanceRoom: room2 });
-  };
-  bind("resetMine", () => {
-    write("mineColor", null);
-    refresh();
-  });
-  const opacity = $("#wallOpacity");
-  if (opacity) opacity.oninput = (e2) => {
-    write("wallOpacity", +e2.target.value);
-    applyTheme({ appearanceRoom: room2 });
-  };
-  bind("resetLook", () => {
-    if (room2) setPref(lookKey(user, room2), null);
-    else for (const [k, v] of Object.entries(lookDefaults)) setPref(k, v);
-    refresh();
-  });
-  bind("uploadWall", async () => {
-    const file = await choose("image/*");
-    if (!file) return;
-    const prepared = await photoFile(file);
-    const data = await new Promise((ok, fail) => {
-      const reader = new FileReader();
-      reader.onload = () => ok(reader.result);
-      reader.onerror = fail;
-      reader.readAsDataURL(prepared);
-    });
-    const key2 = wallKey(user, room2);
-    setPref(key2, data);
-    if (prefs(key2) !== data) throw problem("\u041D\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442 \u043C\u0435\u0441\u0442\u0430 \u0434\u043B\u044F \u043E\u0431\u043E\u0435\u0432");
-    write("wall", "photo");
-    refresh();
-    toast("\u041E\u0431\u043E\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
-  });
-  bind("removeWall", () => {
-    setPref(wallKey(user, room2), null);
-    write("wall", "pattern");
-    refresh();
-  });
-}
-function offerLook(value) {
-  const params = new URLSearchParams(value), next = {};
-  for (const [key2, choices2] of Object.entries(lookChoices)) {
-    if (key2 === "mobileEnter") continue;
-    const choice = choices2.find(([v]) => String(v) === params.get(key2));
-    if (choice) next[key2] = choice[0];
-  }
-  if (Object.hasOwn(lookPresets, params.get("skin"))) next.skin = params.get("skin");
-  if (/^#[a-f0-9]{6}$/i.test(params.get("mineColor"))) next.mineColor = params.get("mineColor");
-  history.replaceState(null, "", location.pathname);
-  if (!next.skin) return toast("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0442\u0435\u043C\u0443");
-  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.8.0", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
-  bind("acceptStyle", () => {
-    for (const [k, v] of Object.entries(next)) setPref(k, v);
-    appearanceSettings();
-  });
-}
-
-// shared/rewards.js
-var wheelRewards = Object.freeze([
-  { key: "bear", icon: "ss-bear", label: "\u041C\u0438\u0448\u043A\u0430", type: "badge", color: "#f7bc9a", chance: 16 },
-  { key: "star", icon: "star", label: "\u0417\u0432\u0435\u0437\u0434\u0430", type: "badge", color: "#ffe29b", chance: 16 },
-  { key: "green", icon: "paintbrush", label: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043D\u0438\u043A", type: "color", color: "#a9e3b2", chance: 12 },
-  { key: "bouquet", icon: "flower-2", label: "\u0411\u0443\u043A\u0435\u0442", type: "badge", color: "#f1b6d5", chance: 12 },
-  { key: "rocket", icon: "rocket", label: "\u0420\u0430\u043A\u0435\u0442\u0430", type: "badge", color: "#abd8ff", chance: 10 },
-  { key: "fox", icon: "ss-fox", label: "\u041B\u0438\u0441", type: "badge", color: "#f8d2a3", chance: 10 },
-  { key: "lightning", icon: "zap", label: "\u041C\u043E\u043B\u043D\u0438\u044F", type: "badge", color: "#f8eab9", chance: 9 },
-  { key: "moon", icon: "moon", label: "\u041B\u0443\u043D\u0430", type: "badge", color: "#d6d3ff", chance: 8 },
-  { key: "frog", icon: "ss-frog", label: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", type: "badge", color: "#d1e89b", chance: 5 },
-  { key: "galaxy", icon: "orbit", label: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", type: "cover", color: "#c5b6eb", chance: 2 }
-]);
-var wheelDailyLimit = 3;
-var wheelReward = (key2) => wheelRewards.find((reward) => reward.key === key2);
-
-// web/rewards.js
-var sector = 360 / wheelRewards.length;
-var stops = wheelRewards.map((reward, i) => `${reward.color} ${i * sector}deg ${(i + 1) * sector}deg`).join(",");
-function rewardIcon(key2, full = false) {
-  const reward = wheelReward(key2);
-  if (reward?.type !== "badge") return "";
-  return `<span class="rewardBadge" title="${h(reward.label)}" aria-label="${h(reward.label)}">${I(reward.icon, 16)}${full ? " " + h(reward.label) : ""}</span>`;
-}
-function nameMarks(p) {
-  return rewardIcon(p.rewardBadge) + checkmark(p.verification) + staffMark(p.staffBadge);
-}
-function equipped(reward) {
-  if (reward.type === "badge") return state.me.rewardBadge === reward.key;
-  return Boolean(reward.type === "color" ? state.me.rewardGreen : state.me.rewardGalaxy);
-}
-async function rewardWheel(back2) {
-  sheet("\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", '<p id="wheelLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044E\u2026</p>');
-  const loading2 = $("#wheelLoading");
-  let status = await api("profileRewards");
-  if (!loading2.isConnected) return;
-  sheet("\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", `
-    <div class="rewardPanel">
-      <div class="wheelStage" aria-hidden="true">
-        <i class="wheelPointer"></i>
-        <div class="prizeWheel" id="prizeWheel" style="--wheel-stops:${stops}">
-          ${wheelRewards.map((reward, i) => {
-    const angle = (i + 0.5) * sector;
-    return `<span style="--angle:${angle}deg;--inverse:${-angle}deg">${I(reward.icon, 24)}</span>`;
-  }).join("")}
-        </div><span class="wheelHub" aria-hidden="true">${I("star", 21)}</span>
-      </div>
-      <p class="muted wheelInfo">\u0414\u043E ${wheelDailyLimit} \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0445 \u043F\u0440\u043E\u043A\u0440\u0443\u0442\u043E\u043A \u0432 \u0434\u0435\u043D\u044C. \u041D\u0430\u0433\u0440\u0430\u0434\u044B \u043C\u043E\u0433\u0443\u0442 \u043F\u043E\u0432\u0442\u043E\u0440\u044F\u0442\u044C\u0441\u044F.</p>
-      <div id="wheelResult" class="wheelResult" role="status"></div>
-      ${btn("spinRewards", "\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u0438\u0442\u044C \u043A\u043E\u043B\u0435\u0441\u043E", "sparkles", "btn primary")}
-      <details class="rewardOdds"><summary>\u0428\u0430\u043D\u0441\u044B \u0432\u044B\u043F\u0430\u0434\u0435\u043D\u0438\u044F</summary>
-        <dl>${wheelRewards.map((p) => `<div><dt>${I(p.icon, 17)} ${h(p.label)}</dt><dd>${p.chance}%</dd></div>`).join("")}</dl>
-      </details>
-      <div id="rewardCollection" class="rewardCollection"></div>
-      ${back2 ? btn("backFromWheel", "\u041A \u043F\u0440\u043E\u0444\u0438\u043B\u044E", "arrow-left") : ""}
-    </div>`);
-  const wheel = $("#prizeWheel");
-  const spin = $("#spinRewards");
-  const collection = $("#rewardCollection");
-  const result = $("#wheelResult");
-  let request, rotation = 0, motion;
-  function renderCollection() {
-    collection.innerHTML = `<h3>\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F \xB7 ${status.awards.length} \u0438\u0437 ${wheelRewards.length}</h3>
-      <div class="rewardTiles">${wheelRewards.map((reward) => {
-      const owned = status.awards.includes(reward.key);
-      const active = owned && equipped(reward);
-      return `<div class="rewardTile ${owned ? "owned" : ""}" style="--prize:${reward.color}">
-          <span class="rewardTileIcon">${I(reward.icon, 24)}</span><b>${h(reward.label)}</b>
-          ${owned ? btn("reward-" + reward.key, active ? "\u0421\u043D\u044F\u0442\u044C" : reward.type === "badge" ? "\u041D\u0430\u0434\u0435\u0442\u044C" : "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C") : "<small>\u0417\u0430\u043A\u0440\u044B\u0442\u043E</small>"}</div>`;
-    }).join("")}</div>`;
-    for (const reward of wheelRewards) bind("reward-" + reward.key, async () => {
-      await api("equipReward", { key: reward.key, enabled: !equipped(reward) });
-      await state.sync();
-      if (collection.isConnected) renderCollection();
-      toast("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E");
-    });
-  }
-  function showState() {
-    spin.hidden = !(status.remaining ?? 0);
-    const prize = wheelReward(status.drawn || status.today);
-    const reopen = status.nextAt && new Date(status.nextAt).toLocaleString("ru-RU", {
-      day: "numeric",
-      month: "long",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-    result.innerHTML = prize ? `<strong>${I(prize.icon, 21)} ${h(prize.label)}</strong>` : "";
-    if (reopen)
-      result.insertAdjacentHTML("beforeend", `<small>\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u043F\u0440\u043E\u043A\u0440\u0443\u0442 \xB7 ${h(reopen)}</small>`);
-    else result.insertAdjacentHTML("beforeend", `<small>\u041E\u0441\u0442\u0430\u043B\u043E\u0441\u044C \u0441\u0435\u0433\u043E\u0434\u043D\u044F: ${status.remaining ?? 0} \u0438\u0437 ${wheelDailyLimit}</small>`);
-    renderCollection();
-  }
-  showState();
-  bind("backFromWheel", back2 || (() => {
-  }));
-  bind("spinRewards", async () => {
-    result.textContent = "\u0412\u044B\u0431\u0438\u0440\u0430\u0435\u043C \u043D\u0430\u0433\u0440\u0430\u0434\u0443\u2026";
-    request ||= crypto.randomUUID();
-    status = await api("spinReward", { request });
-    request = void 0;
-    if (!wheel.isConnected) return;
-    const index = wheelRewards.findIndex((reward) => reward.key === status.drawn);
-    if (index >= 0) {
-      const angle = Math.floor(rotation / 360) * 360 + 360 * 5 - (index + 0.5) * sector;
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && wheel.animate) {
-        motion?.cancel();
-        motion = wheel.animate(
-          [{ transform: `rotate(${rotation}deg)` }, { transform: `rotate(${angle}deg)` }],
-          { duration: 2550, easing: "cubic-bezier(.14,.66,.16,1)", fill: "forwards" }
-        );
-        try {
-          await motion.finished;
-        } catch {
-        }
-      } else {
-        wheel.style.transform = `rotate(${angle}deg)`;
-      }
-      rotation = angle;
-    }
-    if (wheel.isConnected) showState();
-  });
-}
-
-// web/game-art.js
-var drawings = {
-  ttt: '<g stroke="#41576a" stroke-width="1.5"><path d="M24 7v50M40 7v50M7 24h50M7 40h50"/></g><path d="m11 11 10 10m0-10-10 10m16 6 10 10m0-10L27 37m16 6 10 10m0-10L43 53"/><g stroke="#eac29e"><circle cx="48" cy="16" r="6"/><circle cx="16" cy="48" r="6"/></g>',
-  snake: '<path stroke="#8cd6b6" stroke-width="10" d="M12 48h32q7 0 7-7t-7-7H21q-8 0-8-8t8-8h8"/><circle cx="29" cy="16" r="1.5" fill="#121d24" stroke="none"/><circle cx="49" cy="16" r="6" stroke="none" fill="#ff977c"/><path d="m49 10 3-3" stroke="#88ce98"/>',
-  "2048": '<g stroke="none"><rect x="7" y="7" width="23" height="23" rx="5" fill="#526579"/><rect x="34" y="7" width="23" height="23" rx="5" fill="#94bfdc"/><rect x="7" y="34" width="23" height="23" rx="5" fill="#94bfdc"/><rect x="34" y="34" width="23" height="23" rx="5" fill="#f3c79c"/><g text-anchor="middle" fill="#0b1822" font-size="15" font-weight="550"><text x="18.5" y="24" fill="#fff">2</text><text x="45.5" y="24">4</text><text x="18.5" y="51">4</text><text x="45.5" y="51">8</text></g></g>',
-  rps: '<path d="m8 31 9-17 11-2 7 11-7 12z" fill="#8195a8" stroke="none"/><path fill="#d7e6f4" stroke="none" d="m38 6 19 5-6 24-19-5z"/><path stroke="#7191b2" stroke-width="2" d="m41 14 10 3m-12 3 10 3"/><g stroke="#eeb086"><path d="m23 47 23-15m-4 15L19 32"/><circle cx="18" cy="50" r="6"/><circle cx="47" cy="50" r="6"/></g>',
-  reaction: '<circle cx="32" cy="36" r="21"/><path d="M32 9V5m-6 0h12m11 13 4-4M32 36l10-11" /><circle cx="32" cy="36" r="4" fill="currentColor" stroke="none"/><path d="M17 36h3m12 12v3m12-15h3" stroke="#9faebe"/>',
-  quiz: '<g transform="rotate(-12 30 33)"><rect x="10" y="12" rx="6" width="33" height="42" stroke="#a3a6cd" fill="#313a50"/></g><g transform="rotate(10 37 32)"><rect x="20" y="9" width="33" height="44" rx="6" stroke="#aad9fa" fill="#1e394b"/><path d="M30 24c0-10 15-9 14 0-1 6-7 5-7 12M37 43h.1" stroke="#faf4df" stroke-width="4"/></g>'
-};
-function gameDiagram(id) {
-  return '<svg aria-hidden="true" focusable="false" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">' + drawings[id] + "</svg>";
-}
-
-// shared/games.js
-var gamesCatalog = [["ttt", "\u041A\u0440\u0435\u0441\u0442\u0438\u043A\u0438-\u043D\u043E\u043B\u0438\u043A\u0438", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u043E\u0434\u0438\u043D \u043D\u0430 \u043E\u0434\u0438\u043D", "grid-3x3"], ["snake", "\u0417\u043C\u0435\u0439\u043A\u0430", "\u0421\u043E\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u044F\u0431\u043B\u043E\u043A\u0438", "activity"], ["2048", "2048", "\u041E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0439\u0442\u0435 \u043F\u043B\u0438\u0442\u043A\u0438", "layers"], ["rps", "\u041A\u0430\u043C\u0435\u043D\u044C, \u043D\u043E\u0436\u043D\u0438\u0446\u044B, \u0431\u0443\u043C\u0430\u0433\u0430", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u0434\u043E \u0434\u0432\u0443\u0445 \u043F\u043E\u0431\u0435\u0434", "hand"], ["reaction", "\u0420\u0435\u0430\u043A\u0446\u0438\u044F", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043F\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0443", "zap"], ["quiz", "\u0412\u0438\u043A\u0442\u043E\u0440\u0438\u043D\u0430", "\u041F\u044F\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u043E\u0432 \u043D\u0430 \u043A\u0440\u0443\u0433\u043E\u0437\u043E\u0440", "brain"]];
-var gameShop = [
-  { id: "theme-violet", type: "theme", value: "violet", name: "\u0422\u0438\u0445\u0430\u044F \u0441\u0438\u0440\u0435\u043D\u044C", price: 100, icon: "diamond" },
-  { id: "theme-sunset", type: "theme", value: "sunset", name: "\u0417\u0430\u043A\u0430\u0442\u043D\u0430\u044F \u0430\u0440\u0435\u043D\u0430", price: 140, icon: "sun" },
-  { id: "theme-ocean", type: "theme", value: "ocean", name: "\u0413\u043B\u0443\u0431\u043E\u043A\u0438\u0439 \u043E\u043A\u0435\u0430\u043D", price: 140, icon: "waves" },
-  { id: "frame-neon", type: "frame", value: "neon", name: "\u041C\u044F\u0442\u043D\u0430\u044F \u0440\u0430\u043C\u043A\u0430", price: 100, icon: "circle-dot" },
-  { id: "frame-gold", type: "frame", value: "gold", name: "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u043E\u0440\u0431\u0438\u0442\u0430", price: 220, icon: "sun-medium" },
-  { id: "frame-galaxy", type: "frame", value: "galaxy", name: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", price: 320, icon: "orbit" },
-  { id: "avatar-fox", type: "avatarStyle", value: "fox", name: "\u041B\u0438\u0441\u0451\u043D\u043E\u043A", price: 100, icon: "ss-fox" },
-  { id: "avatar-frog", type: "avatarStyle", value: "frog", name: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", price: 120, icon: "ss-frog" },
-  { id: "avatar-robot", type: "avatarStyle", value: "robot", name: "\u0420\u043E\u0431\u043E\u0442", price: 120, icon: "bot" }
-];
-function randomGame(seed) {
-  let n = seed >>> 0;
-  return () => {
-    n = Math.imul(n, 1664525) + 1013904223 >>> 0;
-    return n / 4294967296;
-  };
-}
-var directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-function snakeStart(seed) {
-  const p = { body: [[7, 8], [6, 8], [5, 8]], dir: 1, score: 0, over: false, apple: null };
-  const rng = randomGame(seed);
-  snakeApple(p, rng);
-  return { p, rng };
-}
-function snakeApple(p, rng) {
-  const free = [];
-  for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) if (!p.body.some((b) => b[0] === x && b[1] === y)) free.push([x, y]);
-  p.apple = free[Math.floor(rng() * free.length)] || null;
-  if (!p.apple) p.over = true;
-}
-function snakeStep(p, dir, rng) {
-  if (p.over) return p;
-  if (Number.isInteger(dir) && dir >= 0 && dir < 4 && (dir + 2) % 4 !== p.dir) p.dir = dir;
-  const v = directions[p.dir], head = [p.body[0][0] + v[0], p.body[0][1] + v[1]], eat = p.apple && head[0] === p.apple[0] && head[1] === p.apple[1];
-  const body = eat ? p.body : p.body.slice(0, -1);
-  if (head.some((v2) => v2 < 0 || v2 > 16) || body.some((b) => b[0] === head[0] && b[1] === head[1])) {
-    p.over = true;
-    return p;
-  }
-  p.body.unshift(head);
-  if (eat) {
-    p.score += 10;
-    snakeApple(p, rng);
-  } else p.body.pop();
-  return p;
-}
-function slide2048(board, dir) {
-  let next = board.slice(), score = 0, changed = false;
-  for (let line = 0; line < 4; line++) {
-    const ids = Array.from({ length: 4 }, (_2, j) => dir === 0 ? j * 4 + line : dir === 1 ? line * 4 + 3 - j : dir === 2 ? (3 - j) * 4 + line : line * 4 + j);
-    const old = ids.map((i) => board[i]), v = old.filter(Boolean), out = [];
-    for (let i = 0; i < v.length; i++) {
-      if (v[i] === v[i + 1]) {
-        out.push(v[i] * 2);
-        score += v[i] * 2;
-        i++;
-      } else out.push(v[i]);
-    }
-    while (out.length < 4) out.push(0);
-    ids.forEach((id, j) => {
-      next[id] = out[j];
-      changed ||= out[j] !== old[j];
-    });
-  }
-  return { board: next, score, changed };
-}
-function addTile(board, rng) {
-  const slots = board.map((v, i) => v ? null : i).filter((v) => v !== null);
-  if (slots.length) board[slots[Math.floor(rng() * slots.length)]] = rng() < 0.9 ? 2 : 4;
-}
-function tilesStart(seed) {
-  const rng = randomGame(seed), p = { board: Array(16).fill(0), score: 0, over: false };
-  addTile(p.board, rng);
-  addTile(p.board, rng);
-  return { p, rng };
-}
-function tilesStep(p, dir, rng) {
-  if (p.over) return false;
-  const v = slide2048(p.board, dir);
-  if (!v.changed) return false;
-  p.board = v.board;
-  p.score += v.score;
-  addTile(p.board, rng);
-  p.over = ![0, 1, 2, 3].some((d) => slide2048(p.board, d).changed);
-  return true;
-}
-
-// web/games.js
-var names = Object.fromEntries(gamesCatalog.map((g) => [g[0], g[1]]));
-var choices = { rock: ["mountain", "\u041A\u0430\u043C\u0435\u043D\u044C"], scissors: ["scissors", "\u041D\u043E\u0436\u043D\u0438\u0446\u044B"], paper: ["file", "\u0411\u0443\u043C\u0430\u0433\u0430"] };
-var tabs = [["home", "\u0418\u0433\u0440\u044B", "gamepad-2"], ["rating", "\u0420\u0435\u0439\u0442\u0438\u043D\u0433", "trophy"], ["quests", "\u0417\u0430\u0434\u0430\u043D\u0438\u044F", "target"], ["profile", "\u041F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round"], ["shop", "\u041C\u0430\u0433\u0430\u0437\u0438\u043D", "shopping-bag"]];
-var level = (x) => 1 + Math.floor(x / 100);
-function face(p, large = false) {
-  const symbol = { fox: "ss-fox", frog: "ss-frog", robot: "bot" }[p.avatarStyle || p.avatar_style];
-  return `<span class="gameAvatar frame-${h(p.frame || "base")} ${large ? "large" : ""}">${symbol ? `<span class="gameSymbolAvatar">${I(symbol, large ? 38 : 24)}</span>` : avatar({ ...p, id: p.person || p.id }, large ? "big" : "compact")}</span>`;
-}
-async function openGames() {
-  const ctx = { alive: true, epoch: 0, timers: [], clean: [], hub: null, match: null, period: "all", busy: false };
-  const stop2 = () => {
-    ctx.epoch++;
-    ctx.timers.forEach(clearTimeout);
-    ctx.timers = [];
-    ctx.clean.splice(0).forEach((f) => f());
-    ctx.busy = false;
-  };
-  sheet("SSAIT Games", `<div id="gamesRoot"><nav class="gameTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0438\u0433\u0440">${tabs.map(([id, label, icon]) => btn("gameTab-" + id, label, icon, "gameTab")).join("")}</nav><main id="gamesBody" aria-live="polite"></main></div>`, "gamesCenter", () => {
-    ctx.alive = false;
-    stop2();
-  });
-  const body = $("#gamesBody");
-  const alive = (e2) => ctx.alive && ctx.epoch === e2 && body.isConnected;
-  const later = (fn, ms) => {
-    const t = setTimeout(fn, ms);
-    ctx.timers.push(t);
-    return t;
-  };
-  const current = () => ctx.hub?.user || state.me;
-  const refresh = async () => {
-    ctx.hub = await api("gameHub");
-    if (ctx.alive) $("#gamesRoot").dataset.theme = ctx.hub.user.theme;
-    return ctx.hub;
-  };
-  const action = (id, fn) => bind(id, async () => {
-    try {
-      await fn();
-    } catch (e2) {
-      if (ctx.alive) toast(errorText(e2));
-    }
-  });
-  function view2(tab, html) {
-    stop2();
-    ctx.tab = tab;
-    for (const [id] of tabs) $("#gameTab-" + id)?.classList.toggle("selected", tab === id);
-    body.innerHTML = html;
-    body.scrollTop = 0;
-    body.closest("dialog").scrollTop = 0;
-    return ctx.epoch;
-  }
-  const loading2 = () => `<div class="gameEmpty"><span class="gameLoader"></span><h3>\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0438\u0433\u0440\u044B\u2026</h3></div>`;
-  function stats() {
-    const d = ctx.hub;
-    return `<div class="gameStats"><div><b>${d.stats.matches}</b><span>\u041F\u0430\u0440\u0442\u0438\u0439</span></div><div><b>${d.stats.wins}</b><span>\u041F\u043E\u0431\u0435\u0434</span></div><div><b>${level(d.user.xp)}</b><span>\u0423\u0440\u043E\u0432\u0435\u043D\u044C</span></div><div><b>${d.user.streak}</b><span>\u0414\u043D\u0435\u0439 \u043F\u043E\u0434\u0440\u044F\u0434</span></div></div>`;
-  }
-  function hero() {
-    const p = current();
-    return `<section class="gameHero">
-      <button id="gameMyProfile" class="gameHeroProfile">
-        ${face({ ...p, tint: state.me.tint, shape: state.me.shape }, true)}
-        <span class="gameIdentity"><strong>${h(p.nickname || p.name)}</strong><small>@${h(state.me.nick)}</small></span>
-      </button>
-      <div class="gameBalance"><b>${I("coins", 21)}${p.coins}</b><span>SSAIT Coins</span></div>
-    </section>`;
-  }
-  async function home(load = true) {
-    view2("home", loading2());
-    const e2 = ctx.epoch;
-    if (load) await refresh();
-    if (!alive(e2)) return;
-    const d = ctx.hub;
-    body.innerHTML = hero() + stats() + `<section class="gameSection"><div class="gameSectionTitle"><h2>\u041C\u0438\u043D\u0438-\u0438\u0433\u0440\u044B</h2></div><div class="gameGrid">${gamesCatalog.map(([id, title, sub, icon]) => `<button id="play-${id}" class="gameCard gameCard-${id}"><span class="gameCardArt">${gameDiagram(id)}</span><span class="gameCopy"><strong>${title}</strong><small>${sub}</small></span><span class="gameCardPlay">${d.solo.some((g) => g.kind === id) ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : ""} ${I("chevron-right", 18)}</span></button>`).join("")}</div></section><section class="gameSection"><h2>\u041C\u0430\u0442\u0447\u0438 \u0441 \u0434\u0440\u0443\u0437\u044C\u044F\u043C\u0438</h2><div id="gameInvites">${invitations(d.active)}</div></section><p class="gameFootnote">\u041E\u0447\u043A\u0438 \u0438 \u043C\u043E\u043D\u0435\u0442\u044B \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u044E\u0442\u0441\u044F \u0437\u0430 \u043F\u0435\u0440\u0432\u044B\u0435 20 \u043F\u0430\u0440\u0442\u0438\u0439 \u0432 \u0434\u0435\u043D\u044C. \u0421 \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u043E\u043C \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0435\u0440\u0432\u044B\u0435 3 \u043F\u0430\u0440\u0442\u0438\u0438. \u0414\u0435\u043D\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 00:00 \u041C\u0421\u041A.</p>`;
-    action("gameMyProfile", () => profileView(false));
-    gamesCatalog.forEach(([kind]) => action("play-" + kind, () => kind === "ttt" || kind === "rps" ? invite(kind) : start(kind)));
-    wireInvites();
-    const poll2 = async () => {
-      if (!alive(e2)) return;
-      try {
-        const next = await api("gameHub");
-        if (alive(e2)) {
-          ctx.hub = next;
-          $("#gameInvites").innerHTML = invitations(next.active);
-          wireInvites();
-        }
-      } catch {
-      }
-      if (alive(e2)) later(poll2, 7e3);
-    };
-    later(poll2, 7e3);
-  }
-  function invitations(list2) {
-    return list2.length ? list2.map((g) => `<button id="gameOpen-${g.id}" class="gameInvite">${avatar(g, "compact")}<span><b>${names[g.kind]}</b><small>${h(g.name)} \xB7 ${g.status === "waiting" ? g.peer === state.me.id ? "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0435\u0442 \u0441\u044B\u0433\u0440\u0430\u0442\u044C" : "\u0416\u0434\u0451\u043C \u043E\u0442\u0432\u0435\u0442\u0430" : "\u041F\u0430\u0440\u0442\u0438\u044F \u0438\u0434\u0451\u0442"}</small></span>${I("play", 20)}</button>`).join("") : '<div class="gameEmpty small">\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438 \u0434\u0440\u0443\u0433\u0430 \u0432 \u043A\u0440\u0435\u0441\u0442\u0438\u043A\u0438-\u043D\u043E\u043B\u0438\u043A\u0438 \u0438\u043B\u0438 \u0432 \xAB\u041A\u0430\u043C\u0435\u043D\u044C, \u043D\u043E\u0436\u043D\u0438\u0446\u044B, \u0431\u0443\u043C\u0430\u0433\u0430\xBB.</div>';
-  }
-  function wireInvites() {
-    ctx.hub.active.forEach((g) => action("gameOpen-" + g.id, async () => match(await api("gameSync", { game: g.id }))));
-  }
-  async function invite(kind) {
-    const e2 = view2("home", `<button id="gameBack" class="gameBack">${I("chevron-left")}\u0412\u0441\u0435 \u0438\u0433\u0440\u044B</button><div class="gameSectionTitle"><h2>${names[kind]}</h2></div><p class="gameMuted">\u0412\u044B\u0431\u0435\u0440\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430. \u0414\u0440\u0443\u0433 \u0443\u0432\u0438\u0434\u0438\u0442 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0418\u0433\u0440\u044B\xBB.</p><input id="gameFriendSearch" class="gameSearch" type="search" placeholder="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430" aria-label="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430"><div id="gameFriendList" class="gameFriends"></div>`);
-    action("gameBack", () => home());
-    function draw() {
-      const text = $("#gameFriendSearch").value.toLowerCase(), list2 = ctx.hub.friends.filter((p) => (p.name + " " + p.nick).toLowerCase().includes(text));
-      $("#gameFriendList").innerHTML = list2.length ? list2.map((p) => `<button id="gameFriend-${p.id}">${avatar(p, "compact")}<span><b>${h(p.name)}</b><small>@${h(p.nick)}</small></span>${I("plus", 18)}</button>`).join("") : '<div class="gameEmpty small">\u041F\u043E\u043A\u0430 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435\u0442. \u041E\u0442\u043A\u0440\u043E\u0439 \u043B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442 \u0441 \u0434\u0440\u0443\u0433\u043E\u043C \u2014 \u043E\u043D \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C.</div>';
-      list2.forEach((p) => action("gameFriend-" + p.id, async () => {
-        const g = await api("gameStart", { kind, opponent: p.id });
-        if (alive(e2)) match(g);
-      }));
-    }
-    $("#gameFriendSearch").oninput = draw;
-    draw();
-  }
-  async function start(kind, force = false) {
-    const old = !force && ctx.hub.solo.find((g2) => g2.kind === kind);
-    const e2 = ctx.epoch;
-    const g = await api(old ? "gameSync" : "gameStart", old ? { game: old.id } : { kind });
-    if (alive(e2)) match(g);
-  }
-  async function match(g) {
-    ctx.match = g;
-    const e2 = view2("home", `<div class="gamePlayHead"><button id="gameBack" class="gameBack">${I("chevron-left")}\u0418\u0433\u0440\u044B</button><h2>${names[g.kind]}</h2>${g.peer ? btn("gameGiveUp", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F", "", "gameSoft") : btn("gameRestart", "\u0417\u0430\u043D\u043E\u0432\u043E", "", "gameSoft")}</div><div id="gameArena" class="gameArena"></div>`);
-    action("gameBack", () => home());
-    if (g.peer) action("gameGiveUp", async () => {
-      const next = await api(g.status === "waiting" ? "gameDecline" : "gameForfeit", { game: g.id });
-      if (!alive(e2)) return;
-      if (next.id) match(next);
-      else home();
-    });
-    else action("gameRestart", () => start(g.kind, true));
-    const arena = $("#gameArena");
-    if (g.status === "finished") {
-      result(g, arena);
-      return;
-    }
-    if (g.status === "declined" || g.status === "abandoned") {
-      arena.innerHTML = '<div class="gameEmpty"><h3>\u041F\u0430\u0440\u0442\u0438\u044F \u0437\u0430\u043A\u0440\u044B\u0442\u0430</h3><p>\u041C\u043E\u0436\u043D\u043E \u043D\u0430\u0447\u0430\u0442\u044C \u043D\u043E\u0432\u0443\u044E \u0438\u0433\u0440\u0443.</p></div>';
-      return;
-    }
-    if (g.status === "waiting") {
-      const peer = g.people.find((p) => p.id !== state.me.id);
-      arena.innerHTML = `<div class="gameWaiting">${face(peer || state.me, true)}<h3>${g.peer === state.me.id ? "\u0414\u0440\u0443\u0433 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0435\u0442 \u0441\u044B\u0433\u0440\u0430\u0442\u044C" : "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"}</h3><p>${h(peer?.name || "\u0414\u0440\u0443\u0433")} \xB7 ${names[g.kind]}</p>${g.peer === state.me.id ? btn("gameAccept", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "gamepad-2", "gamePrimary") : I("hourglass", 32)}</div>`;
-      action("gameAccept", async () => {
-        const next = await api("gameAccept", { game: g.id });
-        if (alive(e2)) match(next);
-      });
-      watch2(g, e2, (next) => {
-        if (next.version !== g.version || next.status !== g.status) match(next);
-      });
-      return;
-    }
-    if (g.kind === "snake" || g.kind === "2048") solo(g, e2, arena);
-    else if (g.kind === "reaction") reaction(g, e2, arena);
-    else {
-      drawTurn(g, arena, e2);
-      watch2(g, e2, (next) => {
-        if (next.status !== g.status || next.version !== ctx.match.version) {
-          ctx.match = next;
-          if (next.status === "finished") match(next);
-          else drawTurn(next, arena, e2);
-        }
-      });
-    }
-  }
-  function watch2(g, e2, onChange) {
-    let busy2 = false, stopped = false;
-    const poll2 = async () => {
-      if (!alive(e2) || stopped) return;
-      if (!busy2) {
-        busy2 = true;
-        try {
-          const next = await api("gameSync", { game: g.id });
-          if (alive(e2)) {
-            $("#gameArena")?.removeAttribute("data-offline");
-            onChange(next);
-          }
-        } catch (err) {
-          if (alive(e2)) {
-            if ([401, 403, 410].includes(err.status)) {
-              stopped = true;
-              $("#gameArena").innerHTML = '<div class="gameEmpty"><h3>\u041F\u0430\u0440\u0442\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430</h3><p>' + h(errorText(err)) + "</p></div>";
-            } else $("#gameArena")?.setAttribute("data-offline", "true");
-          }
-        } finally {
-          busy2 = false;
-        }
-      }
-      if (alive(e2) && !stopped) later(poll2, 1100);
-    };
-    later(poll2, 1100);
-  }
-  async function move(g, fields, e2) {
-    if (ctx.busy) return;
-    ctx.busy = true;
-    try {
-      let next = await api("gameMove", { game: g.id, version: g.version, ...fields });
-      if (next.retry) next = await api("gameMove", { game: g.id, version: next.version, ...fields });
-      if (alive(e2)) {
-        ctx.match = next;
-        if (next.feedback != null) toast(next.feedback ? "\u0412\u0435\u0440\u043D\u043E!" : "\u0412 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0440\u0430\u0437 \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u0441\u044F");
-        if (next.status === "finished") match(next);
-        else drawTurn(next, $("#gameArena"), e2);
-      }
-    } finally {
-      ctx.busy = false;
-    }
-  }
-  function drawTurn(g, arena, e2) {
-    if (!arena?.isConnected) return;
-    const my = g.people.find((p) => p.id === state.me.id), other = g.people.find((p) => p.id !== state.me.id);
-    const rivals = g.peer ? `<div class="gameRivals"><span>${face(my || state.me)}<b>\u0422\u044B</b></span><small>\u043F\u0440\u043E\u0442\u0438\u0432</small><span>${face(other || state.me)}<b>${h(other?.nickname || other?.name || "\u0414\u0440\u0443\u0433")}</b></span></div>` : "";
-    if (g.kind === "ttt") {
-      arena.innerHTML = rivals + `<p class="gameTurn">${g.turn === state.me.id ? "\u0422\u0432\u043E\u0439 \u0445\u043E\u0434" : "\u0425\u043E\u0434 \u0434\u0440\u0443\u0433\u0430"} \xB7 ${g.owner === state.me.id ? "\u0442\u044B \u0438\u0433\u0440\u0430\u0435\u0448\u044C \u043A\u0440\u0435\u0441\u0442\u0438\u043A\u0430\u043C\u0438" : "\u0442\u044B \u0438\u0433\u0440\u0430\u0435\u0448\u044C \u043D\u043E\u043B\u0438\u043A\u0430\u043C\u0438"}</p><div class="gameTtt" role="group" aria-label="\u041F\u043E\u043B\u0435 \u043A\u0440\u0435\u0441\u0442\u0438\u043A\u043E\u0432-\u043D\u043E\u043B\u0438\u043A\u043E\u0432">${g.board.map((v, i) => `<button data-cell="${i}" aria-label="\u041A\u043B\u0435\u0442\u043A\u0430 ${i + 1}${v ? ", " + (v === g.owner ? "\u043A\u0440\u0435\u0441\u0442\u0438\u043A" : "\u043D\u043E\u043B\u0438\u043A") : ""}" ${v || g.turn !== state.me.id ? "disabled" : ""} class="${v === g.owner ? "cross" : "nought"}">${v ? v === g.owner ? "\xD7" : "\u25CB" : ""}</button>`).join("")}</div>`;
-      arena.querySelectorAll("[data-cell]").forEach((b) => b.onclick = safe(() => move(g, { cell: +b.dataset.cell }, e2)));
-    } else if (g.kind === "rps") {
-      const last = g.history.at(-1), a = g.owner === state.me.id ? last?.a : last?.b, b = g.owner === state.me.id ? last?.b : last?.a;
-      arena.innerHTML = rivals + `<div class="gameRpsScore">${g.wins[state.me.id]} <span>:</span> ${g.wins[g.owner === state.me.id ? g.peer : g.owner]}</div><p class="gameTurn">${g.choice ? "\u0412\u044B\u0431\u043E\u0440 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D. \u0416\u0434\u0451\u043C \u0434\u0440\u0443\u0433\u0430\u2026" : "\u0420\u0430\u0443\u043D\u0434 " + g.round + " \xB7 \u0432\u044B\u0431\u0435\u0440\u0438 \u0436\u0435\u0441\u0442"}</p>${last ? `<div class="gameLastRound"><span>${I(choices[a][0], 28)}</span><b>${last.winner === state.me.id ? "\u0420\u0430\u0443\u043D\u0434 \u0442\u0432\u043E\u0439" : last.winner ? "\u0420\u0430\u0443\u043D\u0434 \u0434\u0440\u0443\u0433\u0430" : "\u041D\u0438\u0447\u044C\u044F"}</b><span>${I(choices[b][0], 28)}</span></div>` : ""}<div class="gameRpsChoices">${Object.entries(choices).map(([key2, [icon, title]]) => `<button data-choice="${key2}" ${g.choice ? "disabled" : ""} class="${g.choice === key2 ? "picked" : ""}"><span>${I(icon, 32)}</span>${title}</button>`).join("")}</div><p class="gameMuted">\u0414\u043E \u0434\u0432\u0443\u0445 \u043F\u043E\u0431\u0435\u0434. \u0412\u044B\u0431\u043E\u0440 \u0434\u0440\u0443\u0433\u0430 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043E\u0431\u043E\u0438\u0445 \u0445\u043E\u0434\u043E\u0432.</p>`;
-      arena.querySelectorAll("[data-choice]").forEach((b2) => b2.onclick = safe(() => move(g, { choice: b2.dataset.choice, round: g.round }, e2)));
-    } else if (g.kind === "quiz") {
-      arena.innerHTML = `<div class="gameQuizProgress"><span>\u0412\u043E\u043F\u0440\u043E\u0441 ${g.index + 1} \u0438\u0437 5</span><b>${g.correct} \u0432\u0435\u0440\u043D\u043E</b></div><div class="gameProgress"><i style="width:${g.index * 20}%"></i></div><h3 class="gameQuestion">${h(g.question.text)}</h3><div class="gameAnswers">${g.question.options.map((a, i) => `<button data-answer="${i}"><span>${"\u0410\u0411\u0412\u0413"[i]}</span>${h(a)}</button>`).join("")}</div>`;
-      arena.querySelectorAll("[data-answer]").forEach((b) => b.onclick = safe(() => move(g, { answer: +b.dataset.answer }, e2)));
-    }
-  }
-  async function finish(g, moves, e2) {
-    if (ctx.finishing) return;
-    ctx.finishing = true;
-    try {
-      let next;
-      for (let i = 0; i < 3; i++) {
-        next = await api("gameFinish", { game: g.id, ...moves ? { moves } : {} });
-        if (next.status === "finished") break;
-      }
-      if (alive(e2)) match(next);
-    } catch (err) {
-      if (alive(e2)) {
-        $("#gameArena").insertAdjacentHTML("beforeend", `<p class="gameError">${h(errorText(err))}</p>${btn("gameRetryFinish", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442", "", "gamePrimary")}`);
-        action("gameRetryFinish", () => finish(g, moves, e2));
-      }
-    } finally {
-      ctx.finishing = false;
-    }
-  }
-  function controls() {
-    return `<div class="gameDirectionPad" aria-label="\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435"><button data-dir="0" aria-label="\u0412\u0432\u0435\u0440\u0445">${I("chevron-up", 26)}</button><button data-dir="3" aria-label="\u0412\u043B\u0435\u0432\u043E">${I("chevron-left", 26)}</button><button data-dir="2" aria-label="\u0412\u043D\u0438\u0437">${I("chevron-down", 26)}</button><button data-dir="1" aria-label="\u0412\u043F\u0440\u0430\u0432\u043E">${I("chevron-right", 26)}</button></div>`;
-  }
-  function solo(g, e2, arena) {
-    const run = g.kind === "snake" ? snakeStart(g.seed) : tilesStart(g.seed), moves = [...g.moves || []];
-    for (const d of moves) if (g.kind === "snake") snakeStep(run.p, d, run.rng);
-    else tilesStep(run.p, d, run.rng);
-    let running = false, dir = run.p.dir, lastMove = 0, saving = false, done = false;
-    arena.innerHTML = `<div class="gameSoloScore"><span>${g.kind === "snake" ? "\u042F\u0431\u043B\u043E\u043A\u0438" : "\u041E\u0447\u043A\u0438"} <b id="gameScore">0</b></span><span id="gameBestTile"></span></div>${g.kind === "snake" ? '<canvas id="gameSnake" width="510" height="510" aria-label="\u041F\u043E\u043B\u0435 \u0437\u043C\u0435\u0439\u043A\u0438"></canvas>' : '<div id="gameTiles" class="gameTiles" aria-label="\u041F\u043E\u043B\u0435 2048"></div>'}${controls()}<div class="gameRunActions">${btn("gameRun", g.kind === "snake" ? "\u041D\u0430\u0447\u0430\u0442\u044C" : "\u0418\u0433\u0440\u0430\u0442\u044C", "play", "gamePrimary")}${btn("gameSaveResult", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E", "", "gameSoft")}</div><p class="gameMuted">${g.kind === "snake" ? "\u0421\u043E\u0431\u0438\u0440\u0430\u0439 \u044F\u0431\u043B\u043E\u043A\u0438. \u041D\u0435 \u043A\u0430\u0441\u0430\u0439\u0441\u044F \u0441\u0442\u0435\u043D \u0438 \u0441\u0432\u043E\u0435\u0433\u043E \u0445\u0432\u043E\u0441\u0442\u0430." : "\u0421\u043E\u0435\u0434\u0438\u043D\u044F\u0439 \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0435 \u043F\u043B\u0438\u0442\u043A\u0438. \u041E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0435 \u0447\u0438\u0441\u043B\u0430 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u044E\u0442\u0441\u044F \u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u0437\u0430 \u0445\u043E\u0434."}<br>\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435: \u0441\u0442\u0440\u0435\u043B\u043A\u0438, WASD, \u043A\u043D\u043E\u043F\u043A\u0438 \u0438\u043B\u0438 \u0441\u0432\u0430\u0439\u043F\u044B.</p>`;
-    const save = () => {
-      if (saving || done || !moves.length) return;
-      saving = true;
-      api("gameSave", { game: g.id, moves: moves.slice() }).catch(() => {
-      }).finally(() => saving = false);
-    };
-    const render = () => {
-      $("#gameScore").textContent = run.p.score;
-      if (g.kind === "snake") {
-        const c = $("#gameSnake").getContext("2d");
-        c.fillStyle = "#0b1528";
-        c.fillRect(0, 0, 510, 510);
-        c.strokeStyle = "#ffffff07";
-        for (let i = 0; i < 18; i++) {
-          c.beginPath();
-          c.moveTo(i * 30, 0);
-          c.lineTo(i * 30, 510);
-          c.moveTo(0, i * 30);
-          c.lineTo(510, i * 30);
-          c.stroke();
-        }
-        const a = run.p.apple;
-        if (a) {
-          c.fillStyle = "#ff777d";
-          c.shadowColor = "#ff777d";
-          c.shadowBlur = 15;
-          c.beginPath();
-          c.arc(a[0] * 30 + 15, a[1] * 30 + 15, 9, 0, Math.PI * 2);
-          c.fill();
-          c.shadowBlur = 0;
-        }
-        [...run.p.body].reverse().forEach((b, j) => {
-          c.fillStyle = j === run.p.body.length - 1 ? "#bdfff0" : "#48d6b7";
-          c.beginPath();
-          c.roundRect(b[0] * 30 + 2, b[1] * 30 + 2, 26, 26, 7);
-          c.fill();
-        });
-      } else {
-        $("#gameTiles").innerHTML = run.p.board.map((v) => `<div class="tile tile-${Math.min(v, 2048)}">${v || ""}</div>`).join("");
-        $("#gameBestTile").textContent = "\u041B\u0443\u0447\u0448\u0430\u044F \u043F\u043B\u0438\u0442\u043A\u0430 \xB7 " + Math.max(...run.p.board);
-      }
-    };
-    const end = () => {
-      if (done) return;
-      done = true;
-      running = false;
-      finish(g, moves, e2);
-    };
-    const tick = () => {
-      if (!alive(e2) || !running) return;
-      moves.push(dir);
-      snakeStep(run.p, dir, run.rng);
-      render();
-      if (run.p.over || moves.length >= 3e3) return end();
-      if (moves.length % 50 === 0) save();
-      later(tick, 120);
-    };
-    const direction = (d) => {
-      if (done || !alive(e2)) return;
-      if (g.kind === "snake") {
-        if ((d + 2) % 4 !== run.p.dir) dir = d;
-        return;
-      }
-      if (performance.now() - lastMove < 120) return;
-      lastMove = performance.now();
-      if (tilesStep(run.p, d, run.rng)) {
-        moves.push(d);
-        render();
-        if (moves.length % 8 === 0) save();
-        if (run.p.over || moves.length >= 3e3) end();
-      }
-    };
-    const key2 = (event) => {
-      const d = { ArrowUp: 0, w: 0, \u0446: 0, ArrowRight: 1, d: 1, \u0432: 1, ArrowDown: 2, s: 2, \u044B: 2, ArrowLeft: 3, a: 3, \u0444: 3 }[event.key];
-      if (d != null && !["INPUT", "TEXTAREA"].includes(event.target.tagName)) {
-        event.preventDefault();
-        direction(d);
-      }
-    };
-    document.addEventListener("keydown", key2);
-    ctx.clean.push(() => {
-      document.removeEventListener("keydown", key2);
-      save();
-    });
-    arena.querySelectorAll("[data-dir]").forEach((b) => b.onpointerdown = (ev) => {
-      ev.preventDefault();
-      direction(+b.dataset.dir);
-    });
-    let touch = null;
-    const field = $("#gameSnake") || $("#gameTiles");
-    field.onpointerdown = (ev) => {
-      touch = [ev.clientX, ev.clientY];
-      field.setPointerCapture(ev.pointerId);
-    };
-    field.onpointerup = (ev) => {
-      if (!touch) return;
-      const x = ev.clientX - touch[0], y = ev.clientY - touch[1];
-      touch = null;
-      if (Math.max(Math.abs(x), Math.abs(y)) > 18) direction(Math.abs(x) > Math.abs(y) ? x > 0 ? 1 : 3 : y > 0 ? 2 : 0);
-    };
-    action("gameRun", () => {
-      if (g.kind !== "snake") {
-        $("#gameRun").hidden = true;
-        return;
-      }
-      running = !running;
-      $("#gameRun").innerHTML = I(running ? "pause" : "play") + (running ? "\u041F\u0430\u0443\u0437\u0430" : "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C");
-      if (running) tick();
-      else save();
-    });
-    action("gameSaveResult", () => {
-      running = false;
-      done = true;
-      return finish(g, moves, e2);
-    });
-    render();
-    if (run.p.over) end();
-  }
-  function reaction(g, e2, arena) {
-    let green = g.cue, started = false;
-    arena.innerHTML = `<p class="gameTurn">\u0414\u043E\u0436\u0434\u0438\u0441\u044C \u0437\u0435\u043B\u0451\u043D\u043E\u0433\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0430</p><button id="gameReaction" class="gameReaction ${green ? "ready" : ""}"><span>${I("zap", 52)}</span><b>${green ? "\u0416\u041C\u0418!" : "\u041F\u0440\u0438\u0433\u043E\u0442\u043E\u0432\u044C\u0441\u044F\u2026"}</b><small>\u041D\u0435 \u043D\u0430\u0436\u0438\u043C\u0430\u0439 \u0440\u0430\u043D\u044C\u0448\u0435 \u0432\u0440\u0435\u043C\u0435\u043D\u0438</small></button>`;
-    const pulse = async () => {
-      if (!alive(e2) || green) return;
-      try {
-        const next = await api("gamePulse", { game: g.id });
-        if (!alive(e2)) return;
-        if (next.cue) {
-          green = true;
-          const b = $("#gameReaction");
-          b.classList.add("ready");
-          $("b", b).textContent = "\u0416\u041C\u0418!";
-          $("small", b).textContent = "\u041D\u0430\u0436\u043C\u0438 \u0441\u0435\u0439\u0447\u0430\u0441";
-          return;
-        }
-      } catch {
-      }
-      later(pulse, 160);
-    };
-    action("gameReaction", () => {
-      if (started) return;
-      started = true;
-      return finish(g, null, e2);
-    });
-    if (!green) later(pulse, 160);
-  }
-  function result(g, arena) {
-    const win = g.peer ? g.winner === state.me.id : g.kind === "quiz" ? g.score >= 3 : g.kind === "snake" ? g.score >= 100 : g.kind === "2048" ? g.score >= 256 : g.score > 0 && g.score <= 500;
-    const title = g.peer ? g.winner ? win ? "\u041F\u043E\u0431\u0435\u0434\u0430!" : "\u041F\u043E\u0431\u0435\u0434\u0430 \u0434\u0440\u0443\u0433\u0430" : "\u041D\u0438\u0447\u044C\u044F" : g.kind === "reaction" && !g.score ? "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0440\u0430\u043D\u043E \u0438\u043B\u0438 \u043F\u043E\u0437\u0434\u043D\u043E" : win ? "\u041E\u0442\u043B\u0438\u0447\u043D\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F!" : "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D";
-    const value = g.peer ? "" : g.kind === "reaction" ? g.score ? g.score + " \u043C\u0441" : "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437" : g.kind === "quiz" ? g.score + " \u0438\u0437 5" : g.kind === "2048" ? "\u041F\u043B\u0438\u0442\u043A\u0430 " + g.score : g.score + " \u043E\u0447\u043A\u043E\u0432";
-    arena.innerHTML = `<div class="gameResult ${win ? "win" : ""}"><div class="gameResultIcon">${I(win ? "trophy" : "flag", 64)}</div><h2>${title}</h2><strong>${value}</strong><div class="gameEarned"><span>+${g.reward?.points || 0} \u043E\u0447\u043A\u043E\u0432</span><span>${I("coins", 19)} +${g.reward?.coins || 0} Coins</span></div>${g.kind === "reaction" ? '<p class="gameMuted">\u0412\u0440\u0435\u043C\u044F \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443 \u0441\u0438\u0433\u043D\u0430\u043B\u0430 \u043F\u043E \u0441\u0435\u0442\u0438.</p>' : ""}${btn("gameAgain", "\u0421\u044B\u0433\u0440\u0430\u0442\u044C \u0435\u0449\u0451", "rotate-ccw", "gamePrimary")}${btn("gameResultHome", "\u0412 \u0438\u0433\u0440\u043E\u0432\u043E\u0439 \u0446\u0435\u043D\u0442\u0440", "", "gameSoft")}</div>`;
-    action("gameAgain", async () => {
-      await refresh();
-      g.peer ? invite(g.kind) : start(g.kind, true);
-    });
-    action("gameResultHome", () => home());
-    if (win) {
-      const confetti = document.createElement("div");
-      confetti.className = "gameConfetti";
-      confetti.setAttribute("aria-hidden", "true");
-      confetti.innerHTML = Array.from({ length: 24 }, (_2, i) => `<i style="--i:${i};--x:${i * 47 % 100}%;--c:${["#68efd2", "#b397ff", "#ffdc7f"][i % 3]}"></i>`).join("");
-      arena.append(confetti);
-    }
-  }
-  async function rating(period = ctx.period) {
-    ctx.period = period;
-    const e2 = view2("rating", loading2());
-    const d = await api("gameRating", { period });
-    if (!alive(e2)) return;
-    body.innerHTML = `<header class="gamePageTitle"><span>${I("trophy", 36)}</span><h2>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u0438\u0433\u0440\u043E\u043A\u043E\u0432</h2><p>\u0421\u043E\u0440\u0435\u0432\u043D\u0443\u0439\u0441\u044F \u0432 \u0438\u0433\u0440\u0430\u0445, \u0441\u043E\u0431\u0438\u0440\u0430\u0439 \u043E\u0447\u043A\u0438</p></header><div class="gameSegments">${[["daily", "\u0421\u0435\u0433\u043E\u0434\u043D\u044F"], ["weekly", "\u041D\u0435\u0434\u0435\u043B\u044F"], ["all", "\u0412\u0441\u0451 \u0432\u0440\u0435\u043C\u044F"]].map(([key2, title]) => btn("rank-" + key2, title, "", key2 === period ? "selected" : "")).join("")}</div><div class="gameOwnRank"><b>\u0422\u0432\u043E\u0451 \u043C\u0435\u0441\u0442\u043E: ${d.own.position || "\u2014"}</b><span>${d.own.points} \u043E\u0447\u043A\u043E\u0432</span></div><div class="gameRankList">${d.rows.length ? d.rows.map((p, i) => `<div class="gameRankRow place-${i + 1}"><strong>${i < 3 ? I(i === 0 ? "trophy" : "medal", 22) : i + 1}</strong>${face(p)}<span><b>${h(p.nickname || p.name)}</b><small>@${h(p.nick)}</small></span><em>${p.points}</em></div>`).join("") : '<div class="gameEmpty"><h3>\u041F\u0435\u0440\u0432\u043E\u0435 \u043C\u0435\u0441\u0442\u043E \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u043E</h3><p>\u0417\u0430\u0432\u0435\u0440\u0448\u0438 \u043F\u0430\u0440\u0442\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0440\u0435\u0439\u0442\u0438\u043D\u0433.</p></div>'}</div><p class="gameFootnote">\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u0435\u0440\u0432\u044B\u0435 50 \u0438\u0433\u0440\u043E\u043A\u043E\u0432 \u0438 \u0442\u0432\u043E\u0451 \u043C\u0435\u0441\u0442\u043E \u0441\u0440\u0435\u0434\u0438 \u0432\u0441\u0435\u0445 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432. \u041F\u0440\u0438 \u0440\u0430\u0432\u043D\u044B\u0445 \u043E\u0447\u043A\u0430\u0445 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u0441\u0442\u0430\u0431\u0438\u043B\u0435\u043D.</p>`;
-    ["daily", "weekly", "all"].forEach((key2) => action("rank-" + key2, () => rating(key2)));
-  }
-  async function quests() {
-    const e2 = view2("quests", loading2());
-    await refresh();
-    if (!alive(e2)) return;
-    const d = ctx.hub;
-    body.innerHTML = `<header class="gamePageTitle"><span>${I("target", 36)}</span><h2>\u0415\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u044B\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u044F</h2><p>\u041F\u044F\u0442\u044C \u043D\u043E\u0432\u044B\u0445 \u0446\u0435\u043B\u0435\u0439 \u043A\u0430\u0436\u0434\u044B\u0439 \u0434\u0435\u043D\u044C</p></header><div class="gameQuestSummary"><b>${I("flame", 22)} \u0421\u0435\u0440\u0438\u044F \xB7 ${d.user.streak}</b><span id="gameReset"></span></div><div class="gameQuestList">${d.quests.map((q) => `<section class="gameQuest ${q.claimed ? "claimed" : ""}"><div><h3>${q.title}</h3><span>${q.progress} / ${q.target}</span></div><div class="gameProgress"><i style="width:${q.progress / q.target * 100}%"></i></div><footer><span>${I("coins", 18)} ${q.coins} Coins \xB7 15 \u043E\u0447\u043A\u043E\u0432</span><button id="claim-${q.id}" ${q.claimed || q.progress < q.target ? "disabled" : ""}>${q.claimed ? "\u041F\u043E\u043B\u0443\u0447\u0435\u043D\u043E" : q.progress >= q.target ? "\u0417\u0430\u0431\u0440\u0430\u0442\u044C \u043D\u0430\u0433\u0440\u0430\u0434\u0443" : "\u0412 \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0435"}</button></footer></section>`).join("")}</div>`;
-    d.quests.forEach((q) => action("claim-" + q.id, async () => {
-      await api("gameClaim", { quest: q.id, day: d.day });
-      toast("\u041D\u0430\u0433\u0440\u0430\u0434\u0430 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0430");
-      quests();
-    }));
-    const localStart = Date.now(), serverStart = d.now;
-    const tick = () => {
-      if (!alive(e2)) return;
-      const delta = Math.max(0, d.reset - (serverStart + Date.now() - localStart)), secs = Math.floor(delta / 1e3);
-      $("#gameReset").textContent = "\u041D\u043E\u0432\u044B\u0435 \u0447\u0435\u0440\u0435\u0437 " + [Math.floor(secs / 3600), Math.floor(secs / 60) % 60, secs % 60].map((n) => String(n).padStart(2, "0")).join(":");
-      if (!delta) quests();
-      else later(tick, 1e3);
-    };
-    tick();
-  }
-  async function profileView(load = true) {
-    const e2 = view2("profile", loading2());
-    if (load) await refresh();
-    if (!alive(e2)) return;
-    const p = ctx.hub.user, d = ctx.hub;
-    body.innerHTML = `<section class="gameProfileHero">${face(p, true)}<h2>${h(p.nickname || p.name)}</h2><p>@${h(p.nick)}</p><span class="gameLevel">\u0423\u0440\u043E\u0432\u0435\u043D\u044C ${level(p.xp)}</span><div class="gameProgress"><i style="width:${p.xp % 100}%"></i></div><small>${p.xp % 100} / 100 \u0434\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u0443\u0440\u043E\u0432\u043D\u044F</small></section>${stats()}<div class="gameStats"><div><b>${d.stats.losses || 0}</b><span>\u041F\u043E\u0440\u0430\u0436\u0435\u043D\u0438\u0439</span></div><div><b>${p.xp}</b><span>\u041E\u0431\u0449\u0438\u0445 \u043E\u0447\u043A\u043E\u0432</span></div><div><b>${p.coins}</b><span>SSAIT Coins</span></div></div><form id="gameNickForm" class="gameNickForm"><label>\u0418\u0433\u0440\u043E\u0432\u043E\u0439 \u043D\u0438\u043A\u043D\u0435\u0439\u043C<input name="nickname" maxlength="28" minlength="2" required value="${h(p.nickname || p.name)}"></label><button class="gamePrimary" type="submit">\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C</button></form><section class="gameSection"><h2>\u0414\u043E\u0441\u0442\u0438\u0436\u0435\u043D\u0438\u044F</h2><div class="gameAchievements">${d.achievements.map((a) => `<div class="${a.done ? "unlocked" : ""}">${I(a.done ? "award" : "lock-keyhole", 30)}<b>${a.title}</b><small>${a.done ? "\u041E\u0442\u043A\u0440\u044B\u0442\u043E \xB7 +20 Coins" : "\u0415\u0449\u0451 \u0432\u043F\u0435\u0440\u0435\u0434\u0438"}</small></div>`).join("")}</div></section>`;
-    $("#gameNickForm").onsubmit = safe(async (event) => {
-      event.preventDefault();
-      await api("gameNickname", { nickname: new FormData(event.target).get("nickname") });
-      toast("\u0418\u0433\u0440\u043E\u0432\u043E\u0439 \u043D\u0438\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
-      profileView();
-    });
-  }
-  async function shop() {
-    const e2 = view2("shop", loading2());
-    await refresh();
-    if (!alive(e2)) return;
-    const p = ctx.hub.user;
-    body.innerHTML = `<header class="gamePageTitle"><span>${I("shopping-bag", 36)}</span><h2>\u0422\u0432\u043E\u044F \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F</h2><p>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F, \u0440\u0430\u043C\u043A\u0438 \u0438 \u0438\u0433\u0440\u043E\u0432\u044B\u0435 \u0430\u0432\u0430\u0442\u0430\u0440\u044B</p></header><div class="gameBalance shopBalance">${I("coins", 24)}<b>${p.coins}</b><span>SSAIT Coins</span></div><div class="gameShopGrid">${gameShop.map((item) => {
-      const owned = ctx.hub.owned.includes(item.id), active = (item.type === "avatarStyle" ? p.avatar_style : p[item.type]) === item.value;
-      return `<section class="gameShopItem ${h(item.id)}"><div class="gameShopArt">${I(item.icon, 30)}</div><h3>${item.name}</h3><small>${item.type === "theme" ? "\u0422\u0435\u043C\u0430 \u0438\u0433\u0440\u043E\u0432\u043E\u0433\u043E \u0446\u0435\u043D\u0442\u0440\u0430" : item.type === "frame" ? "\u0420\u0430\u043C\u043A\u0430 \u0438\u0433\u0440\u043E\u0432\u043E\u0433\u043E \u043F\u0440\u043E\u0444\u0438\u043B\u044F" : "\u0418\u0433\u0440\u043E\u0432\u043E\u0439 \u0430\u0432\u0430\u0442\u0430\u0440"}</small><button id="buy-${item.id}" ${active ? "disabled" : ""}>${active ? "\u0412\u044B\u0431\u0440\u0430\u043D\u043E" : owned ? "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C" : item.price + " Coins"}</button></section>`;
-    }).join("")}</div><div class="gameShopReset">${btn("resetGameTheme", "\u0411\u0430\u0437\u043E\u0432\u0430\u044F \u0442\u0435\u043C\u0430", "", "gameSoft")}${btn("resetGameFrame", "\u0411\u0435\u0437 \u0440\u0430\u043C\u043A\u0438", "", "gameSoft")}${btn("resetGameAvatar", "\u041C\u043E\u0451 \u0444\u043E\u0442\u043E", "", "gameSoft")}</div><p class="gameFootnote">\u041F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u044E\u0442 \u0432\u043D\u0443\u0442\u0440\u0438 SSAIT Games. \u041E\u0431\u044B\u0447\u043D\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F.</p>`;
-    gameShop.forEach((item) => action("buy-" + item.id, async () => {
-      if (!ctx.hub.owned.includes(item.id)) await api("gameBuy", { item: item.id });
-      await api("gameEquip", { item: item.id });
-      toast("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u043E");
-      shop();
-    }));
-    [["Theme", "theme"], ["Frame", "frame"], ["Avatar", "avatarStyle"]].forEach(([id, key2]) => action("resetGame" + id, async () => {
-      await api("gameEquip", { reset: key2 });
-      shop();
-    }));
-  }
-  for (const [id] of tabs) action("gameTab-" + id, () => ({ home, rating, quests, profile: profileView, shop })[id]());
-  try {
-    await home();
-  } catch (e2) {
-    if (ctx.alive) {
-      body.innerHTML = `<div class="gameEmpty"><h3>\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0438\u0433\u0440\u044B</h3><p>${h(errorText(e2))}</p>${btn("gameReload", "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C \u0441\u043D\u043E\u0432\u0430", "", "gamePrimary")}</div>`;
-      action("gameReload", () => home());
-    }
-  }
-}
-
-// web/festive.js
-function garland() {
-  const drops = [13, 20, 20, 13];
-  const angles = [-16, -6, 6, 16];
-  const colors = ["#ffe09a", "#b8e4ff", "#fff1cb", "#c5e0ff"];
-  return `<div class="garland" aria-hidden="true">${Array.from(
-    { length: 64 },
-    (_2, i) => `<span class="garlandLamp" style="--drop:${drops[i % 4]}px;--tilt:${angles[i % 4]}deg;--light:${colors[i % 4]};--delay:${-(i % 7) * 0.63}s"><i></i></span>`
-  ).join("")}</div>`;
-}
-function captureRemoval(element) {
-  if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
-  const rect = element.getBoundingClientRect();
-  if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > innerHeight) return null;
-  const clone = document.createElement("div");
-  clone.className = element.closest(".msg")?.className || "msg";
-  clone.append(element.cloneNode(true));
-  clone.inert = true;
-  clone.setAttribute("aria-hidden", "true");
-  clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
-  clone.querySelectorAll("[data-msg],[data-photo]").forEach((node) => {
-    node.removeAttribute("data-msg");
-    node.removeAttribute("data-photo");
-  });
-  clone.querySelectorAll("video,audio").forEach((node) => {
-    node.removeAttribute("autoplay");
-    node.muted = true;
-  });
-  return { clone, rect, element };
-}
-function animateRemoval(snapshot) {
-  if (!snapshot) return;
-  const { clone, rect, element } = snapshot;
-  const thread = document.querySelector(".thread")?.getBoundingClientRect();
-  const right = Math.min(innerWidth, thread?.right || innerWidth);
-  const targetX = right - 40;
-  const targetY = Math.max(72, innerHeight - 108);
-  const bin = document.createElement("div");
-  bin.className = "deleteBin";
-  bin.setAttribute("aria-hidden", "true");
-  bin.innerHTML = I("trash-2", 25);
-  bin.style.left = `${targetX - 24}px`;
-  bin.style.top = `${targetY - 24}px`;
-  clone.classList.add("deletingMessage");
-  Object.assign(clone.style, {
-    left: `${rect.left}px`,
-    top: `${rect.top}px`,
-    width: `${rect.width}px`,
-    height: `${rect.height}px`
-  });
-  if (element.isConnected) element.style.visibility = "hidden";
-  document.body.append(bin, clone);
-  const dx = targetX - rect.left - rect.width / 2;
-  const dy = targetY - rect.top - rect.height / 2;
-  const flight = clone.animate([
-    { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0 },
-    { transform: "translate(0,-8px) scale(.8)", opacity: 1, offset: 0.18 },
-    { transform: `translate(${dx * 0.42}px,${Math.min(-50, dy * 0.35)}px) rotate(-12deg) scale(.3)`, opacity: 0.95, offset: 0.52 },
-    { transform: `translate(${dx}px,${dy}px) rotate(12deg) scale(.03)`, opacity: 0, offset: 1 }
-  ], { duration: 620, easing: "cubic-bezier(.35,0,.4,1)", fill: "forwards" });
-  const catchAnimation = bin.animate([
-    { transform: "translateY(12px) scale(.6)", opacity: 0, offset: 0 },
-    { transform: "translateY(0) scale(1)", opacity: 1, offset: 0.24 },
-    { transform: "translateY(0) rotate(0) scale(1)", opacity: 1, offset: 0.7 },
-    { transform: "translateY(0) rotate(-9deg) scale(1.13)", opacity: 1, offset: 0.83 },
-    { transform: "translateY(4px) rotate(0) scale(.8)", opacity: 0, offset: 1 }
-  ], { duration: 850, easing: "ease-out", fill: "forwards" });
-  const cleanup2 = () => {
-    flight.cancel();
-    catchAnimation.cancel();
-    clone.remove();
-    bin.remove();
-  };
-  const timeout = setTimeout(cleanup2, 1800);
-  catchAnimation.finished.catch(() => {
-  }).finally(() => {
-    clearTimeout(timeout);
-    cleanup2();
-  });
-}
-
-// web/community.js
-async function support() {
-  sheet("\u0411\u043E\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", '<p id="supportPeople" class="muted" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043A\u043E\u043C\u0430\u043D\u0434\u0443\u2026</p>');
-  const marker = $("#supportPeople");
-  const { members } = await api("supportTeam");
-  if (!marker.isConnected) return;
-  const available = members.filter((p) => p.nick !== state.me.nick);
-  sheet("\u0411\u043E\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", available.length ? `<p>\u041A\u043E\u043C\u0443 \u043D\u0430\u043F\u0438\u0441\u0430\u0442\u044C?</p><div class="menu">${available.map((p, i) => entry("supportPerson" + i, p.name, "headphones", "@" + p.nick)).join("")}</div>` : '<p class="muted">\u0421\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438.</p>');
-  available.forEach((p, i) => bind("supportPerson" + i, () => state.person(p.nick)));
-}
-async function editSupport(back2) {
-  const marker = $("#modalTitle");
-  const { members } = await api("supportTeam");
-  if (!marker.isConnected) return;
-  sheet("\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", `<form>
-    ${[0, 1, 2].map((i) => `<label>\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A ${i + 1}<input name="support${i}" value="${h(members[i]?.nick)}"
-      placeholder="@\u043D\u0438\u043A" autocapitalize="off" autocomplete="off" maxlength="25"></label>`).join("")}
-    ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u0443")}</form>${btn("backCommunity", "\u0412 \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C")}`);
-  bind("backCommunity", back2);
-  form(async (fields) => {
-    await api("adminSupport", { members: Object.values(fields).map((n) => n.trim()).filter(Boolean) });
-    toast("\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430");
-    await back2();
-  });
-}
-function editAnnouncement(back2) {
-  const current = state.announcement;
-  let photo, url;
-  const ctl = new AbortController();
-  sheet("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", `<form>
-    <label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input name="title" value="${h(current?.title)}" maxlength="80" required></label>
-    <label>\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435<textarea name="body" rows="5" maxlength="1200" required>${h(current?.body)}</textarea></label>
-    <label class="check" ${current?.file ? "" : "hidden"}><input name="keepPhoto" type="checkbox" checked>\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0435\u0435 \u0444\u043E\u0442\u043E</label>
-    <p id="announcementPreview" hidden></p>${btn("addAnnouncementPhoto", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "image")}
-    ${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0434\u043B\u044F \u0432\u0441\u0435\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439")}</form>
-    ${current ? btn("unpublishAnnouncement", "\u0421\u043D\u044F\u0442\u044C \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "", "btn danger") : ""}
-    ${btn("backCommunity", "\u0412 \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C")}`, "", () => {
-    ctl.abort();
-    if (url) URL.revokeObjectURL(url);
-  });
-  bind("backCommunity", back2);
-  bind("addAnnouncementPhoto", async () => {
-    const file = await choose("image/*");
-    if (!file || ctl.signal.aborted) return;
-    photo = await photoFile(file, true);
-    if (ctl.signal.aborted) return;
-    if (url) URL.revokeObjectURL(url);
-    url = URL.createObjectURL(photo);
-    const preview = $("#announcementPreview");
-    preview.hidden = false;
-    preview.innerHTML = `<img src="${url}" alt="\u0424\u043E\u0442\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F">`;
-  });
-  form(async ({ title, body, keepPhoto }) => {
-    const file = photo ? (await api("adminAnnouncementMedia", {}, photo, ctl.signal)).file : null;
-    if (ctl.signal.aborted) return;
-    await api("adminAnnouncement", { title, body, file, keepPhoto: !file && Boolean(keepPhoto) });
-    if (ctl.signal.aborted) return;
-    await state.sync();
-    toast("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E");
-    if (!ctl.signal.aborted) await back2();
-  });
-  bind("unpublishAnnouncement", async () => {
-    await api("adminAnnouncement", { remove: true });
-    if (ctl.signal.aborted) return;
-    await state.sync();
-    if (!ctl.signal.aborted) await back2();
-  });
-}
-async function viewAnnouncement() {
-  const notice = state.announcement;
-  if (!notice) {
-    sheet("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", '<p class="muted">\u0421\u0435\u0439\u0447\u0430\u0441 \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0439 \u043D\u0435\u0442.</p>');
-    return;
-  }
-  let url;
-  const ctl = new AbortController();
-  sheet(notice.title, `<div id="announcementImage" hidden></div><p class="announcementBody">${h(notice.body)}</p>`, "", () => {
-    ctl.abort();
-    if (url) URL.revokeObjectURL(url);
-  });
-  const image = $("#announcementImage");
-  if (!notice.file) return;
-  const blob = await api("announcementFile", { published: notice.published }, null, ctl.signal);
-  if (ctl.signal.aborted) return;
-  url = URL.createObjectURL(blob);
-  image.innerHTML = `<img src="${url}" alt="\u0424\u043E\u0442\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F">`;
-  image.hidden = false;
-}
-function announcementBanner() {
-  const el = $("#announcementBanner");
-  if (!el) return;
-  const notice = state.announcement;
-  const key2 = "announcement." + state.me.id;
-  el.hidden = !notice || state.view !== "chats" || prefs(key2) === notice.published;
-  if (el.hidden || el.dataset.published === String(notice.published)) return;
-  el.dataset.published = notice.published;
-  el.innerHTML = entry("readAnnouncement", notice.title, "megaphone", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435") + btn("dismissAnnouncement", "\u0421\u043A\u0440\u044B\u0442\u044C", "x", "circle");
-  bind("readAnnouncement", viewAnnouncement);
-  bind("dismissAnnouncement", () => {
-    setPref(key2, notice.published);
-    el.hidden = true;
-  });
-}
-
-// web/phone-input.js
-var phonePrefix = "+7 9";
-function formatPhoneNumber(value = "") {
-  const raw2 = String(value).trim();
-  const digits = raw2.replace(/\D/g, "");
-  let rest;
-  if (!digits) return phonePrefix;
-  if (digits.startsWith("79")) rest = digits.slice(2);
-  else if (digits.length === 11 && digits.startsWith("89")) rest = digits.slice(2);
-  else if (digits.length === 10 && digits.startsWith("9")) rest = digits.slice(1);
-  else if (!raw2.startsWith("+") && digits.length <= 9) rest = digits;
-  else return raw2;
-  if (rest.length > 9) return raw2;
-  return phonePrefix + rest.slice(0, 2) + (rest.length > 2 ? " " + rest.slice(2, 5) : "") + (rest.length > 5 ? "-" + rest.slice(5, 7) : "") + (rest.length > 7 ? "-" + rest.slice(7, 9) : "");
-}
-function bindPhoneInput(input) {
-  if (!input || input.dataset.phoneBound) return;
-  input.dataset.phoneBound = "true";
-  input.value = formatPhoneNumber(input.value);
-  input.addEventListener("keydown", (e2) => {
-    const start = input.selectionStart, end = input.selectionEnd;
-    if (start === end && (e2.key === "Backspace" && start <= 4 || e2.key === "Delete" && start < 4)) e2.preventDefault();
-  });
-  input.addEventListener("input", () => {
-    const old = input.value, caret = input.selectionStart;
-    const count = old.slice(0, caret).replace(/\D/g, "").length;
-    input.value = formatPhoneNumber(old);
-    if (caret === old.length) return input.setSelectionRange(input.value.length, input.value.length);
-    let seen = 0, pos = 0;
-    while (pos < input.value.length && seen < count) {
-      if (/\d/.test(input.value[pos])) seen++;
-      pos++;
-    }
-    pos = Math.max(4, pos);
-    input.setSelectionRange(pos, pos);
-  });
-}
-
-// web/phone-contacts.js
-function key(name) {
-  return "phoneContacts." + state.me?.id + "." + name;
-}
-function normalizePhoneNumber(value) {
-  const number = value.trim().replace(/[\s()-]/g, "");
-  if (!/^\+79\d{9}$/.test(number)) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 11 \u0446\u0438\u0444\u0440, \u043D\u0430\u0447\u0438\u043D\u0430\u044F \u0441 +7 9.");
-  return number;
-}
-async function savePhoneNumber(value, phoneContacts2) {
-  const account = state.me.id;
-  const number = normalizePhoneNumber(value);
-  const saved3 = await api("accountPhone", { phone: number, phoneContacts: phoneContacts2 });
-  if (state.me?.id !== account) return false;
-  state.me.phone = saved3.phone || number;
-  state.me.phoneContacts = saved3.phoneContacts === 1;
-  setPref(key("number"), null);
-  dismissPhoneOffer();
-  return true;
-}
-var phoneVisibility = (checked = false) => `<label class="check phoneSharing"><input type="checkbox" name="phoneContacts" ${checked ? "checked" : ""}>\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043C\u043E\u0439 \u043D\u043E\u043C\u0435\u0440 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C SSAIT</label>`;
-function canPickContacts() {
-  return typeof navigator.contacts?.select === "function";
-}
-function mergeContacts(items) {
-  const values = new Map((prefs(key("list"), []) || []).map((p) => [p.tel, p]));
-  for (const item of items) {
-    for (const value of item.tel || []) {
-      const tel = String(value).trim().replace(/[^+\d]/g, "");
-      if (!/^\+?\d{7,15}$/.test(tel)) continue;
-      if (values.size >= 200 && !values.has(tel)) continue;
-      values.set(tel, { tel, name: String(item.name?.[0] || tel).slice(0, 64) });
-    }
-  }
-  setPref(key("list"), [...values.values()]);
-}
-function phoneContacts() {
-  const account = state.me.id;
-  const number = state.me.phone || prefs(key("number"), "");
-  const contacts2 = prefs(key("list"), []);
-  sheet("\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", `
-    <form id="phoneNumberForm"><label>\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430<input type="tel" name="phone" inputmode="tel"
-      autocomplete="tel" placeholder="+7 9XX XXX-XX-XX" value="${h(formatPhoneNumber(number))}" required></label>
-    ${phoneVisibility(state.me.phoneContacts)}
-    <small>\u041D\u043E\u043C\u0435\u0440 \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0432 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435. \u0415\u0441\u043B\u0438 \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437, \u0435\u0433\u043E \u0443\u0432\u0438\u0434\u044F\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0442\u0435, \u043A\u043E\u0433\u043E \u0432\u044B \u0434\u043E\u0431\u0430\u0432\u0438\u043B\u0438 \u0432 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B SSAIT.</small>
-    ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440")}</form>
-    <h3>\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435</h3>
-    <small>\u0412\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.</small>
-    ${canPickContacts() ? btn("pickPhoneContacts", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round", "btn primary") : '<p class="muted">\u0412 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435 \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438\u0437 \u0444\u0430\u0439\u043B\u0430 vCard (.vcf).</p>'}
-    ${btn("importVcard", "\u0418\u043C\u043F\u043E\u0440\u0442 \u0438\u0437 vCard", "download")}
-
-    <div class="menu">${contacts2.map((p, i) => entry("phoneInvite" + i, p.name, "user-round", p.tel)).join("")}</div>
-    ${contacts2.length ? btn("clearPhoneContacts", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "trash-2") : ""}`);
-  bindPhoneInput($("#phoneNumberForm [name=phone]"));
-  const intact = () => state.me?.id === account && Boolean($("#phoneNumberForm"));
-  form(async ({ phone: phone2, phoneContacts: sharing }) => {
-    if (!await savePhoneNumber(phone2, sharing === "on") || !intact()) return;
-    state.list?.();
-    toast("\u041D\u043E\u043C\u0435\u0440 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
-    phoneContacts();
-  }, "#phoneNumberForm");
-  bind("pickPhoneContacts", async () => {
-    try {
-      const contacts3 = await navigator.contacts.select(["name", "tel"], { multiple: true });
-      if (!intact() || !contacts3.length) return;
-      mergeContacts(contacts3);
-      dismissPhoneOffer();
-      phoneContacts();
-    } catch (e2) {
-      if (e2.name !== "AbortError") throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432. \u041C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C vCard.");
-    }
-  });
-  bind("importVcard", async () => {
-    const file = await choose(".vcf,text/vcard,text/x-vcard");
-    if (!file || !intact()) return;
-    if (file.size > 6e5) throw problem("\u0424\u0430\u0439\u043B vCard \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043C\u0435\u043D\u044C\u0448\u0435 600 \u041A\u0411.");
-    const text = await file.text();
-    if (!intact()) return;
-    const contacts3 = text.replace(/\r?\n[ \t]/g, "").split(/BEGIN:VCARD/i).slice(1, 201).map((card) => ({
-      name: [card.match(/^FN(?:;[^:]*)?:(.*)$/im)?.[1]?.trim()],
-      tel: [...card.matchAll(/^TEL(?:;[^:]*)?:(.*)$/gim)].map((match) => match[1].replace(/^tel:/i, ""))
-    }));
-    if (!contacts3.some((contact2) => contact2.tel.length)) throw problem("\u0412 \u0444\u0430\u0439\u043B\u0435 \u043D\u0435\u0442 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432 \u0441 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430\u043C\u0438.");
-    mergeContacts(contacts3);
-    dismissPhoneOffer();
-    phoneContacts();
-  });
-  bind("clearPhoneContacts", () => {
-    setPref(key("number"), "");
-    setPref(key("list"), []);
-    phoneContacts();
-  });
-  for (const [i, p] of contacts2.entries()) bind("phoneInvite" + i, () => {
-    const url = linkFor("ref", state.me.referral);
-    const message = "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u044E \u0432 ssait: " + url;
-    const separator2 = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?";
-    sheet(p.name, `<p>${h(p.tel)}</p><a class="btn primary" href="sms:${h(p.tel)}${separator2}body=${encodeURIComponent(message)}">\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A SMS</a>${btn("backPhone", "\u041A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C")}`);
-    bind("backPhone", phoneContacts);
-  });
-}
-function dismissPhoneOffer() {
-  setPref(key("seen"), true);
-  const el = $("#phoneContactsOffer");
-  if (el) el.hidden = true;
-}
-function offerPhoneContacts() {
-  const el = $("#phoneContactsOffer");
-  if (!el || !state.me || !matchMedia("(pointer:coarse)").matches || prefs(key("seen"), false)) return;
-  el.innerHTML = `<div class="pushOfferTitle">${I("users-round", 20)}<div><b>\u0418\u043C\u043F\u043E\u0440\u0442 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432</b>
-    <small>\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0434\u043B\u044F \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044F.</small></div></div>
-    <div class="pushOfferActions">${btn("setupPhone", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C", "", "btn primary")}${btn("laterPhone", "\u041F\u043E\u0437\u0436\u0435")}</div>`;
-  setPref(key("seen"), true);
-  el.hidden = false;
-  bind("setupPhone", () => {
-    dismissPhoneOffer();
-    phoneContacts();
-  });
-  bind("laterPhone", dismissPhoneOffer);
-}
-function requireAccountPhone() {
-  if (document.querySelector("#requiredAccountPhone")) return;
-  const previous = prefs(key("number"), "");
-  sheet("\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430", `<form id="requiredAccountPhone"><label>\u0422\u0435\u043B\u0435\u0444\u043E\u043D<input type="tel" name="phone" autocomplete="tel" inputmode="tel" required value="${h(formatPhoneNumber(previous))}" placeholder="+7 9XX XXX-XX-XX"></label>${phoneVisibility()}${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>`);
-  bindPhoneInput($("#requiredAccountPhone [name=phone]"));
-  document.querySelector("#close").hidden = true;
-  const dialog = document.querySelector("#modal");
-  dialog.oncancel = (e2) => e2.preventDefault();
-  form(async ({ phone: phone2, phoneContacts: sharing }) => {
-    if (!await savePhoneNumber(phone2, sharing === "on")) return;
-    dialog.oncancel = null;
-    close();
-    await state.sync(true);
-  }, "#requiredAccountPhone");
-}
-
-// web/onboarding.js
-var themes = [["auto", "\u041A\u0430\u043A \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435"], ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"], ["dark", "\u0422\u0451\u043C\u043D\u0430\u044F"]];
-var accents = [["sky", "\u041D\u0435\u0431\u043E"], ["orange", "\u041A\u043E\u0440\u0430\u043B\u043B"], ["violet", "\u0421\u0438\u0440\u0435\u043D\u0435\u0432\u044B\u0439"], ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"], ["mint", "\u041C\u044F\u0442\u043D\u044B\u0439"]];
-function isAndroidApp() {
-  if (new URLSearchParams(location.search).get("app") === "android") {
-    setPref("androidApp", true);
-    return true;
-  }
-  return Boolean(prefs("androidApp"));
-}
-function options(choices2, selected2) {
-  return choices2.map(([value, label]) => `<option value="${value}" ${value === selected2 ? "selected" : ""}>${label}</option>`).join("");
-}
-function offerOnboarding() {
-  const u = state.me;
-  const key2 = "onboarding." + u.id;
-  if (!isAndroidApp() || prefs(key2) || location.hash || $("#modal").open) return false;
-  sheet("\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430 ssait", `<form id="firstProfileSetup">
-    <label>\u0418\u043C\u044F \u0432 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0435<input name="name" autocomplete="nickname" maxlength="36" value="${h(u.name)}" required></label>
-    <label>\u041E \u0441\u0435\u0431\u0435<textarea name="bio" rows="2" maxlength="160" placeholder="\u041D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E">${h(u.bio)}</textarea></label>
-    <div class="row onboardingAppearance">
-      <label>\u0422\u0435\u043C\u0430<select name="theme">${options(themes, prefs("theme", "dark"))}</select></label>
-      <label>\u0426\u0432\u0435\u0442<select name="accent">${options(accents, prefs("accent", "sky"))}</select></label>
-    </div>
-    <label>\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430<input name="phone" type="tel" autocomplete="tel" inputmode="tel" value="${h(formatPhoneNumber(u.phone))}" required placeholder="+7 9XX XXX-XX-XX"></label>
-    ${phoneVisibility(u.phoneContacts)}
-    ${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>${btn("skipProfileSetup", "\u041F\u043E\u0437\u0436\u0435")}`);
-  bindPhoneInput($("#firstProfileSetup [name=phone]"));
-  bind("skipProfileSetup", () => {
-    setPref(key2, true);
-    close();
-  });
-  form(async ({ name, bio, theme, accent, phone: phone2, phoneContacts: phoneContacts2 }, el) => {
-    const share2 = phoneContacts2 === "on";
-    if ((phone2 !== formatPhoneNumber(u.phone) || share2 !== Boolean(u.phoneContacts)) && !await savePhoneNumber(phone2, share2)) return;
-    if (name.trim() !== u.name || bio.trim() !== u.bio)
-      await api("profile", { nick: u.nick, name, bio });
-    if (!el.isConnected || state.me?.id !== u.id) return;
-    setPref("theme", theme);
-    setPref("accent", accent);
-    setPref(key2, true);
-    applyTheme();
-    close();
-    await state.sync();
-  }, "#firstProfileSetup");
-  return true;
 }
 
 // shared/sticker-index.json
@@ -3523,18 +1583,18 @@ var libraryKeys = Object.keys(sticker_index_default);
 var stickerMeta = (key2) => Object.hasOwn(sticker_index_default, key2) ? sticker_index_default[key2] : null;
 var requests = /* @__PURE__ */ new Map();
 async function libraryImage(key2) {
-  const [pack2] = stickerMeta(key2) || [];
-  if (!pack2) throw problem("\u0421\u0442\u0438\u043A\u0435\u0440 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D");
-  if (!requests.has(pack2)) requests.set(pack2, fetch("./pack-" + pack2 + ".json").then(async (res) => {
+  const [pack] = stickerMeta(key2) || [];
+  if (!pack) throw problem("\u0421\u0442\u0438\u043A\u0435\u0440 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D");
+  if (!requests.has(pack)) requests.set(pack, fetch("./pack-" + pack + ".json").then(async (res) => {
     if (!res.ok) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043D\u0430\u0431\u043E\u0440");
     return await res.json();
   }).catch((e2) => {
-    requests.delete(pack2);
+    requests.delete(pack);
     throw e2;
   }));
-  const image = (await requests.get(pack2))[key2];
+  const image = (await requests.get(pack))[key2];
   if (typeof image !== "string" || !/^[a-z0-9+/=]+$/i.test(image)) throw problem("\u0421\u0442\u0438\u043A\u0435\u0440 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D");
-  return "data:image/" + (pack2 === "helen" || pack2 === "biscuit" ? "webp" : "png") + ";base64," + image;
+  return "data:image/" + (pack === "helen" || pack === "biscuit" ? "webp" : "png") + ";base64," + image;
 }
 async function libraryFile(key2) {
   const [header, data] = (await libraryImage(key2)).split(",");
@@ -3571,6 +1631,966 @@ function previewLibrary(tray) {
   }, { root: tray, rootMargin: "150px" });
   images.forEach((img) => io.observe(img));
   return () => io.disconnect();
+}
+
+// shared/rewards.js
+var wheelRewards = Object.freeze([
+  { key: "bear", icon: "ss-bear", label: "\u041C\u0438\u0448\u043A\u0430", type: "badge", color: "#f7bc9a", chance: 16 },
+  { key: "star", icon: "star", label: "\u0417\u0432\u0435\u0437\u0434\u0430", type: "badge", color: "#ffe29b", chance: 16 },
+  { key: "green", icon: "paintbrush", label: "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043D\u0438\u043A", type: "color", color: "#a9e3b2", chance: 12 },
+  { key: "bouquet", icon: "flower-2", label: "\u0411\u0443\u043A\u0435\u0442", type: "badge", color: "#f1b6d5", chance: 12 },
+  { key: "rocket", icon: "rocket", label: "\u0420\u0430\u043A\u0435\u0442\u0430", type: "badge", color: "#abd8ff", chance: 10 },
+  { key: "fox", icon: "ss-fox", label: "\u041B\u0438\u0441", type: "badge", color: "#f8d2a3", chance: 10 },
+  { key: "lightning", icon: "zap", label: "\u041C\u043E\u043B\u043D\u0438\u044F", type: "badge", color: "#f8eab9", chance: 9 },
+  { key: "moon", icon: "moon", label: "\u041B\u0443\u043D\u0430", type: "badge", color: "#d6d3ff", chance: 8 },
+  { key: "frog", icon: "ss-frog", label: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", type: "badge", color: "#d1e89b", chance: 5 },
+  { key: "galaxy", icon: "orbit", label: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", type: "cover", color: "#c5b6eb", chance: 2 }
+]);
+var wheelDailyLimit = 3;
+var wheelReward = (key2) => wheelRewards.find((reward) => reward.key === key2);
+
+// web/rewards.js
+var sector = 360 / wheelRewards.length;
+var stops = wheelRewards.map((reward, i) => `${reward.color} ${i * sector}deg ${(i + 1) * sector}deg`).join(",");
+function rewardIcon(key2, full = false) {
+  const reward = wheelReward(key2);
+  if (reward?.type !== "badge") return "";
+  return `<span class="rewardBadge" title="${h(reward.label)}" aria-label="${h(reward.label)}">${I(reward.icon, 16)}${full ? " " + h(reward.label) : ""}</span>`;
+}
+function nameMarks(p) {
+  return rewardIcon(p.rewardBadge) + checkmark(p.verification) + staffMark(p.staffBadge);
+}
+function equipped(reward) {
+  if (reward.type === "badge") return state.me.rewardBadge === reward.key;
+  return Boolean(reward.type === "color" ? state.me.rewardGreen : state.me.rewardGalaxy);
+}
+async function rewardWheel(back2) {
+  sheet("\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", '<p id="wheelLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044E\u2026</p>');
+  const loading2 = $("#wheelLoading");
+  let status = await api("profileRewards");
+  if (!loading2.isConnected) return;
+  sheet("\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", `
+    <div class="rewardPanel">
+      <div class="wheelStage" aria-hidden="true">
+        <i class="wheelPointer"></i>
+        <div class="prizeWheel" id="prizeWheel" style="--wheel-stops:${stops}">
+          ${wheelRewards.map((reward, i) => {
+    const angle = (i + 0.5) * sector;
+    return `<span style="--angle:${angle}deg;--inverse:${-angle}deg">${I(reward.icon, 24)}</span>`;
+  }).join("")}
+        </div><span class="wheelHub" aria-hidden="true">${I("star", 21)}</span>
+      </div>
+      <p class="muted wheelInfo">\u0414\u043E ${wheelDailyLimit} \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0445 \u043F\u0440\u043E\u043A\u0440\u0443\u0442\u043E\u043A \u0432 \u0434\u0435\u043D\u044C. \u041D\u0430\u0433\u0440\u0430\u0434\u044B \u043C\u043E\u0433\u0443\u0442 \u043F\u043E\u0432\u0442\u043E\u0440\u044F\u0442\u044C\u0441\u044F.</p>
+      <div id="wheelResult" class="wheelResult" role="status"></div>
+      ${btn("spinRewards", "\u041F\u0440\u043E\u043A\u0440\u0443\u0442\u0438\u0442\u044C \u043A\u043E\u043B\u0435\u0441\u043E", "sparkles", "btn primary")}
+      <details class="rewardOdds"><summary>\u0428\u0430\u043D\u0441\u044B \u0432\u044B\u043F\u0430\u0434\u0435\u043D\u0438\u044F</summary>
+        <dl>${wheelRewards.map((p) => `<div><dt>${I(p.icon, 17)} ${h(p.label)}</dt><dd>${p.chance}%</dd></div>`).join("")}</dl>
+      </details>
+      <div id="rewardCollection" class="rewardCollection"></div>
+      ${back2 ? btn("backFromWheel", "\u041A \u043F\u0440\u043E\u0444\u0438\u043B\u044E", "arrow-left") : ""}
+    </div>`);
+  const wheel = $("#prizeWheel");
+  const spin = $("#spinRewards");
+  const collection = $("#rewardCollection");
+  const result = $("#wheelResult");
+  let request, rotation = 0, motion;
+  function renderCollection() {
+    collection.innerHTML = `<h3>\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F \xB7 ${status.awards.length} \u0438\u0437 ${wheelRewards.length}</h3>
+      <div class="rewardTiles">${wheelRewards.map((reward) => {
+      const owned = status.awards.includes(reward.key);
+      const active = owned && equipped(reward);
+      return `<div class="rewardTile ${owned ? "owned" : ""}" style="--prize:${reward.color}">
+          <span class="rewardTileIcon">${I(reward.icon, 24)}</span><b>${h(reward.label)}</b>
+          ${owned ? btn("reward-" + reward.key, active ? "\u0421\u043D\u044F\u0442\u044C" : reward.type === "badge" ? "\u041D\u0430\u0434\u0435\u0442\u044C" : "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C") : "<small>\u0417\u0430\u043A\u0440\u044B\u0442\u043E</small>"}</div>`;
+    }).join("")}</div>`;
+    for (const reward of wheelRewards) bind("reward-" + reward.key, async () => {
+      await api("equipReward", { key: reward.key, enabled: !equipped(reward) });
+      await state.sync();
+      if (collection.isConnected) renderCollection();
+      toast("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E");
+    });
+  }
+  function showState() {
+    spin.hidden = !(status.remaining ?? 0);
+    const prize = wheelReward(status.drawn || status.today);
+    const reopen = status.nextAt && new Date(status.nextAt).toLocaleString("ru-RU", {
+      day: "numeric",
+      month: "long",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    result.innerHTML = prize ? `<strong>${I(prize.icon, 21)} ${h(prize.label)}</strong>` : "";
+    if (reopen)
+      result.insertAdjacentHTML("beforeend", `<small>\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u043F\u0440\u043E\u043A\u0440\u0443\u0442 \xB7 ${h(reopen)}</small>`);
+    else result.insertAdjacentHTML("beforeend", `<small>\u041E\u0441\u0442\u0430\u043B\u043E\u0441\u044C \u0441\u0435\u0433\u043E\u0434\u043D\u044F: ${status.remaining ?? 0} \u0438\u0437 ${wheelDailyLimit}</small>`);
+    renderCollection();
+  }
+  showState();
+  bind("backFromWheel", back2 || (() => {
+  }));
+  bind("spinRewards", async () => {
+    result.textContent = "\u0412\u044B\u0431\u0438\u0440\u0430\u0435\u043C \u043D\u0430\u0433\u0440\u0430\u0434\u0443\u2026";
+    request ||= crypto.randomUUID();
+    status = await api("spinReward", { request });
+    request = void 0;
+    if (!wheel.isConnected) return;
+    const index = wheelRewards.findIndex((reward) => reward.key === status.drawn);
+    if (index >= 0) {
+      const angle = Math.floor(rotation / 360) * 360 + 360 * 5 - (index + 0.5) * sector;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches && wheel.animate) {
+        motion?.cancel();
+        motion = wheel.animate(
+          [{ transform: `rotate(${rotation}deg)` }, { transform: `rotate(${angle}deg)` }],
+          { duration: 2550, easing: "cubic-bezier(.14,.66,.16,1)", fill: "forwards" }
+        );
+        try {
+          await motion.finished;
+        } catch {
+        }
+      } else {
+        wheel.style.transform = `rotate(${angle}deg)`;
+      }
+      rotation = angle;
+    }
+    if (wheel.isConnected) showState();
+  });
+}
+
+// web/puzzles.js
+var puzzleModes = [
+  ["maze-small", "\u041B\u0430\u0431\u0438\u0440\u0438\u043D\u0442 \xB7 9\xD79"],
+  ["maze-large", "\u041B\u0430\u0431\u0438\u0440\u0438\u043D\u0442 \xB7 15\xD715"],
+  ["lights", "\u041F\u043E\u0433\u0430\u0441\u0438 \u0441\u0432\u0435\u0442"],
+  ["slide", "\u041F\u044F\u0442\u043D\u0430\u0448\u043A\u0438"],
+  ["slide-small", "\u041F\u0430\u0437\u043B \xB7 3\xD73"]
+];
+var puzzleCards = () => puzzleModes.map(([id, title]) => `<button id="play-${id}" class="gameCard"><span class="gameCopy"><strong>${title}</strong><small>\u041E\u0434\u0438\u043D\u043E\u0447\u043D\u0430\u044F \u0433\u043E\u043B\u043E\u0432\u043E\u043B\u043E\u043C\u043A\u0430</small></span></button>`).join("");
+function playPuzzle(host, id) {
+  const maze = id.startsWith("maze"), lights = id === "lights";
+  const n = maze ? id === "maze-large" ? 15 : 9 : id === "slide-small" ? 3 : 4;
+  let board, position, moves = 0, finished = false;
+  const solved = () => Array.from({ length: n * n }, (_2, i) => (i + 1) % (n * n));
+  function adjacent(i, step = 1) {
+    const x = i % n, y = Math.floor(i / n);
+    return [[x, y - step], [x + step, y], [x, y + step], [x - step, y]].map(([a, b]) => a >= 0 && b >= 0 && a < n && b < n ? b * n + a : -1);
+  }
+  function toggle(i) {
+    for (const j of [i, ...adjacent(i)]) if (j >= 0) board[j] ^= 1;
+  }
+  function reset() {
+    moves = 0;
+    finished = false;
+    position = 0;
+    if (maze) {
+      board = Array(n * n).fill(1);
+      board[0] = 0;
+      const stack = [0];
+      while (stack.length) {
+        const i = stack.at(-1), options3 = adjacent(i, 2).filter((j2) => j2 >= 0 && board[j2]);
+        if (!options3.length) {
+          stack.pop();
+          continue;
+        }
+        const j = options3[Math.floor(Math.random() * options3.length)];
+        board[(j + i) / 2] = board[j] = 0;
+        stack.push(j);
+      }
+    } else if (lights) {
+      board = Array(n * n).fill(0);
+      do {
+        for (let i = 0; i < 9; i++) toggle(Math.floor(Math.random() * board.length));
+      } while (board.every((v) => !v));
+    } else {
+      board = solved();
+      position = board.length - 1;
+      for (let i = 0; i < 140; i++) {
+        const next = adjacent(position).filter((j2) => j2 >= 0), j = next[Math.floor(Math.random() * next.length)];
+        [board[position], board[j]] = [board[j], board[position]];
+        position = j;
+      }
+    }
+    render();
+  }
+  function choose2(i) {
+    if (finished || i < 0) return;
+    if (lights) toggle(i);
+    else {
+      if (!adjacent(position).includes(i) || maze && board[i]) return;
+      if (!maze) [board[position], board[i]] = [board[i], board[position]];
+      position = i;
+    }
+    moves++;
+    finished = maze ? position === board.length - 1 : lights ? board.every((v) => !v) : board.every((v, i2) => v === solved()[i2]);
+    render();
+  }
+  function render() {
+    host.innerHTML = `<p role="status">${finished ? "\u0413\u043E\u043B\u043E\u0432\u043E\u043B\u043E\u043C\u043A\u0430 \u0440\u0435\u0448\u0435\u043D\u0430!" : "\u0425\u043E\u0434\u043E\u0432 \xB7 " + moves}</p>
+    <div class="puzzleBoard" style="--cells:${n}">${board.map((v, i) => {
+      const state2 = maze ? position === i ? "player" : v ? "wall" : i === board.length - 1 ? "exit" : "path" : lights ? v ? "lit" : "unlit" : v ? "piece" : "path";
+      return `<button data-cell="${i}" class="${state2}" aria-label="\u041A\u043B\u0435\u0442\u043A\u0430 ${i + 1}" ${maze && v ? "disabled" : ""}>${maze || lights ? "" : v || ""}</button>`;
+    }).join("")}</div><button class="gameSoft" data-reset>\u041D\u043E\u0432\u0430\u044F \u0437\u0430\u0434\u0430\u0447\u0430</button>
+    ${maze ? "<p>\u0421\u0442\u0440\u0435\u043B\u043A\u0438, \u0441\u0432\u0430\u0439\u043F\u044B \u0438\u043B\u0438 \u0441\u043E\u0441\u0435\u0434\u043D\u044F\u044F \u043A\u043B\u0435\u0442\u043A\u0430.</p>" : ""}`;
+  }
+  const key2 = (e2) => {
+    const d = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].indexOf(e2.key);
+    if (!lights && d >= 0) {
+      e2.preventDefault();
+      choose2(adjacent(position)[d]);
+    }
+  };
+  document.addEventListener("keydown", key2);
+  host.onclick = (e2) => {
+    const cell = e2.target.closest("[data-cell]");
+    if (cell) choose2(Number(cell.dataset.cell));
+    else if (e2.target.closest("[data-reset]")) reset();
+  };
+  let touch;
+  host.onpointerdown = (e2) => {
+    if (maze && e2.target.closest(".puzzleBoard")) touch = [e2.clientX, e2.clientY];
+  };
+  host.onpointercancel = () => {
+    touch = null;
+  };
+  host.onpointerup = (e2) => {
+    if (!touch) return;
+    const dx = e2.clientX - touch[0], dy = e2.clientY - touch[1];
+    touch = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) choose2(adjacent(position)[Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0]);
+  };
+  reset();
+  return () => document.removeEventListener("keydown", key2);
+}
+
+// web/game-art.js
+var drawings = {
+  ttt: '<g stroke="#41576a" stroke-width="1.5"><path d="M24 7v50M40 7v50M7 24h50M7 40h50"/></g><path d="m11 11 10 10m0-10-10 10m16 6 10 10m0-10L27 37m16 6 10 10m0-10L43 53"/><g stroke="#eac29e"><circle cx="48" cy="16" r="6"/><circle cx="16" cy="48" r="6"/></g>',
+  snake: '<path stroke="#8cd6b6" stroke-width="10" d="M12 48h32q7 0 7-7t-7-7H21q-8 0-8-8t8-8h8"/><circle cx="29" cy="16" r="1.5" fill="#121d24" stroke="none"/><circle cx="49" cy="16" r="6" stroke="none" fill="#ff977c"/><path d="m49 10 3-3" stroke="#88ce98"/>',
+  "2048": '<g stroke="none"><rect x="7" y="7" width="23" height="23" rx="5" fill="#526579"/><rect x="34" y="7" width="23" height="23" rx="5" fill="#94bfdc"/><rect x="7" y="34" width="23" height="23" rx="5" fill="#94bfdc"/><rect x="34" y="34" width="23" height="23" rx="5" fill="#f3c79c"/><g text-anchor="middle" fill="#0b1822" font-size="15" font-weight="550"><text x="18.5" y="24" fill="#fff">2</text><text x="45.5" y="24">4</text><text x="18.5" y="51">4</text><text x="45.5" y="51">8</text></g></g>',
+  rps: '<path d="m8 31 9-17 11-2 7 11-7 12z" fill="#8195a8" stroke="none"/><path fill="#d7e6f4" stroke="none" d="m38 6 19 5-6 24-19-5z"/><path stroke="#7191b2" stroke-width="2" d="m41 14 10 3m-12 3 10 3"/><g stroke="#eeb086"><path d="m23 47 23-15m-4 15L19 32"/><circle cx="18" cy="50" r="6"/><circle cx="47" cy="50" r="6"/></g>',
+  reaction: '<circle cx="32" cy="36" r="21"/><path d="M32 9V5m-6 0h12m11 13 4-4M32 36l10-11" /><circle cx="32" cy="36" r="4" fill="currentColor" stroke="none"/><path d="M17 36h3m12 12v3m12-15h3" stroke="#9faebe"/>',
+  quiz: '<g transform="rotate(-12 30 33)"><rect x="10" y="12" rx="6" width="33" height="42" stroke="#a3a6cd" fill="#313a50"/></g><g transform="rotate(10 37 32)"><rect x="20" y="9" width="33" height="44" rx="6" stroke="#aad9fa" fill="#1e394b"/><path d="M30 24c0-10 15-9 14 0-1 6-7 5-7 12M37 43h.1" stroke="#faf4df" stroke-width="4"/></g>'
+};
+function gameDiagram(id) {
+  return '<svg aria-hidden="true" focusable="false" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">' + drawings[id] + "</svg>";
+}
+
+// shared/games.js
+var gamesCatalog = [["ttt", "\u041A\u0440\u0435\u0441\u0442\u0438\u043A\u0438-\u043D\u043E\u043B\u0438\u043A\u0438", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u043E\u0434\u0438\u043D \u043D\u0430 \u043E\u0434\u0438\u043D", "grid-3x3"], ["snake", "\u0417\u043C\u0435\u0439\u043A\u0430", "\u0421\u043E\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u044F\u0431\u043B\u043E\u043A\u0438", "activity"], ["2048", "2048", "\u041E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0439\u0442\u0435 \u043F\u043B\u0438\u0442\u043A\u0438", "layers"], ["rps", "\u041A\u0430\u043C\u0435\u043D\u044C, \u043D\u043E\u0436\u043D\u0438\u0446\u044B, \u0431\u0443\u043C\u0430\u0433\u0430", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u0434\u043E \u0434\u0432\u0443\u0445 \u043F\u043E\u0431\u0435\u0434", "hand"], ["reaction", "\u0420\u0435\u0430\u043A\u0446\u0438\u044F", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043F\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0443", "zap"], ["quiz", "\u0412\u0438\u043A\u0442\u043E\u0440\u0438\u043D\u0430", "\u041F\u044F\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u043E\u0432 \u043D\u0430 \u043A\u0440\u0443\u0433\u043E\u0437\u043E\u0440", "brain"]];
+var gameShop = [
+  { id: "theme-violet", type: "theme", value: "violet", name: "\u0422\u0438\u0445\u0430\u044F \u0441\u0438\u0440\u0435\u043D\u044C", price: 100, icon: "diamond" },
+  { id: "theme-sunset", type: "theme", value: "sunset", name: "\u0417\u0430\u043A\u0430\u0442\u043D\u0430\u044F \u0430\u0440\u0435\u043D\u0430", price: 140, icon: "sun" },
+  { id: "theme-ocean", type: "theme", value: "ocean", name: "\u0413\u043B\u0443\u0431\u043E\u043A\u0438\u0439 \u043E\u043A\u0435\u0430\u043D", price: 140, icon: "waves" },
+  { id: "frame-neon", type: "frame", value: "neon", name: "\u041C\u044F\u0442\u043D\u0430\u044F \u0440\u0430\u043C\u043A\u0430", price: 100, icon: "circle-dot" },
+  { id: "frame-gold", type: "frame", value: "gold", name: "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u043E\u0440\u0431\u0438\u0442\u0430", price: 220, icon: "sun-medium" },
+  { id: "frame-galaxy", type: "frame", value: "galaxy", name: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", price: 320, icon: "orbit" },
+  { id: "avatar-fox", type: "avatarStyle", value: "fox", name: "\u041B\u0438\u0441\u0451\u043D\u043E\u043A", price: 100, icon: "ss-fox" },
+  { id: "avatar-frog", type: "avatarStyle", value: "frog", name: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", price: 120, icon: "ss-frog" },
+  { id: "avatar-robot", type: "avatarStyle", value: "robot", name: "\u0420\u043E\u0431\u043E\u0442", price: 120, icon: "bot" }
+];
+function randomGame(seed) {
+  let n = seed >>> 0;
+  return () => {
+    n = Math.imul(n, 1664525) + 1013904223 >>> 0;
+    return n / 4294967296;
+  };
+}
+var directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+function snakeStart(seed) {
+  const p = { body: [[7, 8], [6, 8], [5, 8]], dir: 1, score: 0, over: false, apple: null };
+  const rng = randomGame(seed);
+  snakeApple(p, rng);
+  return { p, rng };
+}
+function snakeApple(p, rng) {
+  const free = [];
+  for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) if (!p.body.some((b) => b[0] === x && b[1] === y)) free.push([x, y]);
+  p.apple = free[Math.floor(rng() * free.length)] || null;
+  if (!p.apple) p.over = true;
+}
+function snakeStep(p, dir, rng) {
+  if (p.over) return p;
+  if (Number.isInteger(dir) && dir >= 0 && dir < 4 && (dir + 2) % 4 !== p.dir) p.dir = dir;
+  const v = directions[p.dir], head = [p.body[0][0] + v[0], p.body[0][1] + v[1]], eat = p.apple && head[0] === p.apple[0] && head[1] === p.apple[1];
+  const body = eat ? p.body : p.body.slice(0, -1);
+  if (head.some((v2) => v2 < 0 || v2 > 16) || body.some((b) => b[0] === head[0] && b[1] === head[1])) {
+    p.over = true;
+    return p;
+  }
+  p.body.unshift(head);
+  if (eat) {
+    p.score += 10;
+    snakeApple(p, rng);
+  } else p.body.pop();
+  return p;
+}
+function slide2048(board, dir) {
+  let next = board.slice(), score = 0, changed = false;
+  for (let line = 0; line < 4; line++) {
+    const ids = Array.from({ length: 4 }, (_2, j) => dir === 0 ? j * 4 + line : dir === 1 ? line * 4 + 3 - j : dir === 2 ? (3 - j) * 4 + line : line * 4 + j);
+    const old = ids.map((i) => board[i]), v = old.filter(Boolean), out = [];
+    for (let i = 0; i < v.length; i++) {
+      if (v[i] === v[i + 1]) {
+        out.push(v[i] * 2);
+        score += v[i] * 2;
+        i++;
+      } else out.push(v[i]);
+    }
+    while (out.length < 4) out.push(0);
+    ids.forEach((id, j) => {
+      next[id] = out[j];
+      changed ||= out[j] !== old[j];
+    });
+  }
+  return { board: next, score, changed };
+}
+function addTile(board, rng) {
+  const slots = board.map((v, i) => v ? null : i).filter((v) => v !== null);
+  if (slots.length) board[slots[Math.floor(rng() * slots.length)]] = rng() < 0.9 ? 2 : 4;
+}
+function tilesStart(seed) {
+  const rng = randomGame(seed), p = { board: Array(16).fill(0), score: 0, over: false };
+  addTile(p.board, rng);
+  addTile(p.board, rng);
+  return { p, rng };
+}
+function tilesStep(p, dir, rng) {
+  if (p.over) return false;
+  const v = slide2048(p.board, dir);
+  if (!v.changed) return false;
+  p.board = v.board;
+  p.score += v.score;
+  addTile(p.board, rng);
+  p.over = ![0, 1, 2, 3].some((d) => slide2048(p.board, d).changed);
+  return true;
+}
+
+// web/games.js
+var names = Object.fromEntries(gamesCatalog.map((g) => [g[0], g[1]]));
+var choices = { rock: ["mountain", "\u041A\u0430\u043C\u0435\u043D\u044C"], scissors: ["scissors", "\u041D\u043E\u0436\u043D\u0438\u0446\u044B"], paper: ["file", "\u0411\u0443\u043C\u0430\u0433\u0430"] };
+var tabs = [["home", "\u0418\u0433\u0440\u044B", "gamepad-2"], ["rating", "\u0420\u0435\u0439\u0442\u0438\u043D\u0433", "trophy"], ["quests", "\u0417\u0430\u0434\u0430\u043D\u0438\u044F", "target"], ["profile", "\u041F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round"], ["shop", "\u041C\u0430\u0433\u0430\u0437\u0438\u043D", "shopping-bag"]];
+var level = (x) => 1 + Math.floor(x / 100);
+function face(p, large = false) {
+  const symbol = { fox: "ss-fox", frog: "ss-frog", robot: "bot" }[p.avatarStyle || p.avatar_style];
+  return `<span class="gameAvatar frame-${h(p.frame || "base")} ${large ? "large" : ""}">${symbol ? `<span class="gameSymbolAvatar">${I(symbol, large ? 38 : 24)}</span>` : avatar({ ...p, id: p.person || p.id }, large ? "big" : "compact")}</span>`;
+}
+async function openGames(invitation) {
+  const ctx = { alive: true, epoch: 0, timers: [], clean: [], hub: null, match: null, period: "all", busy: false };
+  const stop2 = () => {
+    ctx.epoch++;
+    ctx.timers.forEach(clearTimeout);
+    ctx.timers = [];
+    ctx.clean.splice(0).forEach((f) => f());
+    ctx.busy = false;
+  };
+  sheet("SSAIT Games", `<div id="gamesRoot"><nav class="gameTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0438\u0433\u0440">${tabs.map(([id, label, icon]) => btn("gameTab-" + id, label, icon, "gameTab")).join("")}</nav><main id="gamesBody" aria-live="polite"></main></div>`, "gamesCenter", () => {
+    ctx.alive = false;
+    stop2();
+  });
+  const body = $("#gamesBody");
+  const alive = (e2) => ctx.alive && ctx.epoch === e2 && body.isConnected;
+  const later = (fn, ms) => {
+    const t = setTimeout(fn, ms);
+    ctx.timers.push(t);
+    return t;
+  };
+  const current = () => ctx.hub?.user || state.me;
+  const refresh = async () => {
+    ctx.hub = await api("gameHub");
+    if (ctx.alive) $("#gamesRoot").dataset.theme = ctx.hub.user.theme;
+    return ctx.hub;
+  };
+  const action = (id, fn) => bind(id, async () => {
+    try {
+      await fn();
+    } catch (e2) {
+      if (ctx.alive) toast(errorText(e2));
+    }
+  });
+  function view2(tab, html) {
+    stop2();
+    ctx.tab = tab;
+    for (const [id] of tabs) $("#gameTab-" + id)?.classList.toggle("selected", tab === id);
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    body.closest("dialog").scrollTop = 0;
+    return ctx.epoch;
+  }
+  const loading2 = () => `<div class="gameEmpty"><span class="gameLoader"></span><h3>\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0438\u0433\u0440\u044B\u2026</h3></div>`;
+  function stats() {
+    const d = ctx.hub;
+    return `<div class="gameStats"><div><b>${d.stats.matches}</b><span>\u041F\u0430\u0440\u0442\u0438\u0439</span></div><div><b>${d.stats.wins}</b><span>\u041F\u043E\u0431\u0435\u0434</span></div><div><b>${level(d.user.xp)}</b><span>\u0423\u0440\u043E\u0432\u0435\u043D\u044C</span></div><div><b>${d.user.streak}</b><span>\u0414\u043D\u0435\u0439 \u043F\u043E\u0434\u0440\u044F\u0434</span></div></div>`;
+  }
+  function hero() {
+    const p = current();
+    return `<section class="gameHero">
+      <button id="gameMyProfile" class="gameHeroProfile">
+        ${face({ ...p, tint: state.me.tint, shape: state.me.shape }, true)}
+        <span class="gameIdentity"><strong>${h(p.nickname || p.name)}</strong><small>@${h(state.me.nick)}</small></span>
+      </button>
+      <div class="gameBalance"><b>${I("coins", 21)}${p.coins}</b><span>SSAIT Coins</span></div>
+    </section>`;
+  }
+  async function home(load = true) {
+    view2("home", loading2());
+    const e2 = ctx.epoch;
+    if (load) await refresh();
+    if (!alive(e2)) return;
+    const d = ctx.hub;
+    body.innerHTML = hero() + stats() + `<section class="gameSection"><div class="gameSectionTitle"><h2>\u041C\u0438\u043D\u0438-\u0438\u0433\u0440\u044B</h2></div><div class="gameGrid">${gamesCatalog.map(([id, title, sub, icon]) => `<button id="play-${id}" class="gameCard gameCard-${id}"><span class="gameCardArt">${gameDiagram(id)}</span><span class="gameCopy"><strong>${title}</strong><small>${sub}</small></span><span class="gameCardPlay">${d.solo.some((g) => g.kind === id) ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : ""} ${I("chevron-right", 18)}</span></button>`).join("")}</div></section><section class="gameSection"><h2>\u041C\u0430\u0442\u0447\u0438 \u0441 \u0434\u0440\u0443\u0437\u044C\u044F\u043C\u0438</h2><div id="gameInvites">${invitations(d.active)}</div></section><p class="gameFootnote">\u041E\u0447\u043A\u0438 \u0438 \u043C\u043E\u043D\u0435\u0442\u044B \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u044E\u0442\u0441\u044F \u0437\u0430 \u043F\u0435\u0440\u0432\u044B\u0435 20 \u043F\u0430\u0440\u0442\u0438\u0439 \u0432 \u0434\u0435\u043D\u044C. \u0421 \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u043E\u043C \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0435\u0440\u0432\u044B\u0435 3 \u043F\u0430\u0440\u0442\u0438\u0438. \u0414\u0435\u043D\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 00:00 \u041C\u0421\u041A.</p>`;
+    action("gameMyProfile", () => profileView(false));
+    gamesCatalog.forEach(([kind]) => action("play-" + kind, () => kind === "ttt" || kind === "rps" ? invite(kind) : start(kind)));
+    body.querySelector(".gameGrid").insertAdjacentHTML("beforeend", puzzleCards());
+    for (const [id, title] of puzzleModes) action("play-" + id, () => {
+      view2("home", `<button id="gameBack" class="gameBack">\u2190 \u0418\u0433\u0440\u044B</button><h2>${title}</h2><section id="puzzleBoard"></section>`);
+      ctx.clean.push(playPuzzle($("#puzzleBoard"), id));
+      action("gameBack", () => home());
+    });
+    wireInvites();
+    const poll2 = async () => {
+      if (!alive(e2)) return;
+      try {
+        const next = await api("gameHub");
+        if (alive(e2)) {
+          ctx.hub = next;
+          $("#gameInvites").innerHTML = invitations(next.active);
+          wireInvites();
+        }
+      } catch {
+      }
+      if (alive(e2)) later(poll2, 7e3);
+    };
+    later(poll2, 7e3);
+  }
+  function invitations(list2) {
+    return list2.length ? list2.map((g) => `<button id="gameOpen-${g.id}" class="gameInvite">${avatar(g, "compact")}<span><b>${names[g.kind]}</b><small>${h(g.name)} \xB7 ${g.status === "waiting" ? g.peer === state.me.id ? "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0435\u0442 \u0441\u044B\u0433\u0440\u0430\u0442\u044C" : "\u0416\u0434\u0451\u043C \u043E\u0442\u0432\u0435\u0442\u0430" : "\u041F\u0430\u0440\u0442\u0438\u044F \u0438\u0434\u0451\u0442"}</small></span>${I("play", 20)}</button>`).join("") : '<div class="gameEmpty small">\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438 \u0434\u0440\u0443\u0433\u0430 \u0432 \u043A\u0440\u0435\u0441\u0442\u0438\u043A\u0438-\u043D\u043E\u043B\u0438\u043A\u0438 \u0438\u043B\u0438 \u0432 \xAB\u041A\u0430\u043C\u0435\u043D\u044C, \u043D\u043E\u0436\u043D\u0438\u0446\u044B, \u0431\u0443\u043C\u0430\u0433\u0430\xBB.</div>';
+  }
+  function wireInvites() {
+    ctx.hub.active.forEach((g) => action("gameOpen-" + g.id, async () => match(await api("gameSync", { game: g.id }))));
+  }
+  async function invite(kind) {
+    const e2 = view2("home", `<button id="gameBack" class="gameBack">${I("chevron-left")}\u0412\u0441\u0435 \u0438\u0433\u0440\u044B</button><div class="gameSectionTitle"><h2>${names[kind]}</h2></div><p class="gameMuted">\u0412\u044B\u0431\u0435\u0440\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430. \u0414\u0440\u0443\u0433 \u0443\u0432\u0438\u0434\u0438\u0442 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0418\u0433\u0440\u044B\xBB.</p><input id="gameFriendSearch" class="gameSearch" type="search" placeholder="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430" aria-label="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430"><div id="gameFriendList" class="gameFriends"></div>`);
+    action("gameBack", () => home());
+    function draw() {
+      const text = $("#gameFriendSearch").value.toLowerCase(), list2 = ctx.hub.friends.filter((p) => (p.name + " " + p.nick).toLowerCase().includes(text));
+      $("#gameFriendList").innerHTML = list2.length ? list2.map((p) => `<button id="gameFriend-${p.id}">${avatar(p, "compact")}<span><b>${h(p.name)}</b><small>@${h(p.nick)}</small></span>${I("plus", 18)}</button>`).join("") : '<div class="gameEmpty small">\u041F\u043E\u043A\u0430 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435\u0442. \u041E\u0442\u043A\u0440\u043E\u0439 \u043B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442 \u0441 \u0434\u0440\u0443\u0433\u043E\u043C \u2014 \u043E\u043D \u043F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C.</div>';
+      list2.forEach((p) => action("gameFriend-" + p.id, async () => {
+        const g = await api("gameStart", { kind, opponent: p.id });
+        const direct2 = await api("direct", { nick: p.nick });
+        await api("send", { room: direct2.id, text: "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u044E \u0441\u044B\u0433\u0440\u0430\u0442\u044C \u0432 " + names[kind] + "\nhttps://ssait.ru/chat/#game=" + g.id, nonce: crypto.randomUUID() });
+        if (alive(e2)) match(g);
+      }));
+    }
+    $("#gameFriendSearch").oninput = draw;
+    draw();
+  }
+  async function start(kind, force = false) {
+    const old = !force && ctx.hub.solo.find((g2) => g2.kind === kind);
+    const e2 = ctx.epoch;
+    const g = await api(old ? "gameSync" : "gameStart", old ? { game: old.id } : { kind });
+    if (alive(e2)) match(g);
+  }
+  async function match(g) {
+    ctx.match = g;
+    const e2 = view2("home", `<div class="gamePlayHead"><button id="gameBack" class="gameBack">${I("chevron-left")}\u0418\u0433\u0440\u044B</button><h2>${names[g.kind]}</h2>${g.peer ? btn("gameGiveUp", "\u0421\u0434\u0430\u0442\u044C\u0441\u044F", "", "gameSoft") : btn("gameRestart", "\u0417\u0430\u043D\u043E\u0432\u043E", "", "gameSoft")}</div><div id="gameArena" class="gameArena"></div>`);
+    action("gameBack", () => home());
+    if (g.peer) action("gameGiveUp", async () => {
+      const next = await api(g.status === "waiting" ? "gameDecline" : "gameForfeit", { game: g.id });
+      if (!alive(e2)) return;
+      if (next.id) match(next);
+      else home();
+    });
+    else action("gameRestart", () => start(g.kind, true));
+    const arena = $("#gameArena");
+    if (g.status === "finished") {
+      result(g, arena);
+      return;
+    }
+    if (g.status === "declined" || g.status === "abandoned") {
+      arena.innerHTML = '<div class="gameEmpty"><h3>\u041F\u0430\u0440\u0442\u0438\u044F \u0437\u0430\u043A\u0440\u044B\u0442\u0430</h3><p>\u041C\u043E\u0436\u043D\u043E \u043D\u0430\u0447\u0430\u0442\u044C \u043D\u043E\u0432\u0443\u044E \u0438\u0433\u0440\u0443.</p></div>';
+      return;
+    }
+    if (g.status === "waiting") {
+      const peer = g.people.find((p) => p.id !== state.me.id);
+      arena.innerHTML = `<div class="gameWaiting">${face(peer || state.me, true)}<h3>${g.peer === state.me.id ? "\u0414\u0440\u0443\u0433 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u0435\u0442 \u0441\u044B\u0433\u0440\u0430\u0442\u044C" : "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"}</h3><p>${h(peer?.name || "\u0414\u0440\u0443\u0433")} \xB7 ${names[g.kind]}</p>${g.peer === state.me.id ? btn("gameAccept", "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "gamepad-2", "gamePrimary") : I("hourglass", 32)}</div>`;
+      action("gameAccept", async () => {
+        const next = await api("gameAccept", { game: g.id });
+        if (alive(e2)) match(next);
+      });
+      watch2(g, e2, (next) => {
+        if (next.version !== g.version || next.status !== g.status) match(next);
+      });
+      return;
+    }
+    if (g.kind === "snake" || g.kind === "2048") solo(g, e2, arena);
+    else if (g.kind === "reaction") reaction(g, e2, arena);
+    else {
+      drawTurn(g, arena, e2);
+      watch2(g, e2, (next) => {
+        if (next.status !== g.status || next.version !== ctx.match.version) {
+          ctx.match = next;
+          if (next.status === "finished") match(next);
+          else drawTurn(next, arena, e2);
+        }
+      });
+    }
+  }
+  function watch2(g, e2, onChange) {
+    let busy2 = false, stopped = false;
+    const poll2 = async () => {
+      if (!alive(e2) || stopped) return;
+      if (!busy2) {
+        busy2 = true;
+        try {
+          const next = await api("gameSync", { game: g.id });
+          if (alive(e2)) {
+            $("#gameArena")?.removeAttribute("data-offline");
+            onChange(next);
+          }
+        } catch (err) {
+          if (alive(e2)) {
+            if ([401, 403, 410].includes(err.status)) {
+              stopped = true;
+              $("#gameArena").innerHTML = '<div class="gameEmpty"><h3>\u041F\u0430\u0440\u0442\u0438\u044F \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430</h3><p>' + h(errorText(err)) + "</p></div>";
+            } else $("#gameArena")?.setAttribute("data-offline", "true");
+          }
+        } finally {
+          busy2 = false;
+        }
+      }
+      if (alive(e2) && !stopped) later(poll2, 1100);
+    };
+    later(poll2, 1100);
+  }
+  async function move(g, fields, e2) {
+    if (ctx.busy) return;
+    ctx.busy = true;
+    try {
+      let next = await api("gameMove", { game: g.id, version: g.version, ...fields });
+      if (next.retry) next = await api("gameMove", { game: g.id, version: next.version, ...fields });
+      if (alive(e2)) {
+        ctx.match = next;
+        if (next.feedback != null) toast(next.feedback ? "\u0412\u0435\u0440\u043D\u043E!" : "\u0412 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0440\u0430\u0437 \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u0441\u044F");
+        if (next.status === "finished") match(next);
+        else drawTurn(next, $("#gameArena"), e2);
+      }
+    } finally {
+      ctx.busy = false;
+    }
+  }
+  function drawTurn(g, arena, e2) {
+    if (!arena?.isConnected) return;
+    const my = g.people.find((p) => p.id === state.me.id), other = g.people.find((p) => p.id !== state.me.id);
+    const rivals = g.peer ? `<div class="gameRivals"><span>${face(my || state.me)}<b>\u0422\u044B</b></span><small>\u043F\u0440\u043E\u0442\u0438\u0432</small><span>${face(other || state.me)}<b>${h(other?.nickname || other?.name || "\u0414\u0440\u0443\u0433")}</b></span></div>` : "";
+    if (g.kind === "ttt") {
+      arena.innerHTML = rivals + `<p class="gameTurn">${g.turn === state.me.id ? "\u0422\u0432\u043E\u0439 \u0445\u043E\u0434" : "\u0425\u043E\u0434 \u0434\u0440\u0443\u0433\u0430"} \xB7 ${g.owner === state.me.id ? "\u0442\u044B \u0438\u0433\u0440\u0430\u0435\u0448\u044C \u043A\u0440\u0435\u0441\u0442\u0438\u043A\u0430\u043C\u0438" : "\u0442\u044B \u0438\u0433\u0440\u0430\u0435\u0448\u044C \u043D\u043E\u043B\u0438\u043A\u0430\u043C\u0438"}</p><div class="gameTtt" role="group" aria-label="\u041F\u043E\u043B\u0435 \u043A\u0440\u0435\u0441\u0442\u0438\u043A\u043E\u0432-\u043D\u043E\u043B\u0438\u043A\u043E\u0432">${g.board.map((v, i) => `<button data-cell="${i}" aria-label="\u041A\u043B\u0435\u0442\u043A\u0430 ${i + 1}${v ? ", " + (v === g.owner ? "\u043A\u0440\u0435\u0441\u0442\u0438\u043A" : "\u043D\u043E\u043B\u0438\u043A") : ""}" ${v || g.turn !== state.me.id ? "disabled" : ""} class="${v === g.owner ? "cross" : "nought"}">${v ? v === g.owner ? "\xD7" : "\u25CB" : ""}</button>`).join("")}</div>`;
+      arena.querySelectorAll("[data-cell]").forEach((b) => b.onclick = safe(() => move(g, { cell: +b.dataset.cell }, e2)));
+    } else if (g.kind === "rps") {
+      const last = g.history.at(-1), a = g.owner === state.me.id ? last?.a : last?.b, b = g.owner === state.me.id ? last?.b : last?.a;
+      arena.innerHTML = rivals + `<div class="gameRpsScore">${g.wins[state.me.id]} <span>:</span> ${g.wins[g.owner === state.me.id ? g.peer : g.owner]}</div><p class="gameTurn">${g.choice ? "\u0412\u044B\u0431\u043E\u0440 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D. \u0416\u0434\u0451\u043C \u0434\u0440\u0443\u0433\u0430\u2026" : "\u0420\u0430\u0443\u043D\u0434 " + g.round + " \xB7 \u0432\u044B\u0431\u0435\u0440\u0438 \u0436\u0435\u0441\u0442"}</p>${last ? `<div class="gameLastRound"><span>${I(choices[a][0], 28)}</span><b>${last.winner === state.me.id ? "\u0420\u0430\u0443\u043D\u0434 \u0442\u0432\u043E\u0439" : last.winner ? "\u0420\u0430\u0443\u043D\u0434 \u0434\u0440\u0443\u0433\u0430" : "\u041D\u0438\u0447\u044C\u044F"}</b><span>${I(choices[b][0], 28)}</span></div>` : ""}<div class="gameRpsChoices">${Object.entries(choices).map(([key2, [icon, title]]) => `<button data-choice="${key2}" ${g.choice ? "disabled" : ""} class="${g.choice === key2 ? "picked" : ""}"><span>${I(icon, 32)}</span>${title}</button>`).join("")}</div><p class="gameMuted">\u0414\u043E \u0434\u0432\u0443\u0445 \u043F\u043E\u0431\u0435\u0434. \u0412\u044B\u0431\u043E\u0440 \u0434\u0440\u0443\u0433\u0430 \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043E\u0431\u043E\u0438\u0445 \u0445\u043E\u0434\u043E\u0432.</p>`;
+      arena.querySelectorAll("[data-choice]").forEach((b2) => b2.onclick = safe(() => move(g, { choice: b2.dataset.choice, round: g.round }, e2)));
+    } else if (g.kind === "quiz") {
+      arena.innerHTML = `<div class="gameQuizProgress"><span>\u0412\u043E\u043F\u0440\u043E\u0441 ${g.index + 1} \u0438\u0437 5</span><b>${g.correct} \u0432\u0435\u0440\u043D\u043E</b></div><div class="gameProgress"><i style="width:${g.index * 20}%"></i></div><h3 class="gameQuestion">${h(g.question.text)}</h3><div class="gameAnswers">${g.question.options.map((a, i) => `<button data-answer="${i}"><span>${"\u0410\u0411\u0412\u0413"[i]}</span>${h(a)}</button>`).join("")}</div>`;
+      arena.querySelectorAll("[data-answer]").forEach((b) => b.onclick = safe(() => move(g, { answer: +b.dataset.answer }, e2)));
+    }
+  }
+  async function finish(g, moves, e2) {
+    if (ctx.finishing) return;
+    ctx.finishing = true;
+    try {
+      let next;
+      for (let i = 0; i < 3; i++) {
+        next = await api("gameFinish", { game: g.id, ...moves ? { moves } : {} });
+        if (next.status === "finished") break;
+      }
+      if (alive(e2)) match(next);
+    } catch (err) {
+      if (alive(e2)) {
+        $("#gameArena").insertAdjacentHTML("beforeend", `<p class="gameError">${h(errorText(err))}</p>${btn("gameRetryFinish", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442", "", "gamePrimary")}`);
+        action("gameRetryFinish", () => finish(g, moves, e2));
+      }
+    } finally {
+      ctx.finishing = false;
+    }
+  }
+  function controls() {
+    return `<div class="gameDirectionPad" aria-label="\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435"><button data-dir="0" aria-label="\u0412\u0432\u0435\u0440\u0445">${I("chevron-up", 26)}</button><button data-dir="3" aria-label="\u0412\u043B\u0435\u0432\u043E">${I("chevron-left", 26)}</button><button data-dir="2" aria-label="\u0412\u043D\u0438\u0437">${I("chevron-down", 26)}</button><button data-dir="1" aria-label="\u0412\u043F\u0440\u0430\u0432\u043E">${I("chevron-right", 26)}</button></div>`;
+  }
+  function solo(g, e2, arena) {
+    const run = g.kind === "snake" ? snakeStart(g.seed) : tilesStart(g.seed), moves = [...g.moves || []];
+    for (const d of moves) if (g.kind === "snake") snakeStep(run.p, d, run.rng);
+    else tilesStep(run.p, d, run.rng);
+    let running = false, dir = run.p.dir, lastMove = 0, saving = false, done = false;
+    arena.innerHTML = `<div class="gameSoloScore"><span>${g.kind === "snake" ? "\u042F\u0431\u043B\u043E\u043A\u0438" : "\u041E\u0447\u043A\u0438"} <b id="gameScore">0</b></span><span id="gameBestTile"></span></div>${g.kind === "snake" ? '<canvas id="gameSnake" width="510" height="510" aria-label="\u041F\u043E\u043B\u0435 \u0437\u043C\u0435\u0439\u043A\u0438"></canvas>' : '<div id="gameTiles" class="gameTiles" aria-label="\u041F\u043E\u043B\u0435 2048"></div>'}${controls()}<div class="gameRunActions">${btn("gameRun", g.kind === "snake" ? "\u041D\u0430\u0447\u0430\u0442\u044C" : "\u0418\u0433\u0440\u0430\u0442\u044C", "play", "gamePrimary")}${btn("gameSaveResult", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E", "", "gameSoft")}</div><p class="gameMuted">${g.kind === "snake" ? "\u0421\u043E\u0431\u0438\u0440\u0430\u0439 \u044F\u0431\u043B\u043E\u043A\u0438. \u041D\u0435 \u043A\u0430\u0441\u0430\u0439\u0441\u044F \u0441\u0442\u0435\u043D \u0438 \u0441\u0432\u043E\u0435\u0433\u043E \u0445\u0432\u043E\u0441\u0442\u0430." : "\u0421\u043E\u0435\u0434\u0438\u043D\u044F\u0439 \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0435 \u043F\u043B\u0438\u0442\u043A\u0438. \u041E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u044B\u0435 \u0447\u0438\u0441\u043B\u0430 \u043E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u044E\u0442\u0441\u044F \u043E\u0434\u0438\u043D \u0440\u0430\u0437 \u0437\u0430 \u0445\u043E\u0434."}<br>\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435: \u0441\u0442\u0440\u0435\u043B\u043A\u0438, WASD, \u043A\u043D\u043E\u043F\u043A\u0438 \u0438\u043B\u0438 \u0441\u0432\u0430\u0439\u043F\u044B.</p>`;
+    const save = () => {
+      if (saving || done || !moves.length) return;
+      saving = true;
+      api("gameSave", { game: g.id, moves: moves.slice() }).catch(() => {
+      }).finally(() => saving = false);
+    };
+    const render = () => {
+      $("#gameScore").textContent = run.p.score;
+      if (g.kind === "snake") {
+        const c = $("#gameSnake").getContext("2d");
+        c.fillStyle = "#0b1528";
+        c.fillRect(0, 0, 510, 510);
+        c.strokeStyle = "#ffffff07";
+        for (let i = 0; i < 18; i++) {
+          c.beginPath();
+          c.moveTo(i * 30, 0);
+          c.lineTo(i * 30, 510);
+          c.moveTo(0, i * 30);
+          c.lineTo(510, i * 30);
+          c.stroke();
+        }
+        const a = run.p.apple;
+        if (a) {
+          c.fillStyle = "#ff777d";
+          c.shadowColor = "#ff777d";
+          c.shadowBlur = 15;
+          c.beginPath();
+          c.arc(a[0] * 30 + 15, a[1] * 30 + 15, 9, 0, Math.PI * 2);
+          c.fill();
+          c.shadowBlur = 0;
+        }
+        [...run.p.body].reverse().forEach((b, j) => {
+          c.fillStyle = j === run.p.body.length - 1 ? "#bdfff0" : "#48d6b7";
+          c.beginPath();
+          c.roundRect(b[0] * 30 + 2, b[1] * 30 + 2, 26, 26, 7);
+          c.fill();
+        });
+      } else {
+        $("#gameTiles").innerHTML = run.p.board.map((v) => `<div class="tile tile-${Math.min(v, 2048)}">${v || ""}</div>`).join("");
+        $("#gameBestTile").textContent = "\u041B\u0443\u0447\u0448\u0430\u044F \u043F\u043B\u0438\u0442\u043A\u0430 \xB7 " + Math.max(...run.p.board);
+      }
+    };
+    const end = () => {
+      if (done) return;
+      done = true;
+      running = false;
+      finish(g, moves, e2);
+    };
+    const tick = () => {
+      if (!alive(e2) || !running) return;
+      moves.push(dir);
+      snakeStep(run.p, dir, run.rng);
+      render();
+      if (run.p.over || moves.length >= 3e3) return end();
+      if (moves.length % 50 === 0) save();
+      later(tick, 225);
+    };
+    const direction = (d) => {
+      if (done || !alive(e2)) return;
+      if (g.kind === "snake") {
+        if ((d + 2) % 4 !== run.p.dir) dir = d;
+        return;
+      }
+      if (performance.now() - lastMove < 120) return;
+      lastMove = performance.now();
+      if (tilesStep(run.p, d, run.rng)) {
+        moves.push(d);
+        render();
+        if (moves.length % 8 === 0) save();
+        if (run.p.over || moves.length >= 3e3) end();
+      }
+    };
+    const key2 = (event) => {
+      const d = { ArrowUp: 0, w: 0, \u0446: 0, ArrowRight: 1, d: 1, \u0432: 1, ArrowDown: 2, s: 2, \u044B: 2, ArrowLeft: 3, a: 3, \u0444: 3 }[event.key];
+      if (d != null && !["INPUT", "TEXTAREA"].includes(event.target.tagName)) {
+        event.preventDefault();
+        direction(d);
+      }
+    };
+    document.addEventListener("keydown", key2);
+    ctx.clean.push(() => {
+      document.removeEventListener("keydown", key2);
+      save();
+    });
+    arena.querySelectorAll("[data-dir]").forEach((b) => b.onpointerdown = (ev) => {
+      ev.preventDefault();
+      direction(+b.dataset.dir);
+    });
+    let touch = null;
+    const field = $("#gameSnake") || $("#gameTiles");
+    field.onpointerdown = (ev) => {
+      touch = [ev.clientX, ev.clientY];
+      field.setPointerCapture(ev.pointerId);
+    };
+    field.onpointercancel = () => {
+      touch = null;
+    };
+    field.onpointerup = (ev) => {
+      if (!touch) return;
+      const x = ev.clientX - touch[0], y = ev.clientY - touch[1];
+      touch = null;
+      if (Math.max(Math.abs(x), Math.abs(y)) > 18) direction(Math.abs(x) > Math.abs(y) ? x > 0 ? 1 : 3 : y > 0 ? 2 : 0);
+    };
+    action("gameRun", () => {
+      if (g.kind !== "snake") {
+        $("#gameRun").hidden = true;
+        return;
+      }
+      running = !running;
+      $("#gameRun").innerHTML = I(running ? "pause" : "play") + (running ? "\u041F\u0430\u0443\u0437\u0430" : "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C");
+      if (running) later(tick, 225);
+      else save();
+    });
+    action("gameSaveResult", () => {
+      running = false;
+      done = true;
+      return finish(g, moves, e2);
+    });
+    render();
+    if (run.p.over) end();
+  }
+  function reaction(g, e2, arena) {
+    let green = g.cue, started = false;
+    arena.innerHTML = `<p class="gameTurn">\u0414\u043E\u0436\u0434\u0438\u0441\u044C \u0437\u0435\u043B\u0451\u043D\u043E\u0433\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0430</p><button id="gameReaction" class="gameReaction ${green ? "ready" : ""}"><span>${I("zap", 52)}</span><b>${green ? "\u0416\u041C\u0418!" : "\u041F\u0440\u0438\u0433\u043E\u0442\u043E\u0432\u044C\u0441\u044F\u2026"}</b><small>\u041D\u0435 \u043D\u0430\u0436\u0438\u043C\u0430\u0439 \u0440\u0430\u043D\u044C\u0448\u0435 \u0432\u0440\u0435\u043C\u0435\u043D\u0438</small></button>`;
+    const pulse = async () => {
+      if (!alive(e2) || green) return;
+      try {
+        const next = await api("gamePulse", { game: g.id });
+        if (!alive(e2)) return;
+        if (next.cue) {
+          green = true;
+          const b = $("#gameReaction");
+          b.classList.add("ready");
+          $("b", b).textContent = "\u0416\u041C\u0418!";
+          $("small", b).textContent = "\u041D\u0430\u0436\u043C\u0438 \u0441\u0435\u0439\u0447\u0430\u0441";
+          return;
+        }
+      } catch {
+      }
+      later(pulse, 160);
+    };
+    action("gameReaction", () => {
+      if (started) return;
+      started = true;
+      return finish(g, null, e2);
+    });
+    if (!green) later(pulse, 160);
+  }
+  function result(g, arena) {
+    const win = g.peer ? g.winner === state.me.id : g.kind === "quiz" ? g.score >= 3 : g.kind === "snake" ? g.score >= 100 : g.kind === "2048" ? g.score >= 256 : g.score > 0 && g.score <= 500;
+    const title = g.peer ? g.winner ? win ? "\u041F\u043E\u0431\u0435\u0434\u0430!" : "\u041F\u043E\u0431\u0435\u0434\u0430 \u0434\u0440\u0443\u0433\u0430" : "\u041D\u0438\u0447\u044C\u044F" : g.kind === "reaction" && !g.score ? "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0440\u0430\u043D\u043E \u0438\u043B\u0438 \u043F\u043E\u0437\u0434\u043D\u043E" : win ? "\u041E\u0442\u043B\u0438\u0447\u043D\u0430\u044F \u043F\u0430\u0440\u0442\u0438\u044F!" : "\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D";
+    const value = g.peer ? "" : g.kind === "reaction" ? g.score ? g.score + " \u043C\u0441" : "\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439 \u0435\u0449\u0451 \u0440\u0430\u0437" : g.kind === "quiz" ? g.score + " \u0438\u0437 5" : g.kind === "2048" ? "\u041F\u043B\u0438\u0442\u043A\u0430 " + g.score : g.score + " \u043E\u0447\u043A\u043E\u0432";
+    arena.innerHTML = `<div class="gameResult ${win ? "win" : ""}"><div class="gameResultIcon">${I(win ? "trophy" : "flag", 64)}</div><h2>${title}</h2><strong>${value}</strong><div class="gameEarned"><span>+${g.reward?.points || 0} \u043E\u0447\u043A\u043E\u0432</span><span>${I("coins", 19)} +${g.reward?.coins || 0} Coins</span></div>${g.kind === "reaction" ? '<p class="gameMuted">\u0412\u0440\u0435\u043C\u044F \u0432\u043A\u043B\u044E\u0447\u0430\u0435\u0442 \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443 \u0441\u0438\u0433\u043D\u0430\u043B\u0430 \u043F\u043E \u0441\u0435\u0442\u0438.</p>' : ""}${btn("gameAgain", "\u0421\u044B\u0433\u0440\u0430\u0442\u044C \u0435\u0449\u0451", "rotate-ccw", "gamePrimary")}${btn("gameResultHome", "\u0412 \u0438\u0433\u0440\u043E\u0432\u043E\u0439 \u0446\u0435\u043D\u0442\u0440", "", "gameSoft")}</div>`;
+    action("gameAgain", async () => {
+      await refresh();
+      g.peer ? invite(g.kind) : start(g.kind, true);
+    });
+    action("gameResultHome", () => home());
+    if (win) {
+      const confetti = document.createElement("div");
+      confetti.className = "gameConfetti";
+      confetti.setAttribute("aria-hidden", "true");
+      confetti.innerHTML = Array.from({ length: 24 }, (_2, i) => `<i style="--i:${i};--x:${i * 47 % 100}%;--c:${["#68efd2", "#b397ff", "#ffdc7f"][i % 3]}"></i>`).join("");
+      arena.append(confetti);
+    }
+  }
+  async function rating(period = ctx.period) {
+    ctx.period = period;
+    const e2 = view2("rating", loading2());
+    const d = await api("gameRating", { period });
+    if (!alive(e2)) return;
+    body.innerHTML = `<header class="gamePageTitle"><span>${I("trophy", 36)}</span><h2>\u0420\u0435\u0439\u0442\u0438\u043D\u0433 \u0438\u0433\u0440\u043E\u043A\u043E\u0432</h2><p>\u0421\u043E\u0440\u0435\u0432\u043D\u0443\u0439\u0441\u044F \u0432 \u0438\u0433\u0440\u0430\u0445, \u0441\u043E\u0431\u0438\u0440\u0430\u0439 \u043E\u0447\u043A\u0438</p></header><div class="gameSegments">${[["daily", "\u0421\u0435\u0433\u043E\u0434\u043D\u044F"], ["weekly", "\u041D\u0435\u0434\u0435\u043B\u044F"], ["all", "\u0412\u0441\u0451 \u0432\u0440\u0435\u043C\u044F"]].map(([key2, title]) => btn("rank-" + key2, title, "", key2 === period ? "selected" : "")).join("")}</div><div class="gameOwnRank"><b>\u0422\u0432\u043E\u0451 \u043C\u0435\u0441\u0442\u043E: ${d.own.position || "\u2014"}</b><span>${d.own.points} \u043E\u0447\u043A\u043E\u0432</span></div><div class="gameRankList">${d.rows.length ? d.rows.map((p, i) => `<div class="gameRankRow place-${i + 1}"><strong>${i < 3 ? I(i === 0 ? "trophy" : "medal", 22) : i + 1}</strong>${face(p)}<span><b>${h(p.nickname || p.name)}</b><small>@${h(p.nick)}</small></span><em>${p.points}</em></div>`).join("") : '<div class="gameEmpty"><h3>\u041F\u0435\u0440\u0432\u043E\u0435 \u043C\u0435\u0441\u0442\u043E \u0441\u0432\u043E\u0431\u043E\u0434\u043D\u043E</h3><p>\u0417\u0430\u0432\u0435\u0440\u0448\u0438 \u043F\u0430\u0440\u0442\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0440\u0435\u0439\u0442\u0438\u043D\u0433.</p></div>'}</div><p class="gameFootnote">\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u0435\u0440\u0432\u044B\u0435 50 \u0438\u0433\u0440\u043E\u043A\u043E\u0432 \u0438 \u0442\u0432\u043E\u0451 \u043C\u0435\u0441\u0442\u043E \u0441\u0440\u0435\u0434\u0438 \u0432\u0441\u0435\u0445 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432. \u041F\u0440\u0438 \u0440\u0430\u0432\u043D\u044B\u0445 \u043E\u0447\u043A\u0430\u0445 \u043F\u043E\u0440\u044F\u0434\u043E\u043A \u0441\u0442\u0430\u0431\u0438\u043B\u0435\u043D.</p>`;
+    ["daily", "weekly", "all"].forEach((key2) => action("rank-" + key2, () => rating(key2)));
+  }
+  async function quests() {
+    const e2 = view2("quests", loading2());
+    await refresh();
+    if (!alive(e2)) return;
+    const d = ctx.hub;
+    body.innerHTML = `<header class="gamePageTitle"><span>${I("target", 36)}</span><h2>\u0415\u0436\u0435\u0434\u043D\u0435\u0432\u043D\u044B\u0435 \u0437\u0430\u0434\u0430\u043D\u0438\u044F</h2><p>\u041F\u044F\u0442\u044C \u043D\u043E\u0432\u044B\u0445 \u0446\u0435\u043B\u0435\u0439 \u043A\u0430\u0436\u0434\u044B\u0439 \u0434\u0435\u043D\u044C</p></header><div class="gameQuestSummary"><b>${I("flame", 22)} \u0421\u0435\u0440\u0438\u044F \xB7 ${d.user.streak}</b><span id="gameReset"></span></div><div class="gameQuestList">${d.quests.map((q) => `<section class="gameQuest ${q.claimed ? "claimed" : ""}"><div><h3>${q.title}</h3><span>${q.progress} / ${q.target}</span></div><div class="gameProgress"><i style="width:${q.progress / q.target * 100}%"></i></div><footer><span>${I("coins", 18)} ${q.coins} Coins \xB7 15 \u043E\u0447\u043A\u043E\u0432</span><button id="claim-${q.id}" ${q.claimed || q.progress < q.target ? "disabled" : ""}>${q.claimed ? "\u041F\u043E\u043B\u0443\u0447\u0435\u043D\u043E" : q.progress >= q.target ? "\u0417\u0430\u0431\u0440\u0430\u0442\u044C \u043D\u0430\u0433\u0440\u0430\u0434\u0443" : "\u0412 \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0435"}</button></footer></section>`).join("")}</div>`;
+    d.quests.forEach((q) => action("claim-" + q.id, async () => {
+      await api("gameClaim", { quest: q.id, day: d.day });
+      toast("\u041D\u0430\u0433\u0440\u0430\u0434\u0430 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u0430");
+      quests();
+    }));
+    const localStart = Date.now(), serverStart = d.now;
+    const tick = () => {
+      if (!alive(e2)) return;
+      const delta = Math.max(0, d.reset - (serverStart + Date.now() - localStart)), secs = Math.floor(delta / 1e3);
+      $("#gameReset").textContent = "\u041D\u043E\u0432\u044B\u0435 \u0447\u0435\u0440\u0435\u0437 " + [Math.floor(secs / 3600), Math.floor(secs / 60) % 60, secs % 60].map((n) => String(n).padStart(2, "0")).join(":");
+      if (!delta) quests();
+      else later(tick, 1e3);
+    };
+    tick();
+  }
+  async function profileView(load = true) {
+    const e2 = view2("profile", loading2());
+    if (load) await refresh();
+    if (!alive(e2)) return;
+    const p = ctx.hub.user, d = ctx.hub;
+    body.innerHTML = `<section class="gameProfileHero">${face(p, true)}<h2>${h(p.nickname || p.name)}</h2><p>@${h(p.nick)}</p><span class="gameLevel">\u0423\u0440\u043E\u0432\u0435\u043D\u044C ${level(p.xp)}</span><div class="gameProgress"><i style="width:${p.xp % 100}%"></i></div><small>${p.xp % 100} / 100 \u0434\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u0443\u0440\u043E\u0432\u043D\u044F</small></section>${stats()}<div class="gameStats"><div><b>${d.stats.losses || 0}</b><span>\u041F\u043E\u0440\u0430\u0436\u0435\u043D\u0438\u0439</span></div><div><b>${p.xp}</b><span>\u041E\u0431\u0449\u0438\u0445 \u043E\u0447\u043A\u043E\u0432</span></div><div><b>${p.coins}</b><span>SSAIT Coins</span></div></div><form id="gameNickForm" class="gameNickForm"><label>\u0418\u0433\u0440\u043E\u0432\u043E\u0439 \u043D\u0438\u043A\u043D\u0435\u0439\u043C<input name="nickname" maxlength="28" minlength="2" required value="${h(p.nickname || p.name)}"></label><button class="gamePrimary" type="submit">\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C</button></form><section class="gameSection"><h2>\u0414\u043E\u0441\u0442\u0438\u0436\u0435\u043D\u0438\u044F</h2><div class="gameAchievements">${d.achievements.map((a) => `<div class="${a.done ? "unlocked" : ""}">${I(a.done ? "award" : "lock-keyhole", 30)}<b>${a.title}</b><small>${a.done ? "\u041E\u0442\u043A\u0440\u044B\u0442\u043E \xB7 +20 Coins" : "\u0415\u0449\u0451 \u0432\u043F\u0435\u0440\u0435\u0434\u0438"}</small></div>`).join("")}</div></section>`;
+    $("#gameNickForm").onsubmit = safe(async (event) => {
+      event.preventDefault();
+      await api("gameNickname", { nickname: new FormData(event.target).get("nickname") });
+      toast("\u0418\u0433\u0440\u043E\u0432\u043E\u0439 \u043D\u0438\u043A \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
+      profileView();
+    });
+  }
+  async function shop() {
+    const e2 = view2("shop", loading2());
+    await refresh();
+    if (!alive(e2)) return;
+    const p = ctx.hub.user;
+    body.innerHTML = `<header class="gamePageTitle"><span>${I("shopping-bag", 36)}</span><h2>\u0422\u0432\u043E\u044F \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F</h2><p>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F, \u0440\u0430\u043C\u043A\u0438 \u0438 \u0438\u0433\u0440\u043E\u0432\u044B\u0435 \u0430\u0432\u0430\u0442\u0430\u0440\u044B</p></header><div class="gameBalance shopBalance">${I("coins", 24)}<b>${p.coins}</b><span>SSAIT Coins</span></div><div class="gameShopGrid">${gameShop.map((item) => {
+      const owned = ctx.hub.owned.includes(item.id), active = (item.type === "avatarStyle" ? p.avatar_style : p[item.type]) === item.value;
+      return `<section class="gameShopItem ${h(item.id)}"><div class="gameShopArt">${I(item.icon, 30)}</div><h3>${item.name}</h3><small>${item.type === "theme" ? "\u0422\u0435\u043C\u0430 \u0438\u0433\u0440\u043E\u0432\u043E\u0433\u043E \u0446\u0435\u043D\u0442\u0440\u0430" : item.type === "frame" ? "\u0420\u0430\u043C\u043A\u0430 \u0438\u0433\u0440\u043E\u0432\u043E\u0433\u043E \u043F\u0440\u043E\u0444\u0438\u043B\u044F" : "\u0418\u0433\u0440\u043E\u0432\u043E\u0439 \u0430\u0432\u0430\u0442\u0430\u0440"}</small><button id="buy-${item.id}" ${active ? "disabled" : ""}>${active ? "\u0412\u044B\u0431\u0440\u0430\u043D\u043E" : owned ? "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C" : item.price + " Coins"}</button></section>`;
+    }).join("")}</div><div class="gameShopReset">${btn("resetGameTheme", "\u0411\u0430\u0437\u043E\u0432\u0430\u044F \u0442\u0435\u043C\u0430", "", "gameSoft")}${btn("resetGameFrame", "\u0411\u0435\u0437 \u0440\u0430\u043C\u043A\u0438", "", "gameSoft")}${btn("resetGameAvatar", "\u041C\u043E\u0451 \u0444\u043E\u0442\u043E", "", "gameSoft")}</div><p class="gameFootnote">\u041F\u043E\u043A\u0443\u043F\u043A\u0438 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u044E\u0442 \u0432\u043D\u0443\u0442\u0440\u0438 SSAIT Games. \u041E\u0431\u044B\u0447\u043D\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F.</p>`;
+    gameShop.forEach((item) => action("buy-" + item.id, async () => {
+      if (!ctx.hub.owned.includes(item.id)) await api("gameBuy", { item: item.id });
+      await api("gameEquip", { item: item.id });
+      toast("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u043E");
+      shop();
+    }));
+    [["Theme", "theme"], ["Frame", "frame"], ["Avatar", "avatarStyle"]].forEach(([id, key2]) => action("resetGame" + id, async () => {
+      await api("gameEquip", { reset: key2 });
+      shop();
+    }));
+  }
+  for (const [id] of tabs) action("gameTab-" + id, () => ({ home, rating, quests, profile: profileView, shop })[id]());
+  try {
+    if (typeof invitation === "string") {
+      await refresh();
+      match(await api("gameSync", { game: invitation }));
+    } else await home();
+  } catch (e2) {
+    if (ctx.alive) {
+      body.innerHTML = `<div class="gameEmpty"><h3>\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0438\u0433\u0440\u044B</h3><p>${h(errorText(e2))}</p>${btn("gameReload", "\u041F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C \u0441\u043D\u043E\u0432\u0430", "", "gamePrimary")}</div>`;
+      action("gameReload", () => home());
+    }
+  }
+}
+
+// web/festive.js
+function garland() {
+  const drops = [13, 20, 20, 13];
+  const angles = [-16, -6, 6, 16];
+  const colors = ["#ffe09a", "#b8e4ff", "#fff1cb", "#c5e0ff"];
+  return `<div class="garland" aria-hidden="true">${Array.from(
+    { length: 64 },
+    (_2, i) => `<span class="garlandLamp" style="--drop:${drops[i % 4]}px;--tilt:${angles[i % 4]}deg;--light:${colors[i % 4]};--delay:${-(i % 7) * 0.63}s"><i></i></span>`
+  ).join("")}</div>`;
+}
+function captureRemoval(element) {
+  if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  const rect = element.getBoundingClientRect();
+  if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > innerHeight) return null;
+  const clone = document.createElement("div");
+  clone.className = element.closest(".msg")?.className || "msg";
+  clone.append(element.cloneNode(true));
+  clone.inert = true;
+  clone.setAttribute("aria-hidden", "true");
+  clone.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+  clone.querySelectorAll("[data-msg],[data-photo]").forEach((node) => {
+    node.removeAttribute("data-msg");
+    node.removeAttribute("data-photo");
+  });
+  clone.querySelectorAll("video,audio").forEach((node) => {
+    node.removeAttribute("autoplay");
+    node.muted = true;
+  });
+  return { clone, rect, element };
+}
+function animateRemoval(snapshot) {
+  if (!snapshot) return;
+  const { clone, rect, element } = snapshot;
+  const thread = document.querySelector(".thread")?.getBoundingClientRect();
+  const right = Math.min(innerWidth, thread?.right || innerWidth);
+  const targetX = right - 40;
+  const targetY = Math.max(72, innerHeight - 108);
+  const bin = document.createElement("div");
+  bin.className = "deleteBin";
+  bin.setAttribute("aria-hidden", "true");
+  bin.innerHTML = I("trash-2", 25);
+  bin.style.left = `${targetX - 24}px`;
+  bin.style.top = `${targetY - 24}px`;
+  clone.classList.add("deletingMessage");
+  Object.assign(clone.style, {
+    left: `${rect.left}px`,
+    top: `${rect.top}px`,
+    width: `${rect.width}px`,
+    height: `${rect.height}px`
+  });
+  if (element.isConnected) element.style.visibility = "hidden";
+  document.body.append(bin, clone);
+  const dx = targetX - rect.left - rect.width / 2;
+  const dy = targetY - rect.top - rect.height / 2;
+  const flight = clone.animate([
+    { transform: "translate(0,0) scale(1)", opacity: 1, offset: 0 },
+    { transform: "translate(0,-8px) scale(.8)", opacity: 1, offset: 0.18 },
+    { transform: `translate(${dx * 0.42}px,${Math.min(-50, dy * 0.35)}px) rotate(-12deg) scale(.3)`, opacity: 0.95, offset: 0.52 },
+    { transform: `translate(${dx}px,${dy}px) rotate(12deg) scale(.03)`, opacity: 0, offset: 1 }
+  ], { duration: 620, easing: "cubic-bezier(.35,0,.4,1)", fill: "forwards" });
+  const catchAnimation = bin.animate([
+    { transform: "translateY(12px) scale(.6)", opacity: 0, offset: 0 },
+    { transform: "translateY(0) scale(1)", opacity: 1, offset: 0.24 },
+    { transform: "translateY(0) rotate(0) scale(1)", opacity: 1, offset: 0.7 },
+    { transform: "translateY(0) rotate(-9deg) scale(1.13)", opacity: 1, offset: 0.83 },
+    { transform: "translateY(4px) rotate(0) scale(.8)", opacity: 0, offset: 1 }
+  ], { duration: 850, easing: "ease-out", fill: "forwards" });
+  const cleanup2 = () => {
+    flight.cancel();
+    catchAnimation.cancel();
+    clone.remove();
+    bin.remove();
+  };
+  const timeout = setTimeout(cleanup2, 1800);
+  catchAnimation.finished.catch(() => {
+  }).finally(() => {
+    clearTimeout(timeout);
+    cleanup2();
+  });
+}
+
+// web/channel-comments.js
+async function showComments(message, room2) {
+  sheet("\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438", `
+    <div id="channelCommentList" class="stack" aria-live="polite"></div>
+    <form id="channelCommentForm">
+      <label>\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439<textarea name="body" maxlength="700" rows="2" required></textarea></label>
+      ${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "send")}
+    </form>`);
+  const list2 = $("#channelCommentList");
+  let before;
+  async function load(reset = false) {
+    if (reset) before = null;
+    const result = await api("channelComments", { room: room2, post: message.id, before });
+    if (!list2.isConnected) return;
+    if (reset) list2.replaceChildren();
+    if (!before && !result.comments.length) list2.textContent = "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0435\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.";
+    list2.insertAdjacentHTML("beforeend", result.comments.map((c) => `
+      <article class="channelComment">
+        ${avatar(c, "mini")}
+        <div><b>${h(c.name)}${checkmark(c.verification)}</b> <small>${brief(c.created)}</small>
+        <p dir="auto">${h(c.body)}</p>
+        ${c.person === state.me.id || result.moderator ? btn("removeComment" + c.id, "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "trash-2", "plain") : ""}</div>
+      </article>`).join(""));
+    for (const c of result.comments) bind("removeComment" + c.id, async () => {
+      await api("commentDelete", { room: room2, post: message.id, id: c.id });
+      await load(true);
+      await state.sync();
+    });
+    if (result.comments.length === 30) {
+      before = result.comments.at(-1).id;
+      list2.insertAdjacentHTML("beforeend", btn("olderComments", "\u0420\u0430\u043D\u0435\u0435"));
+      bind("olderComments", async () => {
+        $("#olderComments").remove();
+        await load();
+      });
+    }
+  }
+  form(async ({ body }, el) => {
+    if (!body.trim()) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439.");
+    await api("commentAdd", { room: room2, post: message.id, body });
+    if (list2.isConnected) {
+      el.reset();
+      await load(true);
+    }
+    await state.sync();
+  }, "#channelCommentForm");
+  await load(true);
 }
 
 // web/stickers.js
@@ -3861,10 +2881,10 @@ async function searchPacks(query = "", review = false) {
 async function openStickerPack(token, review = false) {
   sheet("\u041D\u0430\u0431\u043E\u0440 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", '<p id="packLoading" role="status">\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u043C \u043D\u0430\u0431\u043E\u0440\u2026</p>');
   const marker = $("#packLoading");
-  const pack2 = await api("stickerPack", { token });
+  const pack = await api("stickerPack", { token });
   if (!marker.isConnected) return;
   const previews = [];
-  sheet(pack2.title, `<div id="packPreview" class="packPreview">${pack2.files.map(({ position }) => `<img width="80" height="80" alt="\u0421\u0442\u0438\u043A\u0435\u0440 ${position + 1}">`).join("")}</div>
+  sheet(pack.title, `<div id="packPreview" class="packPreview">${pack.files.map(({ position }) => `<img width="80" height="80" alt="\u0421\u0442\u0438\u043A\u0435\u0440 ${position + 1}">`).join("")}</div>
     ${review ? btn("approveSet", "\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C", "check") + btn("declineSet", "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C", "x") : state.me.siteOwner ? btn("declineSet", "\u0421\u043D\u044F\u0442\u044C \u0441 \u043F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438", "x") : ""}
     <p id="packStatus" role="status"></p>${btn("savePack", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432\u0435\u0441\u044C \u043D\u0430\u0431\u043E\u0440", "plus", "btn primary")}`, "", () => previews.forEach((url) => URL.revokeObjectURL(url)));
   for (const [id, value] of [["approveSet", "public"], ["declineSet", "declined"]]) bind(id, async () => {
@@ -3875,7 +2895,7 @@ async function openStickerPack(token, review = false) {
   const loaded = [];
   if (review) $("#approveSet").disabled = true;
   const load = async () => {
-    for (const [i, { position }] of pack2.files.entries()) {
+    for (const [i, { position }] of pack.files.entries()) {
       if (!targets[i].isConnected) return;
       const blob = await api("stickerPackFile", { token, position });
       if (!targets[i].isConnected) return;
@@ -3896,10 +2916,10 @@ async function openStickerPack(token, review = false) {
     const button2 = $("#savePack");
     button2.disabled = true;
     try {
-      for (const { position } of pack2.files) {
+      for (const { position } of pack.files) {
         if (!status.isConnected) return;
         if (imported.has(position)) continue;
-        status.textContent = "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \xB7 " + imported.size + " \u0438\u0437 " + pack2.files.length;
+        status.textContent = "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \xB7 " + imported.size + " \u0438\u0437 " + pack.files.length;
         const blob = loaded[position] || await api("stickerPackFile", { token, position });
         await keepSticker(new File([blob], "sticker", { type: blob.type }));
         imported.add(position);
@@ -3910,6 +2930,2603 @@ async function openStickerPack(token, review = false) {
       button2.disabled = false;
     }
   });
+}
+
+// web/assistant-api.js
+var tasks = {
+  draft: "\u041D\u0430\u043F\u0438\u0448\u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043E\u0442\u0432\u0435\u0442\u0430 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u043F\u043E \u043F\u0440\u043E\u0441\u044C\u0431\u0435 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F.",
+  rewrite: "\u041F\u0435\u0440\u0435\u043F\u0438\u0448\u0438 \u0442\u0435\u043A\u0441\u0442 \u044F\u0441\u043D\u043E \u0438 \u0435\u0441\u0442\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u043E \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438, \u0441\u043E\u0445\u0440\u0430\u043D\u0438 \u0441\u043C\u044B\u0441\u043B.",
+  summary: "\u041A\u0440\u0430\u0442\u043A\u043E \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0436\u0438 \u0434\u0430\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438. \u041D\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0439 \u043D\u043E\u0432\u044B\u0445 \u0444\u0430\u043A\u0442\u043E\u0432."
+};
+var loading;
+function loadCloudAssistant() {
+  if (window.puter?.ai?.chat) return Promise.resolve(window.puter);
+  loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const fail = () => {
+      clearTimeout(timeout);
+      script.remove();
+      reject(new Error("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A Puter."));
+    };
+    const timeout = setTimeout(fail, 15e3);
+    script.src = "https://js.puter.com/v2/";
+    script.referrerPolicy = "no-referrer";
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (window.puter?.ai?.chat) resolve(window.puter);
+      else fail();
+    };
+    script.onerror = fail;
+    document.head.append(script);
+  }).catch((error) => {
+    loading = void 0;
+    throw error;
+  });
+  return loading;
+}
+async function cloudDraft(puter, mode, text) {
+  if (!Object.hasOwn(tasks, mode)) throw new Error("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0437\u0430\u0434\u0430\u0447\u0443.");
+  const result = await puter.ai.chat([
+    { role: "system", content: tasks[mode] + " \u0412\u044B\u0432\u0435\u0434\u0438 \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442." },
+    { role: "user", content: text.slice(0, 1800) }
+  ], false, { model: "gpt-4.1-nano", max_tokens: 300 });
+  const answer = result?.message?.content;
+  if (typeof answer !== "string" || !answer.trim())
+    throw new Error("\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u043F\u0443\u0441\u0442\u043E\u0439 \u043E\u0442\u0432\u0435\u0442. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u0435\u0440\u0435\u0444\u043E\u0440\u043C\u0443\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441.");
+  return answer.trim();
+}
+
+// web/assistant.js
+function assistant({ apply } = {}) {
+  let service;
+  sheet("\u041E\u0431\u043B\u0430\u0447\u043D\u044B\u0439 \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", `
+    <p id="assistantStatus" role="status">\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C Puter\u2026</p>
+    <div id="assistantConnect"></div>
+    <form id="cloudDraft" hidden>
+      <label>\u0417\u0430\u0434\u0430\u0447\u0430<select name="mode">
+        <option value="draft">\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A</option>
+        <option value="rewrite">\u041F\u0435\u0440\u0435\u0444\u043E\u0440\u043C\u0443\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C</option>
+        <option value="summary">\u041A\u0440\u0430\u0442\u043A\u043E \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437\u0430\u0442\u044C</option>
+      </select></label>
+      <label>\u0422\u0435\u043A\u0441\u0442 \u0438\u043B\u0438 \u043F\u0440\u043E\u0441\u044C\u0431\u0430<textarea name="text" maxlength="1800" rows="4" required placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u043F\u043E\u043C\u043E\u0433\u0438 \u0432\u0435\u0436\u043B\u0438\u0432\u043E \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0442\u0438 \u0432\u0441\u0442\u0440\u0435\u0447\u0443"></textarea></label>
+      <small>\u041F\u0440\u0438 \u0437\u0430\u043F\u0440\u043E\u0441\u0435 \u0432\u0432\u0435\u0434\u0451\u043D\u043D\u044B\u0439 \u0437\u0434\u0435\u0441\u044C \u0442\u0435\u043A\u0441\u0442 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 Puter. \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u043C\u0435\u0441\u044F\u0447\u043D\u044B\u0439 \u043B\u0438\u043C\u0438\u0442 \u0441\u0435\u0440\u0432\u0438\u0441\u0430.</small>
+      ${submit("\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043E\u0442\u0432\u0435\u0442", "sparkles")}
+    </form>
+    <div id="assistantResult" class="stack"></div>`);
+  const result = $("#assistantResult");
+  const status = $("#assistantStatus");
+  const connect = $("#assistantConnect");
+  const draft = $("#cloudDraft");
+  const setStatus = (message) => {
+    status.hidden = !message;
+    status.textContent = message;
+  };
+  function renderAuth(force = false) {
+    if (!status.isConnected) return;
+    const signedIn = !force && service.auth.isSignedIn();
+    draft.hidden = !signedIn;
+    connect.replaceChildren();
+    setStatus(signedIn ? "" : "\u0414\u043B\u044F \u043E\u0431\u043B\u0430\u0447\u043D\u043E\u0439 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 Puter.");
+    if (signedIn) return;
+    connect.innerHTML = btn("assistantLogin", "\u0412\u043E\u0439\u0442\u0438 \u0432 Puter", "arrow-right", "btn primary");
+    bind("assistantLogin", async () => {
+      const button2 = $("#assistantLogin");
+      button2.disabled = true;
+      try {
+        await service.auth.signIn();
+        renderAuth();
+      } catch {
+        if (status.isConnected) setStatus("\u0412\u0445\u043E\u0434 \u043D\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D. \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0432\u0441\u043F\u043B\u044B\u0432\u0430\u044E\u0449\u0435\u0435 \u043E\u043A\u043D\u043E \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.");
+      } finally {
+        button2.disabled = false;
+      }
+    });
+  }
+  async function connectService() {
+    connect.replaceChildren();
+    setStatus("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C Puter\u2026");
+    try {
+      service = await loadCloudAssistant();
+      renderAuth();
+    } catch (e2) {
+      if (!status.isConnected) return;
+      setStatus(e2.message);
+      connect.innerHTML = btn("assistantRetry", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "refresh-cw");
+      bind("assistantRetry", connectService);
+    }
+  }
+  form(async ({ mode, text }) => {
+    if (!text.trim() || !service) return;
+    result.replaceChildren();
+    setStatus("\u0416\u0434\u0451\u043C \u043E\u0442\u0432\u0435\u0442 \u043E\u0442 \u043E\u0431\u043B\u0430\u0447\u043D\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438\u2026");
+    let timer2;
+    try {
+      const answer = await Promise.race([
+        cloudDraft(service, mode, text.trim()),
+        new Promise((_2, reject) => {
+          timer2 = setTimeout(() => reject(new Error("\u041E\u0442\u0432\u0435\u0442 \u0437\u0430\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435.")), 45e3);
+        })
+      ]);
+      if (!result.isConnected) return;
+      setStatus("");
+      result.innerHTML = `<p class="assistantAnswer">${h(answer)}</p>
+        ${btn("copyAssistant", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}
+        ${apply ? btn("applyAssistant", "\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u043E\u043B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", "arrow-right", "btn primary") : ""}`;
+      bind("copyAssistant", () => copy(answer));
+      bind("applyAssistant", () => apply(answer));
+    } catch (e2) {
+      if (!result.isConnected) return;
+      const code = String(e2?.code || e2?.error?.code || "");
+      if (/(auth|401|login)/i.test(code)) renderAuth(true);
+      else setStatus(/(quota|credit|402|429|limit)/i.test(code) ? "\u041B\u0438\u043C\u0438\u0442 Puter \u0438\u0441\u0447\u0435\u0440\u043F\u0430\u043D. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435." : e2 instanceof Error ? e2.message : "Puter \u043D\u0435 \u0441\u043C\u043E\u0433 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435.");
+    } finally {
+      clearTimeout(timer2);
+    }
+  }, "#cloudDraft");
+  void connectService();
+}
+
+// web/thread.js
+var labels = [
+  "\u0423\u043B\u044B\u0431\u043A\u0430",
+  "\u041A\u043B\u0430\u0441\u0441",
+  "\u0423\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435",
+  "\u0421\u043E\u043D",
+  "\u041F\u043E\u0434\u043C\u0438\u0433\u0438\u0432\u0430\u043D\u0438\u0435",
+  "\u0411\u0435\u0437 \u0441\u0438\u043B",
+  "\u0421\u043C\u0435\u0445",
+  "\u041B\u044E\u0431\u043E\u0432\u044C",
+  "\u0417\u043B\u043E\u0441\u0442\u044C",
+  "\u0414\u0440\u0430\u0437\u043D\u044E\u0441\u044C",
+  "\u0413\u0440\u0443\u0441\u0442\u044C",
+  "\u041E\u0447\u043A\u0438"
+];
+function reactionButton(value, count, chosen) {
+  const [, title] = reactionSymbols.get(value) || ["message-circle", "\u0420\u0435\u0430\u043A\u0446\u0438\u044F"];
+  const attr = count ? "data-react" : "data-r";
+  return `<button type="button" class="${count ? "reaction " : ""}${chosen ? "chosen" : ""}" ${attr}="${h(value)}" aria-pressed="${!!chosen}" title="${h(title)}" aria-label="${h(title)}${count ? ", " + count : ""}"><span class="ssEmoji">${h(value)}</span>${count ? " " + Number(count) : ""}</button>`;
+}
+var reply = null;
+var edit = null;
+var typing = 0;
+var pending2 = null;
+var retry = null;
+var atBottom = true;
+var drafts = /* @__PURE__ */ new Map();
+try {
+  for (const [k, v] of JSON.parse(
+    sessionStorage.getItem("ssait.chat.drafts") || "[]"
+  ))
+    if (typeof v === "string") drafts.set(k, v);
+} catch {
+}
+var draftFor = (id) => drafts.get(state.me.id + ":" + id);
+var draftKey = () => state.me.id + ":" + state.active + (state.topic ? ":" + state.topic.id : "");
+var draftPending = /* @__PURE__ */ new Map();
+var readStart;
+var jumpToLatest = false;
+var readingPositions = /* @__PURE__ */ new Map();
+function rememberReadingPosition() {
+  const timeline = $("#history");
+  if (!timeline || !state.active || state.topic) return;
+  if (nearEnd()) {
+    readingPositions.delete(state.active);
+    return;
+  }
+  const top = timeline.getBoundingClientRect().top;
+  const row2 = $$("#stream .msg").find((item) => item.getBoundingClientRect().bottom >= top);
+  if (row2) readingPositions.set(state.active, +row2.dataset.id);
+}
+function queueDraft(key2, room2, topic, body) {
+  const prior = draftPending.get(key2);
+  if (prior) clearTimeout(prior.timer);
+  const job = { room: room2, topic, body };
+  job.timer = setTimeout(() => flushDraft(key2, job), 450);
+  draftPending.set(key2, job);
+}
+async function flushDraft(key2, job) {
+  if (draftPending.get(key2) !== job) return;
+  try {
+    await api("draft", { room: job.room, topic: job.topic, body: job.body });
+    if (draftPending.get(key2) === job) draftPending.delete(key2);
+  } catch {
+  }
+}
+window.addEventListener("online", () => {
+  for (const [key2, job] of draftPending) void flushDraft(key2, job);
+});
+async function loadDraft(field) {
+  const key2 = draftKey();
+  const initial = field.value;
+  try {
+    const remote = await api("draft", { room: state.active, topic: state.topic?.id });
+    if (!field.isConnected || key2 !== draftKey() || field.value !== initial || draftPending.has(key2)) return;
+    if (remote.updated) {
+      field.value = remote.body;
+      if (remote.body) drafts.set(key2, remote.body);
+      else drafts.delete(key2);
+      resize();
+    } else if (initial) queueDraft(key2, state.active, state.topic?.id, initial);
+  } catch {
+  }
+}
+var nickColor = (p) => p.sender % 7;
+var pick = (id) => state.chat.find((m) => m.id === id);
+var summary = (m) => m.body || (m.sticker ? "\u0421\u0442\u0438\u043A\u0435\u0440" : m.filename || "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435");
+var pictograph = /(\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)/gu;
+function messageWords(text) {
+  return text.split(pictograph).map((part, i) => i % 2 ? `<span class="ssEmoji inlineEmoji">${h(part)}</span>` : h(part)).join("");
+}
+function messageText(body) {
+  const solo = body.length <= 64 && !body.replace(pictograph, "").trim() && (body.match(pictograph)?.length || 0) <= 6;
+  return `<p dir="auto"${solo ? ' class="onlyEmoji"' : ""}>${pretty(body)}</p>`;
+}
+function pretty(text) {
+  const re = /(https?:\/\/[^\s<>"\u0000-\u001f]+|@[a-zA-Z][a-zA-Z0-9_]{2,23}\b|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\x60[^\x60\n]+\x60|\|\|[^|\n]+\|\|)/g;
+  const tags = { "**": "strong", __: "em", "~~": "del" };
+  return text.split(re).map((part, i) => {
+    if (i % 2 === 0) return messageWords(part);
+    if (/^https?:/.test(part)) {
+      try {
+        const u = new URL(part);
+        if (["https:", "http:"].includes(u.protocol) && !u.username && !u.password)
+          return `<a href="${h(u.href)}" target="_blank" rel="noopener noreferrer nofollow ugc" title="${h(u.hostname)}">${h(part)}</a>`;
+      } catch {
+      }
+      return h(part);
+    }
+    if (part.startsWith("@"))
+      return `<button type="button" class="mention" data-nick="${h(part.slice(1))}">${h(part)}</button>`;
+    if (part.startsWith("||"))
+      return `<button type="button" class="spoiler" aria-label="\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0442\u0435\u043A\u0441\u0442">${h(part.slice(2, -2))}</button>`;
+    if (part.charCodeAt(0) === 96)
+      return "<code>" + h(part.slice(1, -1)) + "</code>";
+    const tag = tags[part.slice(0, 2)];
+    return "<" + tag + ">" + h(part.slice(2, -2)) + "</" + tag + ">";
+  }).join("");
+}
+function poll(m) {
+  const total = m.votes.reduce((a, x) => a + x.n, 0);
+  return `<div class="poll"><small>\u0410\u043D\u043E\u043D\u0438\u043C\u043D\u044B\u0439 \u043E\u043F\u0440\u043E\u0441${m.closed ? " \xB7 \u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D" : ""}</small>${m.poll.map((opt, i) => {
+    const v = m.votes.find((x) => x.choice === i), pct = total ? Math.round((v?.n || 0) * 100 / total) : 0;
+    return `<button data-vote="${i}" ${m.closed ? "disabled" : ""} class="${v?.mine ? "chosen" : ""}"><span style="width:${pct}%"></span>${I(v?.mine ? "circle-check" : "circle", 16)}<b>${h(opt)}</b><small>${pct}%</small></button>`;
+  }).join(
+    ""
+  )}<small>${words(total, "\u0433\u043E\u043B\u043E\u0441", "\u0433\u043E\u043B\u043E\u0441\u0430", "\u0433\u043E\u043B\u043E\u0441\u043E\u0432")}</small></div>`;
+}
+function bubble(m, r2, album = []) {
+  const mine = m.sender === state.me.id, group2 = isGroup(r2) && !mine;
+  const receipt = mine && r2.kind === "direct";
+  const sticker = m.sticker && Number(m.sticker) >= 1 && Number(m.sticker) <= 12;
+  const media = m.file && !m.sticker && ["photo", "video"].includes(m.kind);
+  return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : m.kind === "round" ? "roundMsg" : media ? "mediaMsg" : ""}" data-id="${m.id}">
+ ${!mine ? `<span class="messageAvatar ${group2 ? "groupAvatar" : "directAvatar"}">${avatar(m, "mini")}</span>` : ""}
+ <div class="bubble">
+ ${group2 ? `<button class="author tone${nickColor(m)} ${m.rewardGreen ? "greenNick" : m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? I("award", 15) : ""}${nameMarks(m)}</button>` : ""}
+ ${m.forwarded ? `<div class="fwd">${I("forward", 14)} \u041E\u0442 ${h(m.forwarded)}</div>` : ""}
+ ${m.reply ? `<button class="quote" data-quote="${m.quote == null ? "" : m.reply}">${column(m.quoteName || "\u041E\u0442\u0432\u0435\u0442", m.quote || "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0443\u0434\u0430\u043B\u0435\u043D\u043E")}</button>` : ""}
+ ${sticker ? `<img class="stickerImg" src="./face${Number(m.sticker)}.webp" alt="${labels[+m.sticker - 1]}">` : ""}
+ ${album.length ? `<div class="albumGrid">${album.map((part) => `<div data-album-id="${part.id}">${attachment(part, r2.id)}</div>`).join("")}</div>` : m.sticker === "photo" ? `<img class="stickerImg customSticker" alt="\u0424\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440" data-msg="${m.id}" data-room="${r2.id}">` : m.file ? attachment(m, r2.id) : ""}
+ ${m.body ? messageText(m.body) : ""}
+ ${m.poll ? poll(m) : ""}
+ ${r2.kind === "channel" ? `<button data-comments="${m.id}" class="postComments">${I("message-circle", 17)} ${m.comments ? "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 \xB7 " + m.comments : "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C"}</button>` : ""}
+ <div class="meta">${m.reacts?.map((x) => reactionButton(x.value, x.n, x.mine)).join("") || ""}<span class="space"></span>${m.expires ? `<span title="\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 ${day(m.expires)} \u0432 ${clock(m.expires)}">${I("timer", 13)}</span>` : ""}
+ ${m.edited ? "\u0438\u0437\u043C. " : ""}<time title="${brief(m.created)}">${clock(m.created)}</time>${receipt ? `<span class="tick ${r2.peerSeen >= m.id ? "read" : ""}" title="${r2.peerSeen >= m.id ? "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"}">${I(r2.peerSeen >= m.id ? "check-check" : "check", 16)}</span>` : ""}
+ <button aria-label="\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435\u043C" class="dots">${I("ellipsis", 17)}</button></div></div></div>`;
+}
+function markRead(el, m, r2) {
+  const tick = $(".tick", el);
+  if (!tick) return;
+  const read = r2.peerSeen >= m.id;
+  if (tick.classList.contains("read") === read) return;
+  tick.classList.toggle("read", read);
+  tick.title = read ? "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E";
+  tick.innerHTML = I(read ? "check-check" : "check", 16);
+}
+function nearEnd() {
+  const el = $("#history");
+  return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 96;
+}
+function canMarkThreadRead() {
+  const first = state.chat[0]?.id;
+  return Boolean(first && nearEnd() && (jumpToLatest || !readStart || readStart >= first));
+}
+function updateHistoryButtons() {
+  const unread = $("#firstUnread");
+  if (unread) unread.hidden = !readStart;
+  const sections = $("#threadSections");
+  sections.hidden = ![...sections.children].some((item) => !item.hidden);
+  $("#toEnd").hidden = !state.focus && nearEnd() && (!state.chat.length || canMarkThreadRead());
+}
+function renderThread(force = false, prepend = false) {
+  const r2 = room(), timeline = $("#history");
+  if (!r2 || !timeline) return;
+  readStart = state.topic ? null : r2.firstUnread;
+  const sub = r2.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r2.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r2.typing ? r2.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.nick ? r2.presence == null ? "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442\u043E" : r2.presence ? statusLine(r2) : "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0435\u0449\u0451 \u043D\u0435 \u0437\u0430\u043F\u0438\u0441\u0430\u043D\u043E" : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? words(r2.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r2.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
+  const info2 = avatar(r2, "compact") + column(r2.name, sub, nameMarks(r2) + `<span class="tlsMark" title="\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u0438 \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0435 \xB7 TLS" aria-label="\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u0438 \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0435 \xB7 TLS">${I("lock-keyhole", 13)}</span>`);
+  if ($("#info")._html !== info2) {
+    $("#info").innerHTML = info2;
+    $("#info")._html = info2;
+  }
+  $("#info").classList.toggle("typing", !!r2.typing);
+  $("#info").disabled = r2.kind === "saved";
+  const canCall = !r2.blocked && ["direct", "group"].includes(r2.kind);
+  $("#audioCall").hidden = $("#videoCall").hidden = !canCall;
+  const running = state.calls.find((a) => a.room === r2.id);
+  $("#inCall").hidden = !running;
+  if (running)
+    $("#inCall").textContent = state.phone.busy ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0437\u0432\u043E\u043D\u043A\u0443" : "\u041F\u0440\u0438\u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u044C\u0441\u044F \xB7 " + running.count;
+  $("#pinBar").hidden = !state.pin;
+  if (state.pin)
+    $("#pinBar").innerHTML = I("pin", 17) + column("\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u043E", state.pin.preview) + I("chevron-right", 17);
+  const remaining = Math.ceil((r2.silence - Date.now() - (state.clockOffset || 0)) / 1e3);
+  const silence = r2.antispam && remaining > 0;
+  $("#muteInfo").hidden = !silence;
+  if (silence) {
+    $("#muteInfo").textContent = "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 " + Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
+    $("#picker").hidden = true;
+  }
+  $("#compose").hidden = !!silence || !writeable(r2);
+  $("#locked").hidden = !!writeable(r2) || r2.kind === "closed";
+  $("#locked").textContent = r2.blocked ? "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C" : r2.muted ? "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F";
+  const oldH = timeline.scrollHeight, oldTop = timeline.scrollTop;
+  const snap = force || !prepend && atBottom && !state.focus;
+  const list2 = $("#stream"), known = new Map([...list2.children].map((el) => [el.dataset.key, el]));
+  if (!state.chat.length) {
+    const extra = r2.kind === "group" || r2.kind === "channel" ? r2.owns ? btn("inviteGroup", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "user-plus") : "" : r2.kind === "saved" ? "" : writeable(r2) ? btn("wave", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u0432\u0435\u0442", "hand") : "";
+    const blank2 = showEmpty(
+      r2.kind === "saved" ? "bookmark" : "messages-square",
+      r2.kind === "saved" ? "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435" : "\u041D\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
+      r2.kind === "saved" ? "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0439\u0442\u0435 \u0437\u0434\u0435\u0441\u044C \u0444\u0430\u0439\u043B\u044B, \u0441\u0441\u044B\u043B\u043A\u0438 \u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F." : "",
+      extra
+    );
+    if (list2._empty !== blank2) {
+      list2.innerHTML = blank2;
+      list2._empty = blank2;
+      bind("wave", () => send({ text: "\u041F\u0440\u0438\u0432\u0435\u0442!" }));
+      bind("inviteGroup", state.info);
+    }
+    updateHistoryButtons();
+    return;
+  }
+  list2._empty = null;
+  let cursor = list2.firstElementChild;
+  function row2(key2, signature, create2, m) {
+    let node = known.get(key2);
+    known.delete(key2);
+    if (!node || node._sig !== signature) {
+      const template = document.createElement("template");
+      template.innerHTML = create2();
+      const next = template.content.firstElementChild;
+      next.dataset.key = key2;
+      next._sig = signature;
+      if (!node && m && !force && !prepend && list2.children.length && !state.focus) next.classList.add("messageArrival");
+      if (node) {
+        if (cursor === node) cursor = next;
+        const clip = $(".clip.round", node);
+        if (clip && $(".clip.round", next)) $(".clip.round", next).replaceWith(clip);
+        const sound2 = $(".sound", node);
+        if (sound2 && $(".sound", next)) $(".sound", next).replaceWith(sound2);
+        node.replaceWith(next);
+      }
+      node = next;
+    }
+    if (m) markRead(node, m, r2);
+    if (node !== cursor) list2.insertBefore(node, cursor);
+    cursor = node.nextElementSibling;
+  }
+  let date2 = "";
+  if (state.older)
+    row2("older", "older", () => btn("older", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0440\u0430\u043D\u044C\u0448\u0435", "arrow-up"));
+  for (let i = 0; i < state.chat.length; i++) {
+    const m = state.chat[i];
+    const album = [m];
+    if (m.album) {
+      while (i + 1 < state.chat.length && state.chat[i + 1].album === m.album && state.chat[i + 1].sender === m.sender && album.length < 10) album.push(state.chat[++i]);
+    }
+    const dayLabel = day(m.created);
+    if (dayLabel !== date2) {
+      row2(
+        "date" + m.id,
+        dayLabel,
+        () => `<div class="day"><span>${dayLabel}</span></div>`
+      );
+      date2 = dayLabel;
+    }
+    if (readStart && album.some((item) => item.id === readStart))
+      row2("unreadLine", "unreadLine", () => '<div class="day unreadLine"><span>\u041D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u044B\u0435</span></div>');
+    row2(String(m.id), JSON.stringify(album), () => bubble(m, r2, album.length > 1 ? album : []), m);
+  }
+  if (state.focus)
+    row2("newer", "newer", () => btn("newer", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0434\u0430\u043B\u044C\u0448\u0435", "arrow-down"));
+  known.forEach((node) => node.remove());
+  if (state.older) bind("older", () => more(true));
+  if (state.focus) bind("newer", () => more(false));
+  if (prepend) timeline.scrollTop = oldTop + timeline.scrollHeight - oldH;
+  else if (snap) timeline.scrollTop = timeline.scrollHeight;
+  updateHistoryButtons();
+}
+async function more(back2) {
+  const rid = state.active;
+  if (!state.chat.length) return;
+  const out = await api("history", {
+    room: rid,
+    topic: state.topic?.id,
+    [back2 ? "before" : "after"]: back2 ? state.chat[0].id : state.chat.at(-1).id
+  });
+  if (state.active !== rid) return;
+  if (back2) {
+    state.chat = [...out.chat, ...state.chat];
+    state.older = out.chat.length === 50;
+  } else {
+    state.chat = [...state.chat, ...out.chat];
+    state.focus = out.chat.length === 50;
+  }
+  renderThread(false, back2);
+}
+async function jump(id) {
+  const rid = state.active;
+  if (!pick(id)) {
+    const topic = state.topic?.id;
+    const { chat } = await api("history", { room: rid, around: id });
+    if (rid !== state.active || topic !== state.topic?.id) return;
+    state.chat = chat;
+    state.focus = true;
+    state.older = true;
+    renderThread();
+  }
+  const el = $('#stream [data-id="' + id + '"]') || $('#stream [data-album-id="' + id + '"]')?.closest(".msg");
+  if (el) {
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 1600);
+  }
+}
+function editBar() {
+  const el = $("#composerContext");
+  el.hidden = !reply && !edit;
+  if (!el.hidden)
+    el.innerHTML = I(edit ? "pencil" : "reply", 17) + column(edit ? "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435" : reply.name, summary(edit || reply)) + circle("cancelContext", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C", "x");
+  bind("cancelContext", cancel);
+}
+function resize() {
+  const field = $("#write");
+  if (!field) return;
+  field.style.height = "auto";
+  field.style.height = field.scrollHeight + "px";
+  const ready = !!field.value.trim() || !!edit;
+  $("#send").hidden = !ready;
+  $("#record").hidden = ready;
+  $("#quickRound").hidden = ready;
+  if (!edit) {
+    const key2 = draftKey();
+    if ((drafts.get(key2) || "") !== field.value) queueDraft(key2, state.active, state.topic?.id, field.value);
+    if (field.value) drafts.set(draftKey(), field.value);
+    else drafts.delete(draftKey());
+    try {
+      sessionStorage.setItem(
+        "ssait.chat.drafts",
+        JSON.stringify([...drafts].slice(-50))
+      );
+    } catch {
+    }
+  }
+}
+function cancel() {
+  if (edit) $("#write").value = drafts.get(draftKey()) || "";
+  reply = edit = null;
+  resize();
+  editBar();
+}
+function respond(m, asEdit = false) {
+  cancel();
+  if (asEdit) {
+    edit = m;
+    $("#write").value = m.body;
+  } else reply = m;
+  editBar();
+  resize();
+  $("#write").focus();
+}
+async function operation(action, data = {}) {
+  const rid = state.active;
+  const removing = action === "delete" || action === "hide";
+  const snapshot = removing ? captureRemoval($(`.msg[data-id="${data.id}"] .bubble`)) : null;
+  await api(action, { room: rid, ...data });
+  if (removing && state.active === rid) {
+    close();
+    animateRemoval(snapshot);
+    state.chat = state.chat.filter((m) => m.id !== data.id);
+    renderThread();
+  }
+  if (state.active === rid) {
+    if (state.focus && data.id && pick(data.id)) {
+      state.chat = (await api("history", { room: rid, around: data.id })).chat;
+    }
+    await state.sync();
+  }
+}
+var reacting = /* @__PURE__ */ new Set();
+async function react(m, value) {
+  if (reacting.has(m.id)) return;
+  reacting.add(m.id);
+  const old = m.reacts;
+  const chosen = old.some((x) => x.mine && x.value === value) ? "" : value;
+  const optimistic = old.map((x) => ({ ...x, n: x.n - Number(x.mine), mine: false }));
+  if (chosen) {
+    const row2 = optimistic.find((x) => x.value === chosen);
+    if (row2) {
+      row2.n++;
+      row2.mine = true;
+    } else optimistic.push({ value: chosen, n: 1, mine: true });
+  }
+  m.reacts = optimistic.filter((x) => x.n > 0);
+  renderThread();
+  try {
+    await operation("react", { id: m.id, value: chosen });
+  } catch (error) {
+    if (pick(m.id) === m) {
+      m.reacts = old;
+      renderThread();
+    }
+    throw error;
+  } finally {
+    reacting.delete(m.id);
+  }
+}
+function messageActions(m) {
+  const r2 = room(), mine = m.sender === state.me.id;
+  const canDelete = mine || isGroup(r2) && manage(r2, 4);
+  const items = [
+    ["reply", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C", "reply", writeable(r2), () => respond(m)],
+    [
+      "edit",
+      "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
+      "pencil",
+      mine && writeable(r2) && !m.poll && !m.sticker && !m.forwarded,
+      () => respond(m, true)
+    ],
+    ["saveLater", m.bookmarked ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0437\u0430\u043A\u043B\u0430\u0434\u043A\u0443" : "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark", !m.expires, async () => {
+      await api("bookmark", { room: r2.id, id: m.id, value: !m.bookmarked });
+      close();
+      m.bookmarked = !m.bookmarked;
+      toast(m.bookmarked ? "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u0432 \xAB\u041D\u0430 \u043F\u043E\u0442\u043E\u043C\xBB" : "\u0417\u0430\u043A\u043B\u0430\u0434\u043A\u0430 \u0441\u043D\u044F\u0442\u0430");
+      await state.sync();
+    }],
+    ["copyMessage", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy", !!m.body, () => copy(m.body)],
+    ["keepSticker", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440", "star", Boolean(m.sticker), async () => {
+      if (m.sticker === "photo") {
+        const blob = await api("download", { room: r2.id, id: m.id });
+        await keepSticker(new File([blob], "ssait-sticker", { type: blob.type }));
+      } else if (!isFavorite("s" + m.sticker)) await toggleFavorite("s" + m.sticker);
+      close();
+      toast("\u0421\u0442\u0438\u043A\u0435\u0440 \u0432 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u043C");
+    }],
+    ["download", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C", "download", !!m.file, () => showFile(m, true)],
+    [
+      "saveMessage",
+      "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435",
+      "bookmark",
+      !m.poll && !m.expires && r2.kind !== "saved",
+      async () => {
+        const { id } = await api("saved");
+        await forward(m, id);
+      }
+    ],
+    [
+      "forward",
+      "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C",
+      "forward",
+      !m.poll && !m.expires,
+      () => forwardMenu(m)
+    ],
+    [
+      "pin",
+      r2.pin === m.id ? "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C" : "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
+      "pin",
+      !m.expires && (!isGroup(r2) || manage(r2, 8)),
+      () => operation("pin", { id: r2.pin === m.id ? null : m.id })
+    ],
+    [
+      "closePoll",
+      "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u043E\u043F\u0440\u043E\u0441",
+      "chart-no-axes-column",
+      m.poll && !m.closed && canDelete,
+      () => operation("closePoll", { id: m.id })
+    ],
+    [
+      "hide",
+      "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F",
+      "eye-off",
+      !mine,
+      () => confirmBox(
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443 \u0441\u0435\u0431\u044F?",
+        "\u041E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0442 \u0432\u0438\u0434\u0435\u0442\u044C \u044D\u0442\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435.",
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+        () => operation("hide", { id: m.id })
+      )
+    ],
+    [
+      "delete",
+      "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0434\u043B\u044F \u0432\u0441\u0435\u0445",
+      "trash-2",
+      canDelete,
+      () => confirmBox(
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435?",
+        "\u041E\u043D\u043E \u0438\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0443 \u0432\u0441\u0435\u0445 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \u0447\u0430\u0442\u0430.",
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+        () => operation("delete", { id: m.id })
+      )
+    ]
+  ].filter((entry2) => entry2[3]);
+  sheet(
+    "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435",
+    `<div class="reactions">${reactions.map((x) => reactionButton(x, 0, m.reacts.some((y) => y.mine && x === y.value))).join("")}${circle("allReactions", "\u0412\u0441\u0435 \u0440\u0435\u0430\u043A\u0446\u0438\u0438", "chevron-down")}</div><div class="menu">${items.map(([id, text, ic]) => btn(id, text, ic, id === "delete" ? "menuBtn negative" : "menuBtn")).join("")}</div>`,
+    "actions"
+  );
+  bind("allReactions", () => {
+    const expanded = $(".reactions", modal).classList.toggle("expanded");
+    $("#allReactions").setAttribute("aria-expanded", String(expanded));
+    $("#allReactions").setAttribute("aria-label", expanded ? "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0440\u0435\u0430\u043A\u0446\u0438\u0438" : "\u0412\u0441\u0435 \u0440\u0435\u0430\u043A\u0446\u0438\u0438");
+  });
+  for (const [id, , , , fn] of items)
+    bind(id, () => {
+      close();
+      return fn();
+    });
+  for (const el of $$("[data-r]", modal))
+    el.onclick = safe(() => {
+      close();
+      return react(m, el.dataset.r);
+    });
+}
+async function forward(m, rid) {
+  await api("forward", { room: rid, id: m.id, nonce: crypto.randomUUID() });
+  close();
+  toast(
+    "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043E".replace(
+      "\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043E",
+      state.rooms.find((r2) => r2.id === rid)?.kind === "saved" ? "\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E" : "\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"
+    )
+  );
+  await state.sync(rid === state.active);
+}
+function forwardMenu(m) {
+  const list2 = state.rooms.filter(writeable);
+  sheet(
+    "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C",
+    `<input type="search" id="to" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E \u0447\u0430\u0442\u0430\u043C"><div class="menu">${list2.map((r2) => `<button class="menuBtn" id="forward${r2.id}">${avatar(r2, "compact")}${h(r2.name)}</button>`).join("")}</div>${btn("toNick", "\u041F\u043E \u043D\u0438\u043A\u0443", "at-sign")}`
+  );
+  for (const r2 of list2) bind("forward" + r2.id, () => forward(m, r2.id));
+  $("#to").oninput = (e2) => {
+    for (const r2 of list2)
+      $("#forward" + r2.id).hidden = !r2.name.toLowerCase().includes(e2.target.value.toLowerCase());
+  };
+  bind("toNick", () => {
+    sheet(
+      "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C \u043F\u043E \u043D\u0438\u043A\u0443",
+      `<form><label>\u041D\u0438\u043A<input required name="nick" placeholder="@\u043D\u0438\u043A" autocapitalize="off"></label>${submit("\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C")}</form>`
+    );
+    form(async (data) => forward(m, (await api("direct", data)).id));
+  });
+}
+function handleClick(e2) {
+  const el = e2.target.closest("button,a"), m = pick(Number(e2.target.closest("[data-album-id]")?.dataset.albumId || e2.target.closest(".msg")?.dataset.id));
+  if (!m || e2.target.closest("input,a,audio,video,.speed")) return;
+  if (el) {
+    const { vote, nick, react: value, quote, media, voice } = el.dataset;
+    if (el.dataset.comments) return showComments(m, state.active);
+    if (quote !== void 0) return quote ? jump(+quote) : null;
+    if (nick) return state.person(nick);
+    if (value) return react(m, value);
+    if (vote !== void 0)
+      return operation("vote", { id: m.id, choice: +vote });
+    if (media) return m.kind === "round" ? playRound(el, m) : showFile(m, false, m.album ? state.chat.filter((part) => part.album === m.album && part.sender === m.sender) : []);
+    if (voice) return audioPlayer(el, m);
+    if (el.classList.contains("spoiler"))
+      return el.classList.toggle("revealed");
+  }
+  if (el?.classList.contains("dots") || e2.target.closest(".stickerImg") || matchMedia("(pointer:coarse)").matches && !window.getSelection()?.toString())
+    messageActions(m);
+}
+function outgoingPreview(text, file) {
+  const host = $("#outgoingPreview");
+  const history2 = $("#history");
+  if (!host || !history2) return () => {
+  };
+  const node = document.createElement("div");
+  node.className = "msg mine messageArrival";
+  const url = file ? URL.createObjectURL(file) : "";
+  node.innerHTML = `<div class="bubble">${url ? '<img class="sendingPhoto" alt="\u0424\u043E\u0442\u043E">' : ""}
+    ${text ? messageText(text) : ""}<div class="meta"><span class="space"></span>
+    <span class="tick" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F" title="\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F">${I("circle", 16)}</span></div></div>`;
+  if (url) $("img", node).src = url;
+  host.append(node);
+  history2.scrollTop = history2.scrollHeight;
+  const clear = () => {
+    node.remove();
+    if (url) URL.revokeObjectURL(url);
+  };
+  clear.sent = () => {
+    const tick = $(".tick", node);
+    tick.innerHTML = I("check", 16);
+    tick.title = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E";
+    tick.setAttribute("aria-label", "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E");
+  };
+  return clear;
+}
+async function send(fields = {}, clear = true, replaying = false, hasPreview = false) {
+  const rid = state.active, field = $("#write");
+  if (!rid || !field) return;
+  if (pending2) throw problem("\u0414\u043E\u0436\u0434\u0438\u0442\u0435\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F");
+  const value = field.value;
+  const changing = !replaying && !!edit && !fields.file && !fields.sticker && !fields.poll;
+  const text = fields.text ?? value;
+  if (changing === false && !text.trim() && !fields.file && !fields.sticker)
+    return;
+  const action = changing ? "edit" : "send";
+  const args = { room: rid, topic: state.topic?.id, text, ...fields };
+  if (changing) args.id = edit.id;
+  else {
+    if (reply && !replaying) args.reply = reply.id;
+    if (!args.nonce) {
+      const key2 = JSON.stringify(args);
+      if (retry?.key !== key2) retry = { key: key2, nonce: crypto.randomUUID() };
+      args.nonce = retry.nonce;
+    }
+  }
+  const token = pending2 = crypto.randomUUID();
+  const sendBtn = $("#send");
+  const status = $("#outgoingStatus");
+  status.hidden = true;
+  sendBtn.disabled = true;
+  const removePreview = !changing && !hasPreview && text.trim() ? outgoingPreview(text) : () => {
+  };
+  if (!changing && clear && field.value === value) {
+    field.value = "";
+    resize();
+  }
+  try {
+    const sent = await api(action, args);
+    if (typeof hasPreview === "function") hasPreview.sent?.();
+    else removePreview.sent?.();
+    if (sent.silenced) toast("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 \u043C\u0443\u0442 \u043D\u0430 2 \u043C\u0438\u043D\u0443\u0442\u044B");
+    if (rid !== state.active || token !== pending2 || !field.isConnected) return;
+    retry = null;
+    status.hidden = true;
+    if (clear && field.value === value) field.value = "";
+    if (changing) field.value = drafts.get(draftKey()) || "";
+    edit = reply = null;
+    editBar();
+    resize();
+    state.focus = false;
+    atBottom = true;
+    if (changing && pick(args.id)) {
+      pick(args.id).body = text;
+      pick(args.id).edited = Date.now();
+    }
+    await state.sync(!changing);
+    if (!matchMedia("(pointer:coarse)").matches && clear && field.isConnected)
+      field.focus();
+  } catch (error) {
+    if (rid === state.active && token === pending2 && status.isConnected) {
+      if (!changing && clear && !field.value) {
+        field.value = value;
+        resize();
+      }
+      status.hidden = false;
+      status.textContent = "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u043B\u043E\u0441\u044C.";
+      if (clear && !changing) {
+        status.insertAdjacentHTML("beforeend", btn("retryOutgoing", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"));
+        bind("retryOutgoing", () => send(args, field.value === value, true));
+      }
+    }
+    throw error;
+  } finally {
+    removePreview();
+    if (token === pending2) pending2 = null;
+    sendBtn.disabled = false;
+  }
+}
+async function makeSticker(blank2 = false) {
+  const rid = state.active;
+  const file = blank2 ? null : await choose("image/*");
+  if (!blank2 && !file || rid !== state.active) return;
+  let img;
+  if (file) {
+    const src = URL.createObjectURL(await photoFile(file, true));
+    img = new Image();
+    img.src = src;
+    try {
+      await img.decode();
+    } finally {
+      URL.revokeObjectURL(src);
+    }
+  }
+  if (rid !== state.active) return;
+  $("#picker").hidden = true;
+  sheet("\u041D\u043E\u0432\u044B\u0439 \u0441\u0442\u0438\u043A\u0435\u0440", `<form>
+    <canvas class="sample" width="400" height="400" aria-label="\u0420\u0438\u0441\u0443\u0439\u0442\u0435 \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438\u043B\u0438 \u043C\u044B\u0448\u044C\u044E"></canvas>
+    <div class="brushes"><input aria-label="\u0426\u0432\u0435\u0442 \u043A\u0438\u0441\u0442\u0438" type="color" value="#ff5522" id="ink">
+    <input aria-label="\u0422\u043E\u043B\u0449\u0438\u043D\u0430 \u043A\u0438\u0441\u0442\u0438" type="range" min="3" max="55" value="12" id="pen">
+    ${circle("undoInk", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0448\u0442\u0440\u0438\u0445", "undo-2")}${circle("clearInk", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C", "trash-2")}</div>
+    <small>\u0427\u0430\u0442 \xAB${h(room().name)}\xBB \xB7 \u0440\u0438\u0441\u0443\u0439\u0442\u0435 \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438\u043B\u0438 \u043C\u044B\u0448\u044C\u044E</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440")}</form>`);
+  const canvas = $(".sample"), ctx = canvas.getContext("2d"), history2 = [];
+  let pointer = null, count = 0;
+  function reset() {
+    ctx.clearRect(0, 0, 400, 400);
+    if (img) ctx.drawImage(img, 0, 0, 400, 400);
+    count = 0;
+    history2.length = 0;
+  }
+  reset();
+  bind("clearInk", reset);
+  bind("undoInk", () => {
+    if (history2.length) {
+      ctx.putImageData(history2.pop(), 0, 0);
+      count--;
+    }
+  });
+  function point(e2) {
+    const box = canvas.getBoundingClientRect();
+    return [(e2.clientX - box.left) * 400 / box.width, (e2.clientY - box.top) * 400 / box.height];
+  }
+  canvas.onpointerdown = (e2) => {
+    if (pointer !== null) return;
+    pointer = e2.pointerId;
+    canvas.setPointerCapture(pointer);
+    history2.push(ctx.getImageData(0, 0, 400, 400));
+    if (history2.length > 16) history2.shift();
+    count++;
+    ctx.lineWidth = Number($("#pen").value);
+    ctx.strokeStyle = ctx.fillStyle = $("#ink").value;
+    ctx.lineCap = ctx.lineJoin = "round";
+    const [x, y] = point(e2);
+    ctx.beginPath();
+    ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  };
+  canvas.onpointermove = (e2) => {
+    if (pointer === e2.pointerId) {
+      ctx.lineTo(...point(e2));
+      ctx.stroke();
+    }
+  };
+  canvas.onlostpointercapture = (e2) => {
+    if (pointer === e2.pointerId) pointer = null;
+  };
+  form(async () => {
+    if (!img && !count) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043D\u0430\u0440\u0438\u0441\u0443\u0439\u0442\u0435 \u0441\u0442\u0438\u043A\u0435\u0440");
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.9));
+    if (!blob || !canvas.isConnected || rid !== state.active) return;
+    const file2 = new File([blob], "sticker." + blob.type.split("/")[1], { type: blob.type });
+    const out = await api("upload", { room: rid, kind: "photo" }, file2);
+    if (!canvas.isConnected || rid !== state.active) return;
+    close();
+    await send({ file: out.file, sticker: "photo", text: "" }, false);
+    try {
+      rememberSticker(await keepSticker(file2));
+    } catch {
+    }
+  });
+}
+var stickerTab = "packs";
+var stickerPreviewUrls = [];
+var disconnectStickers;
+function clearStickerPreviews() {
+  disconnectStickers?.();
+  disconnectStickers = null;
+  for (const url of stickerPreviewUrls.splice(0)) URL.revokeObjectURL(url);
+}
+var pickerTabs = [
+  ["packs", "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F"],
+  ["recent", "\u041D\u0435\u0434\u0430\u0432\u043D\u0438\u0435"],
+  ["favorites", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435"]
+];
+function stickerCard(key2) {
+  const item = stickerMeta(key2);
+  if (item) return `<img width="80" height="80" data-library="${h(key2)}" alt="${h(item[1])}">`;
+  if (Object.hasOwn(reactions2, key2)) return `<img width="66" height="66" src="./reaction-${Number(key2.slice(1))}.webp" alt="${h(reactions2[key2])}">`;
+  if (key2.startsWith("s")) {
+    const number = +key2.slice(1);
+    return `<img width="66" height="66" src="./face${number}.webp" alt="${labels[number - 1]}">`;
+  }
+  if (key2.startsWith("m")) {
+    const index = Number(key2.slice(1));
+    return `<span class="symbolTile" title="${h(symbolStickers[index]?.[1])}">${symbolSticker(index)}</span>`;
+  }
+  return '<img width="66" height="66" alt="\u0421\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u0441\u0442\u0438\u043A\u0435\u0440">';
+}
+async function sendSticker(key2) {
+  const rid = state.active;
+  if (key2.startsWith("s")) {
+    await send({ sticker: Number(key2.slice(1)), text: "" }, false);
+  } else {
+    const file = await stickerFile(key2);
+    if (state.active !== rid) return;
+    const out = await api("upload", { room: rid, kind: "photo" }, file);
+    if (state.active !== rid) return;
+    await send({ file: out.file, sticker: "photo", text: "" }, false);
+  }
+  rememberSticker(key2);
+  const picker = $("#picker");
+  if (picker && state.active === rid) picker.hidden = true;
+}
+function openStickers(stickers = false) {
+  const tray = $("#picker");
+  if (!tray) return;
+  clearStickerPreviews();
+  tray.hidden = false;
+  tray.scrollTop = 0;
+  const keys = stickers ? stickerKeys(stickerTab) : [];
+  tray.innerHTML = `<div class="row pickerTop">${btn("emojiTab", "\u0417\u043D\u0430\u0447\u043A\u0438", "", stickers ? "plain" : "plain strong")}
+    ${btn("stickerTab", "\u0421\u0442\u0438\u043A\u0435\u0440\u044B", "", stickers ? "plain strong" : "plain")}${circle("closePicker", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div>` + (stickers ? `<div class="stickerTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432">${pickerTabs.map(([key2, label]) => btn("stickers-" + key2, label, "", stickerTab === key2 ? "tab selected" : "tab")).join("")}</div>
+    <details class="stickerTools"><summary>${I("plus", 17)} \u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0438\u043B\u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C</summary><div class="stickerActions">${btn("makeSticker", "\u0418\u0437 \u0444\u043E\u0442\u043E", "camera")}${btn("drawSticker", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C", "pencil")}${btn("importStickers", "\u0418\u043C\u043F\u043E\u0440\u0442", "download")}</div></details>
+    ${stickerTab === "packs" ? `<div class="libraryTabs"><button type="button" class="selected" data-pack-filter="">\u0412\u0441\u0435</button><button id="sharedPacks" type="button">\u0410\u0432\u0442\u043E\u0440\u044B</button>${Object.entries(collections).map(([v, n]) => `<button type="button" data-pack-filter="${v}">${n}</button>`).join("")}</div>` : ""}
+    <input type="search" id="findSticker" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E \u0441\u043B\u043E\u0432\u0430\u043C \u0438\u043B\u0438 \u044D\u043C\u043E\u0446\u0438\u044F\u043C" aria-label="\u041F\u043E\u0438\u0441\u043A \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432"><small id="noSticker" hidden>\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E</small><div class="faces stickerGrid">${keys.map((key2, i) => `<div class="stickerCell">
+      <button type="button" data-sticker-key="${h(key2)}" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440">${stickerCard(key2)}</button>
+      ${circle("stickerOpts" + i, "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441\u043E \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u043C", "ellipsis", "stickerMore")}</div>`).join("")}</div>
+    ${keys.length ? "" : `<small>${stickerTab === "recent" ? "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C." : "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0439\u0442\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u0438\u0437 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438."}</small>`}` : `<div class="symbolGrid">${symbolStickers.map(([, label], i) => `<button type="button" data-symbol="m${i}" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440 \xAB${h(label)}\xBB" title="${h(label)}">${stickerCard("m" + i)}</button>`).join("")}</div>`);
+  if (stickers) {
+    let pack = "";
+    const input = $("#findSticker");
+    const cells2 = [...tray.querySelectorAll(".stickerCell")];
+    const filter = () => {
+      let count = 0;
+      cells2.forEach((cell, i) => {
+        const key2 = keys[i];
+        const match = (!pack || stickerMeta(key2)?.[0] === pack) && stickerMatch(key2, input.value, cell.querySelector("img")?.alt || cell.querySelector("[title]")?.title || "");
+        cell.hidden = !match;
+        if (match) count++;
+      });
+      $("#noSticker").hidden = !!count || !input.value;
+    };
+    for (const choice of tray.querySelectorAll("[data-pack-filter]")) choice.onclick = () => {
+      pack = choice.dataset.packFilter;
+      tray.querySelectorAll("[data-pack-filter]").forEach((item) => item.classList.toggle("selected", item === choice));
+      filter();
+    };
+    input.oninput = filter;
+    disconnectStickers = previewLibrary(tray);
+  }
+  bind("sharedPacks", () => searchPacks($("#findSticker").value));
+  bind("makeSticker", () => makeSticker());
+  bind("drawSticker", () => makeSticker(true));
+  bind("importStickers", async () => {
+    const files = await choose("image/png,image/webp,image/jpeg", true);
+    if (!files?.length) return;
+    if (files.length > 20) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0434\u043E 20 \u043A\u0430\u0440\u0442\u0438\u043D\u043E\u043A");
+    let imported = 0;
+    for (const file of files) {
+      try {
+        await keepSticker(file);
+        imported++;
+      } catch {
+      }
+    }
+    stickerTab = "favorites";
+    openStickers(true);
+    toast(imported ? "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043E \xB7 " + imported + " \u0438\u0437 " + files.length : "\u041A\u0430\u0440\u0442\u0438\u043D\u043A\u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C");
+  });
+  bind("emojiTab", () => openStickers());
+  bind("stickerTab", () => openStickers(true));
+  bind("closePicker", () => {
+    tray.hidden = true;
+    clearStickerPreviews();
+  });
+  for (const [tab] of pickerTabs) bind("stickers-" + tab, async () => {
+    stickerTab = tab;
+    openStickers(true);
+    if (tab === "favorites") {
+      try {
+        if (await refreshFavorites() && stickerTab === tab && tray.isConnected && !tray.hidden) openStickers(true);
+      } catch {
+      }
+    }
+  });
+  const cells = tray.querySelectorAll("[data-sticker-key]");
+  for (const [i, key2] of keys.entries()) {
+    const button2 = cells[i];
+    if (key2.startsWith("f") || key2.startsWith("c")) stickerFile(key2).then((file) => {
+      if (!button2.isConnected) return;
+      const url = URL.createObjectURL(file);
+      stickerPreviewUrls.push(url);
+      $("img", button2).src = url;
+    }).catch(() => {
+    });
+    button2.onclick = safe(async () => {
+      button2.disabled = true;
+      try {
+        await sendSticker(key2);
+      } finally {
+        button2.disabled = false;
+      }
+    });
+    bind("stickerOpts" + i, () => {
+      sheet("\u0421\u0442\u0438\u043A\u0435\u0440", btn("favoriteSticker", isFavorite(key2) ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E" : "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "star") + btn("exportSticker", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "download") + (stickerMeta(key2) ? `<small>${stickerMeta(key2)[0] === "biscuit" ? "SSAIT \xB7 \u041F\u0435\u0447\u0435\u043D\u044C\u043A\u0430" : stickerMeta(key2)[0] === "helen" ? 'Helen \xB7 <a href="https://www.sapiensinteticos.com" target="_blank" rel="noopener noreferrer">Sapiens Sint\xE9ticos</a> \xB7 CC BY 4.0' : "Volpeon \xB7 Apache 2.0"} \xB7 <a href="./STICKERS.txt" target="_blank" rel="noopener noreferrer">\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u0438</a></small>` : ""));
+      bind("favoriteSticker", async () => {
+        if (Object.hasOwn(reactions2, key2)) await keepSticker(await stickerFile(key2));
+        else await toggleFavorite(key2);
+        close();
+        openStickers(true);
+      });
+      bind("exportSticker", async () => downloadSticker(await stickerFile(key2)));
+    });
+  }
+  for (const item of tray.querySelectorAll("[data-symbol]")) item.onclick = safe(async () => {
+    if (item.disabled) return;
+    item.disabled = true;
+    try {
+      await sendSticker(item.dataset.symbol);
+    } finally {
+      item.disabled = false;
+    }
+  });
+}
+function option(n) {
+  return `<input name="answer" placeholder="\u0412\u0430\u0440\u0438\u0430\u043D\u0442 ${n}" maxlength="90" ${n < 3 ? "required" : ""}>`;
+}
+function createPoll() {
+  sheet(
+    "\u041D\u043E\u0432\u044B\u0439 \u043E\u043F\u0440\u043E\u0441",
+    `<form><label>\u0412\u043E\u043F\u0440\u043E\u0441<input required maxlength="220" name="question" placeholder="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0432\u043E\u043F\u0440\u043E\u0441"></label><div class="stack" id="answers">${option(1)}${option(2)}</div>${btn("addOpt", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432\u0430\u0440\u0438\u0430\u043D\u0442", "plus")}<small>\u041E\u0434\u0438\u043D \u043E\u0442\u0432\u0435\u0442. \u0418\u043C\u0435\u043D\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u0430\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442\u044B.</small>${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C")}</form>`
+  );
+  bind("addOpt", () => {
+    const count = $$("#answers input").length;
+    $("#answers").insertAdjacentHTML("beforeend", option(count + 1));
+    if (count === 9) $("#addOpt").hidden = true;
+  });
+  form(async ({ question }, el) => {
+    const poll2 = new FormData(el).getAll("answer").map((x) => x.trim()).filter(Boolean);
+    await send({ text: question, poll: poll2 }, false);
+    close();
+  });
+}
+async function planned() {
+  const { list: list2 } = await api("planned", { room: state.active });
+  sheet(
+    "\u041E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435",
+    list2.length ? list2.map(
+      (item) => `<div class="row">${column(day(item.due) + " \xB7 " + clock(item.due), item.body)}${circle("cancel" + item.id, "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443", "trash-2")}</div>`
+    ).join("") : showEmpty("calendar-clock", "\u041D\u0435\u0442 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439")
+  );
+  for (const item of list2)
+    bind("cancel" + item.id, async () => {
+      await api("cancelPlan", { room: state.active, id: item.id });
+      await planned();
+    });
+}
+function sendOptions() {
+  const field = $("#write");
+  const when = new Date(Date.now() + 36e5);
+  sheet(
+    "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430",
+    `<form><textarea name="text" rows="3" maxlength="4000" required placeholder="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435">${h(field.value)}</textarea>
+ <label>\u041A\u0430\u043A \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C<select name="mode" id="mode"><option value="silent">\u0411\u0435\u0437 \u0437\u0432\u0443\u043A\u0430</option><option value="schedule">\u041F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E</option><option value="60">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443</option><option value="3600">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0447\u0430\u0441</option><option value="86400">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0443\u0442\u043A\u0438</option><option value="604800">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043D\u0435\u0434\u0435\u043B\u044E</option></select></label>
+ <div id="when" hidden><label>\u041C\u0435\u0441\u0442\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F<input type="datetime-local" value="${new Date(+when - when.getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}" name="due"></label><small>\u041F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u043C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430 \u043F\u043E\u0441\u043B\u0435 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438, \u0431\u0435\u0437 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F.</small></div>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C")}</form>${btn("planned", "\u041E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435", "calendar-clock")}`
+  );
+  bind("planned", planned);
+  $("#mode").onchange = () => $("#when").hidden = $("#mode").value !== "schedule";
+  form(async ({ text, mode, due }) => {
+    if (mode === "schedule") {
+      await api("schedule", {
+        room: state.active,
+        text,
+        due: +new Date(due),
+        nonce: crypto.randomUUID()
+      });
+      field.value = "";
+      resize();
+      cancel();
+      toast("\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043E");
+    } else
+      await send({
+        text,
+        ...mode === "silent" ? { silent: true } : { ttl: +mode }
+      });
+    close();
+  });
+}
+function add() {
+  sheet(
+    "\u041F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
+    `<div class="attachGrid">${[
+      ["media", "\u0424\u043E\u0442\u043E \u0438 \u0432\u0438\u0434\u0435\u043E", "images"],
+      ["file", "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442", "file"],
+      ["voice", "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435", "mic"],
+      ["round", "\u0412\u0438\u0434\u0435\u043E\u043A\u0440\u0443\u0436\u043E\u043A", "circle-play"],
+      ["poll", "\u041E\u043F\u0440\u043E\u0441", "chart-no-axes-column"],
+      ["shareContact", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442", "contact"]
+    ].map(([id, t, icon]) => btn(id, t, icon, "attachmentButton")).join(
+      ""
+    )}</div>${entry("chatGames", "\u0418\u0433\u0440\u044B", "gamepad-2")}${entry("assistantCompose", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles")}${entry("options", "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "clock-3")}`,
+    "attachments"
+  );
+  bind("chatGames", openGames);
+  bind("assistantCompose", () => {
+    const rid = state.active;
+    assistant({ apply(text) {
+      const field = $("#write");
+      if (!field || state.active !== rid || !writeable(room())) return;
+      close();
+      const available = 4e3 - field.value.length;
+      const addition = (field.value && !field.value.endsWith("\n") ? "\n" : "") + text;
+      field.setRangeText(addition.slice(0, Math.max(0, available)), field.value.length, field.value.length, "end");
+      resize();
+      if (addition.length > available) toast("\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D 4000 \u0441\u0438\u043C\u0432\u043E\u043B\u0430\u043C\u0438");
+    } });
+  });
+  bind("media", async () => {
+    const files = await choose("image/*,video/*", true);
+    if (files?.length) attach(files);
+  });
+  bind("file", async () => {
+    const files = await choose("", true);
+    if (files?.length) attach(files);
+  });
+  bind("round", () => capture(true));
+  bind("voice", () => capture(false));
+  bind("poll", createPoll);
+  bind("options", sendOptions);
+  bind("shareContact", async () => {
+    const { contacts: contacts2 } = await api("contacts");
+    const people = [state.me, ...contacts2];
+    sheet(
+      "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442",
+      people.map(
+        (p) => `<button class="person" id="share${p.id}">${avatar(p)}${column(p.name, "@" + p.nick)}</button>`
+      ).join("")
+    );
+    for (const p of people)
+      bind(
+        "share" + p.id,
+        () => confirmBox(
+          "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442?",
+          p.name + " \xB7 @" + p.nick,
+          "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C",
+          () => send({ text: "@" + p.nick }, false),
+          false
+        )
+      );
+  });
+}
+function attachThread(id) {
+  clearStickerPreviews();
+  jumpToLatest = false;
+  const resume = state.topic ? null : readingPositions.get(id);
+  reply = edit = pending2 = null;
+  typing = 0;
+  atBottom = true;
+  state.focus = false;
+  state.older = false;
+  const thread = $(".thread");
+  thread.innerHTML = `<header class="threadHead">${circle("back", "\u041D\u0430\u0437\u0430\u0434", "arrow-left", "back")}
+ <button id="info" class="person"></button>
+ <div class="tools">${circle("searchThread", "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435", "search")}${circle("audioCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}${circle("videoCall", "\u0412\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A", "video")}${circle("details", "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F \u043E \u0447\u0430\u0442\u0435", "ellipsis-vertical")}</div></header>
+ <div id="threadSections" class="threadSections">${room()?.kind === "group" ? btn("topics", state.topic?.name || "\u0422\u0435\u043C\u044B", "hash") : ""}
+ ${state.topic ? "" : btn("firstUnread", "\u041A \u043D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u043E\u043C\u0443", "arrow-down")}${resume ? btn("resumeChat", "\u0413\u0434\u0435 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u043B\u0441\u044F", "bookmark") : ""}</div>
+ <button id="inCall" hidden></button><button id="pinBar" hidden></button>
+ <div id="history"><div id="stream" role="log" aria-label="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"></div><div id="outgoingPreview" aria-live="polite"></div></div>
+ <div class="dock"><div class="dockInner">
+ ${circle("toEnd", "\u041A \u043D\u043E\u0432\u044B\u043C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u043C", "arrow-down")}
+ <div id="picker" hidden></div>
+ <div id="composerContext" hidden></div>
+ <div id="outgoingStatus" role="status" hidden></div>
+ <div id="muteInfo" role="status" hidden></div>
+ <button id="locked" class="btn" hidden></button>
+ <section id="inlineRecording" hidden aria-label="\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"></section>
+ <form id="compose">
+ ${circle("attach", "\u041F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C", "paperclip")}<div class="textField"><textarea id="write" enterkeyhint="enter" rows="1" autocomplete="off" placeholder="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" maxlength="4000" aria-label="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435"></textarea>${circle("emoji", "\u0417\u043D\u0430\u0447\u043A\u0438 \u0438 \u0441\u0442\u0438\u043A\u0435\u0440\u044B", "smile")}</div>
+ ${circle("quickRound", "\u0412\u0438\u0434\u0435\u043E\u043A\u0440\u0443\u0436\u043E\u043A", "circle-dot")}${circle("record", "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435", "mic", "accent")}<button id="send" class="circle accent" type="submit" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C" hidden>${I("send-message", 24)}</button>
+ </form></div></div>`;
+  $("#toEnd").hidden = true;
+  const field = $("#write"), el = $("#history");
+  field.value = drafts.get(draftKey()) || "";
+  resize();
+  void loadDraft(field);
+  bind("firstUnread", () => readStart ? jump(readStart) : void 0);
+  bind("resumeChat", () => jump(resume));
+  bind("topics", () => topicsPanel(room(), async (topic) => {
+    close();
+    state.topic = topic;
+    state.chat = [];
+    state.pin = null;
+    attachThread(id);
+    await state.sync(true);
+  }));
+  bind("back", () => state.back());
+  bind("info", state.info);
+  bind("details", state.info);
+  bind("searchThread", () => state.search(true));
+  bind("pinBar", () => state.pin && jump(state.pin.id));
+  bind("inCall", () => state.call(state.calls.find((a) => a.room === id)?.video));
+  bind("audioCall", () => state.call(false));
+  bind("videoCall", () => state.call(true));
+  bind("toEnd", async () => {
+    jumpToLatest = true;
+    state.focus = false;
+    atBottom = true;
+    state.chat = [];
+    await state.sync(true);
+  });
+  bind("attach", add);
+  bind("quickRound", () => capture(true));
+  bind("record", () => capture(false));
+  bind("locked", async () => {
+    const r2 = room();
+    if (r2.blocked) return state.info();
+    await operation("preferences", { key: "muted", value: !r2.muted });
+  });
+  $("#send").oncontextmenu = (e2) => {
+    e2.preventDefault();
+    if (!edit) sendOptions();
+  };
+  bind("emoji", () => {
+    if ($("#picker").hidden) openStickers();
+    else $("#picker").hidden = true;
+  });
+  $("#send").onpointerdown = (e2) => {
+    if (document.activeElement === field) e2.preventDefault();
+  };
+  $("#compose").onsubmit = safe((e2) => {
+    e2.preventDefault();
+    $("#picker").hidden = true;
+    return send();
+  });
+  field.oninput = () => {
+    resize();
+    if (!state.me.ghost && field.value.trim() && Date.now() - typing > 3500) {
+      typing = Date.now();
+      api("typing", { room: id, value: true }).catch(() => {
+      });
+    }
+  };
+  field.onkeydown = (e2) => {
+    if (e2.key === "Escape") {
+      cancel();
+      $("#picker").hidden = true;
+    }
+    if (e2.key === "Enter" && !e2.shiftKey && !e2.isComposing && e2.keyCode !== 229 && (!matchMedia("(pointer:coarse), (max-width: 720px)").matches || (document.documentElement.dataset.mobileEnter || prefs("mobileEnter", "line")) === "send")) {
+      e2.preventDefault();
+      $("#compose").requestSubmit();
+    }
+    if (e2.key === "ArrowUp" && !field.value && !reply && !edit) {
+      const last = [...state.chat].reverse().find(
+        (m) => m.sender === state.me.id && !m.poll && !m.sticker && !m.forwarded
+      );
+      if (last) {
+        e2.preventDefault();
+        respond(last, true);
+      }
+    }
+  };
+  field.onpaste = safe((e2) => {
+    if (e2.clipboardData.files.length) {
+      e2.preventDefault();
+      attach([...e2.clipboardData.files]);
+    }
+  });
+  thread.ondragover = (e2) => {
+    if (e2.dataTransfer.types.includes("Files") && writeable(room()))
+      e2.preventDefault();
+  };
+  thread.ondrop = safe((e2) => {
+    e2.preventDefault();
+    if (writeable(room()) && e2.dataTransfer.files.length)
+      attach([...e2.dataTransfer.files]);
+  });
+  el.onscroll = () => {
+    atBottom = nearEnd();
+    updateHistoryButtons();
+  };
+  el.onclick = safe((e2) => {
+    $("#picker").hidden = true;
+    return handleClick(e2);
+  });
+  el.oncontextmenu = (e2) => {
+    if (e2.target.closest("a,video,img.photo") || window.getSelection()?.toString())
+      return;
+    const m = pick(+e2.target.closest(".msg")?.dataset.id);
+    if (m) {
+      e2.preventDefault();
+      messageActions(m);
+    }
+  };
+  el.ondblclick = safe((e2) => {
+    if (e2.target.closest("button,a,input")) return;
+    const m = pick(+e2.target.closest(".msg")?.dataset.id);
+    if (m && writeable(room())) respond(m);
+  });
+  let touch;
+  el.addEventListener("touchstart", (e2) => {
+    if (e2.touches.length !== 1) return;
+    const t = e2.touches[0];
+    const message = e2.target.closest(".msg");
+    if (!message || e2.target.closest("audio,video,input")) return;
+    touch = { x: t.clientX, y: t.clientY, id: Number(message.dataset.id), row: message };
+  }, { passive: true });
+  el.addEventListener("touchmove", (e2) => {
+    if (!touch) return;
+    const t = e2.touches[0];
+    if (!t) return;
+    const dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    if (Math.abs(dy) > 36 || Math.abs(dx) < 9) return;
+    touch.row.style.translate = Math.max(-32, Math.min(32, dx / 3)) + "px 0";
+  }, { passive: true });
+  const resetSwipe = () => {
+    touch?.row.style.removeProperty("translate");
+    touch = null;
+  };
+  el.addEventListener("touchcancel", resetSwipe);
+  el.addEventListener("touchend", (e2) => {
+    if (!touch) return;
+    const t = e2.changedTouches[0], message = pick(touch.id);
+    if (message && t && writeable(room()) && Math.abs(touch.x - t.clientX) > 66 && Math.abs(touch.y - t.clientY) < 36)
+      respond(message);
+    resetSwipe();
+  }, { passive: true });
+  renderThread(true);
+}
+function fitKeyboard() {
+  const view2 = window.visualViewport;
+  const root2 = $("#root");
+  if (!view2 || view2.scale !== 1 || !root2) return;
+  const focused = document.activeElement?.id === "write";
+  const lifted = focused && (innerHeight - view2.height > 70 || view2.offsetTop > 0);
+  root2.classList.toggle("keyboard", lifted);
+  if (lifted) root2.style.setProperty("--keyboard-height", Math.round(view2.height) + "px");
+  else root2.style.removeProperty("--keyboard-height");
+  root2.style.height = lifted ? Math.round(view2.height) + "px" : "";
+  root2.style.top = lifted ? Math.round(view2.offsetTop) + "px" : "";
+  const history2 = $("#history");
+  if (focused && history2 && atBottom && !state.focus) history2.scrollTop = history2.scrollHeight;
+}
+var keyboardFrame;
+function requestKeyboardFit() {
+  cancelAnimationFrame(keyboardFrame);
+  keyboardFrame = requestAnimationFrame(fitKeyboard);
+}
+for (const type of ["resize", "scroll"]) window.visualViewport?.addEventListener(type, requestKeyboardFit);
+for (const type of ["focusin", "focusout"]) document.addEventListener(type, (e2) => {
+  if (e2.target.id === "write") {
+    requestKeyboardFit();
+    setTimeout(requestKeyboardFit, 350);
+  }
+});
+
+// web/media.js
+var voiceBlobs = /* @__PURE__ */ new Map();
+var cache = /* @__PURE__ */ new Map();
+var bytesLabel = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " \u041A\u0411" : (n / 1048576).toFixed(1) + " \u041C\u0411";
+function remember(key2, load) {
+  if (!cache.has(key2)) {
+    const task = load().then((blob) => {
+      const url = URL.createObjectURL(blob);
+      if (blob.type.startsWith("audio/") && blob.size <= 6e6) voiceBlobs.set(url, blob);
+      return url;
+    }).catch((e2) => {
+      cache.delete(key2);
+      throw e2;
+    });
+    cache.set(key2, task);
+    if (cache.size > 90) {
+      const oldest = cache.keys().next().value;
+      cache.get(oldest).then((url) => {
+        voiceBlobs.delete(url);
+        if (!document.querySelector('[src="' + url + '"]'))
+          URL.revokeObjectURL(url);
+      }).catch(() => {
+      });
+      cache.delete(oldest);
+    }
+  }
+  return cache.get(key2);
+}
+var urlFor = (rid, id) => remember(rid + ":" + id, () => api("download", { room: rid, id }));
+var concurrency = 0;
+var queue = [];
+function pump() {
+  while (concurrency < 4 && queue.length) {
+    const el = queue.shift();
+    if (!el.isConnected || el.src) continue;
+    concurrency++;
+    const { photo, room: r2, msg: m } = el.dataset;
+    const job = photo ? remember("a" + photo, () => api("photo", { file: photo })) : urlFor(+r2, +m);
+    job.then((url) => {
+      if (el.isConnected && !el.src) {
+        el.src = url;
+        if (el.matches("video[data-photo]") && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.autoplay = false;
+          el.onloadeddata = () => {
+            el.pause();
+            el.currentTime = 0.01;
+          };
+        }
+      }
+    }).catch(() => {
+      el.hidden = true;
+      el.parentElement?.classList.add("missing");
+    }).finally(() => {
+      concurrency--;
+      pump();
+    });
+  }
+}
+var lazy = new IntersectionObserver(
+  (entries) => {
+    for (const x of entries)
+      if (x.isIntersecting) {
+        lazy.unobserve(x.target);
+        queue.push(x.target);
+      }
+    pump();
+  },
+  { rootMargin: "150px" }
+);
+function watch(el) {
+  if (el.nodeType !== 1) return;
+  if (el.matches("img[data-photo], video[data-photo], img[data-msg], video[data-msg]")) lazy.observe(el);
+  for (const x of $$("img[data-photo], video[data-photo], img[data-msg], video[data-msg]", el)) lazy.observe(x);
+}
+new MutationObserver((records) => {
+  for (const r2 of records) {
+    for (const el of r2.addedNodes) watch(el);
+    for (const el of r2.removedNodes)
+      if (el.nodeType === 1) {
+        if (!el.isConnected) for (const a of $$("audio,.clip video", el)) a.pause();
+        lazy.unobserve(el);
+        for (const child of $$("img[data-msg], video[data-msg],img[data-photo],video[data-photo]", el))
+          lazy.unobserve(child);
+      }
+  }
+}).observe(document.body, { childList: true, subtree: true });
+function attachment(m, rid = state.active) {
+  const label = h(m.filename), size = bytesLabel(m.size);
+  if (m.kind === "photo")
+    return `<button type="button" class="photo" data-media="${m.id}" aria-label="\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0444\u043E\u0442\u043E"><img alt="\u0424\u043E\u0442\u043E" data-msg="${m.id}" data-room="${rid}"></button>`;
+  if (m.kind === "voice" || m.kind === "audio")
+    return `<div class="sound"><button data-voice="${m.id}" class="play" aria-label="\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438">${I("play", 18)}</button><div class="soundInfo">${m.kind === "voice" ? "" : "<b>" + label + "</b>"}<div class="track"><div class="bars" aria-hidden="true"></div><input type="range" min="0" max="100" step="0.1" value="0" aria-label="\u041F\u043E\u0437\u0438\u0446\u0438\u044F \u0437\u0430\u043F\u0438\u0441\u0438"></div><small>${m.duration ? duration(m.duration) : size}</small></div><button class="speed" type="button" title="\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0434\u0435\u043D\u0438\u044F">${speedLabel(playbackSpeed())}</button></div>`;
+  if (["round", "video"].includes(m.kind))
+    return `<button data-media="${m.id}" class="clip ${m.kind}" aria-label="${m.kind === "round" ? "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A" : "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u0432\u0438\u0434\u0435\u043E"}"><video playsinline muted preload="metadata" data-msg="${m.id}" data-room="${rid}"></video>${I("circle-play", 44)}<span>${m.duration ? duration(m.duration) : size}</span></button>`;
+  return `<button data-media="${m.id}" class="doc">${I("file-down", 26)}<span class="column"><b>${label}</b><small>${size}</small></span></button>`;
+}
+var speeds = [1, 1.25, 1.5, 2, 0.75];
+var activePlayer;
+function voiceBar(player) {
+  let bar2 = $("#voiceBar");
+  if (!bar2) {
+    bar2 = document.createElement("section");
+    bar2.id = "voiceBar";
+    bar2.setAttribute("aria-label", "\u041F\u043B\u0435\u0435\u0440 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0433\u043E");
+    document.body.append(bar2);
+  }
+  bar2.hidden = false;
+  const audio = player.audio;
+  if (audio.parentNode !== bar2) bar2.append(audio);
+  let controls = $(".voiceBarControls", bar2);
+  if (!controls) {
+    controls = document.createElement("div");
+    controls.className = "voiceBarControls";
+    bar2.append(controls);
+  }
+  controls.innerHTML = circle("miniVoiceToggle", audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430", audio.paused ? "play" : "pause") + btn("miniVoiceJump", player.title, "message-circle") + btn("miniVoiceSpeed", speedLabel(playbackSpeed()), "", "speed") + circle("miniVoiceClose", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043B\u0435\u0435\u0440", "x");
+  bind("miniVoiceToggle", () => audio.paused ? audio.play() : audio.pause());
+  bind("miniVoiceJump", async () => {
+    if (state.active !== player.room) await state.open(player.room);
+    if (state.active === player.room) await state.jump(player.message);
+  });
+  bind("miniVoiceClose", () => {
+    audio.pause();
+    audio.remove();
+    bar2.remove();
+    activePlayer = void 0;
+  });
+}
+function updateBar(player) {
+  if (activePlayer !== player) return;
+  const button2 = $("#miniVoiceToggle");
+  if (!button2) return;
+  button2.innerHTML = I(player.audio.paused ? "play" : "pause");
+  button2.setAttribute("aria-label", player.audio.paused ? "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438" : "\u041F\u0430\u0443\u0437\u0430");
+}
+var playbackSpeed = () => speeds.includes(prefs("voiceSpeed")) ? prefs("voiceSpeed") : 1;
+var speedLabel = (n) => String(n).replace(".", ",") + "\xD7";
+document.addEventListener("click", (e2) => {
+  if (!e2.target.closest(".sound .speed,#miniVoiceSpeed")) return;
+  const rate = speeds[(speeds.indexOf(playbackSpeed()) + 1) % speeds.length];
+  setPref("voiceSpeed", rate);
+  for (const el of $$(".sound .speed,#miniVoiceSpeed")) el.textContent = speedLabel(rate);
+  for (const audio of $$(".sound audio,#voiceBar audio")) audio.playbackRate = rate;
+});
+function progress(range) {
+  range.parentElement.style.setProperty("--progress", range.value + "%");
+}
+document.addEventListener("input", (e2) => {
+  if (e2.target.matches(".sound input")) progress(e2.target);
+});
+async function peaks(box, blob) {
+  if (!blob || blob.size > 6e6 || !window.OfflineAudioContext) return;
+  const ctx = new OfflineAudioContext(1, 1, 16e3);
+  const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+  if (!box.isConnected) return;
+  const data = buffer.getChannelData(0), values = [];
+  for (let i = 0; i < 42; i++) {
+    let max = 0;
+    for (let j = Math.floor(i * data.length / 42); j < (i + 1) * data.length / 42; j += 4)
+      max = Math.max(max, Math.abs(data[j]));
+    values.push(Math.sqrt(max));
+  }
+  const top = Math.max(0.01, ...values);
+  $(".bars", box).innerHTML = values.map((v) => '<i style="height:' + Math.max(10, Math.round(v / top * 100)) + '%"></i>').join("");
+  box.dataset.length = buffer.duration;
+}
+async function audioPlayer(button2, m) {
+  const box = button2.closest(".sound");
+  if (!box || button2.disabled) return;
+  const range = $("input", box), text = $("small", box);
+  const rid = state.active;
+  let audio = activePlayer?.room === rid && activePlayer.message === m.id ? activePlayer.audio : $("audio", box);
+  if (audio) {
+    if (!audio.paused) return audio.pause();
+    return audio.play();
+  }
+  audio = document.createElement("audio");
+  const player = { audio, room: rid, message: m.id, title: m.kind === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435" : m.filename || "\u0410\u0443\u0434\u0438\u043E" };
+  box.append(audio);
+  const length = () => Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.length) || m.duration || 0;
+  const seek = () => {
+    if (length() && audio.readyState) audio.currentTime = length() * Number(range.value) / 100;
+  };
+  range.oninput = seek;
+  audio.onloadedmetadata = () => {
+    audio.playbackRate = playbackSpeed();
+    if (+range.value) seek();
+  };
+  audio.ontimeupdate = () => {
+    if (!length()) return;
+    text.textContent = duration(audio.currentTime) + " / " + duration(length());
+    range.value = 100 * audio.currentTime / length();
+    progress(range);
+  };
+  const reset = () => {
+    button2.innerHTML = I("play", 18);
+    button2.setAttribute("aria-label", "\u0412\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438");
+  };
+  audio.onpause = () => {
+    reset();
+    updateBar(player);
+  };
+  audio.onended = () => {
+    reset();
+    range.value = 0;
+    progress(range);
+    text.textContent = duration(length());
+    updateBar(player);
+  };
+  audio.onplay = () => {
+    for (const a of $$("audio")) if (a !== audio && !a.closest("#call")) a.pause();
+    if (activePlayer !== player) {
+      activePlayer?.audio.remove();
+      activePlayer = player;
+      voiceBar(player);
+    }
+    updateBar(player);
+    button2.innerHTML = I("pause", 18);
+    button2.setAttribute("aria-label", "\u041F\u0430\u0443\u0437\u0430");
+  };
+  button2.disabled = true;
+  button2.innerHTML = I("loader-circle", 18);
+  try {
+    const url = await urlFor(state.active, m.id);
+    if (!box.isConnected) return;
+    if (m.kind === "voice") peaks(box, voiceBlobs.get(url)).catch(() => {
+    });
+    audio.src = url;
+    audio.defaultPlaybackRate = audio.playbackRate = playbackSpeed();
+    await audio.play();
+  } catch (e2) {
+    reset();
+    audio.remove();
+    throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u043E\u0441\u043F\u0440\u043E\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043A\u0430\u0447\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C.");
+  } finally {
+    button2.disabled = false;
+  }
+}
+function startMeter(stream, context) {
+  const canvas = $("#levels");
+  if (!canvas || !context) return () => {
+  };
+  const ctx = canvas.getContext("2d"), analyser = context.createAnalyser();
+  context.createMediaStreamSource(stream).connect(analyser);
+  analyser.fftSize = 1024;
+  const samples = new Float32Array(analyser.fftSize), bars = Array(48).fill(0);
+  const timer2 = setInterval(() => {
+    if (canvas.dataset.paused) return;
+    analyser.getFloatTimeDomainData(samples);
+    let sum = 0;
+    for (const v of samples) sum += v * v;
+    bars.push(Math.min(1, Math.sqrt(sum / samples.length) * 6));
+    bars.shift();
+    ctx.clearRect(0, 0, 480, 112);
+    ctx.fillStyle = getComputedStyle(canvas).color;
+    bars.forEach((v, i) => {
+      const h3 = 6 + 100 * Math.sqrt(v);
+      ctx.fillRect(i * 10 + 2, 56 - h3 / 2, 6, h3);
+    });
+  }, 65);
+  return () => clearInterval(timer2);
+}
+async function playRound(button2, m) {
+  const v = $("video", button2), rid = state.active;
+  if (!v || button2.disabled) return;
+  if (!v.paused) {
+    v.pause();
+    return;
+  }
+  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
+  for (const a of $$(".clip video,.sound audio,#voiceBar audio")) if (a !== v) a.pause();
+  const status = $("span", button2);
+  const label = () => m.duration ? duration(m.duration) : "\u0412\u0438\u0434\u0435\u043E";
+  const reset = () => {
+    clearTimeout(v.stall);
+    button2.classList.remove("playing");
+    button2.setAttribute("aria-label", "\u0421\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A");
+    status.textContent = label();
+  };
+  v.onpause = v.onended = reset;
+  button2.ontransitionend = (event) => {
+    if (event.propertyName === "width" && button2.classList.contains("playing"))
+      button2.scrollIntoView({ block: "nearest" });
+  };
+  v.onplaying = () => {
+    clearTimeout(v.stall);
+    if (button2.classList.contains("playing")) return;
+    button2.classList.add("playing");
+    button2.setAttribute("aria-label", "\u041F\u0440\u0438\u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C");
+    button2.scrollIntoView({ block: "nearest" });
+  };
+  v.onwaiting = () => {
+    clearTimeout(v.stall);
+    v.stall = setTimeout(() => {
+      if (!v.paused && v.isConnected) {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        reset();
+        toast("\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u0443\u0436\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437");
+      }
+    }, 6e3);
+  };
+  v.ontimeupdate = () => {
+    if (!v.paused) status.textContent = duration(Math.max(0, (m.duration || v.duration || 0) - v.currentTime));
+  };
+  button2.disabled = true;
+  try {
+    if (!v.src || v.error) {
+      status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026";
+      if (v.error) cache.delete(rid + ":" + m.id);
+      const url = await urlFor(rid, m.id);
+      if (!button2.isConnected || rid !== state.active) return;
+      v.src = url;
+      v.hidden = false;
+    }
+    v.muted = false;
+    if (v.ended) v.currentTime = 0;
+    await v.play();
+  } catch (e2) {
+    reset();
+    if (button2.isConnected) {
+      v.removeAttribute("src");
+      v.load();
+      toast("\u041A\u0440\u0443\u0436\u043E\u043A \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043B\u0441\u044F. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437");
+    }
+  } finally {
+    button2.disabled = false;
+  }
+}
+async function showFile(m, save = false, album = []) {
+  const rid = state.active;
+  if (!save && ["photo", "video", "round"].includes(m.kind)) {
+    const index = album.findIndex((item) => item.id === m.id);
+    const controls = album.length > 1 ? `<div class="row albumControls">
+      ${btn("albumPrev", "\u041D\u0430\u0437\u0430\u0434", "arrow-left")}<small>${index + 1} / ${album.length}</small>${btn("albumNext", "\u0414\u0430\u043B\u0435\u0435", "arrow-right")}</div>` : "";
+    sheet(
+      m.kind === "photo" ? "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F" : "\u0412\u0438\u0434\u0435\u043E",
+      `<div class="viewer">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430\u2026</div>${controls}${btn("saveFile", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \xB7 " + bytesLabel(m.size), "download")}`,
+      "gallery"
+    );
+    const target = $(".viewer");
+    if (controls) {
+      const step = (offset) => showFile(album[index + offset], false, album);
+      $("#albumPrev").disabled = index <= 0;
+      $("#albumNext").disabled = index >= album.length - 1;
+      bind("albumPrev", () => step(-1));
+      bind("albumNext", () => step(1));
+      let x;
+      target.ontouchstart = (e2) => {
+        x = e2.touches[0].clientX;
+      };
+      target.ontouchend = (e2) => {
+        const offset = e2.changedTouches[0].clientX - x;
+        if (offset > 70 && index > 0) void step(-1);
+        if (offset < -70 && index < album.length - 1) void step(1);
+      };
+    }
+    let url;
+    try {
+      url = await urlFor(rid, m.id);
+    } catch (e2) {
+      if (target.isConnected) {
+        target.innerHTML = btn("retryFile", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
+        bind("retryFile", () => showFile(m, false, album));
+        bind("saveFile", () => showFile(m, true));
+      }
+      return;
+    }
+    if (!target.isConnected) return;
+    target.innerHTML = m.kind === "photo" ? `<img src="${url}" alt="\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F">` : `<video controls playsinline autoplay src="${url}"></video>`;
+    const mobilePhoto = m.kind === "photo" && matchMedia("(pointer:coarse)").matches;
+    if (mobilePhoto && navigator.canShare) {
+      const blob = await (await fetch(url)).blob();
+      if (!target.isConnected) return;
+      const file = new File([blob], m.filename || "SSAIT.jpg", { type: blob.type });
+      if (navigator.canShare({ files: [file] })) {
+        $("#saveFile").textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0444\u043E\u0442\u043E";
+        bind("saveFile", async () => {
+          try {
+            await navigator.share({ files: [file] });
+          } catch (error) {
+            if (error.name !== "AbortError") throw error;
+          }
+        });
+        return;
+      }
+    }
+    bind("saveFile", () => saveUrl(url, m.filename));
+    return;
+  }
+  saveUrl(await urlFor(rid, m.id), m.filename);
+}
+function saveUrl(url, name) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name || "\u0424\u0430\u0439\u043B";
+  a.rel = "noopener";
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+async function library() {
+  const rid = state.active, items = [];
+  sheet(
+    "\u041C\u0435\u0434\u0438\u0430 \u0438 \u0444\u0430\u0439\u043B\u044B",
+    '<div class="stickerTabs" id="fileKinds"><button class="tab selected" data-type="">\u0412\u0441\u0435</button><button class="tab" data-type="photo">\u0424\u043E\u0442\u043E</button><button class="tab" data-type="video">\u0412\u0438\u0434\u0435\u043E</button><button class="tab" data-type="voice">\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435</button><button class="tab" data-type="file">\u0424\u0430\u0439\u043B\u044B</button></div><small hidden id="noKind">\u0421\u0440\u0435\u0434\u0438 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439 \u0441\u043E\u0432\u043F\u0430\u0434\u0435\u043D\u0438\u0439 \u043D\u0435\u0442</small><div id="library" class="stack"></div>' + btn("moreFiles", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0435\u0449\u0451")
+  );
+  const parent = $("#library");
+  const tabs2 = $("#fileKinds");
+  function filter() {
+    const kind = tabs2.querySelector(".selected").dataset.type;
+    const rows = parent.querySelectorAll(".libraryItem");
+    rows.forEach((row2, i) => {
+      const type = items[i].kind;
+      row2.hidden = !!kind && kind !== ({ photo: "photo", video: "video", round: "video", voice: "voice" }[type] || "file");
+    });
+    $("#noKind").hidden = !rows.length || !!parent.querySelector(".libraryItem:not([hidden])");
+  }
+  tabs2.onclick = (e2) => {
+    if (!e2.target.matches("button")) return;
+    tabs2.querySelector(".selected").classList.remove("selected");
+    e2.target.classList.add("selected");
+    filter();
+  };
+  async function more2() {
+    const out = await api("mediaList", { room: rid, before: items.at(-1)?.id });
+    if (!parent.isConnected) return;
+    items.push(...out.items);
+    $("#moreFiles").hidden = out.items.length < 60;
+    parent.insertAdjacentHTML(
+      "beforeend",
+      out.items.map(
+        (m) => `<div class="libraryItem">${attachment(m, rid)}${circle("goto" + m.id, "\u041A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044E", "arrow-up-right")}</div>`
+      ).join("")
+    );
+    filter();
+    if (!items.length)
+      parent.innerHTML = showEmpty("images", "\u0417\u0434\u0435\u0441\u044C \u043F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0444\u0430\u0439\u043B\u043E\u0432");
+    for (const m of out.items)
+      bind("goto" + m.id, () => {
+        close();
+        return state.jump(m.id);
+      });
+  }
+  parent.onclick = safe((e2) => {
+    const b = e2.target.closest("[data-voice],[data-media]");
+    if (!b) return;
+    const m = items.find((m2) => m2.id === +(b.dataset.media || b.dataset.voice));
+    if (m) return b.dataset.voice ? audioPlayer(b, m) : showFile(m);
+  });
+  bind("moreFiles", more2);
+  await more2();
+}
+function choose(accept = "", many = false) {
+  return new Promise((resolve) => {
+    const el = document.createElement("input");
+    el.type = "file";
+    el.accept = accept;
+    el.multiple = many;
+    el.onchange = () => resolve(many ? [...el.files] : el.files[0]);
+    el.oncancel = () => resolve(null);
+    el.click();
+  });
+}
+async function photoFile(file, avatar2 = false, maxSide = 2048) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.src = url;
+  try {
+    await img.decode();
+  } catch {
+    throw problem("\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435 \u0432 \u0444\u043E\u0440\u043C\u0430\u0442\u0435 JPG \u0438\u043B\u0438 PNG.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  const max = avatar2 ? 400 : maxSide;
+  const w = img.naturalWidth, h3 = img.naturalHeight;
+  const source = avatar2 ? Math.min(w, h3) : null;
+  const scale = Math.min(1, max / (source || Math.max(w, h3)));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round((source || w) * scale));
+  canvas.height = Math.max(1, Math.round((source || h3) * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(
+    img,
+    source ? (w - source) / 2 : 0,
+    source ? (h3 - source) / 2 : 0,
+    source || w,
+    source || h3,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+  const blob = await new Promise((r2) => canvas.toBlob(r2, "image/webp", 0.89));
+  if (!blob) throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C \u0444\u043E\u0442\u043E");
+  return new File(
+    [blob],
+    (avatar2 ? "avatar" : "photo") + (blob.type === "image/webp" ? ".webp" : ".png"),
+    { type: blob.type }
+  );
+}
+function mediaKind(f) {
+  if (/^image\/(jpeg|gif|png|webp|heic|heif|avif)$/.test(f.type)) return "photo";
+  if (/^video\/(mp4|webm|quicktime)$/.test(f.type)) return "video";
+  if (/^audio\/(mp4|ogg|webm|mpeg|wav|x-m4a)$/.test(f.type)) return "audio";
+  return "file";
+}
+function attach(files, manual = "", durationSec = 0) {
+  if (!files?.length) return;
+  if (files.length > 10) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0434\u043E 10 \u0444\u0430\u0439\u043B\u043E\u0432");
+  const rid = state.active;
+  if (files.some((f) => !f.size || f.size > 20 * 1024 * 1024))
+    throw problem("\u041A\u0430\u0436\u0434\u044B\u0439 \u0444\u0430\u0439\u043B \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043E\u0442 1 \u0431\u0430\u0439\u0442\u0430 \u0434\u043E 20 \u041C\u0411");
+  const urls = files.map((f) => URL.createObjectURL(f));
+  if (!manual) files = files.map((f) => {
+    const mime = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mov: "video/quicktime", mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm" }[f.name.split(".").pop().toLowerCase()];
+    return typeof mime === "string" && (!f.type || f.type === "application/octet-stream" || f.type === "video/x-m4v") ? new File([f], f.name, { type: mime }) : f;
+  });
+  const types = files.map((f) => manual || mediaKind(f));
+  const ctl = new AbortController();
+  const label = manual === "voice" ? "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : manual === "round" ? "\u0412\u0438\u0434\u0435\u043E\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" : files.length > 1 ? "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u044F" : "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435";
+  const cards = files.map((f, i) => {
+    const preview = types[i] === "photo" ? `<img class="preview" alt="\u0424\u043E\u0442\u043E" src="${urls[i]}">` : types[i] === "video" || types[i] === "round" ? `<video class="preview ${types[i]}" controls playsinline src="${urls[i]}"></video>` : ["audio", "voice"].includes(types[i]) ? `<audio class="preview" controls src="${urls[i]}"></audio>` : I("file", 28);
+    return `<div class="previewItem">${preview}<small>${h(f.name)} \xB7 ${bytesLabel(f.size)}</small></div>`;
+  });
+  sheet(
+    label,
+    `<div class="attachments">${cards.join("")}</div><form><textarea name="caption" rows="2" maxlength="4000" placeholder="\u041F\u043E\u0434\u043F\u0438\u0441\u044C" aria-label="\u041F\u043E\u0434\u043F\u0438\u0441\u044C"></textarea>
+ ${!manual && types.some((t) => ["photo", "video"].includes(t)) ? '<label class="check"><input name="document" type="checkbox">\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043E\u0440\u0438\u0433\u0438\u043D\u0430\u043B\u044B \u043A\u0430\u043A \u0444\u0430\u0439\u043B\u044B</label>' : ""}
+ <small id="uploadState">\u0414\u043E 20 \u041C\u0411 \u043D\u0430 \u0444\u0430\u0439\u043B</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up")}</form>`,
+    "",
+    () => {
+      ctl.abort();
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    }
+  );
+  const nonces = files.map(() => crypto.randomUUID());
+  const progress2 = $("#uploadState");
+  const album = files.length > 1 && types.every((type) => type === "photo" || type === "video") ? crypto.randomUUID() : void 0;
+  const uploaded = [];
+  let index = 0;
+  form(async ({ caption, document: document2 }) => {
+    for (; index < files.length; index++) {
+      if (rid !== state.active || ctl.signal.aborted) return;
+      let f = files[index], kind = document2 && ["photo", "video"].includes(types[index]) ? "file" : types[index];
+      progress2.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u044E " + (index + 1) + " \u0438\u0437 " + files.length + "\u2026";
+      const removePreview = kind === "photo" ? outgoingPreview(index ? "" : caption, f) : () => {
+      };
+      try {
+        if (kind === "photo" && f.type !== "image/gif") f = await photoFile(f);
+        const out = uploaded[index] ||= await api(
+          "upload",
+          { room: rid, kind, duration: durationSec },
+          f,
+          ctl.signal
+        );
+        if (ctl.signal.aborted || rid !== state.active) return;
+        await state.send(
+          { file: out.file, album: document2 ? void 0 : album, text: index ? "" : caption, nonce: nonces[index] },
+          false,
+          false,
+          kind === "photo" ? removePreview : false
+        );
+      } finally {
+        removePreview();
+      }
+    }
+    if (progress2.isConnected) close();
+  });
+}
+function capture(video = false) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+    throw problem("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u044C");
+  if (state.phone?.busy) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A");
+  const rid = state.active;
+  const host = $("#inlineRecording");
+  if (!host || !host.hidden) return;
+  if (modal.open) close();
+  $("#write")?.blur();
+  const picker = $("#picker");
+  if (picker) picker.hidden = true;
+  host.hidden = false;
+  const dock = host.closest(".dockInner");
+  dock.classList.add("isRecording");
+  for (const a of $$(".sound audio,#voiceBar audio")) a.pause();
+  let context, stopMeter, pausedAt = 0, pausedTotal = 0, finished = 0;
+  if (!video && window.AudioContext) try {
+    context = new AudioContext();
+    context.resume().catch(() => {
+    });
+  } catch {
+  }
+  const elapsed = () => Math.max(0, ((finished || pausedAt || Date.now()) - start - pausedTotal) / 1e3);
+  let stream, recorder, start, timer2, cancelled = false;
+  const stop2 = () => {
+    clearInterval(timer2);
+    stopMeter?.();
+    if (context && context.state !== "closed") context.close().catch(() => {
+    });
+    stream?.getTracks().forEach((t) => t.stop());
+  };
+  const controller = new AbortController();
+  const preview = { url: "" };
+  const observer = new MutationObserver(() => {
+    if (!host.isConnected || state.active !== rid) dismiss();
+  });
+  function dismiss() {
+    if (cancelled) return;
+    cancelled = true;
+    controller.abort();
+    observer.disconnect();
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    stop2();
+    if (preview.url) URL.revokeObjectURL(preview.url);
+    host.replaceChildren();
+    host.hidden = true;
+    dock.classList.remove("isRecording");
+  }
+  observer.observe($("#root"), { subtree: true, childList: true });
+  host.innerHTML = `<div class="record">${video ? '<video id="mirror" autoplay muted playsinline></video>' : '<canvas id="levels" width="480" height="112" aria-label="\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0430"></canvas>'}<b id="counter">00:00</b><small>${video ? "\u0414\u043E 60 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u0414\u043E 5 \u043C\u0438\u043D\u0443\u0442 \xB7 \u043C\u043E\u0436\u043D\u043E \u043F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0434 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u043E\u0439"}</small></div><div class="voiceControls">${video ? "" : btn("pauseRecord", "\u041F\u0430\u0443\u0437\u0430", "pause")}${btn("stopRecord", video ? "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C" : "\u0413\u043E\u0442\u043E\u0432\u043E", "square", "btn primary")}</div>${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430")}`;
+  bind("cancelRecord", dismiss);
+  const button2 = $("#stopRecord");
+  button2.disabled = true;
+  if (!video) $("#pauseRecord").disabled = true;
+  return (async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: video ? {
+          facingMode: "user",
+          width: { ideal: 480 },
+          height: { ideal: 480 }
+        } : false,
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+      });
+      if (cancelled) return stop2();
+      if (video) {
+        $("#mirror").srcObject = stream;
+        $("#mirror").play().catch(() => {
+        });
+      }
+      const options3 = video ? ["video/mp4", "video/webm;codecs=vp8,opus", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
+      const mimeType = options3.find((t) => MediaRecorder.isTypeSupported(t));
+      const parts = [];
+      recorder = new MediaRecorder(stream, {
+        ...mimeType ? { mimeType } : {},
+        audioBitsPerSecond: 96e3,
+        videoBitsPerSecond: 9e5
+      });
+      recorder.ondataavailable = (e2) => {
+        if (e2.data.size) parts.push(e2.data);
+      };
+      recorder.onerror = () => {
+        if (!cancelled) {
+          dismiss();
+          toast("\u0417\u0430\u043F\u0438\u0441\u044C \u043F\u0440\u0435\u0440\u0432\u0430\u043D\u0430");
+        }
+      };
+      recorder.onstop = safe(() => {
+        stop2();
+        if (cancelled || rid !== state.active) return;
+        const type = recorder.mimeType.split(";")[0] || parts[0]?.type.split(";")[0] || options3[0].split(";")[0];
+        const file = new File(
+          parts,
+          video ? "\u0412\u0438\u0434\u0435\u043E." + type.split("/")[1] : "\u0413\u043E\u043B\u043E\u0441." + (type === "audio/mp4" ? "m4a" : type.split("/")[1]),
+          { type }
+        );
+        if (!file.size) {
+          dismiss();
+          throw problem("\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043A\u043E\u0440\u043E\u0442\u043A\u0430\u044F");
+        }
+        const duration2 = Math.max(1, Math.round(elapsed()));
+        const kind = video ? "round" : "voice";
+        preview.url = URL.createObjectURL(file);
+        host.innerHTML = `<div class="record previewRecording">${video ? `<video class="preview round" playsinline controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043A\u0440\u0443\u0436\u043E\u043A"></video>` : `<audio class="preview" controls src="${preview.url}" aria-label="\u041F\u0440\u043E\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u044C"></audio>`}
+          <small id="recordingStatus" role="status">\u0417\u0430\u043F\u0438\u0441\u044C \u0433\u043E\u0442\u043E\u0432\u0430 \u043A \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0435</small></div>
+          <div class="voiceControls">${btn("cancelRecord", "\u041E\u0442\u043C\u0435\u043D\u0430", "x")}${btn("sendRecording", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "arrow-up", "btn primary")}</div>`;
+        bind("cancelRecord", dismiss);
+        const nonce = crypto.randomUUID();
+        let uploaded;
+        bind("sendRecording", async () => {
+          const sendButton = $("#sendRecording");
+          const status = $("#recordingStatus");
+          sendButton.disabled = true;
+          status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C\u2026";
+          try {
+            uploaded ||= (await api("upload", { room: rid, kind, duration: duration2 }, file, controller.signal)).file;
+            if (cancelled || state.active !== rid) return;
+            await state.send({ file: uploaded, text: "", nonce }, false);
+            dismiss();
+          } catch (e2) {
+            if (!cancelled) status.textContent = e2.show || e2.status ? e2.message : "\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437.";
+          } finally {
+            sendButton.disabled = false;
+          }
+        });
+      });
+      if (video) recorder.start();
+      else recorder.start(500);
+      start = Date.now();
+      button2.disabled = false;
+      if (!video) {
+        try {
+          stopMeter = startMeter(stream, context);
+        } catch {
+        }
+        const pause = $("#pauseRecord");
+        pause.disabled = false;
+        bind("pauseRecord", () => {
+          if (recorder.state === "recording") {
+            recorder.pause();
+            pausedAt = Date.now();
+            $("#levels").dataset.paused = "yes";
+          } else if (recorder.state === "paused") {
+            recorder.resume();
+            pausedTotal += Date.now() - pausedAt;
+            pausedAt = 0;
+            delete $("#levels").dataset.paused;
+          }
+          const label = pausedAt ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : "\u041F\u0430\u0443\u0437\u0430";
+          pause.innerHTML = I(pausedAt ? "play" : "pause", 18) + label;
+          pause.title = label;
+          pause.setAttribute("aria-label", label);
+        });
+      }
+      const end = () => {
+        finished = pausedAt || Date.now();
+        button2.disabled = true;
+        if (!video) $("#pauseRecord").disabled = true;
+        if (recorder.state !== "inactive") recorder.stop();
+      };
+      bind("stopRecord", end);
+      timer2 = setInterval(() => {
+        const seconds = elapsed();
+        $("#counter").textContent = duration(seconds);
+        if (seconds >= (video ? 60 : 300)) end();
+      }, 250);
+    } catch (e2) {
+      stop2();
+      if (!cancelled) {
+        dismiss();
+        throw e2;
+      }
+    }
+  })();
+}
+
+// web/appearance-settings.js
+var labels2 = { theme: "\u0422\u0435\u043C\u0430", accent: "\u0426\u0432\u0435\u0442", icons: "\u041D\u0430\u0431\u043E\u0440 \u0437\u043D\u0430\u0447\u043A\u043E\u0432", bubbles: "\u0424\u043E\u0440\u043C\u0430 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", sendIcon: "\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", navStyle: "\u041D\u0438\u0436\u043D\u044F\u044F \u043F\u0430\u043D\u0435\u043B\u044C", wall: "\u041E\u0431\u043E\u0438", messageMotion: "\u041F\u043E\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439", receipts: "\u0412\u0440\u0435\u043C\u044F \u0438 \u0433\u0430\u043B\u043E\u0447\u043A\u0438", density: "\u041F\u043B\u043E\u0442\u043D\u043E\u0441\u0442\u044C", mobileEnter: "Enter \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435", font: "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0435\u043A\u0441\u0442\u0430" };
+function appearanceSettings({ room: room2 = null, tab = "styles" } = {}) {
+  const user = state.me.id;
+  const look = readLook(prefs, user, room2);
+  const write = (name, value) => {
+    if (room2) {
+      const key2 = lookKey(user, room2);
+      setPref(key2, { ...prefs(key2, {}) || {}, [name]: value });
+    } else setPref(name, value);
+  };
+  const group2 = (name) => `<section class="appearanceGroup lookGroup"><h3>${labels2[name]}</h3><div class="lookOptions">${lookChoices[name].map(([value, label]) => `<button type="button" class="lookChoice ${String(look[name]) === String(value) ? "selected" : ""}" data-look="${name}" data-value="${value}" aria-pressed="${String(look[name]) === String(value)}" id="${name + value}">${name === "sendIcon" ? I({ arrow: "arrow-up", plane: "send", rocket: "rocket", star: "star" }[value]) : ""}${h(label)}</button>`).join("")}</div></section>`;
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.8.0", `
+ <div class="lookScope"><b>${room2 ? "\u042D\u0442\u043E\u0442 \u0447\u0430\u0442" : "\u0412\u0435\u0441\u044C \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440"}</b><small>${room2 ? "\u0412\u0438\u0434 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u044F\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435."}</small>${state.active ? btn("switchLookScope", room2 ? "\u0414\u043B\u044F \u0432\u0441\u0435\u0433\u043E \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430" : "\u041E\u0442\u0434\u0435\u043B\u044C\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E \u0447\u0430\u0442\u0430", "palette", "plain") : ""}</div>
+ <div class="lookPreview"><div class="lookPreviewHead">${I("messages-square")}<b>\u041F\u0440\u0435\u0434\u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440</b></div><div class="msg"><div class="bubble"><p>\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0430\u043A \u0442\u0435\u0431\u0435 \u043C\u043E\u0439 \u0441\u0442\u0438\u043B\u044C?</p><div class="meta"><time>12:30</time></div></div></div><div class="msg mine"><div class="bubble"><p>\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E</p><div class="meta"><time>12:31</time>${I("check-check", 16)}</div></div></div><div class="lookPreviewComposer"><span>\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435</span><span class="lookSendSample">${I("send-message", 22)}</span></div></div>
+ <div class="lookTabs">${[["styles", "\u0421\u0442\u0438\u043B\u0438"], ["details", "\u0414\u0435\u0442\u0430\u043B\u0438"], ["walls", "\u041E\u0431\u043E\u0438"]].map(([key2, title]) => btn("lookTab" + key2, title, "", "tab " + (tab === key2 ? "selected" : ""))).join("")}</div>
+ ${tab === "styles" ? `<div class="lookPresetGrid">${Object.entries(lookPresets).map(([key2, p]) => `<button type="button" class="lookPreset ${look.skin === key2 ? "selected" : ""}" data-preset="${key2}" aria-pressed="${look.skin === key2}"><span class="lookPresetArt ${key2}"><i></i><i></i><i></i>${I(p.values.sendIcon === "star" ? "star" : p.values.sendIcon === "rocket" ? "rocket" : "send", 24)}</span><b>${p.name}</b><small>${p.note}</small></button>`).join("")}</div>${group2("theme")}${group2("accent")}` : tab === "details" ? ["bubbles", "icons", "sendIcon", "navStyle", "messageMotion", "receipts", "density", "font", "mobileEnter"].map(group2).join("") : `${group2("wall")}<div class="wallTools">${btn("uploadWall", "\u0421\u0432\u043E\u0451 \u0444\u043E\u0442\u043E", "images")}${look.image ? btn("removeWall", "\u0423\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "trash-2") : ""}</div>${look.image ? '<div class="wallPreview"></div>' : ""}<label class="lookColor">\u042F\u0440\u043A\u043E\u0441\u0442\u044C \u0441\u0432\u043E\u0438\u0445 \u043E\u0431\u043E\u0435\u0432<input id="wallOpacity" type="range" min="15" max="100" step="5" value="${look.wallOpacity}"></label><small>\u0421\u0438\u044F\u043D\u0438\u0435, \u0437\u0432\u0451\u0437\u0434\u044B, \u0434\u043E\u0436\u0434\u044C \u0438 \u0432\u043E\u043B\u043D\u044B \u0430\u043D\u0438\u043C\u0438\u0440\u043E\u0432\u0430\u043D\u044B. \u041F\u0440\u0438 \u0443\u043C\u0435\u043D\u044C\u0448\u0435\u043D\u0438\u0438 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435 \u0444\u043E\u043D \u043E\u0441\u0442\u0430\u0451\u0442\u0441\u044F \u0441\u0442\u0430\u0442\u0438\u0447\u043D\u044B\u043C.</small>`}
+ <label class="lookColor">\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439<input id="mineColor" type="color" value="${h(look.mineColor || "#4b6e87")}"></label>${btn("resetMine", "\u0426\u0432\u0435\u0442 \u0438\u0437 \u0442\u0435\u043C\u044B", "", "plain")}
+ ${btn("shareStyle", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435\u043C", "share-2")}
+ ${btn("resetLook", room2 ? "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0439 \u0441\u0442\u0438\u043B\u044C \u0447\u0430\u0442\u0430" : "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0432\u0438\u0434", "rotate-ccw", "btn lookReset")}
+ `, "appearanceSheet", () => applyTheme());
+  applyTheme({ appearanceRoom: room2 });
+  bind("shareStyle", () => {
+    const current = readLook(prefs, user, room2);
+    const params = new URLSearchParams();
+    for (const key2 of Object.keys(lookChoices)) if (!["mobileEnter"].includes(key2)) params.set(key2, current[key2]);
+    params.set("skin", current.skin);
+    if (current.mineColor) params.set("mineColor", current.mineColor);
+    return copy("https://ssait.ru/chat/#style=" + encodeURIComponent(params.toString()));
+  });
+  const refresh = () => appearanceSettings({ room: room2, tab });
+  bind("switchLookScope", () => appearanceSettings({ room: room2 ? null : state.active, tab }));
+  for (const key2 of ["styles", "details", "walls"]) bind("lookTab" + key2, () => appearanceSettings({ room: room2, tab: key2 }));
+  for (const el of $$("[data-look]")) bind(el.id, () => {
+    const name = el.dataset.look;
+    write(name, name === "font" ? Number(el.dataset.value) : el.dataset.value);
+    refresh();
+  });
+  for (const el of $$("[data-preset]")) el.onclick = () => {
+    for (const [k, v] of Object.entries(lookPresets[el.dataset.preset].values)) write(k, v);
+    refresh();
+  };
+  $("#mineColor").oninput = (e2) => {
+    write("mineColor", e2.target.value);
+    applyTheme({ appearanceRoom: room2 });
+  };
+  bind("resetMine", () => {
+    write("mineColor", null);
+    refresh();
+  });
+  const opacity = $("#wallOpacity");
+  if (opacity) opacity.oninput = (e2) => {
+    write("wallOpacity", +e2.target.value);
+    applyTheme({ appearanceRoom: room2 });
+  };
+  bind("resetLook", () => {
+    if (room2) setPref(lookKey(user, room2), null);
+    else for (const [k, v] of Object.entries(lookDefaults)) setPref(k, v);
+    refresh();
+  });
+  bind("uploadWall", async () => {
+    const file = await choose("image/*");
+    if (!file) return;
+    const prepared = await photoFile(file);
+    const data = await new Promise((ok, fail) => {
+      const reader = new FileReader();
+      reader.onload = () => ok(reader.result);
+      reader.onerror = fail;
+      reader.readAsDataURL(prepared);
+    });
+    const key2 = wallKey(user, room2);
+    setPref(key2, data);
+    if (prefs(key2) !== data) throw problem("\u041D\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442 \u043C\u0435\u0441\u0442\u0430 \u0434\u043B\u044F \u043E\u0431\u043E\u0435\u0432");
+    write("wall", "photo");
+    refresh();
+    toast("\u041E\u0431\u043E\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
+  });
+  bind("removeWall", () => {
+    setPref(wallKey(user, room2), null);
+    write("wall", "pattern");
+    refresh();
+  });
+}
+function offerLook(value) {
+  const params = new URLSearchParams(value), next = {};
+  for (const [key2, choices2] of Object.entries(lookChoices)) {
+    if (key2 === "mobileEnter") continue;
+    const choice = choices2.find(([v]) => String(v) === params.get(key2));
+    if (choice) next[key2] = choice[0];
+  }
+  if (Object.hasOwn(lookPresets, params.get("skin"))) next.skin = params.get("skin");
+  if (/^#[a-f0-9]{6}$/i.test(params.get("mineColor"))) next.mineColor = params.get("mineColor");
+  history.replaceState(null, "", location.pathname);
+  if (!next.skin) return toast("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0442\u0435\u043C\u0443");
+  sheet("\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \xB7 1.8.0", "<p>\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043B\u044C \xAB" + h(lookPresets[next.skin].name) + "\xBB \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435?</p>" + btn("acceptStyle", "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C"));
+  bind("acceptStyle", () => {
+    for (const [k, v] of Object.entries(next)) setPref(k, v);
+    appearanceSettings();
+  });
+}
+
+// web/admin-console.js
+var date = (value) => value ? day(value) + " \xB7 " + clock(value) : "\u0415\u0449\u0451 \u043D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u043B\u0441\u044F";
+var activity = (value) => value && Date.now() - value < 78e3 ? "\u0412 \u0441\u0435\u0442\u0438" : date(value);
+var actions = { review_suggestion: "\u0418\u0437\u043C\u0435\u043D\u0451\u043D \u0441\u0442\u0430\u0442\u0443\u0441 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", support_team: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0430 \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", announcement: "\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", announcement_remove: "\u0423\u0434\u0430\u043B\u0435\u043D\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", password_reset: "\u0421\u0431\u0440\u043E\u0441 \u043F\u0430\u0440\u043E\u043B\u044F", admin_grant: "\u0412\u044B\u0434\u0430\u043D \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043F\u0430\u043D\u0435\u043B\u0438", admin_revoke: "\u041E\u0442\u043E\u0437\u0432\u0430\u043D \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043F\u0430\u043D\u0435\u043B\u0438", verification: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0430 \u0433\u0430\u043B\u043E\u0447\u043A\u0430", badge: "\u0418\u0437\u043C\u0435\u043D\u0451\u043D \u0437\u043D\u0430\u0447\u043E\u043A", note: "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430 \u0437\u0430\u043C\u0435\u0442\u043A\u0430", revoke_sessions: "\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B \u0441\u0435\u0430\u043D\u0441\u044B" };
+async function adminDirectory(openAccount, back2) {
+  sheet("\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438", `<div class="adminToolbar">${btn("adminBack", "\u041F\u0430\u043D\u0435\u043B\u044C", "chevron-left")}${btn("directoryRefresh", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div>
+    <form id="directorySearch"><label>\u0418\u043C\u044F \u0438\u043B\u0438 \u043D\u0438\u043A<input type="search" name="query" maxlength="60" autocomplete="off" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439"></label>
+    <label>\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C<select name="filter"><option value="all">\u0412\u0441\u0435\u0445</option><option value="online">\u0412 \u0441\u0435\u0442\u0438</option><option value="new">\u041D\u043E\u0432\u044B\u0445 \u0437\u0430 \u0441\u0443\u0442\u043A\u0438</option><option value="admins">\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432</option><option value="verified">\u0421 \u0433\u0430\u043B\u043E\u0447\u043A\u043E\u0439</option></select></label>${submit("\u041D\u0430\u0439\u0442\u0438", "search")}</form>
+    <p id="directoryStatus" role="status"></p><div id="directoryList" class="menu"></div>${btn("directoryMore", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451")}`, "adminConsole");
+  bind("adminBack", back2);
+  const list2 = $("#directoryList"), status = $("#directoryStatus"), more2 = $("#directoryMore");
+  let before = null, query = "", filter = "all", version3 = 0, all = [];
+  async function load(reset = false) {
+    const request = ++version3;
+    if (reset) {
+      before = null;
+      all = [];
+      list2.replaceChildren();
+    }
+    more2.disabled = true;
+    more2.hidden = true;
+    status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439\u2026";
+    try {
+      const out = await api("adminUsers", { query, filter, before });
+      if (!list2.isConnected || request !== version3) return;
+      before = out.next;
+      all.push(...out.users);
+      list2.innerHTML = all.map((p, i) => `<button type="button" class="entry adminPerson" id="directoryUser${i}"><span class="adminInitial" aria-hidden="true">${h([...p.name][0])}</span>${column(p.name, "@" + p.nick + " \xB7 " + activity(p.presence), nameMarks(p))}<span class="muted">${p.siteOwner ? "\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446" : p.siteAdmin ? "\u0410\u0434\u043C\u0438\u043D" : ""}</span></button>`).join("");
+      all.forEach((p, i) => bind("directoryUser" + i, () => openAccount(p.nick)));
+      status.textContent = all.length ? "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \xB7 " + all.length : "\u041F\u043E \u044D\u0442\u043E\u043C\u0443 \u0437\u0430\u043F\u0440\u043E\u0441\u0443 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435\u0442.";
+      more2.hidden = !before;
+    } catch (error) {
+      if (status.isConnected && request === version3) {
+        status.textContent = error.message || "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A";
+        more2.hidden = false;
+      }
+    } finally {
+      if (more2.isConnected && request === version3) more2.disabled = false;
+    }
+  }
+  form(async (fields) => {
+    query = fields.query;
+    filter = fields.filter;
+    await load(true);
+  }, "#directorySearch");
+  bind("directoryRefresh", () => load(true));
+  bind("directoryMore", () => load());
+  await load(true);
+}
+async function adminAccountDetails(target, back2) {
+  sheet("@" + target.nick, '<p id="accountLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430\u2026</p>', "adminConsole");
+  const marker = $("#accountLoading");
+  const out = await api("adminUserDetails", { person: target.id, nick: target.nick });
+  if (!marker.isConnected) return;
+  sheet("\u0410\u043A\u043A\u0430\u0443\u043D\u0442 \xB7 @" + target.nick, `<div class="adminToolbar">${btn("accountBack", "\u041D\u0430\u0437\u0430\u0434", "chevron-left")}${btn("accountReload", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div>
+    <div class="adminIdentity">${column(out.profile.name, "@" + out.profile.nick, nameMarks(target))}<small>ID \xB7 ${target.id}</small><small>\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F \xB7 ${h(date(out.profile.created))}</small><small>\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0432\u0438\u0437\u0438\u0442 \xB7 ${h(activity(out.profile.presence))}</small></div>
+    <section class="adminSection"><h3>\u0421\u0435\u0430\u043D\u0441\u044B \xB7 ${out.sessions.length}${out.sessions.length === 30 ? " \u0438 \u0431\u043E\u043B\u0435\u0435" : ""}</h3>
+    ${out.sessions.map((item) => `<div class="adminSession">${column(item.device || "\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E", "\u0412\u0445\u043E\u0434 \xB7 " + date(item.created))}<small>\u0418\u0441\u0442\u0435\u043A\u0430\u0435\u0442 \xB7 ${h(date(item.expires))}</small></div>`).join("") || '<p class="muted">\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0445 \u0441\u0435\u0430\u043D\u0441\u043E\u0432 \u043D\u0435\u0442.</p>'}
+    ${btn("accountRevoke", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B", "log-out")}</section>
+    <form id="accountNote"><label>\u0417\u0430\u043C\u0435\u0442\u043A\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430<textarea name="body" rows="4" maxlength="2000" placeholder="\u041A\u043E\u043D\u0442\u0435\u043A\u0441\u0442 \u043E\u0431\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0438\u043B\u0438 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u043D\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F">${h(out.note.body)}</textarea></label>
+    <small>\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0443 SSAIT.${out.note.updated ? " \u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430 \xB7 " + h(date(out.note.updated)) : ""}</small>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u0430\u043C\u0435\u0442\u043A\u0443", "save")}</form>`, "adminConsole");
+  bind("accountBack", back2);
+  bind("accountReload", () => adminAccountDetails(target, back2));
+  bind("accountRevoke", () => confirmBox("\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B @" + target.nick + "?", target.id === state.me.id ? "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u0435\u043D." : "\u041D\u0430 \u0432\u0441\u0435\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u044D\u0442\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u043F\u043E\u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0432\u0445\u043E\u0434.", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C", async () => {
+    const result = await api("adminRevokeSessions", { person: target.id, nick: target.nick });
+    toast("\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E \u0441\u0435\u0430\u043D\u0441\u043E\u0432 \xB7 " + result.count);
+    await adminAccountDetails(target, back2);
+  }));
+  form(async (fields) => {
+    await api("adminNote", { person: target.id, nick: target.nick, body: fields.body });
+    toast("\u0417\u0430\u043C\u0435\u0442\u043A\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430");
+  }, "#accountNote");
+}
+async function adminAudit(back2) {
+  sheet("\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432", `<div class="adminToolbar">${btn("auditBack", "\u041F\u0430\u043D\u0435\u043B\u044C", "chevron-left")}${btn("auditRefresh", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div><p id="auditStatus" role="status"></p><div id="auditEvents" class="adminTimeline"></div>${btn("auditMore", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451")}`, "adminConsole");
+  bind("auditBack", back2);
+  const list2 = $("#auditEvents"), status = $("#auditStatus"), more2 = $("#auditMore");
+  let before = null, version3 = 0;
+  async function load(reset = false) {
+    const request = ++version3;
+    if (reset) {
+      before = null;
+      list2.replaceChildren();
+    }
+    more2.hidden = true;
+    more2.disabled = true;
+    status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0436\u0443\u0440\u043D\u0430\u043B\u2026";
+    try {
+      const out = await api("adminAudit", { before });
+      if (!list2.isConnected || request !== version3) return;
+      before = out.next;
+      list2.insertAdjacentHTML("beforeend", out.events.map((item) => `<article class="adminEvent"><small>${h(date(item.created))}</small><b>${h(actions[item.action] || item.action)}</b><p>@${h(item.actor || "\u0443\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442")}${item.targetNick ? " \u2192 @" + h(item.targetNick) : item.target ? " \u2192 ID " + item.target : ""}</p>${item.action === "admin_grant" ? "<small>\u041F\u0440\u0430\u0432\u0430 \xB7 " + h(item.detail) + "</small>" : ""}</article>`).join(""));
+      status.textContent = list2.children.length ? "" : "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.";
+      more2.hidden = !before;
+    } catch (error) {
+      if (status.isConnected && request === version3) {
+        status.textContent = error.message;
+        more2.hidden = false;
+      }
+    } finally {
+      if (more2.isConnected && request === version3) more2.disabled = false;
+    }
+  }
+  bind("auditRefresh", () => load(true));
+  bind("auditMore", () => load());
+  await load(true);
+}
+
+// web/community.js
+async function support() {
+  sheet("\u0411\u043E\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", '<p id="supportPeople" class="muted" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043A\u043E\u043C\u0430\u043D\u0434\u0443\u2026</p>');
+  const marker = $("#supportPeople");
+  const { members } = await api("supportTeam");
+  if (!marker.isConnected) return;
+  const available = members.filter((p) => p.nick !== state.me.nick);
+  sheet("\u0411\u043E\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", available.length ? `<p>\u041A\u043E\u043C\u0443 \u043D\u0430\u043F\u0438\u0441\u0430\u0442\u044C?</p><div class="menu">${available.map((p, i) => entry("supportPerson" + i, p.name, "headphones", "@" + p.nick)).join("")}</div>` : '<p class="muted">\u0421\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438.</p>');
+  available.forEach((p, i) => bind("supportPerson" + i, () => state.person(p.nick)));
+}
+async function editSupport(back2) {
+  const marker = $("#modalTitle");
+  const { members } = await api("supportTeam");
+  if (!marker.isConnected) return;
+  sheet("\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", `<form>
+    ${[0, 1, 2].map((i) => `<label>\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A ${i + 1}<input name="support${i}" value="${h(members[i]?.nick)}"
+      placeholder="@\u043D\u0438\u043A" autocapitalize="off" autocomplete="off" maxlength="25"></label>`).join("")}
+    ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043A\u043E\u043C\u0430\u043D\u0434\u0443")}</form>${btn("backCommunity", "\u0412 \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C")}`);
+  bind("backCommunity", back2);
+  form(async (fields) => {
+    await api("adminSupport", { members: Object.values(fields).map((n) => n.trim()).filter(Boolean) });
+    toast("\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430");
+    await back2();
+  });
+}
+function editAnnouncement(back2) {
+  const current = state.announcement;
+  let photo, url;
+  const ctl = new AbortController();
+  sheet("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", `<form>
+    <label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input name="title" value="${h(current?.title)}" maxlength="80" required></label>
+    <label>\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435<textarea name="body" rows="5" maxlength="1200" required>${h(current?.body)}</textarea></label>
+    <label class="check" ${current?.file ? "" : "hidden"}><input name="keepPhoto" type="checkbox" checked>\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0442\u0435\u043A\u0443\u0449\u0435\u0435 \u0444\u043E\u0442\u043E</label>
+    <p id="announcementPreview" hidden></p>${btn("addAnnouncementPhoto", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0444\u043E\u0442\u043E", "image")}
+    ${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0434\u043B\u044F \u0432\u0441\u0435\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439")}</form>
+    ${current ? btn("unpublishAnnouncement", "\u0421\u043D\u044F\u0442\u044C \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "", "btn danger") : ""}
+    ${btn("backCommunity", "\u0412 \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C")}`, "", () => {
+    ctl.abort();
+    if (url) URL.revokeObjectURL(url);
+  });
+  bind("backCommunity", back2);
+  bind("addAnnouncementPhoto", async () => {
+    const file = await choose("image/*");
+    if (!file || ctl.signal.aborted) return;
+    photo = await photoFile(file, true);
+    if (ctl.signal.aborted) return;
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(photo);
+    const preview = $("#announcementPreview");
+    preview.hidden = false;
+    preview.innerHTML = `<img src="${url}" alt="\u0424\u043E\u0442\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F">`;
+  });
+  form(async ({ title, body, keepPhoto }) => {
+    const file = photo ? (await api("adminAnnouncementMedia", {}, photo, ctl.signal)).file : null;
+    if (ctl.signal.aborted) return;
+    await api("adminAnnouncement", { title, body, file, keepPhoto: !file && Boolean(keepPhoto) });
+    if (ctl.signal.aborted) return;
+    await state.sync();
+    toast("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435 \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E");
+    if (!ctl.signal.aborted) await back2();
+  });
+  bind("unpublishAnnouncement", async () => {
+    await api("adminAnnouncement", { remove: true });
+    if (ctl.signal.aborted) return;
+    await state.sync();
+    if (!ctl.signal.aborted) await back2();
+  });
+}
+async function viewAnnouncement() {
+  const notice = state.announcement;
+  if (!notice) {
+    sheet("\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", '<p class="muted">\u0421\u0435\u0439\u0447\u0430\u0441 \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0439 \u043D\u0435\u0442.</p>');
+    return;
+  }
+  let url;
+  const ctl = new AbortController();
+  sheet(notice.title, `<div id="announcementImage" hidden></div><p class="announcementBody">${h(notice.body)}</p>`, "", () => {
+    ctl.abort();
+    if (url) URL.revokeObjectURL(url);
+  });
+  const image = $("#announcementImage");
+  if (!notice.file) return;
+  const blob = await api("announcementFile", { published: notice.published }, null, ctl.signal);
+  if (ctl.signal.aborted) return;
+  url = URL.createObjectURL(blob);
+  image.innerHTML = `<img src="${url}" alt="\u0424\u043E\u0442\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F">`;
+  image.hidden = false;
+}
+function announcementBanner() {
+  const el = $("#announcementBanner");
+  if (!el) return;
+  const notice = state.announcement;
+  const key2 = "announcement." + state.me.id;
+  el.hidden = !notice || state.view !== "chats" || prefs(key2) === notice.published;
+  if (el.hidden || el.dataset.published === String(notice.published)) return;
+  el.dataset.published = notice.published;
+  el.innerHTML = entry("readAnnouncement", notice.title, "megaphone", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435") + btn("dismissAnnouncement", "\u0421\u043A\u0440\u044B\u0442\u044C", "x", "circle");
+  bind("readAnnouncement", viewAnnouncement);
+  bind("dismissAnnouncement", () => {
+    setPref(key2, notice.published);
+    el.hidden = true;
+  });
+}
+
+// web/phone-input.js
+var phonePrefix = "+7 9";
+function formatPhoneNumber(value = "") {
+  const raw = String(value).trim();
+  const digits = raw.replace(/\D/g, "");
+  let rest;
+  if (!digits) return phonePrefix;
+  if (digits.startsWith("79")) rest = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("89")) rest = digits.slice(2);
+  else if (digits.length === 10 && digits.startsWith("9")) rest = digits.slice(1);
+  else if (!raw.startsWith("+") && digits.length <= 9) rest = digits;
+  else return raw;
+  if (rest.length > 9) return raw;
+  return phonePrefix + rest.slice(0, 2) + (rest.length > 2 ? " " + rest.slice(2, 5) : "") + (rest.length > 5 ? "-" + rest.slice(5, 7) : "") + (rest.length > 7 ? "-" + rest.slice(7, 9) : "");
+}
+function bindPhoneInput(input) {
+  if (!input || input.dataset.phoneBound) return;
+  input.dataset.phoneBound = "true";
+  input.value = formatPhoneNumber(input.value);
+  input.addEventListener("keydown", (e2) => {
+    const start = input.selectionStart, end = input.selectionEnd;
+    if (start === end && (e2.key === "Backspace" && start <= 4 || e2.key === "Delete" && start < 4)) e2.preventDefault();
+  });
+  input.addEventListener("input", () => {
+    const old = input.value, caret = input.selectionStart;
+    const count = old.slice(0, caret).replace(/\D/g, "").length;
+    input.value = formatPhoneNumber(old);
+    if (caret === old.length) return input.setSelectionRange(input.value.length, input.value.length);
+    let seen = 0, pos = 0;
+    while (pos < input.value.length && seen < count) {
+      if (/\d/.test(input.value[pos])) seen++;
+      pos++;
+    }
+    pos = Math.max(4, pos);
+    input.setSelectionRange(pos, pos);
+  });
+}
+
+// web/phone-contacts.js
+function key(name) {
+  return "phoneContacts." + state.me?.id + "." + name;
+}
+function normalizePhoneNumber(value) {
+  const number = value.trim().replace(/[\s()-]/g, "");
+  if (!/^\+79\d{9}$/.test(number)) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 11 \u0446\u0438\u0444\u0440, \u043D\u0430\u0447\u0438\u043D\u0430\u044F \u0441 +7 9.");
+  return number;
+}
+async function savePhoneNumber(value, phoneContacts2) {
+  const account = state.me.id;
+  const number = normalizePhoneNumber(value);
+  const saved3 = await api("accountPhone", { phone: number, phoneContacts: phoneContacts2 });
+  if (state.me?.id !== account) return false;
+  state.me.phone = saved3.phone || number;
+  state.me.phoneContacts = saved3.phoneContacts === 1;
+  setPref(key("number"), null);
+  dismissPhoneOffer();
+  return true;
+}
+var phoneVisibility = (checked = false) => `<label class="check phoneSharing"><input type="checkbox" name="phoneContacts" ${checked ? "checked" : ""}>\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u043C\u043E\u0439 \u043D\u043E\u043C\u0435\u0440 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C SSAIT</label>`;
+function canPickContacts() {
+  return typeof navigator.contacts?.select === "function";
+}
+function mergeContacts(items) {
+  const values = new Map((prefs(key("list"), []) || []).map((p) => [p.tel, p]));
+  for (const item of items) {
+    for (const value of item.tel || []) {
+      const tel = String(value).trim().replace(/[^+\d]/g, "");
+      if (!/^\+?\d{7,15}$/.test(tel)) continue;
+      if (values.size >= 200 && !values.has(tel)) continue;
+      values.set(tel, { tel, name: String(item.name?.[0] || tel).slice(0, 64) });
+    }
+  }
+  setPref(key("list"), [...values.values()]);
+}
+function phoneContacts() {
+  const account = state.me.id;
+  const number = state.me.phone || prefs(key("number"), "");
+  const contacts2 = prefs(key("list"), []);
+  sheet("\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", `
+    <form id="phoneNumberForm"><label>\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430<input type="tel" name="phone" inputmode="tel"
+      autocomplete="tel" placeholder="+7 9XX XXX-XX-XX" value="${h(formatPhoneNumber(number))}" required></label>
+    ${phoneVisibility(state.me.phoneContacts)}
+    <small>\u041D\u043E\u043C\u0435\u0440 \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0432 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435. \u0415\u0441\u043B\u0438 \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437, \u0435\u0433\u043E \u0443\u0432\u0438\u0434\u044F\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0442\u0435, \u043A\u043E\u0433\u043E \u0432\u044B \u0434\u043E\u0431\u0430\u0432\u0438\u043B\u0438 \u0432 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B SSAIT.</small>
+    ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440")}</form>
+    <h3>\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435</h3>
+    <small>\u0412\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435.</small>
+    ${canPickContacts() ? btn("pickPhoneContacts", "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round", "btn primary") : '<p class="muted">\u0412 \u044D\u0442\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435 \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438\u0437 \u0444\u0430\u0439\u043B\u0430 vCard (.vcf).</p>'}
+    ${btn("importVcard", "\u0418\u043C\u043F\u043E\u0440\u0442 \u0438\u0437 vCard", "download")}
+
+    <div class="menu">${contacts2.map((p, i) => entry("phoneInvite" + i, p.name, "user-round", p.tel)).join("")}</div>
+    ${contacts2.length ? btn("clearPhoneContacts", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "trash-2") : ""}`);
+  bindPhoneInput($("#phoneNumberForm [name=phone]"));
+  const intact = () => state.me?.id === account && Boolean($("#phoneNumberForm"));
+  form(async ({ phone: phone2, phoneContacts: sharing }) => {
+    if (!await savePhoneNumber(phone2, sharing === "on") || !intact()) return;
+    state.list?.();
+    toast("\u041D\u043E\u043C\u0435\u0440 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
+    phoneContacts();
+  }, "#phoneNumberForm");
+  bind("pickPhoneContacts", async () => {
+    try {
+      const contacts3 = await navigator.contacts.select(["name", "tel"], { multiple: true });
+      if (!intact() || !contacts3.length) return;
+      mergeContacts(contacts3);
+      dismissPhoneOffer();
+      phoneContacts();
+    } catch (e2) {
+      if (e2.name !== "AbortError") throw problem("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432. \u041C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C vCard.");
+    }
+  });
+  bind("importVcard", async () => {
+    const file = await choose(".vcf,text/vcard,text/x-vcard");
+    if (!file || !intact()) return;
+    if (file.size > 6e5) throw problem("\u0424\u0430\u0439\u043B vCard \u0434\u043E\u043B\u0436\u0435\u043D \u0431\u044B\u0442\u044C \u043C\u0435\u043D\u044C\u0448\u0435 600 \u041A\u0411.");
+    const text = await file.text();
+    if (!intact()) return;
+    const contacts3 = text.replace(/\r?\n[ \t]/g, "").split(/BEGIN:VCARD/i).slice(1, 201).map((card) => ({
+      name: [card.match(/^FN(?:;[^:]*)?:(.*)$/im)?.[1]?.trim()],
+      tel: [...card.matchAll(/^TEL(?:;[^:]*)?:(.*)$/gim)].map((match) => match[1].replace(/^tel:/i, ""))
+    }));
+    if (!contacts3.some((contact2) => contact2.tel.length)) throw problem("\u0412 \u0444\u0430\u0439\u043B\u0435 \u043D\u0435\u0442 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432 \u0441 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430\u043C\u0438.");
+    mergeContacts(contacts3);
+    dismissPhoneOffer();
+    phoneContacts();
+  });
+  bind("clearPhoneContacts", () => {
+    setPref(key("number"), "");
+    setPref(key("list"), []);
+    phoneContacts();
+  });
+  for (const [i, p] of contacts2.entries()) bind("phoneInvite" + i, () => {
+    const url = linkFor("ref", state.me.referral);
+    const message = "\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0430\u044E \u0432 ssait: " + url;
+    const separator2 = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?";
+    sheet(p.name, `<p>${h(p.tel)}</p><a class="btn primary" href="sms:${h(p.tel)}${separator2}body=${encodeURIComponent(message)}">\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A SMS</a>${btn("backPhone", "\u041A \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C")}`);
+    bind("backPhone", phoneContacts);
+  });
+}
+function dismissPhoneOffer() {
+  setPref(key("seen"), true);
+  const el = $("#phoneContactsOffer");
+  if (el) el.hidden = true;
+}
+function offerPhoneContacts() {
+  const el = $("#phoneContactsOffer");
+  if (!el || !state.me || !matchMedia("(pointer:coarse)").matches || prefs(key("seen"), false)) return;
+  el.innerHTML = `<div class="pushOfferTitle">${I("users-round", 20)}<div><b>\u0418\u043C\u043F\u043E\u0440\u0442 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432</b>
+    <small>\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0434\u043B\u044F \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044F.</small></div></div>
+    <div class="pushOfferActions">${btn("setupPhone", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C", "", "btn primary")}${btn("laterPhone", "\u041F\u043E\u0437\u0436\u0435")}</div>`;
+  setPref(key("seen"), true);
+  el.hidden = false;
+  bind("setupPhone", () => {
+    dismissPhoneOffer();
+    phoneContacts();
+  });
+  bind("laterPhone", dismissPhoneOffer);
+}
+function requireAccountPhone() {
+  if (document.querySelector("#requiredAccountPhone")) return;
+  const previous = prefs(key("number"), "");
+  sheet("\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430", `<form id="requiredAccountPhone"><label>\u0422\u0435\u043B\u0435\u0444\u043E\u043D<input type="tel" name="phone" autocomplete="tel" inputmode="tel" required value="${h(formatPhoneNumber(previous))}" placeholder="+7 9XX XXX-XX-XX"></label>${phoneVisibility()}${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>`);
+  bindPhoneInput($("#requiredAccountPhone [name=phone]"));
+  document.querySelector("#close").hidden = true;
+  const dialog = document.querySelector("#modal");
+  dialog.oncancel = (e2) => e2.preventDefault();
+  form(async ({ phone: phone2, phoneContacts: sharing }) => {
+    if (!await savePhoneNumber(phone2, sharing === "on")) return;
+    dialog.oncancel = null;
+    close();
+    await state.sync(true);
+  }, "#requiredAccountPhone");
 }
 
 // web/notice-data.js
@@ -3965,7 +5582,7 @@ function preparePushWorker() {
   workerRegistration = (async () => {
     const sw = navigator.serviceWorker;
     let last;
-    for (const script of ["sw.js", "sw.js?v=75"]) {
+    for (const script of ["sw.js", "sw.js?v=77"]) {
       try {
         const reg = await withDeadline(sw.register(new URL(script, scope).href, { scope, updateViaCache: "none" }));
         if (reg.scope === scope) return reg;
@@ -4214,1358 +5831,6 @@ function restorePush(openSettings) {
   });
 }
 
-// web/channel-comments.js
-async function showComments(message, room2) {
-  sheet("\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438", `
-    <div id="channelCommentList" class="stack" aria-live="polite"></div>
-    <form id="channelCommentForm">
-      <label>\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439<textarea name="body" maxlength="700" rows="2" required></textarea></label>
-      ${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "send")}
-    </form>`);
-  const list2 = $("#channelCommentList");
-  let before;
-  async function load(reset = false) {
-    if (reset) before = null;
-    const result = await api("channelComments", { room: room2, post: message.id, before });
-    if (!list2.isConnected) return;
-    if (reset) list2.replaceChildren();
-    if (!before && !result.comments.length) list2.textContent = "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0435\u0432 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.";
-    list2.insertAdjacentHTML("beforeend", result.comments.map((c) => `
-      <article class="channelComment">
-        ${avatar(c, "mini")}
-        <div><b>${h(c.name)}${checkmark(c.verification)}</b> <small>${brief(c.created)}</small>
-        <p dir="auto">${h(c.body)}</p>
-        ${c.person === state.me.id || result.moderator ? btn("removeComment" + c.id, "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "trash-2", "plain") : ""}</div>
-      </article>`).join(""));
-    for (const c of result.comments) bind("removeComment" + c.id, async () => {
-      await api("commentDelete", { room: room2, post: message.id, id: c.id });
-      await load(true);
-      await state.sync();
-    });
-    if (result.comments.length === 30) {
-      before = result.comments.at(-1).id;
-      list2.insertAdjacentHTML("beforeend", btn("olderComments", "\u0420\u0430\u043D\u0435\u0435"));
-      bind("olderComments", async () => {
-        $("#olderComments").remove();
-        await load();
-      });
-    }
-  }
-  form(async ({ body }, el) => {
-    if (!body.trim()) throw problem("\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0439.");
-    await api("commentAdd", { room: room2, post: message.id, body });
-    if (list2.isConnected) {
-      el.reset();
-      await load(true);
-    }
-    await state.sync();
-  }, "#channelCommentForm");
-  await load(true);
-}
-
-// web/assistant-api.js
-var tasks = {
-  draft: "\u041D\u0430\u043F\u0438\u0448\u0438 \u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0439 \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043E\u0442\u0432\u0435\u0442\u0430 \u043D\u0430 \u0440\u0443\u0441\u0441\u043A\u043E\u043C \u043F\u043E \u043F\u0440\u043E\u0441\u044C\u0431\u0435 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044F.",
-  rewrite: "\u041F\u0435\u0440\u0435\u043F\u0438\u0448\u0438 \u0442\u0435\u043A\u0441\u0442 \u044F\u0441\u043D\u043E \u0438 \u0435\u0441\u0442\u0435\u0441\u0442\u0432\u0435\u043D\u043D\u043E \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438, \u0441\u043E\u0445\u0440\u0430\u043D\u0438 \u0441\u043C\u044B\u0441\u043B.",
-  summary: "\u041A\u0440\u0430\u0442\u043A\u043E \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0436\u0438 \u0434\u0430\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u043F\u043E-\u0440\u0443\u0441\u0441\u043A\u0438. \u041D\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u044F\u0439 \u043D\u043E\u0432\u044B\u0445 \u0444\u0430\u043A\u0442\u043E\u0432."
-};
-var loading;
-function loadCloudAssistant() {
-  if (window.puter?.ai?.chat) return Promise.resolve(window.puter);
-  loading ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    const fail = () => {
-      clearTimeout(timeout);
-      script.remove();
-      reject(new Error("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F \u043A Puter."));
-    };
-    const timeout = setTimeout(fail, 15e3);
-    script.src = "https://js.puter.com/v2/";
-    script.referrerPolicy = "no-referrer";
-    script.onload = () => {
-      clearTimeout(timeout);
-      if (window.puter?.ai?.chat) resolve(window.puter);
-      else fail();
-    };
-    script.onerror = fail;
-    document.head.append(script);
-  }).catch((error) => {
-    loading = void 0;
-    throw error;
-  });
-  return loading;
-}
-async function cloudDraft(puter, mode, text) {
-  if (!Object.hasOwn(tasks, mode)) throw new Error("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0437\u0430\u0434\u0430\u0447\u0443.");
-  const result = await puter.ai.chat([
-    { role: "system", content: tasks[mode] + " \u0412\u044B\u0432\u0435\u0434\u0438 \u0442\u043E\u043B\u044C\u043A\u043E \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442." },
-    { role: "user", content: text.slice(0, 1800) }
-  ], false, { model: "gpt-4.1-nano", max_tokens: 300 });
-  const answer = result?.message?.content;
-  if (typeof answer !== "string" || !answer.trim())
-    throw new Error("\u041C\u043E\u0434\u0435\u043B\u044C \u0432\u0435\u0440\u043D\u0443\u043B\u0430 \u043F\u0443\u0441\u0442\u043E\u0439 \u043E\u0442\u0432\u0435\u0442. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u0435\u0440\u0435\u0444\u043E\u0440\u043C\u0443\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441.");
-  return answer.trim();
-}
-
-// web/assistant.js
-function assistant({ apply } = {}) {
-  let service;
-  sheet("\u041E\u0431\u043B\u0430\u0447\u043D\u044B\u0439 \u043F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", `
-    <p id="assistantStatus" role="status">\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C Puter\u2026</p>
-    <div id="assistantConnect"></div>
-    <form id="cloudDraft" hidden>
-      <label>\u0417\u0430\u0434\u0430\u0447\u0430<select name="mode">
-        <option value="draft">\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A</option>
-        <option value="rewrite">\u041F\u0435\u0440\u0435\u0444\u043E\u0440\u043C\u0443\u043B\u0438\u0440\u043E\u0432\u0430\u0442\u044C</option>
-        <option value="summary">\u041A\u0440\u0430\u0442\u043A\u043E \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437\u0430\u0442\u044C</option>
-      </select></label>
-      <label>\u0422\u0435\u043A\u0441\u0442 \u0438\u043B\u0438 \u043F\u0440\u043E\u0441\u044C\u0431\u0430<textarea name="text" maxlength="1800" rows="4" required placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u043F\u043E\u043C\u043E\u0433\u0438 \u0432\u0435\u0436\u043B\u0438\u0432\u043E \u043F\u0435\u0440\u0435\u043D\u0435\u0441\u0442\u0438 \u0432\u0441\u0442\u0440\u0435\u0447\u0443"></textarea></label>
-      <small>\u041F\u0440\u0438 \u0437\u0430\u043F\u0440\u043E\u0441\u0435 \u0432\u0432\u0435\u0434\u0451\u043D\u043D\u044B\u0439 \u0437\u0434\u0435\u0441\u044C \u0442\u0435\u043A\u0441\u0442 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 Puter. \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u044B\u0439 \u043C\u0435\u0441\u044F\u0447\u043D\u044B\u0439 \u043B\u0438\u043C\u0438\u0442 \u0441\u0435\u0440\u0432\u0438\u0441\u0430.</small>
-      ${submit("\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u043E\u0442\u0432\u0435\u0442", "sparkles")}
-    </form>
-    <div id="assistantResult" class="stack"></div>`);
-  const result = $("#assistantResult");
-  const status = $("#assistantStatus");
-  const connect = $("#assistantConnect");
-  const draft = $("#cloudDraft");
-  const setStatus = (message) => {
-    status.hidden = !message;
-    status.textContent = message;
-  };
-  function renderAuth(force = false) {
-    if (!status.isConnected) return;
-    const signedIn = !force && service.auth.isSignedIn();
-    draft.hidden = !signedIn;
-    connect.replaceChildren();
-    setStatus(signedIn ? "" : "\u0414\u043B\u044F \u043E\u0431\u043B\u0430\u0447\u043D\u043E\u0439 \u0433\u0435\u043D\u0435\u0440\u0430\u0446\u0438\u0438 \u0432\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 Puter.");
-    if (signedIn) return;
-    connect.innerHTML = btn("assistantLogin", "\u0412\u043E\u0439\u0442\u0438 \u0432 Puter", "arrow-right", "btn primary");
-    bind("assistantLogin", async () => {
-      const button2 = $("#assistantLogin");
-      button2.disabled = true;
-      try {
-        await service.auth.signIn();
-        renderAuth();
-      } catch {
-        if (status.isConnected) setStatus("\u0412\u0445\u043E\u0434 \u043D\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D. \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0432\u0441\u043F\u043B\u044B\u0432\u0430\u044E\u0449\u0435\u0435 \u043E\u043A\u043D\u043E \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0441\u043D\u043E\u0432\u0430.");
-      } finally {
-        button2.disabled = false;
-      }
-    });
-  }
-  async function connectService() {
-    connect.replaceChildren();
-    setStatus("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u0435\u043C Puter\u2026");
-    try {
-      service = await loadCloudAssistant();
-      renderAuth();
-    } catch (e2) {
-      if (!status.isConnected) return;
-      setStatus(e2.message);
-      connect.innerHTML = btn("assistantRetry", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435", "refresh-cw");
-      bind("assistantRetry", connectService);
-    }
-  }
-  form(async ({ mode, text }) => {
-    if (!text.trim() || !service) return;
-    result.replaceChildren();
-    setStatus("\u0416\u0434\u0451\u043C \u043E\u0442\u0432\u0435\u0442 \u043E\u0442 \u043E\u0431\u043B\u0430\u0447\u043D\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438\u2026");
-    let timer2;
-    try {
-      const answer = await Promise.race([
-        cloudDraft(service, mode, text.trim()),
-        new Promise((_2, reject) => {
-          timer2 = setTimeout(() => reject(new Error("\u041E\u0442\u0432\u0435\u0442 \u0437\u0430\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435.")), 45e3);
-        })
-      ]);
-      if (!result.isConnected) return;
-      setStatus("");
-      result.innerHTML = `<p class="assistantAnswer">${h(answer)}</p>
-        ${btn("copyAssistant", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}
-        ${apply ? btn("applyAssistant", "\u0412\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u043E\u043B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F", "arrow-right", "btn primary") : ""}`;
-      bind("copyAssistant", () => copy(answer));
-      bind("applyAssistant", () => apply(answer));
-    } catch (e2) {
-      if (!result.isConnected) return;
-      const code = String(e2?.code || e2?.error?.code || "");
-      if (/(auth|401|login)/i.test(code)) renderAuth(true);
-      else setStatus(/(quota|credit|402|429|limit)/i.test(code) ? "\u041B\u0438\u043C\u0438\u0442 Puter \u0438\u0441\u0447\u0435\u0440\u043F\u0430\u043D. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435." : e2 instanceof Error ? e2.message : "Puter \u043D\u0435 \u0441\u043C\u043E\u0433 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0434\u043D\u0435\u0435.");
-    } finally {
-      clearTimeout(timer2);
-    }
-  }, "#cloudDraft");
-  void connectService();
-}
-
-// web/thread.js
-var labels2 = [
-  "\u0423\u043B\u044B\u0431\u043A\u0430",
-  "\u041A\u043B\u0430\u0441\u0441",
-  "\u0423\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435",
-  "\u0421\u043E\u043D",
-  "\u041F\u043E\u0434\u043C\u0438\u0433\u0438\u0432\u0430\u043D\u0438\u0435",
-  "\u0411\u0435\u0437 \u0441\u0438\u043B",
-  "\u0421\u043C\u0435\u0445",
-  "\u041B\u044E\u0431\u043E\u0432\u044C",
-  "\u0417\u043B\u043E\u0441\u0442\u044C",
-  "\u0414\u0440\u0430\u0437\u043D\u044E\u0441\u044C",
-  "\u0413\u0440\u0443\u0441\u0442\u044C",
-  "\u041E\u0447\u043A\u0438"
-];
-function reactionButton(value, count, chosen) {
-  const [, title] = reactionSymbols.get(value) || ["message-circle", "\u0420\u0435\u0430\u043A\u0446\u0438\u044F"];
-  const attr = count ? "data-react" : "data-r";
-  return `<button type="button" class="${count ? "reaction " : ""}${chosen ? "chosen" : ""}" ${attr}="${h(value)}" aria-pressed="${!!chosen}" title="${h(title)}" aria-label="${h(title)}${count ? ", " + count : ""}"><span class="ssEmoji">${h(value)}</span>${count ? " " + Number(count) : ""}</button>`;
-}
-var reply = null;
-var edit = null;
-var typing = 0;
-var pending2 = null;
-var retry = null;
-var atBottom = true;
-var drafts = /* @__PURE__ */ new Map();
-try {
-  for (const [k, v] of JSON.parse(
-    sessionStorage.getItem("ssait.chat.drafts") || "[]"
-  ))
-    if (typeof v === "string") drafts.set(k, v);
-} catch {
-}
-var draftFor = (id) => drafts.get(state.me.id + ":" + id);
-var draftKey = () => state.me.id + ":" + state.active + (state.topic ? ":" + state.topic.id : "");
-var draftPending = /* @__PURE__ */ new Map();
-var readStart;
-var jumpToLatest = false;
-var readingPositions = /* @__PURE__ */ new Map();
-function rememberReadingPosition() {
-  const timeline = $("#history");
-  if (!timeline || !state.active || state.topic) return;
-  if (nearEnd()) {
-    readingPositions.delete(state.active);
-    return;
-  }
-  const top = timeline.getBoundingClientRect().top;
-  const row2 = $$("#stream .msg").find((item) => item.getBoundingClientRect().bottom >= top);
-  if (row2) readingPositions.set(state.active, +row2.dataset.id);
-}
-function queueDraft(key2, room2, topic, body) {
-  const prior = draftPending.get(key2);
-  if (prior) clearTimeout(prior.timer);
-  const job = { room: room2, topic, body };
-  job.timer = setTimeout(() => flushDraft(key2, job), 450);
-  draftPending.set(key2, job);
-}
-async function flushDraft(key2, job) {
-  if (draftPending.get(key2) !== job) return;
-  try {
-    await api("draft", { room: job.room, topic: job.topic, body: job.body });
-    if (draftPending.get(key2) === job) draftPending.delete(key2);
-  } catch {
-  }
-}
-window.addEventListener("online", () => {
-  for (const [key2, job] of draftPending) void flushDraft(key2, job);
-});
-async function loadDraft(field) {
-  const key2 = draftKey();
-  const initial = field.value;
-  try {
-    const remote = await api("draft", { room: state.active, topic: state.topic?.id });
-    if (!field.isConnected || key2 !== draftKey() || field.value !== initial || draftPending.has(key2)) return;
-    if (remote.updated) {
-      field.value = remote.body;
-      if (remote.body) drafts.set(key2, remote.body);
-      else drafts.delete(key2);
-      resize();
-    } else if (initial) queueDraft(key2, state.active, state.topic?.id, initial);
-  } catch {
-  }
-}
-var nickColor = (p) => p.sender % 7;
-var pick = (id) => state.chat.find((m) => m.id === id);
-var summary = (m) => m.body || (m.sticker ? "\u0421\u0442\u0438\u043A\u0435\u0440" : m.filename || "\u0412\u043B\u043E\u0436\u0435\u043D\u0438\u0435");
-var pictograph = /(\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)/gu;
-function messageWords(text) {
-  return text.split(pictograph).map((part, i) => i % 2 ? `<span class="ssEmoji inlineEmoji">${h(part)}</span>` : h(part)).join("");
-}
-function messageText(body) {
-  const solo = body.length <= 64 && !body.replace(pictograph, "").trim() && (body.match(pictograph)?.length || 0) <= 6;
-  return `<p dir="auto"${solo ? ' class="onlyEmoji"' : ""}>${pretty(body)}</p>`;
-}
-function pretty(text) {
-  const re = /(https?:\/\/[^\s<>"\u0000-\u001f]+|@[a-zA-Z][a-zA-Z0-9_]{2,23}\b|\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|\x60[^\x60\n]+\x60|\|\|[^|\n]+\|\|)/g;
-  const tags = { "**": "strong", __: "em", "~~": "del" };
-  return text.split(re).map((part, i) => {
-    if (i % 2 === 0) return messageWords(part);
-    if (/^https?:/.test(part)) {
-      try {
-        const u = new URL(part);
-        if (["https:", "http:"].includes(u.protocol) && !u.username && !u.password)
-          return `<a href="${h(u.href)}" target="_blank" rel="noopener noreferrer nofollow ugc" title="${h(u.hostname)}">${h(part)}</a>`;
-      } catch {
-      }
-      return h(part);
-    }
-    if (part.startsWith("@"))
-      return `<button type="button" class="mention" data-nick="${h(part.slice(1))}">${h(part)}</button>`;
-    if (part.startsWith("||"))
-      return `<button type="button" class="spoiler" aria-label="\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0442\u0435\u043A\u0441\u0442">${h(part.slice(2, -2))}</button>`;
-    if (part.charCodeAt(0) === 96)
-      return "<code>" + h(part.slice(1, -1)) + "</code>";
-    const tag = tags[part.slice(0, 2)];
-    return "<" + tag + ">" + h(part.slice(2, -2)) + "</" + tag + ">";
-  }).join("");
-}
-function poll(m) {
-  const total = m.votes.reduce((a, x) => a + x.n, 0);
-  return `<div class="poll"><small>\u0410\u043D\u043E\u043D\u0438\u043C\u043D\u044B\u0439 \u043E\u043F\u0440\u043E\u0441${m.closed ? " \xB7 \u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D" : ""}</small>${m.poll.map((opt, i) => {
-    const v = m.votes.find((x) => x.choice === i), pct = total ? Math.round((v?.n || 0) * 100 / total) : 0;
-    return `<button data-vote="${i}" ${m.closed ? "disabled" : ""} class="${v?.mine ? "chosen" : ""}"><span style="width:${pct}%"></span>${I(v?.mine ? "circle-check" : "circle", 16)}<b>${h(opt)}</b><small>${pct}%</small></button>`;
-  }).join(
-    ""
-  )}<small>${words(total, "\u0433\u043E\u043B\u043E\u0441", "\u0433\u043E\u043B\u043E\u0441\u0430", "\u0433\u043E\u043B\u043E\u0441\u043E\u0432")}</small></div>`;
-}
-function bubble(m, r2, album = []) {
-  const mine = m.sender === state.me.id, group2 = isGroup(r2) && !mine;
-  const receipt = mine && r2.kind === "direct";
-  const sticker = m.sticker && Number(m.sticker) >= 1 && Number(m.sticker) <= 12;
-  const media = m.file && !m.sticker && ["photo", "video"].includes(m.kind);
-  return `<div class="msg ${mine ? "mine" : ""} ${m.sticker ? "sticker" : m.kind === "round" ? "roundMsg" : media ? "mediaMsg" : ""}" data-id="${m.id}">
- ${!mine ? `<span class="messageAvatar ${group2 ? "groupAvatar" : "directAvatar"}">${avatar(m, "mini")}</span>` : ""}
- <div class="bubble">
- ${group2 ? `<button class="author tone${nickColor(m)} ${m.rewardGreen ? "greenNick" : m.referrals >= 10 ? "goldNick" : ""}" data-nick="${h(m.nick)}">${h(m.name)}${m.referrals >= 10 ? I("award", 15) : ""}${nameMarks(m)}</button>` : ""}
- ${m.forwarded ? `<div class="fwd">${I("forward", 14)} \u041E\u0442 ${h(m.forwarded)}</div>` : ""}
- ${m.reply ? `<button class="quote" data-quote="${m.quote == null ? "" : m.reply}">${column(m.quoteName || "\u041E\u0442\u0432\u0435\u0442", m.quote || "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0443\u0434\u0430\u043B\u0435\u043D\u043E")}</button>` : ""}
- ${sticker ? `<img class="stickerImg" src="./face${Number(m.sticker)}.webp" alt="${labels2[+m.sticker - 1]}">` : ""}
- ${album.length ? `<div class="albumGrid">${album.map((part) => `<div data-album-id="${part.id}">${attachment(part, r2.id)}</div>`).join("")}</div>` : m.sticker === "photo" ? `<img class="stickerImg customSticker" alt="\u0424\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440" data-msg="${m.id}" data-room="${r2.id}">` : m.file ? attachment(m, r2.id) : ""}
- ${m.body ? messageText(m.body) : ""}
- ${m.poll ? poll(m) : ""}
- ${r2.kind === "channel" ? `<button data-comments="${m.id}" class="postComments">${I("message-circle", 17)} ${m.comments ? "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0430\u0440\u0438\u0438 \xB7 " + m.comments : "\u041A\u043E\u043C\u043C\u0435\u043D\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C"}</button>` : ""}
- <div class="meta">${m.reacts?.map((x) => reactionButton(x.value, x.n, x.mine)).join("") || ""}<span class="space"></span>${m.expires ? `<span title="\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 ${day(m.expires)} \u0432 ${clock(m.expires)}">${I("timer", 13)}</span>` : ""}
- ${m.edited ? "\u0438\u0437\u043C. " : ""}<time title="${brief(m.created)}">${clock(m.created)}</time>${receipt ? `<span class="tick ${r2.peerSeen >= m.id ? "read" : ""}" title="${r2.peerSeen >= m.id ? "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"}">${I(r2.peerSeen >= m.id ? "check-check" : "check", 16)}</span>` : ""}
- <button aria-label="\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435\u043C" class="dots">${I("ellipsis", 17)}</button></div></div></div>`;
-}
-function markRead(el, m, r2) {
-  const tick = $(".tick", el);
-  if (!tick) return;
-  const read = r2.peerSeen >= m.id;
-  if (tick.classList.contains("read") === read) return;
-  tick.classList.toggle("read", read);
-  tick.title = read ? "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E";
-  tick.innerHTML = I(read ? "check-check" : "check", 16);
-}
-function nearEnd() {
-  const el = $("#history");
-  return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 96;
-}
-function canMarkThreadRead() {
-  const first = state.chat[0]?.id;
-  return Boolean(first && nearEnd() && (jumpToLatest || !readStart || readStart >= first));
-}
-function updateHistoryButtons() {
-  const unread = $("#firstUnread");
-  if (unread) unread.hidden = !readStart;
-  const sections = $("#threadSections");
-  sections.hidden = ![...sections.children].some((item) => !item.hidden);
-  $("#toEnd").hidden = !state.focus && nearEnd() && (!state.chat.length || canMarkThreadRead());
-}
-function renderThread(force = false, prepend = false) {
-  const r2 = room(), timeline = $("#history");
-  if (!r2 || !timeline) return;
-  readStart = state.topic ? null : r2.firstUnread;
-  const sub = r2.kind === "closed" ? "\u0422\u043E\u043B\u044C\u043A\u043E \u0447\u0442\u0435\u043D\u0438\u0435" : r2.blocked ? "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D" : r2.typing ? r2.nick ? "\u041F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.typing + " \u043F\u0435\u0447\u0430\u0442\u0430\u0435\u0442" : r2.nick ? r2.presence == null ? "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442\u043E" : r2.presence ? statusLine(r2) : "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0435\u0449\u0451 \u043D\u0435 \u0437\u0430\u043F\u0438\u0441\u0430\u043D\u043E" : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? words(r2.count, "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u0430", "\u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432") : words(r2.count, "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430", "\u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432");
-  const info2 = avatar(r2, "compact") + column(r2.name, sub, nameMarks(r2) + `<span class="tlsMark" title="\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u0438 \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0435 \xB7 TLS" aria-label="\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u0438 \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0435 \xB7 TLS">${I("lock-keyhole", 13)}</span>`);
-  if ($("#info")._html !== info2) {
-    $("#info").innerHTML = info2;
-    $("#info")._html = info2;
-  }
-  $("#info").classList.toggle("typing", !!r2.typing);
-  $("#info").disabled = r2.kind === "saved";
-  const canCall = !r2.blocked && ["direct", "group"].includes(r2.kind);
-  $("#audioCall").hidden = $("#videoCall").hidden = !canCall;
-  const running = state.calls.find((a) => a.room === r2.id);
-  $("#inCall").hidden = !running;
-  if (running)
-    $("#inCall").textContent = state.phone.busy ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u0437\u0432\u043E\u043D\u043A\u0443" : "\u041F\u0440\u0438\u0441\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u044C\u0441\u044F \xB7 " + running.count;
-  $("#pinBar").hidden = !state.pin;
-  if (state.pin)
-    $("#pinBar").innerHTML = I("pin", 17) + column("\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u0435\u043D\u043E", state.pin.preview) + I("chevron-right", 17);
-  const remaining = Math.ceil((r2.silence - Date.now() - (state.clockOffset || 0)) / 1e3);
-  const silence = r2.antispam && remaining > 0;
-  $("#muteInfo").hidden = !silence;
-  if (silence) {
-    $("#muteInfo").textContent = "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 " + Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0");
-    $("#picker").hidden = true;
-  }
-  $("#compose").hidden = !!silence || !writeable(r2);
-  $("#locked").hidden = !!writeable(r2) || r2.kind === "closed";
-  $("#locked").textContent = r2.blocked ? "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C" : r2.muted ? "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F";
-  const oldH = timeline.scrollHeight, oldTop = timeline.scrollTop;
-  const snap = force || !prepend && atBottom && !state.focus;
-  const list2 = $("#stream"), known = new Map([...list2.children].map((el) => [el.dataset.key, el]));
-  if (!state.chat.length) {
-    const extra = r2.kind === "group" || r2.kind === "channel" ? r2.owns ? btn("inviteGroup", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "user-plus") : "" : r2.kind === "saved" ? "" : writeable(r2) ? btn("wave", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u0432\u0435\u0442", "hand") : "";
-    const blank2 = showEmpty(
-      r2.kind === "saved" ? "bookmark" : "messages-square",
-      r2.kind === "saved" ? "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435" : "\u041D\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
-      r2.kind === "saved" ? "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0439\u0442\u0435 \u0437\u0434\u0435\u0441\u044C \u0444\u0430\u0439\u043B\u044B, \u0441\u0441\u044B\u043B\u043A\u0438 \u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F." : "",
-      extra
-    );
-    if (list2._empty !== blank2) {
-      list2.innerHTML = blank2;
-      list2._empty = blank2;
-      bind("wave", () => send({ text: "\u041F\u0440\u0438\u0432\u0435\u0442!" }));
-      bind("inviteGroup", state.info);
-    }
-    updateHistoryButtons();
-    return;
-  }
-  list2._empty = null;
-  let cursor = list2.firstElementChild;
-  function row2(key2, signature, create2, m) {
-    let node = known.get(key2);
-    known.delete(key2);
-    if (!node || node._sig !== signature) {
-      const template = document.createElement("template");
-      template.innerHTML = create2();
-      const next = template.content.firstElementChild;
-      next.dataset.key = key2;
-      next._sig = signature;
-      if (!node && m && !force && !prepend && list2.children.length && !state.focus) next.classList.add("messageArrival");
-      if (node) {
-        if (cursor === node) cursor = next;
-        const clip = $(".clip.round", node);
-        if (clip && $(".clip.round", next)) $(".clip.round", next).replaceWith(clip);
-        const sound2 = $(".sound", node);
-        if (sound2 && $(".sound", next)) $(".sound", next).replaceWith(sound2);
-        node.replaceWith(next);
-      }
-      node = next;
-    }
-    if (m) markRead(node, m, r2);
-    if (node !== cursor) list2.insertBefore(node, cursor);
-    cursor = node.nextElementSibling;
-  }
-  let date2 = "";
-  if (state.older)
-    row2("older", "older", () => btn("older", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0440\u0430\u043D\u044C\u0448\u0435", "arrow-up"));
-  for (let i = 0; i < state.chat.length; i++) {
-    const m = state.chat[i];
-    const album = [m];
-    if (m.album) {
-      while (i + 1 < state.chat.length && state.chat[i + 1].album === m.album && state.chat[i + 1].sender === m.sender && album.length < 10) album.push(state.chat[++i]);
-    }
-    const dayLabel = day(m.created);
-    if (dayLabel !== date2) {
-      row2(
-        "date" + m.id,
-        dayLabel,
-        () => `<div class="day"><span>${dayLabel}</span></div>`
-      );
-      date2 = dayLabel;
-    }
-    if (readStart && album.some((item) => item.id === readStart))
-      row2("unreadLine", "unreadLine", () => '<div class="day unreadLine"><span>\u041D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u044B\u0435</span></div>');
-    row2(String(m.id), JSON.stringify(album), () => bubble(m, r2, album.length > 1 ? album : []), m);
-  }
-  if (state.focus)
-    row2("newer", "newer", () => btn("newer", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0434\u0430\u043B\u044C\u0448\u0435", "arrow-down"));
-  known.forEach((node) => node.remove());
-  if (state.older) bind("older", () => more(true));
-  if (state.focus) bind("newer", () => more(false));
-  if (prepend) timeline.scrollTop = oldTop + timeline.scrollHeight - oldH;
-  else if (snap) timeline.scrollTop = timeline.scrollHeight;
-  updateHistoryButtons();
-}
-async function more(back2) {
-  const rid = state.active;
-  if (!state.chat.length) return;
-  const out = await api("history", {
-    room: rid,
-    topic: state.topic?.id,
-    [back2 ? "before" : "after"]: back2 ? state.chat[0].id : state.chat.at(-1).id
-  });
-  if (state.active !== rid) return;
-  if (back2) {
-    state.chat = [...out.chat, ...state.chat];
-    state.older = out.chat.length === 50;
-  } else {
-    state.chat = [...state.chat, ...out.chat];
-    state.focus = out.chat.length === 50;
-  }
-  renderThread(false, back2);
-}
-async function jump(id) {
-  const rid = state.active;
-  if (!pick(id)) {
-    const topic = state.topic?.id;
-    const { chat } = await api("history", { room: rid, around: id });
-    if (rid !== state.active || topic !== state.topic?.id) return;
-    state.chat = chat;
-    state.focus = true;
-    state.older = true;
-    renderThread();
-  }
-  const el = $('#stream [data-id="' + id + '"]') || $('#stream [data-album-id="' + id + '"]')?.closest(".msg");
-  if (el) {
-    el.scrollIntoView({ block: "center", behavior: "smooth" });
-    el.classList.add("flash");
-    setTimeout(() => el.classList.remove("flash"), 1600);
-  }
-}
-function editBar() {
-  const el = $("#composerContext");
-  el.hidden = !reply && !edit;
-  if (!el.hidden)
-    el.innerHTML = I(edit ? "pencil" : "reply", 17) + column(edit ? "\u0420\u0435\u0434\u0430\u043A\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u0435" : reply.name, summary(edit || reply)) + circle("cancelContext", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C", "x");
-  bind("cancelContext", cancel);
-}
-function resize() {
-  const field = $("#write");
-  if (!field) return;
-  field.style.height = "auto";
-  field.style.height = field.scrollHeight + "px";
-  const ready = !!field.value.trim() || !!edit;
-  $("#send").hidden = !ready;
-  $("#record").hidden = ready;
-  $("#quickRound").hidden = ready;
-  if (!edit) {
-    const key2 = draftKey();
-    if ((drafts.get(key2) || "") !== field.value) queueDraft(key2, state.active, state.topic?.id, field.value);
-    if (field.value) drafts.set(draftKey(), field.value);
-    else drafts.delete(draftKey());
-    try {
-      sessionStorage.setItem(
-        "ssait.chat.drafts",
-        JSON.stringify([...drafts].slice(-50))
-      );
-    } catch {
-    }
-  }
-}
-function cancel() {
-  if (edit) $("#write").value = drafts.get(draftKey()) || "";
-  reply = edit = null;
-  resize();
-  editBar();
-}
-function respond(m, asEdit = false) {
-  cancel();
-  if (asEdit) {
-    edit = m;
-    $("#write").value = m.body;
-  } else reply = m;
-  editBar();
-  resize();
-  $("#write").focus();
-}
-async function operation(action, data = {}) {
-  const rid = state.active;
-  const removing = action === "delete" || action === "hide";
-  const snapshot = removing ? captureRemoval($(`.msg[data-id="${data.id}"] .bubble`)) : null;
-  await api(action, { room: rid, ...data });
-  if (removing && state.active === rid) {
-    close();
-    animateRemoval(snapshot);
-    state.chat = state.chat.filter((m) => m.id !== data.id);
-    renderThread();
-  }
-  if (state.active === rid) {
-    if (state.focus && data.id && pick(data.id)) {
-      state.chat = (await api("history", { room: rid, around: data.id })).chat;
-    }
-    await state.sync();
-  }
-}
-async function react(m, value) {
-  await operation("react", {
-    id: m.id,
-    value: m.reacts.some((x) => x.mine && x.value === value) ? "" : value
-  });
-}
-function messageActions(m) {
-  const r2 = room(), mine = m.sender === state.me.id;
-  const canDelete = mine || isGroup(r2) && manage(r2, 4);
-  const items = [
-    ["reply", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C", "reply", writeable(r2), () => respond(m)],
-    [
-      "edit",
-      "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
-      "pencil",
-      mine && writeable(r2) && !m.poll && !m.sticker && !m.forwarded,
-      () => respond(m, true)
-    ],
-    ["saveLater", m.bookmarked ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0437\u0430\u043A\u043B\u0430\u0434\u043A\u0443" : "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark", !m.expires, async () => {
-      await api("bookmark", { room: r2.id, id: m.id, value: !m.bookmarked });
-      close();
-      m.bookmarked = !m.bookmarked;
-      toast(m.bookmarked ? "\u0414\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u043E \u0432 \xAB\u041D\u0430 \u043F\u043E\u0442\u043E\u043C\xBB" : "\u0417\u0430\u043A\u043B\u0430\u0434\u043A\u0430 \u0441\u043D\u044F\u0442\u0430");
-      await state.sync();
-    }],
-    ["copyMessage", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy", !!m.body, () => copy(m.body)],
-    ["keepSticker", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440", "star", Boolean(m.sticker), async () => {
-      if (m.sticker === "photo") {
-        const blob = await api("download", { room: r2.id, id: m.id });
-        await keepSticker(new File([blob], "ssait-sticker", { type: blob.type }));
-      } else if (!isFavorite("s" + m.sticker)) await toggleFavorite("s" + m.sticker);
-      close();
-      toast("\u0421\u0442\u0438\u043A\u0435\u0440 \u0432 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u043C");
-    }],
-    ["download", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C", "download", !!m.file, () => showFile(m, true)],
-    [
-      "saveMessage",
-      "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435",
-      "bookmark",
-      !m.poll && !m.expires && r2.kind !== "saved",
-      async () => {
-        const { id } = await api("saved");
-        await forward(m, id);
-      }
-    ],
-    [
-      "forward",
-      "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C",
-      "forward",
-      !m.poll && !m.expires,
-      () => forwardMenu(m)
-    ],
-    [
-      "pin",
-      r2.pin === m.id ? "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C" : "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
-      "pin",
-      !m.expires && (!isGroup(r2) || manage(r2, 8)),
-      () => operation("pin", { id: r2.pin === m.id ? null : m.id })
-    ],
-    [
-      "closePoll",
-      "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u043E\u043F\u0440\u043E\u0441",
-      "chart-no-axes-column",
-      m.poll && !m.closed && canDelete,
-      () => operation("closePoll", { id: m.id })
-    ],
-    [
-      "hide",
-      "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F",
-      "eye-off",
-      !mine,
-      () => confirmBox(
-        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0443 \u0441\u0435\u0431\u044F?",
-        "\u041E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0442 \u0432\u0438\u0434\u0435\u0442\u044C \u044D\u0442\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435.",
-        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
-        () => operation("hide", { id: m.id })
-      )
-    ],
-    [
-      "delete",
-      "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0434\u043B\u044F \u0432\u0441\u0435\u0445",
-      "trash-2",
-      canDelete,
-      () => confirmBox(
-        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435?",
-        "\u041E\u043D\u043E \u0438\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0443 \u0432\u0441\u0435\u0445 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \u0447\u0430\u0442\u0430.",
-        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
-        () => operation("delete", { id: m.id })
-      )
-    ]
-  ].filter((entry2) => entry2[3]);
-  sheet(
-    "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435",
-    `<div class="reactions">${reactions.map((x) => reactionButton(x, 0, m.reacts.some((y) => y.mine && x === y.value))).join("")}${circle("allReactions", "\u0412\u0441\u0435 \u0440\u0435\u0430\u043A\u0446\u0438\u0438", "chevron-down")}</div><div class="menu">${items.map(([id, text, ic]) => btn(id, text, ic, id === "delete" ? "menuBtn negative" : "menuBtn")).join("")}</div>`,
-    "actions"
-  );
-  bind("allReactions", () => {
-    const expanded = $(".reactions", modal).classList.toggle("expanded");
-    $("#allReactions").setAttribute("aria-expanded", String(expanded));
-    $("#allReactions").setAttribute("aria-label", expanded ? "\u0421\u0432\u0435\u0440\u043D\u0443\u0442\u044C \u0440\u0435\u0430\u043A\u0446\u0438\u0438" : "\u0412\u0441\u0435 \u0440\u0435\u0430\u043A\u0446\u0438\u0438");
-  });
-  for (const [id, , , , fn] of items)
-    bind(id, () => {
-      close();
-      return fn();
-    });
-  for (const el of $$("[data-r]", modal))
-    el.onclick = safe(() => {
-      close();
-      return react(m, el.dataset.r);
-    });
-}
-async function forward(m, rid) {
-  await api("forward", { room: rid, id: m.id, nonce: crypto.randomUUID() });
-  close();
-  toast(
-    "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043E".replace(
-      "\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043E",
-      state.rooms.find((r2) => r2.id === rid)?.kind === "saved" ? "\u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E" : "\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"
-    )
-  );
-  await state.sync(rid === state.active);
-}
-function forwardMenu(m) {
-  const list2 = state.rooms.filter(writeable);
-  sheet(
-    "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C",
-    `<input type="search" id="to" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E \u0447\u0430\u0442\u0430\u043C"><div class="menu">${list2.map((r2) => `<button class="menuBtn" id="forward${r2.id}">${avatar(r2, "compact")}${h(r2.name)}</button>`).join("")}</div>${btn("toNick", "\u041F\u043E \u043D\u0438\u043A\u0443", "at-sign")}`
-  );
-  for (const r2 of list2) bind("forward" + r2.id, () => forward(m, r2.id));
-  $("#to").oninput = (e2) => {
-    for (const r2 of list2)
-      $("#forward" + r2.id).hidden = !r2.name.toLowerCase().includes(e2.target.value.toLowerCase());
-  };
-  bind("toNick", () => {
-    sheet(
-      "\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C \u043F\u043E \u043D\u0438\u043A\u0443",
-      `<form><label>\u041D\u0438\u043A<input required name="nick" placeholder="@\u043D\u0438\u043A" autocapitalize="off"></label>${submit("\u041F\u0435\u0440\u0435\u0441\u043B\u0430\u0442\u044C")}</form>`
-    );
-    form(async (data) => forward(m, (await api("direct", data)).id));
-  });
-}
-function handleClick(e2) {
-  const el = e2.target.closest("button,a"), m = pick(Number(e2.target.closest("[data-album-id]")?.dataset.albumId || e2.target.closest(".msg")?.dataset.id));
-  if (!m || e2.target.closest("input,a,audio,video,.speed")) return;
-  if (el) {
-    const { vote, nick, react: value, quote, media, voice } = el.dataset;
-    if (el.dataset.comments) return showComments(m, state.active);
-    if (quote !== void 0) return quote ? jump(+quote) : null;
-    if (nick) return state.person(nick);
-    if (value) return react(m, value);
-    if (vote !== void 0)
-      return operation("vote", { id: m.id, choice: +vote });
-    if (media) return m.kind === "round" ? playRound(el, m) : showFile(m, false, m.album ? state.chat.filter((part) => part.album === m.album && part.sender === m.sender) : []);
-    if (voice) return audioPlayer(el, m);
-    if (el.classList.contains("spoiler"))
-      return el.classList.toggle("revealed");
-  }
-  if (el?.classList.contains("dots") || e2.target.closest(".stickerImg") || matchMedia("(pointer:coarse)").matches && !window.getSelection()?.toString())
-    messageActions(m);
-}
-async function send(fields = {}, clear = true, replaying = false) {
-  const rid = state.active, field = $("#write");
-  if (!rid || !field) return;
-  if (pending2) throw problem("\u0414\u043E\u0436\u0434\u0438\u0442\u0435\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0435\u0433\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F");
-  const value = field.value;
-  const changing = !replaying && !!edit && !fields.file && !fields.sticker && !fields.poll;
-  const text = fields.text ?? value;
-  if (changing === false && !text.trim() && !fields.file && !fields.sticker)
-    return;
-  const action = changing ? "edit" : "send";
-  const args = { room: rid, topic: state.topic?.id, text, ...fields };
-  if (changing) args.id = edit.id;
-  else {
-    if (reply && !replaying) args.reply = reply.id;
-    if (!args.nonce) {
-      const key2 = JSON.stringify(args);
-      if (retry?.key !== key2) retry = { key: key2, nonce: crypto.randomUUID() };
-      args.nonce = retry.nonce;
-    }
-  }
-  const token = pending2 = crypto.randomUUID();
-  const sendBtn = $("#send");
-  const status = $("#outgoingStatus");
-  status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C\u2026";
-  status.hidden = false;
-  sendBtn.disabled = true;
-  try {
-    const sent = await api(action, args);
-    if (sent.silenced) toast("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 \u043C\u0443\u0442 \u043D\u0430 2 \u043C\u0438\u043D\u0443\u0442\u044B");
-    if (rid !== state.active || token !== pending2 || !field.isConnected) return;
-    retry = null;
-    status.hidden = true;
-    if (clear && field.value === value) field.value = "";
-    if (changing) field.value = drafts.get(draftKey()) || "";
-    edit = reply = null;
-    editBar();
-    resize();
-    state.focus = false;
-    atBottom = true;
-    if (changing && pick(args.id)) {
-      pick(args.id).body = text;
-      pick(args.id).edited = Date.now();
-    }
-    await state.sync(!changing);
-    if (!matchMedia("(pointer:coarse)").matches && clear && field.isConnected)
-      field.focus();
-  } catch (error) {
-    if (rid === state.active && token === pending2 && status.isConnected) {
-      status.textContent = "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043D\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u043B\u043E\u0441\u044C.";
-      if (clear && !changing) {
-        status.insertAdjacentHTML("beforeend", btn("retryOutgoing", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C"));
-        bind("retryOutgoing", () => send(args, field.value === value, true));
-      }
-    }
-    throw error;
-  } finally {
-    if (token === pending2) pending2 = null;
-    sendBtn.disabled = false;
-  }
-}
-async function makeSticker(blank2 = false) {
-  const rid = state.active;
-  const file = blank2 ? null : await choose("image/*");
-  if (!blank2 && !file || rid !== state.active) return;
-  let img;
-  if (file) {
-    const src = URL.createObjectURL(await photoFile(file, true));
-    img = new Image();
-    img.src = src;
-    try {
-      await img.decode();
-    } finally {
-      URL.revokeObjectURL(src);
-    }
-  }
-  if (rid !== state.active) return;
-  $("#picker").hidden = true;
-  sheet("\u041D\u043E\u0432\u044B\u0439 \u0441\u0442\u0438\u043A\u0435\u0440", `<form>
-    <canvas class="sample" width="400" height="400" aria-label="\u0420\u0438\u0441\u0443\u0439\u0442\u0435 \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438\u043B\u0438 \u043C\u044B\u0448\u044C\u044E"></canvas>
-    <div class="brushes"><input aria-label="\u0426\u0432\u0435\u0442 \u043A\u0438\u0441\u0442\u0438" type="color" value="#ff5522" id="ink">
-    <input aria-label="\u0422\u043E\u043B\u0449\u0438\u043D\u0430 \u043A\u0438\u0441\u0442\u0438" type="range" min="3" max="55" value="12" id="pen">
-    ${circle("undoInk", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0448\u0442\u0440\u0438\u0445", "undo-2")}${circle("clearInk", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C", "trash-2")}</div>
-    <small>\u0427\u0430\u0442 \xAB${h(room().name)}\xBB \xB7 \u0440\u0438\u0441\u0443\u0439\u0442\u0435 \u043F\u0430\u043B\u044C\u0446\u0435\u043C \u0438\u043B\u0438 \u043C\u044B\u0448\u044C\u044E</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440")}</form>`);
-  const canvas = $(".sample"), ctx = canvas.getContext("2d"), history2 = [];
-  let pointer = null, count = 0;
-  function reset() {
-    ctx.clearRect(0, 0, 400, 400);
-    if (img) ctx.drawImage(img, 0, 0, 400, 400);
-    count = 0;
-    history2.length = 0;
-  }
-  reset();
-  bind("clearInk", reset);
-  bind("undoInk", () => {
-    if (history2.length) {
-      ctx.putImageData(history2.pop(), 0, 0);
-      count--;
-    }
-  });
-  function point(e2) {
-    const box = canvas.getBoundingClientRect();
-    return [(e2.clientX - box.left) * 400 / box.width, (e2.clientY - box.top) * 400 / box.height];
-  }
-  canvas.onpointerdown = (e2) => {
-    if (pointer !== null) return;
-    pointer = e2.pointerId;
-    canvas.setPointerCapture(pointer);
-    history2.push(ctx.getImageData(0, 0, 400, 400));
-    if (history2.length > 16) history2.shift();
-    count++;
-    ctx.lineWidth = Number($("#pen").value);
-    ctx.strokeStyle = ctx.fillStyle = $("#ink").value;
-    ctx.lineCap = ctx.lineJoin = "round";
-    const [x, y] = point(e2);
-    ctx.beginPath();
-    ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-  };
-  canvas.onpointermove = (e2) => {
-    if (pointer === e2.pointerId) {
-      ctx.lineTo(...point(e2));
-      ctx.stroke();
-    }
-  };
-  canvas.onlostpointercapture = (e2) => {
-    if (pointer === e2.pointerId) pointer = null;
-  };
-  form(async () => {
-    if (!img && !count) throw problem("\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043D\u0430\u0440\u0438\u0441\u0443\u0439\u0442\u0435 \u0441\u0442\u0438\u043A\u0435\u0440");
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.9));
-    if (!blob || !canvas.isConnected || rid !== state.active) return;
-    const file2 = new File([blob], "sticker." + blob.type.split("/")[1], { type: blob.type });
-    const out = await api("upload", { room: rid, kind: "photo" }, file2);
-    if (!canvas.isConnected || rid !== state.active) return;
-    close();
-    await send({ file: out.file, sticker: "photo", text: "" }, false);
-    try {
-      rememberSticker(await keepSticker(file2));
-    } catch {
-    }
-  });
-}
-var stickerTab = "packs";
-var stickerPreviewUrls = [];
-var disconnectStickers;
-function clearStickerPreviews() {
-  disconnectStickers?.();
-  disconnectStickers = null;
-  for (const url of stickerPreviewUrls.splice(0)) URL.revokeObjectURL(url);
-}
-var pickerTabs = [
-  ["packs", "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F"],
-  ["recent", "\u041D\u0435\u0434\u0430\u0432\u043D\u0438\u0435"],
-  ["favorites", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435"]
-];
-function stickerCard(key2) {
-  const item = stickerMeta(key2);
-  if (item) return `<img width="80" height="80" data-library="${h(key2)}" alt="${h(item[1])}">`;
-  if (Object.hasOwn(reactions2, key2)) return `<img width="66" height="66" src="./reaction-${Number(key2.slice(1))}.webp" alt="${h(reactions2[key2])}">`;
-  if (key2.startsWith("s")) {
-    const number = +key2.slice(1);
-    return `<img width="66" height="66" src="./face${number}.webp" alt="${labels2[number - 1]}">`;
-  }
-  if (key2.startsWith("m")) {
-    const index = Number(key2.slice(1));
-    return `<span class="symbolTile" title="${h(symbolStickers[index]?.[1])}">${symbolSticker(index)}</span>`;
-  }
-  return '<img width="66" height="66" alt="\u0421\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u0441\u0442\u0438\u043A\u0435\u0440">';
-}
-async function sendSticker(key2) {
-  const rid = state.active;
-  if (key2.startsWith("s")) {
-    await send({ sticker: Number(key2.slice(1)), text: "" }, false);
-  } else {
-    const file = await stickerFile(key2);
-    if (state.active !== rid) return;
-    const out = await api("upload", { room: rid, kind: "photo" }, file);
-    if (state.active !== rid) return;
-    await send({ file: out.file, sticker: "photo", text: "" }, false);
-  }
-  rememberSticker(key2);
-  const picker = $("#picker");
-  if (picker && state.active === rid) picker.hidden = true;
-}
-function openStickers(stickers = false) {
-  const tray = $("#picker");
-  if (!tray) return;
-  clearStickerPreviews();
-  tray.hidden = false;
-  tray.scrollTop = 0;
-  const keys = stickers ? stickerKeys(stickerTab) : [];
-  tray.innerHTML = `<div class="row pickerTop">${btn("emojiTab", "\u0417\u043D\u0430\u0447\u043A\u0438", "", stickers ? "plain" : "plain strong")}
-    ${btn("stickerTab", "\u0421\u0442\u0438\u043A\u0435\u0440\u044B", "", stickers ? "plain strong" : "plain")}${circle("closePicker", "\u0417\u0430\u043A\u0440\u044B\u0442\u044C", "x")}</div>` + (stickers ? `<div class="stickerTabs" aria-label="\u0420\u0430\u0437\u0434\u0435\u043B\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432">${pickerTabs.map(([key2, label]) => btn("stickers-" + key2, label, "", stickerTab === key2 ? "tab selected" : "tab")).join("")}</div>
-    <details class="stickerTools"><summary>${I("plus", 17)} \u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0438\u043B\u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C</summary><div class="stickerActions">${btn("makeSticker", "\u0418\u0437 \u0444\u043E\u0442\u043E", "camera")}${btn("drawSticker", "\u041D\u0430\u0440\u0438\u0441\u043E\u0432\u0430\u0442\u044C", "pencil")}${btn("importStickers", "\u0418\u043C\u043F\u043E\u0440\u0442", "download")}</div></details>
-    ${stickerTab === "packs" ? `<div class="libraryTabs"><button type="button" class="selected" data-pack-filter="">\u0412\u0441\u0435</button><button id="sharedPacks" type="button">\u0410\u0432\u0442\u043E\u0440\u044B</button>${Object.entries(collections).map(([v, n]) => `<button type="button" data-pack-filter="${v}">${n}</button>`).join("")}</div>` : ""}
-    <input type="search" id="findSticker" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E \u0441\u043B\u043E\u0432\u0430\u043C \u0438\u043B\u0438 \u044D\u043C\u043E\u0446\u0438\u044F\u043C" aria-label="\u041F\u043E\u0438\u0441\u043A \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432"><small id="noSticker" hidden>\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E</small><div class="faces stickerGrid">${keys.map((key2, i) => `<div class="stickerCell">
-      <button type="button" data-sticker-key="${h(key2)}" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440">${stickerCard(key2)}</button>
-      ${circle("stickerOpts" + i, "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0441\u043E \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u043C", "ellipsis", "stickerMore")}</div>`).join("")}</div>
-    ${keys.length ? "" : `<small>${stickerTab === "recent" ? "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043D\u044B\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C." : "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0439\u0442\u0435 \u0441\u0442\u0438\u043A\u0435\u0440\u044B \u0438\u0437 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u0438\u043B\u0438 \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438."}</small>`}` : `<div class="symbolGrid">${symbolStickers.map(([, label], i) => `<button type="button" data-symbol="m${i}" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0441\u0442\u0438\u043A\u0435\u0440 \xAB${h(label)}\xBB" title="${h(label)}">${stickerCard("m" + i)}</button>`).join("")}</div>`);
-  if (stickers) {
-    let pack2 = "";
-    const input = $("#findSticker");
-    const cells2 = [...tray.querySelectorAll(".stickerCell")];
-    const filter = () => {
-      let count = 0;
-      cells2.forEach((cell, i) => {
-        const key2 = keys[i];
-        const match = (!pack2 || stickerMeta(key2)?.[0] === pack2) && stickerMatch(key2, input.value, cell.querySelector("img")?.alt || cell.querySelector("[title]")?.title || "");
-        cell.hidden = !match;
-        if (match) count++;
-      });
-      $("#noSticker").hidden = !!count || !input.value;
-    };
-    for (const choice of tray.querySelectorAll("[data-pack-filter]")) choice.onclick = () => {
-      pack2 = choice.dataset.packFilter;
-      tray.querySelectorAll("[data-pack-filter]").forEach((item) => item.classList.toggle("selected", item === choice));
-      filter();
-    };
-    input.oninput = filter;
-    disconnectStickers = previewLibrary(tray);
-  }
-  bind("sharedPacks", () => searchPacks($("#findSticker").value));
-  bind("makeSticker", () => makeSticker());
-  bind("drawSticker", () => makeSticker(true));
-  bind("importStickers", async () => {
-    const files = await choose("image/png,image/webp,image/jpeg", true);
-    if (!files?.length) return;
-    if (files.length > 20) throw problem("\u0417\u0430 \u0440\u0430\u0437 \u043C\u043E\u0436\u043D\u043E \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0434\u043E 20 \u043A\u0430\u0440\u0442\u0438\u043D\u043E\u043A");
-    let imported = 0;
-    for (const file of files) {
-      try {
-        await keepSticker(file);
-        imported++;
-      } catch {
-      }
-    }
-    stickerTab = "favorites";
-    openStickers(true);
-    toast(imported ? "\u0418\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043E \xB7 " + imported + " \u0438\u0437 " + files.length : "\u041A\u0430\u0440\u0442\u0438\u043D\u043A\u0438 \u0438\u043C\u043F\u043E\u0440\u0442\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C");
-  });
-  bind("emojiTab", () => openStickers());
-  bind("stickerTab", () => openStickers(true));
-  bind("closePicker", () => {
-    tray.hidden = true;
-    clearStickerPreviews();
-  });
-  for (const [tab] of pickerTabs) bind("stickers-" + tab, async () => {
-    stickerTab = tab;
-    openStickers(true);
-    if (tab === "favorites") {
-      try {
-        if (await refreshFavorites() && stickerTab === tab && tray.isConnected && !tray.hidden) openStickers(true);
-      } catch {
-      }
-    }
-  });
-  const cells = tray.querySelectorAll("[data-sticker-key]");
-  for (const [i, key2] of keys.entries()) {
-    const button2 = cells[i];
-    if (key2.startsWith("f") || key2.startsWith("c")) stickerFile(key2).then((file) => {
-      if (!button2.isConnected) return;
-      const url = URL.createObjectURL(file);
-      stickerPreviewUrls.push(url);
-      $("img", button2).src = url;
-    }).catch(() => {
-    });
-    button2.onclick = safe(async () => {
-      button2.disabled = true;
-      try {
-        await sendSticker(key2);
-      } finally {
-        button2.disabled = false;
-      }
-    });
-    bind("stickerOpts" + i, () => {
-      sheet("\u0421\u0442\u0438\u043A\u0435\u0440", btn("favoriteSticker", isFavorite(key2) ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E" : "\u0412 \u0438\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "star") + btn("exportSticker", "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0444\u0430\u0439\u043B", "download") + (stickerMeta(key2) ? `<small>${stickerMeta(key2)[0] === "biscuit" ? "SSAIT \xB7 \u041F\u0435\u0447\u0435\u043D\u044C\u043A\u0430" : stickerMeta(key2)[0] === "helen" ? 'Helen \xB7 <a href="https://www.sapiensinteticos.com" target="_blank" rel="noopener noreferrer">Sapiens Sint\xE9ticos</a> \xB7 CC BY 4.0' : "Volpeon \xB7 Apache 2.0"} \xB7 <a href="./STICKERS.txt" target="_blank" rel="noopener noreferrer">\u041B\u0438\u0446\u0435\u043D\u0437\u0438\u0438</a></small>` : ""));
-      bind("favoriteSticker", async () => {
-        if (Object.hasOwn(reactions2, key2)) await keepSticker(await stickerFile(key2));
-        else await toggleFavorite(key2);
-        close();
-        openStickers(true);
-      });
-      bind("exportSticker", async () => downloadSticker(await stickerFile(key2)));
-    });
-  }
-  for (const item of tray.querySelectorAll("[data-symbol]")) item.onclick = safe(async () => {
-    if (item.disabled) return;
-    item.disabled = true;
-    try {
-      await sendSticker(item.dataset.symbol);
-    } finally {
-      item.disabled = false;
-    }
-  });
-}
-function option(n) {
-  return `<input name="answer" placeholder="\u0412\u0430\u0440\u0438\u0430\u043D\u0442 ${n}" maxlength="90" ${n < 3 ? "required" : ""}>`;
-}
-function createPoll() {
-  sheet(
-    "\u041D\u043E\u0432\u044B\u0439 \u043E\u043F\u0440\u043E\u0441",
-    `<form><label>\u0412\u043E\u043F\u0440\u043E\u0441<input required maxlength="220" name="question" placeholder="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0432\u043E\u043F\u0440\u043E\u0441"></label><div class="stack" id="answers">${option(1)}${option(2)}</div>${btn("addOpt", "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432\u0430\u0440\u0438\u0430\u043D\u0442", "plus")}<small>\u041E\u0434\u0438\u043D \u043E\u0442\u0432\u0435\u0442. \u0418\u043C\u0435\u043D\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u0430\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442\u044B.</small>${submit("\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C")}</form>`
-  );
-  bind("addOpt", () => {
-    const count = $$("#answers input").length;
-    $("#answers").insertAdjacentHTML("beforeend", option(count + 1));
-    if (count === 9) $("#addOpt").hidden = true;
-  });
-  form(async ({ question }, el) => {
-    const poll2 = new FormData(el).getAll("answer").map((x) => x.trim()).filter(Boolean);
-    await send({ text: question, poll: poll2 }, false);
-    close();
-  });
-}
-async function planned() {
-  const { list: list2 } = await api("planned", { room: state.active });
-  sheet(
-    "\u041E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435",
-    list2.length ? list2.map(
-      (item) => `<div class="row">${column(day(item.due) + " \xB7 " + clock(item.due), item.body)}${circle("cancel" + item.id, "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0443", "trash-2")}</div>`
-    ).join("") : showEmpty("calendar-clock", "\u041D\u0435\u0442 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0445 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439")
-  );
-  for (const item of list2)
-    bind("cancel" + item.id, async () => {
-      await api("cancelPlan", { room: state.active, id: item.id });
-      await planned();
-    });
-}
-function sendOptions() {
-  const field = $("#write");
-  const when = new Date(Date.now() + 36e5);
-  sheet(
-    "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430",
-    `<form><textarea name="text" rows="3" maxlength="4000" required placeholder="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435">${h(field.value)}</textarea>
- <label>\u041A\u0430\u043A \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C<select name="mode" id="mode"><option value="silent">\u0411\u0435\u0437 \u0437\u0432\u0443\u043A\u0430</option><option value="schedule">\u041F\u043E \u0440\u0430\u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044E</option><option value="60">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443</option><option value="3600">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0447\u0430\u0441</option><option value="86400">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0443\u0442\u043A\u0438</option><option value="604800">\u0418\u0441\u0447\u0435\u0437\u043D\u0435\u0442 \u0447\u0435\u0440\u0435\u0437 \u043D\u0435\u0434\u0435\u043B\u044E</option></select></label>
- <div id="when" hidden><label>\u041C\u0435\u0441\u0442\u043D\u043E\u0435 \u0432\u0440\u0435\u043C\u044F<input type="datetime-local" value="${new Date(+when - when.getTimezoneOffset() * 6e4).toISOString().slice(0, 16)}" name="due"></label><small>\u041F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u0440\u0438 \u043F\u0435\u0440\u0432\u043E\u043C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430 \u043F\u043E\u0441\u043B\u0435 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u043E\u0433\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438, \u0431\u0435\u0437 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F.</small></div>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C")}</form>${btn("planned", "\u041E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435", "calendar-clock")}`
-  );
-  bind("planned", planned);
-  $("#mode").onchange = () => $("#when").hidden = $("#mode").value !== "schedule";
-  form(async ({ text, mode, due }) => {
-    if (mode === "schedule") {
-      await api("schedule", {
-        room: state.active,
-        text,
-        due: +new Date(due),
-        nonce: crypto.randomUUID()
-      });
-      field.value = "";
-      resize();
-      cancel();
-      toast("\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043E");
-    } else
-      await send({
-        text,
-        ...mode === "silent" ? { silent: true } : { ttl: +mode }
-      });
-    close();
-  });
-}
-function add() {
-  sheet(
-    "\u041F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C",
-    `<div class="attachGrid">${[
-      ["media", "\u0424\u043E\u0442\u043E \u0438 \u0432\u0438\u0434\u0435\u043E", "images"],
-      ["file", "\u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442", "file"],
-      ["voice", "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435", "mic"],
-      ["round", "\u0412\u0438\u0434\u0435\u043E\u043A\u0440\u0443\u0436\u043E\u043A", "circle-play"],
-      ["poll", "\u041E\u043F\u0440\u043E\u0441", "chart-no-axes-column"],
-      ["shareContact", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442", "contact"]
-    ].map(([id, t, icon]) => btn(id, t, icon, "attachmentButton")).join(
-      ""
-    )}</div>${entry("chatGames", "\u0418\u0433\u0440\u044B", "gamepad-2")}${entry("assistantCompose", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles")}${entry("options", "\u041F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438", "clock-3")}`,
-    "attachments"
-  );
-  bind("chatGames", openGames);
-  bind("assistantCompose", () => {
-    const rid = state.active;
-    assistant({ apply(text) {
-      const field = $("#write");
-      if (!field || state.active !== rid || !writeable(room())) return;
-      close();
-      const available = 4e3 - field.value.length;
-      const addition = (field.value && !field.value.endsWith("\n") ? "\n" : "") + text;
-      field.setRangeText(addition.slice(0, Math.max(0, available)), field.value.length, field.value.length, "end");
-      resize();
-      if (addition.length > available) toast("\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D 4000 \u0441\u0438\u043C\u0432\u043E\u043B\u0430\u043C\u0438");
-    } });
-  });
-  bind("media", async () => {
-    const files = await choose("image/*,video/*", true);
-    if (files?.length) attach(files);
-  });
-  bind("file", async () => {
-    const files = await choose("", true);
-    if (files?.length) attach(files);
-  });
-  bind("round", () => capture(true));
-  bind("voice", () => capture(false));
-  bind("poll", createPoll);
-  bind("options", sendOptions);
-  bind("shareContact", async () => {
-    const { contacts: contacts2 } = await api("contacts");
-    const people = [state.me, ...contacts2];
-    sheet(
-      "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442",
-      people.map(
-        (p) => `<button class="person" id="share${p.id}">${avatar(p)}${column(p.name, "@" + p.nick)}</button>`
-      ).join("")
-    );
-    for (const p of people)
-      bind(
-        "share" + p.id,
-        () => confirmBox(
-          "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u043A\u043E\u043D\u0442\u0430\u043A\u0442?",
-          p.name + " \xB7 @" + p.nick,
-          "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C",
-          () => send({ text: "@" + p.nick }, false),
-          false
-        )
-      );
-  });
-}
-function attachThread(id) {
-  clearStickerPreviews();
-  jumpToLatest = false;
-  const resume = state.topic ? null : readingPositions.get(id);
-  reply = edit = pending2 = null;
-  typing = 0;
-  atBottom = true;
-  state.focus = false;
-  state.older = false;
-  const thread = $(".thread");
-  thread.innerHTML = `<header class="threadHead">${circle("back", "\u041D\u0430\u0437\u0430\u0434", "arrow-left", "back")}
- <button id="info" class="person"></button>
- <div class="tools">${circle("searchThread", "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435", "search")}${circle("audioCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}${circle("videoCall", "\u0412\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A", "video")}${circle("details", "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F \u043E \u0447\u0430\u0442\u0435", "ellipsis-vertical")}</div></header>
- <div id="threadSections" class="threadSections">${room()?.kind === "group" ? btn("topics", state.topic?.name || "\u0422\u0435\u043C\u044B", "hash") : ""}
- ${state.topic ? "" : btn("firstUnread", "\u041A \u043D\u0435\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u043E\u043C\u0443", "arrow-down")}${resume ? btn("resumeChat", "\u0413\u0434\u0435 \u043E\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u043B\u0441\u044F", "bookmark") : ""}</div>
- <button id="inCall" hidden></button><button id="pinBar" hidden></button>
- <div id="history"><div id="stream" role="log" aria-label="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"></div></div>
- <div class="dock"><div class="dockInner">
- ${circle("toEnd", "\u041A \u043D\u043E\u0432\u044B\u043C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F\u043C", "arrow-down")}
- <div id="picker" hidden></div>
- <div id="composerContext" hidden></div>
- <div id="outgoingStatus" role="status" hidden></div>
- <div id="muteInfo" role="status" hidden></div>
- <button id="locked" class="btn" hidden></button>
- <section id="inlineRecording" hidden aria-label="\u0417\u0430\u043F\u0438\u0441\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"></section>
- <form id="compose">
- ${circle("attach", "\u041F\u0440\u0438\u043A\u0440\u0435\u043F\u0438\u0442\u044C", "paperclip")}<div class="textField"><textarea id="write" enterkeyhint="enter" rows="1" autocomplete="off" placeholder="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435" maxlength="4000" aria-label="\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435"></textarea>${circle("emoji", "\u0417\u043D\u0430\u0447\u043A\u0438 \u0438 \u0441\u0442\u0438\u043A\u0435\u0440\u044B", "smile")}</div>
- ${circle("quickRound", "\u0412\u0438\u0434\u0435\u043E\u043A\u0440\u0443\u0436\u043E\u043A", "circle-dot")}${circle("record", "\u0413\u043E\u043B\u043E\u0441\u043E\u0432\u043E\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435", "mic", "accent")}<button id="send" class="circle accent" type="submit" aria-label="\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C" hidden>${I("send-message", 24)}</button>
- </form></div></div>`;
-  $("#toEnd").hidden = true;
-  const field = $("#write"), el = $("#history");
-  field.value = drafts.get(draftKey()) || "";
-  resize();
-  void loadDraft(field);
-  bind("firstUnread", () => readStart ? jump(readStart) : void 0);
-  bind("resumeChat", () => jump(resume));
-  bind("topics", () => topicsPanel(room(), async (topic) => {
-    close();
-    state.topic = topic;
-    state.chat = [];
-    state.pin = null;
-    attachThread(id);
-    await state.sync(true);
-  }));
-  bind("back", () => state.back());
-  bind("info", state.info);
-  bind("details", state.info);
-  bind("searchThread", () => state.search(true));
-  bind("pinBar", () => state.pin && jump(state.pin.id));
-  bind("inCall", () => state.call(state.calls.find((a) => a.room === id)?.video));
-  bind("audioCall", () => state.call(false));
-  bind("videoCall", () => state.call(true));
-  bind("toEnd", async () => {
-    jumpToLatest = true;
-    state.focus = false;
-    atBottom = true;
-    state.chat = [];
-    await state.sync(true);
-  });
-  bind("attach", add);
-  bind("quickRound", () => capture(true));
-  bind("record", () => capture(false));
-  bind("locked", async () => {
-    const r2 = room();
-    if (r2.blocked) return state.info();
-    await operation("preferences", { key: "muted", value: !r2.muted });
-  });
-  $("#send").oncontextmenu = (e2) => {
-    e2.preventDefault();
-    if (!edit) sendOptions();
-  };
-  bind("emoji", () => {
-    if ($("#picker").hidden) openStickers();
-    else $("#picker").hidden = true;
-  });
-  $("#send").onpointerdown = (e2) => {
-    if (document.activeElement === field) e2.preventDefault();
-  };
-  $("#compose").onsubmit = safe((e2) => {
-    e2.preventDefault();
-    $("#picker").hidden = true;
-    return send();
-  });
-  field.oninput = () => {
-    resize();
-    if (!state.me.ghost && field.value.trim() && Date.now() - typing > 3500) {
-      typing = Date.now();
-      api("typing", { room: id, value: true }).catch(() => {
-      });
-    }
-  };
-  field.onkeydown = (e2) => {
-    if (e2.key === "Escape") {
-      cancel();
-      $("#picker").hidden = true;
-    }
-    if (e2.key === "Enter" && !e2.shiftKey && !e2.isComposing && e2.keyCode !== 229 && (!matchMedia("(pointer:coarse), (max-width: 720px)").matches || (document.documentElement.dataset.mobileEnter || prefs("mobileEnter", "line")) === "send")) {
-      e2.preventDefault();
-      $("#compose").requestSubmit();
-    }
-    if (e2.key === "ArrowUp" && !field.value && !reply && !edit) {
-      const last = [...state.chat].reverse().find(
-        (m) => m.sender === state.me.id && !m.poll && !m.sticker && !m.forwarded
-      );
-      if (last) {
-        e2.preventDefault();
-        respond(last, true);
-      }
-    }
-  };
-  field.onpaste = safe((e2) => {
-    if (e2.clipboardData.files.length) {
-      e2.preventDefault();
-      attach([...e2.clipboardData.files]);
-    }
-  });
-  thread.ondragover = (e2) => {
-    if (e2.dataTransfer.types.includes("Files") && writeable(room()))
-      e2.preventDefault();
-  };
-  thread.ondrop = safe((e2) => {
-    e2.preventDefault();
-    if (writeable(room()) && e2.dataTransfer.files.length)
-      attach([...e2.dataTransfer.files]);
-  });
-  el.onscroll = () => {
-    atBottom = nearEnd();
-    updateHistoryButtons();
-  };
-  el.onclick = safe((e2) => {
-    $("#picker").hidden = true;
-    return handleClick(e2);
-  });
-  el.oncontextmenu = (e2) => {
-    if (e2.target.closest("a,video,img.photo") || window.getSelection()?.toString())
-      return;
-    const m = pick(+e2.target.closest(".msg")?.dataset.id);
-    if (m) {
-      e2.preventDefault();
-      messageActions(m);
-    }
-  };
-  el.ondblclick = safe((e2) => {
-    if (e2.target.closest("button,a,input")) return;
-    const m = pick(+e2.target.closest(".msg")?.dataset.id);
-    if (m && writeable(room())) respond(m);
-  });
-  let touch;
-  el.addEventListener("touchstart", (e2) => {
-    if (e2.touches.length !== 1) return;
-    const t = e2.touches[0];
-    const message = e2.target.closest(".msg");
-    if (!message || e2.target.closest("audio,video,input")) return;
-    touch = { x: t.clientX, y: t.clientY, id: Number(message.dataset.id), row: message };
-  }, { passive: true });
-  el.addEventListener("touchmove", (e2) => {
-    if (!touch) return;
-    const t = e2.touches[0];
-    if (!t) return;
-    const dx = t.clientX - touch.x, dy = t.clientY - touch.y;
-    if (Math.abs(dy) > 36 || Math.abs(dx) < 9) return;
-    touch.row.style.translate = Math.max(-32, Math.min(32, dx / 3)) + "px 0";
-  }, { passive: true });
-  const resetSwipe = () => {
-    touch?.row.style.removeProperty("translate");
-    touch = null;
-  };
-  el.addEventListener("touchcancel", resetSwipe);
-  el.addEventListener("touchend", (e2) => {
-    if (!touch) return;
-    const t = e2.changedTouches[0], message = pick(touch.id);
-    if (message && t && writeable(room()) && Math.abs(touch.x - t.clientX) > 66 && Math.abs(touch.y - t.clientY) < 36)
-      respond(message);
-    resetSwipe();
-  }, { passive: true });
-  renderThread(true);
-}
-function fitKeyboard() {
-  const view2 = window.visualViewport;
-  const root2 = $("#root");
-  if (!view2 || view2.scale !== 1 || !root2) return;
-  const focused = document.activeElement?.id === "write";
-  const lifted = focused && (innerHeight - view2.height > 70 || view2.offsetTop > 0);
-  root2.classList.toggle("keyboard", lifted);
-  if (lifted) root2.style.setProperty("--keyboard-height", Math.round(view2.height) + "px");
-  else root2.style.removeProperty("--keyboard-height");
-  root2.style.height = lifted ? Math.round(view2.height) + "px" : "";
-  root2.style.top = lifted ? Math.round(view2.offsetTop) + "px" : "";
-  const history2 = $("#history");
-  if (focused && history2 && atBottom && !state.focus) history2.scrollTop = history2.scrollHeight;
-}
-var keyboardFrame;
-function requestKeyboardFit() {
-  cancelAnimationFrame(keyboardFrame);
-  keyboardFrame = requestAnimationFrame(fitKeyboard);
-}
-for (const type of ["resize", "scroll"]) window.visualViewport?.addEventListener(type, requestKeyboardFit);
-for (const type of ["focusin", "focusout"]) document.addEventListener(type, (e2) => {
-  if (e2.target.id === "write") {
-    requestKeyboardFit();
-    setTimeout(requestKeyboardFit, 350);
-  }
-});
-
 // web/stories.js
 function reel() {
   const groups = /* @__PURE__ */ new Map();
@@ -5812,7 +6077,7 @@ function login(mode = "login", id = googleId) {
   googleId = id;
   const referral = currentReferral();
   if (referral && mode === "login" && !document.querySelector(".auth")) mode = "signup";
-  const signup = mode === "signup", profile = mode === "register", recover2 = mode === "recover", enter = mode === "login";
+  const signup = mode === "signup", profile = mode === "register", recover = mode === "recover", enter = mode === "login";
   const prev = $(".auth [name=nick]")?.value || "";
   close();
   disposeAuth();
@@ -5832,10 +6097,10 @@ function login(mode = "login", id = googleId) {
         ${emblem("heart", "tokenHeart")}
       </div>
       <section class="auth" aria-labelledby="authTitle">
-        <h1 id="authTitle">${profile ? "\u0412\u0430\u0448 \u043F\u0440\u043E\u0444\u0438\u043B\u044C" : recover2 ? "\u0421\u043C\u0435\u043D\u0430 \u043F\u0430\u0440\u043E\u043B\u044F" : signup ? "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F" : "\u0412\u0445\u043E\u0434 \u0432 ssait"}</h1>
+        <h1 id="authTitle">${profile ? "\u0412\u0430\u0448 \u043F\u0440\u043E\u0444\u0438\u043B\u044C" : recover ? "\u0421\u043C\u0435\u043D\u0430 \u043F\u0430\u0440\u043E\u043B\u044F" : signup ? "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F" : "\u0412\u0445\u043E\u0434 \u0432 ssait"}</h1>
         ${referral ? '<p class="muted">\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 ssait</p>' : ""}
         ${location.hash.startsWith("#join=") ? '<p class="muted">\u0412\u043E\u0439\u0434\u0438\u0442\u0435, \u0447\u0442\u043E\u0431\u044B \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u0447\u0430\u0442.</p>' : ""}
-        ${recover2 ? '<p class="muted">\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447 \u0438\u0437 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438. \u041F\u0440\u0438 \u0441\u043C\u0435\u043D\u0435 \u043F\u0430\u0440\u043E\u043B\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0442\u0441\u044F \u0434\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0441\u044F \u0434\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430.</p>' : ""}
+        ${recover ? '<p class="muted">\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447 \u0438\u0437 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u0431\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u0438. \u041F\u0440\u0438 \u0441\u043C\u0435\u043D\u0435 \u043F\u0430\u0440\u043E\u043B\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0430\u0442\u0441\u044F \u0434\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u0441\u044F \u0434\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430.</p>' : ""}
         <form>
         ${creating ? `<div class="profileDraft">
           <span id="avatarDraft" aria-hidden="true">${I("user-round", 24)}</span>
@@ -5846,18 +6111,18 @@ function login(mode = "login", id = googleId) {
             <button type="button" aria-label="\u041E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" aria-pressed="false" data-colorway="orange">${I("check", 16)}</button>
           </div></div>
           <label>\u0418\u043C\u044F<span class="field">${I("user-round", 19)}<input name="name" autocomplete="nickname" maxlength="36" placeholder="\u041A\u0430\u043A \u0432\u0430\u0441 \u043D\u0430\u0437\u044B\u0432\u0430\u0442\u044C"></span></label>` : ""}
-        <label>\u041D\u0438\u043A<span class="field">${I("at-sign", 19)}<input name="nick" required value="${h(prev)}" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="25" placeholder="${enter || recover2 ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u0438\u043A" : "\u041E\u0442 3 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u043B\u0430\u0442\u0438\u043D\u0438\u0446\u0435\u0439"}"></span></label>
+        <label>\u041D\u0438\u043A<span class="field">${I("at-sign", 19)}<input name="nick" required value="${h(prev)}" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="25" placeholder="${enter || recover ? "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u0438\u043A" : "\u041E\u0442 3 \u0441\u0438\u043C\u0432\u043E\u043B\u043E\u0432 \u043B\u0430\u0442\u0438\u043D\u0438\u0446\u0435\u0439"}"></span></label>
         ${creating ? `<label>\u0422\u0435\u043B\u0435\u0444\u043E\u043D<span class="field">${I("phone", 19)}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required value="+7 9" placeholder="+7 9XX XXX-XX-XX"></span></label>` : ""}
-        ${recover2 ? `<label>\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447<span class="field">${I("key-round", 19)}<input name="recovery" required maxlength="80" autocomplete="off" placeholder="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043B\u044E\u0447"></span></label>` : ""}
-        ${profile ? "" : passField(recover2 ? "\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u041F\u0430\u0440\u043E\u043B\u044C", "password", enter)}
+        ${recover ? `<label>\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447<span class="field">${I("key-round", 19)}<input name="recovery" required maxlength="80" autocomplete="off" placeholder="\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043B\u044E\u0447"></span></label>` : ""}
+        ${profile ? "" : passField(recover ? "\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C" : "\u041F\u0430\u0440\u043E\u043B\u044C", "password", enter)}
         ${enter ? btn("forgot", "\u0417\u0430\u0431\u044B\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C?", "", "plain") : ""}
         ${creating ? phoneVisibility(false) : ""}
         <div id="otpSlot" hidden></div>
         <p class="error" role="alert"></p>
-        ${submit(profile ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C" : signup ? "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442" : recover2 ? "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F" : "\u0412\u043E\u0439\u0442\u0438")}
+        ${submit(profile ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C" : signup ? "\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442" : recover ? "\u0412\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F" : "\u0412\u043E\u0439\u0442\u0438")}
         </form>
         <div id="google"></div>
-        ${profile ? "" : `<div class="authFoot">${enter ? "\u041D\u0435\u0442 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430? " + btn("signup", "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F", "", "plain") : (signup ? "\u0423\u0436\u0435 \u0435\u0441\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442? " : "") + btn("enter", recover2 ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A\u043E \u0432\u0445\u043E\u0434\u0443" : "\u0412\u043E\u0439\u0442\u0438", "", "plain")}</div>`}
+        ${profile ? "" : `<div class="authFoot">${enter ? "\u041D\u0435\u0442 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430? " + btn("signup", "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F", "", "plain") : (signup ? "\u0423\u0436\u0435 \u0435\u0441\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442? " : "") + btn("enter", recover ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A\u043E \u0432\u0445\u043E\u0434\u0443" : "\u0412\u043E\u0439\u0442\u0438", "", "plain")}</div>`}
         <small class="protection">${I("lock-keyhole", 14)}\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435 \u043F\u0440\u0438 \u043F\u0435\u0440\u0435\u0434\u0430\u0447\u0435 \xB7 TLS</small>
       </section>
     </main></div>`;
@@ -5968,6 +6233,2296 @@ function login(mode = "login", id = googleId) {
       document.head.append(s);
     }
   }
+}
+
+// web/qr.js
+var QRMode = {
+  MODE_NUMBER: 1 << 0,
+  MODE_ALPHA_NUM: 1 << 1,
+  MODE_8BIT_BYTE: 1 << 2,
+  MODE_KANJI: 1 << 3
+};
+var QRErrorCorrectLevel = {
+  L: 1,
+  M: 0,
+  Q: 3,
+  H: 2
+};
+var QRMaskPattern = {
+  PATTERN000: 0,
+  PATTERN001: 1,
+  PATTERN010: 2,
+  PATTERN011: 3,
+  PATTERN100: 4,
+  PATTERN101: 5,
+  PATTERN110: 6,
+  PATTERN111: 7
+};
+var QRMath = {
+  glog: function(n) {
+    if (n < 1) {
+      throw new Error("glog(" + n + ")");
+    }
+    return QRMath.LOG_TABLE[n];
+  },
+  gexp: function(n) {
+    while (n < 0) {
+      n += 255;
+    }
+    while (n >= 256) {
+      n -= 255;
+    }
+    return QRMath.EXP_TABLE[n];
+  },
+  EXP_TABLE: new Array(256),
+  LOG_TABLE: new Array(256)
+};
+for (i = 0; i < 8; i++) {
+  QRMath.EXP_TABLE[i] = 1 << i;
+}
+var i;
+for (i = 8; i < 256; i++) {
+  QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+}
+var i;
+for (i = 0; i < 255; i++) {
+  QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+}
+var i;
+function QRPolynomial(num, shift) {
+  if (num.length === void 0) {
+    throw new Error(num.length + "/" + shift);
+  }
+  var offset = 0;
+  while (offset < num.length && num[offset] === 0) {
+    offset++;
+  }
+  this.num = new Array(num.length - offset + shift);
+  for (var i = 0; i < num.length - offset; i++) {
+    this.num[i] = num[i + offset];
+  }
+}
+QRPolynomial.prototype = {
+  get: function(index) {
+    return this.num[index];
+  },
+  getLength: function() {
+    return this.num.length;
+  },
+  multiply: function(e2) {
+    var num = new Array(this.getLength() + e2.getLength() - 1);
+    for (var i = 0; i < this.getLength(); i++) {
+      for (var j = 0; j < e2.getLength(); j++) {
+        num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e2.get(j)));
+      }
+    }
+    return new QRPolynomial(num, 0);
+  },
+  mod: function(e2) {
+    if (this.getLength() - e2.getLength() < 0) {
+      return this;
+    }
+    var ratio = QRMath.glog(this.get(0)) - QRMath.glog(e2.get(0));
+    var num = new Array(this.getLength());
+    for (var i = 0; i < this.getLength(); i++) {
+      num[i] = this.get(i);
+    }
+    for (var x = 0; x < e2.getLength(); x++) {
+      num[x] ^= QRMath.gexp(QRMath.glog(e2.get(x)) + ratio);
+    }
+    return new QRPolynomial(num, 0).mod(e2);
+  }
+};
+var QRUtil = {
+  PATTERN_POSITION_TABLE: [
+    [],
+    [6, 18],
+    [6, 22],
+    [6, 26],
+    [6, 30],
+    [6, 34],
+    [6, 22, 38],
+    [6, 24, 42],
+    [6, 26, 46],
+    [6, 28, 50],
+    [6, 30, 54],
+    [6, 32, 58],
+    [6, 34, 62],
+    [6, 26, 46, 66],
+    [6, 26, 48, 70],
+    [6, 26, 50, 74],
+    [6, 30, 54, 78],
+    [6, 30, 56, 82],
+    [6, 30, 58, 86],
+    [6, 34, 62, 90],
+    [6, 28, 50, 72, 94],
+    [6, 26, 50, 74, 98],
+    [6, 30, 54, 78, 102],
+    [6, 28, 54, 80, 106],
+    [6, 32, 58, 84, 110],
+    [6, 30, 58, 86, 114],
+    [6, 34, 62, 90, 118],
+    [6, 26, 50, 74, 98, 122],
+    [6, 30, 54, 78, 102, 126],
+    [6, 26, 52, 78, 104, 130],
+    [6, 30, 56, 82, 108, 134],
+    [6, 34, 60, 86, 112, 138],
+    [6, 30, 58, 86, 114, 142],
+    [6, 34, 62, 90, 118, 146],
+    [6, 30, 54, 78, 102, 126, 150],
+    [6, 24, 50, 76, 102, 128, 154],
+    [6, 28, 54, 80, 106, 132, 158],
+    [6, 32, 58, 84, 110, 136, 162],
+    [6, 26, 54, 82, 110, 138, 166],
+    [6, 30, 58, 86, 114, 142, 170]
+  ],
+  G15: 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0,
+  G18: 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0,
+  G15_MASK: 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1,
+  getBCHTypeInfo: function(data) {
+    var d = data << 10;
+    while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+      d ^= QRUtil.G15 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15);
+    }
+    return (data << 10 | d) ^ QRUtil.G15_MASK;
+  },
+  getBCHTypeNumber: function(data) {
+    var d = data << 12;
+    while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+      d ^= QRUtil.G18 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18);
+    }
+    return data << 12 | d;
+  },
+  getBCHDigit: function(data) {
+    var digit = 0;
+    while (data !== 0) {
+      digit++;
+      data >>>= 1;
+    }
+    return digit;
+  },
+  getPatternPosition: function(typeNumber) {
+    return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+  },
+  getMask: function(maskPattern, i, j) {
+    switch (maskPattern) {
+      case QRMaskPattern.PATTERN000:
+        return (i + j) % 2 === 0;
+      case QRMaskPattern.PATTERN001:
+        return i % 2 === 0;
+      case QRMaskPattern.PATTERN010:
+        return j % 3 === 0;
+      case QRMaskPattern.PATTERN011:
+        return (i + j) % 3 === 0;
+      case QRMaskPattern.PATTERN100:
+        return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+      case QRMaskPattern.PATTERN101:
+        return i * j % 2 + i * j % 3 === 0;
+      case QRMaskPattern.PATTERN110:
+        return (i * j % 2 + i * j % 3) % 2 === 0;
+      case QRMaskPattern.PATTERN111:
+        return (i * j % 3 + (i + j) % 2) % 2 === 0;
+      default:
+        throw new Error("bad maskPattern:" + maskPattern);
+    }
+  },
+  getErrorCorrectPolynomial: function(errorCorrectLength) {
+    var a = new QRPolynomial([1], 0);
+    for (var i = 0; i < errorCorrectLength; i++) {
+      a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+    }
+    return a;
+  },
+  getLengthInBits: function(mode, type) {
+    if (1 <= type && type < 10) {
+      switch (mode) {
+        case QRMode.MODE_NUMBER:
+          return 10;
+        case QRMode.MODE_ALPHA_NUM:
+          return 9;
+        case QRMode.MODE_8BIT_BYTE:
+          return 8;
+        case QRMode.MODE_KANJI:
+          return 8;
+        default:
+          throw new Error("mode:" + mode);
+      }
+    } else if (type < 27) {
+      switch (mode) {
+        case QRMode.MODE_NUMBER:
+          return 12;
+        case QRMode.MODE_ALPHA_NUM:
+          return 11;
+        case QRMode.MODE_8BIT_BYTE:
+          return 16;
+        case QRMode.MODE_KANJI:
+          return 10;
+        default:
+          throw new Error("mode:" + mode);
+      }
+    } else if (type < 41) {
+      switch (mode) {
+        case QRMode.MODE_NUMBER:
+          return 14;
+        case QRMode.MODE_ALPHA_NUM:
+          return 13;
+        case QRMode.MODE_8BIT_BYTE:
+          return 16;
+        case QRMode.MODE_KANJI:
+          return 12;
+        default:
+          throw new Error("mode:" + mode);
+      }
+    } else {
+      throw new Error("type:" + type);
+    }
+  },
+  getLostPoint: function(qrCode) {
+    var moduleCount = qrCode.getModuleCount();
+    var lostPoint = 0;
+    var row2 = 0;
+    var col = 0;
+    for (row2 = 0; row2 < moduleCount; row2++) {
+      for (col = 0; col < moduleCount; col++) {
+        var sameCount = 0;
+        var dark = qrCode.isDark(row2, col);
+        for (var r2 = -1; r2 <= 1; r2++) {
+          if (row2 + r2 < 0 || moduleCount <= row2 + r2) {
+            continue;
+          }
+          for (var c = -1; c <= 1; c++) {
+            if (col + c < 0 || moduleCount <= col + c) {
+              continue;
+            }
+            if (r2 === 0 && c === 0) {
+              continue;
+            }
+            if (dark === qrCode.isDark(row2 + r2, col + c)) {
+              sameCount++;
+            }
+          }
+        }
+        if (sameCount > 5) {
+          lostPoint += 3 + sameCount - 5;
+        }
+      }
+    }
+    for (row2 = 0; row2 < moduleCount - 1; row2++) {
+      for (col = 0; col < moduleCount - 1; col++) {
+        var count = 0;
+        if (qrCode.isDark(row2, col)) count++;
+        if (qrCode.isDark(row2 + 1, col)) count++;
+        if (qrCode.isDark(row2, col + 1)) count++;
+        if (qrCode.isDark(row2 + 1, col + 1)) count++;
+        if (count === 0 || count === 4) {
+          lostPoint += 3;
+        }
+      }
+    }
+    for (row2 = 0; row2 < moduleCount; row2++) {
+      for (col = 0; col < moduleCount - 6; col++) {
+        if (qrCode.isDark(row2, col) && !qrCode.isDark(row2, col + 1) && qrCode.isDark(row2, col + 2) && qrCode.isDark(row2, col + 3) && qrCode.isDark(row2, col + 4) && !qrCode.isDark(row2, col + 5) && qrCode.isDark(row2, col + 6)) {
+          lostPoint += 40;
+        }
+      }
+    }
+    for (col = 0; col < moduleCount; col++) {
+      for (row2 = 0; row2 < moduleCount - 6; row2++) {
+        if (qrCode.isDark(row2, col) && !qrCode.isDark(row2 + 1, col) && qrCode.isDark(row2 + 2, col) && qrCode.isDark(row2 + 3, col) && qrCode.isDark(row2 + 4, col) && !qrCode.isDark(row2 + 5, col) && qrCode.isDark(row2 + 6, col)) {
+          lostPoint += 40;
+        }
+      }
+    }
+    var darkCount = 0;
+    for (col = 0; col < moduleCount; col++) {
+      for (row2 = 0; row2 < moduleCount; row2++) {
+        if (qrCode.isDark(row2, col)) {
+          darkCount++;
+        }
+      }
+    }
+    var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+    lostPoint += ratio * 10;
+    return lostPoint;
+  }
+};
+function QRBitBuffer() {
+  this.buffer = [];
+  this.length = 0;
+}
+QRBitBuffer.prototype = {
+  get: function(index) {
+    var bufIndex = Math.floor(index / 8);
+    return (this.buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
+  },
+  put: function(num, length) {
+    for (var i = 0; i < length; i++) {
+      this.putBit((num >>> length - i - 1 & 1) == 1);
+    }
+  },
+  getLengthInBits: function() {
+    return this.length;
+  },
+  putBit: function(bit) {
+    var bufIndex = Math.floor(this.length / 8);
+    if (this.buffer.length <= bufIndex) {
+      this.buffer.push(0);
+    }
+    if (bit) {
+      this.buffer[bufIndex] |= 128 >>> this.length % 8;
+    }
+    this.length++;
+  }
+};
+function QRRSBlock(totalCount, dataCount) {
+  this.totalCount = totalCount;
+  this.dataCount = dataCount;
+}
+QRRSBlock.RS_BLOCK_TABLE = [
+  // L
+  // M
+  // Q
+  // H
+  // 1
+  [1, 26, 19],
+  [1, 26, 16],
+  [1, 26, 13],
+  [1, 26, 9],
+  // 2
+  [1, 44, 34],
+  [1, 44, 28],
+  [1, 44, 22],
+  [1, 44, 16],
+  // 3
+  [1, 70, 55],
+  [1, 70, 44],
+  [2, 35, 17],
+  [2, 35, 13],
+  // 4		
+  [1, 100, 80],
+  [2, 50, 32],
+  [2, 50, 24],
+  [4, 25, 9],
+  // 5
+  [1, 134, 108],
+  [2, 67, 43],
+  [2, 33, 15, 2, 34, 16],
+  [2, 33, 11, 2, 34, 12],
+  // 6
+  [2, 86, 68],
+  [4, 43, 27],
+  [4, 43, 19],
+  [4, 43, 15],
+  // 7		
+  [2, 98, 78],
+  [4, 49, 31],
+  [2, 32, 14, 4, 33, 15],
+  [4, 39, 13, 1, 40, 14],
+  // 8
+  [2, 121, 97],
+  [2, 60, 38, 2, 61, 39],
+  [4, 40, 18, 2, 41, 19],
+  [4, 40, 14, 2, 41, 15],
+  // 9
+  [2, 146, 116],
+  [3, 58, 36, 2, 59, 37],
+  [4, 36, 16, 4, 37, 17],
+  [4, 36, 12, 4, 37, 13],
+  // 10		
+  [2, 86, 68, 2, 87, 69],
+  [4, 69, 43, 1, 70, 44],
+  [6, 43, 19, 2, 44, 20],
+  [6, 43, 15, 2, 44, 16],
+  // 11
+  [4, 101, 81],
+  [1, 80, 50, 4, 81, 51],
+  [4, 50, 22, 4, 51, 23],
+  [3, 36, 12, 8, 37, 13],
+  // 12
+  [2, 116, 92, 2, 117, 93],
+  [6, 58, 36, 2, 59, 37],
+  [4, 46, 20, 6, 47, 21],
+  [7, 42, 14, 4, 43, 15],
+  // 13
+  [4, 133, 107],
+  [8, 59, 37, 1, 60, 38],
+  [8, 44, 20, 4, 45, 21],
+  [12, 33, 11, 4, 34, 12],
+  // 14
+  [3, 145, 115, 1, 146, 116],
+  [4, 64, 40, 5, 65, 41],
+  [11, 36, 16, 5, 37, 17],
+  [11, 36, 12, 5, 37, 13],
+  // 15
+  [5, 109, 87, 1, 110, 88],
+  [5, 65, 41, 5, 66, 42],
+  [5, 54, 24, 7, 55, 25],
+  [11, 36, 12],
+  // 16
+  [5, 122, 98, 1, 123, 99],
+  [7, 73, 45, 3, 74, 46],
+  [15, 43, 19, 2, 44, 20],
+  [3, 45, 15, 13, 46, 16],
+  // 17
+  [1, 135, 107, 5, 136, 108],
+  [10, 74, 46, 1, 75, 47],
+  [1, 50, 22, 15, 51, 23],
+  [2, 42, 14, 17, 43, 15],
+  // 18
+  [5, 150, 120, 1, 151, 121],
+  [9, 69, 43, 4, 70, 44],
+  [17, 50, 22, 1, 51, 23],
+  [2, 42, 14, 19, 43, 15],
+  // 19
+  [3, 141, 113, 4, 142, 114],
+  [3, 70, 44, 11, 71, 45],
+  [17, 47, 21, 4, 48, 22],
+  [9, 39, 13, 16, 40, 14],
+  // 20
+  [3, 135, 107, 5, 136, 108],
+  [3, 67, 41, 13, 68, 42],
+  [15, 54, 24, 5, 55, 25],
+  [15, 43, 15, 10, 44, 16],
+  // 21
+  [4, 144, 116, 4, 145, 117],
+  [17, 68, 42],
+  [17, 50, 22, 6, 51, 23],
+  [19, 46, 16, 6, 47, 17],
+  // 22
+  [2, 139, 111, 7, 140, 112],
+  [17, 74, 46],
+  [7, 54, 24, 16, 55, 25],
+  [34, 37, 13],
+  // 23
+  [4, 151, 121, 5, 152, 122],
+  [4, 75, 47, 14, 76, 48],
+  [11, 54, 24, 14, 55, 25],
+  [16, 45, 15, 14, 46, 16],
+  // 24
+  [6, 147, 117, 4, 148, 118],
+  [6, 73, 45, 14, 74, 46],
+  [11, 54, 24, 16, 55, 25],
+  [30, 46, 16, 2, 47, 17],
+  // 25
+  [8, 132, 106, 4, 133, 107],
+  [8, 75, 47, 13, 76, 48],
+  [7, 54, 24, 22, 55, 25],
+  [22, 45, 15, 13, 46, 16],
+  // 26
+  [10, 142, 114, 2, 143, 115],
+  [19, 74, 46, 4, 75, 47],
+  [28, 50, 22, 6, 51, 23],
+  [33, 46, 16, 4, 47, 17],
+  // 27
+  [8, 152, 122, 4, 153, 123],
+  [22, 73, 45, 3, 74, 46],
+  [8, 53, 23, 26, 54, 24],
+  [12, 45, 15, 28, 46, 16],
+  // 28
+  [3, 147, 117, 10, 148, 118],
+  [3, 73, 45, 23, 74, 46],
+  [4, 54, 24, 31, 55, 25],
+  [11, 45, 15, 31, 46, 16],
+  // 29
+  [7, 146, 116, 7, 147, 117],
+  [21, 73, 45, 7, 74, 46],
+  [1, 53, 23, 37, 54, 24],
+  [19, 45, 15, 26, 46, 16],
+  // 30
+  [5, 145, 115, 10, 146, 116],
+  [19, 75, 47, 10, 76, 48],
+  [15, 54, 24, 25, 55, 25],
+  [23, 45, 15, 25, 46, 16],
+  // 31
+  [13, 145, 115, 3, 146, 116],
+  [2, 74, 46, 29, 75, 47],
+  [42, 54, 24, 1, 55, 25],
+  [23, 45, 15, 28, 46, 16],
+  // 32
+  [17, 145, 115],
+  [10, 74, 46, 23, 75, 47],
+  [10, 54, 24, 35, 55, 25],
+  [19, 45, 15, 35, 46, 16],
+  // 33
+  [17, 145, 115, 1, 146, 116],
+  [14, 74, 46, 21, 75, 47],
+  [29, 54, 24, 19, 55, 25],
+  [11, 45, 15, 46, 46, 16],
+  // 34
+  [13, 145, 115, 6, 146, 116],
+  [14, 74, 46, 23, 75, 47],
+  [44, 54, 24, 7, 55, 25],
+  [59, 46, 16, 1, 47, 17],
+  // 35
+  [12, 151, 121, 7, 152, 122],
+  [12, 75, 47, 26, 76, 48],
+  [39, 54, 24, 14, 55, 25],
+  [22, 45, 15, 41, 46, 16],
+  // 36
+  [6, 151, 121, 14, 152, 122],
+  [6, 75, 47, 34, 76, 48],
+  [46, 54, 24, 10, 55, 25],
+  [2, 45, 15, 64, 46, 16],
+  // 37
+  [17, 152, 122, 4, 153, 123],
+  [29, 74, 46, 14, 75, 47],
+  [49, 54, 24, 10, 55, 25],
+  [24, 45, 15, 46, 46, 16],
+  // 38
+  [4, 152, 122, 18, 153, 123],
+  [13, 74, 46, 32, 75, 47],
+  [48, 54, 24, 14, 55, 25],
+  [42, 45, 15, 32, 46, 16],
+  // 39
+  [20, 147, 117, 4, 148, 118],
+  [40, 75, 47, 7, 76, 48],
+  [43, 54, 24, 22, 55, 25],
+  [10, 45, 15, 67, 46, 16],
+  // 40
+  [19, 148, 118, 6, 149, 119],
+  [18, 75, 47, 31, 76, 48],
+  [34, 54, 24, 34, 55, 25],
+  [20, 45, 15, 61, 46, 16]
+];
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+  var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+  if (rsBlock === void 0) {
+    throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+  }
+  var length = rsBlock.length / 3;
+  var list2 = [];
+  for (var i = 0; i < length; i++) {
+    var count = rsBlock[i * 3 + 0];
+    var totalCount = rsBlock[i * 3 + 1];
+    var dataCount = rsBlock[i * 3 + 2];
+    for (var j = 0; j < count; j++) {
+      list2.push(new QRRSBlock(totalCount, dataCount));
+    }
+  }
+  return list2;
+};
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+  switch (errorCorrectLevel) {
+    case QRErrorCorrectLevel.L:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+    case QRErrorCorrectLevel.M:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+    case QRErrorCorrectLevel.Q:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+    case QRErrorCorrectLevel.H:
+      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+    default:
+      return void 0;
+  }
+};
+function QR8bitByte(data) {
+  this.mode = QRMode.MODE_8BIT_BYTE;
+  this.data = data;
+}
+QR8bitByte.prototype = {
+  getLength: function() {
+    return this.data.length;
+  },
+  write: function(buffer) {
+    for (var i = 0; i < this.data.length; i++) {
+      buffer.put(this.data.charCodeAt(i), 8);
+    }
+  }
+};
+function QRCode(typeNumber, errorCorrectLevel) {
+  this.typeNumber = typeNumber;
+  this.errorCorrectLevel = errorCorrectLevel;
+  this.modules = null;
+  this.moduleCount = 0;
+  this.dataCache = null;
+  this.dataList = [];
+}
+QRCode.prototype = {
+  addData: function(data) {
+    var newData = new QR8bitByte(data);
+    this.dataList.push(newData);
+    this.dataCache = null;
+  },
+  isDark: function(row2, col) {
+    if (row2 < 0 || this.moduleCount <= row2 || col < 0 || this.moduleCount <= col) {
+      throw new Error(row2 + "," + col);
+    }
+    return this.modules[row2][col];
+  },
+  getModuleCount: function() {
+    return this.moduleCount;
+  },
+  make: function() {
+    if (this.typeNumber < 1) {
+      var typeNumber = 1;
+      for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+        var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+        var buffer = new QRBitBuffer();
+        var totalDataCount = 0;
+        for (var i = 0; i < rsBlocks.length; i++) {
+          totalDataCount += rsBlocks[i].dataCount;
+        }
+        for (var x = 0; x < this.dataList.length; x++) {
+          var data = this.dataList[x];
+          buffer.put(data.mode, 4);
+          buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
+          data.write(buffer);
+        }
+        if (buffer.getLengthInBits() <= totalDataCount * 8)
+          break;
+      }
+      this.typeNumber = typeNumber;
+    }
+    this.makeImpl(false, this.getBestMaskPattern());
+  },
+  makeImpl: function(test, maskPattern) {
+    this.moduleCount = this.typeNumber * 4 + 17;
+    this.modules = new Array(this.moduleCount);
+    for (var row2 = 0; row2 < this.moduleCount; row2++) {
+      this.modules[row2] = new Array(this.moduleCount);
+      for (var col = 0; col < this.moduleCount; col++) {
+        this.modules[row2][col] = null;
+      }
+    }
+    this.setupPositionProbePattern(0, 0);
+    this.setupPositionProbePattern(this.moduleCount - 7, 0);
+    this.setupPositionProbePattern(0, this.moduleCount - 7);
+    this.setupPositionAdjustPattern();
+    this.setupTimingPattern();
+    this.setupTypeInfo(test, maskPattern);
+    if (this.typeNumber >= 7) {
+      this.setupTypeNumber(test);
+    }
+    if (this.dataCache === null) {
+      this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+    }
+    this.mapData(this.dataCache, maskPattern);
+  },
+  setupPositionProbePattern: function(row2, col) {
+    for (var r2 = -1; r2 <= 7; r2++) {
+      if (row2 + r2 <= -1 || this.moduleCount <= row2 + r2) continue;
+      for (var c = -1; c <= 7; c++) {
+        if (col + c <= -1 || this.moduleCount <= col + c) continue;
+        if (0 <= r2 && r2 <= 6 && (c === 0 || c === 6) || 0 <= c && c <= 6 && (r2 === 0 || r2 === 6) || 2 <= r2 && r2 <= 4 && 2 <= c && c <= 4) {
+          this.modules[row2 + r2][col + c] = true;
+        } else {
+          this.modules[row2 + r2][col + c] = false;
+        }
+      }
+    }
+  },
+  getBestMaskPattern: function() {
+    var minLostPoint = 0;
+    var pattern = 0;
+    for (var i = 0; i < 8; i++) {
+      this.makeImpl(true, i);
+      var lostPoint = QRUtil.getLostPoint(this);
+      if (i === 0 || minLostPoint > lostPoint) {
+        minLostPoint = lostPoint;
+        pattern = i;
+      }
+    }
+    return pattern;
+  },
+  createMovieClip: function(target_mc, instance_name, depth) {
+    var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+    var cs = 1;
+    this.make();
+    for (var row2 = 0; row2 < this.modules.length; row2++) {
+      var y = row2 * cs;
+      for (var col = 0; col < this.modules[row2].length; col++) {
+        var x = col * cs;
+        var dark = this.modules[row2][col];
+        if (dark) {
+          qr_mc.beginFill(0, 100);
+          qr_mc.moveTo(x, y);
+          qr_mc.lineTo(x + cs, y);
+          qr_mc.lineTo(x + cs, y + cs);
+          qr_mc.lineTo(x, y + cs);
+          qr_mc.endFill();
+        }
+      }
+    }
+    return qr_mc;
+  },
+  setupTimingPattern: function() {
+    for (var r2 = 8; r2 < this.moduleCount - 8; r2++) {
+      if (this.modules[r2][6] !== null) {
+        continue;
+      }
+      this.modules[r2][6] = r2 % 2 === 0;
+    }
+    for (var c = 8; c < this.moduleCount - 8; c++) {
+      if (this.modules[6][c] !== null) {
+        continue;
+      }
+      this.modules[6][c] = c % 2 === 0;
+    }
+  },
+  setupPositionAdjustPattern: function() {
+    var pos = QRUtil.getPatternPosition(this.typeNumber);
+    for (var i = 0; i < pos.length; i++) {
+      for (var j = 0; j < pos.length; j++) {
+        var row2 = pos[i];
+        var col = pos[j];
+        if (this.modules[row2][col] !== null) {
+          continue;
+        }
+        for (var r2 = -2; r2 <= 2; r2++) {
+          for (var c = -2; c <= 2; c++) {
+            if (Math.abs(r2) === 2 || Math.abs(c) === 2 || r2 === 0 && c === 0) {
+              this.modules[row2 + r2][col + c] = true;
+            } else {
+              this.modules[row2 + r2][col + c] = false;
+            }
+          }
+        }
+      }
+    }
+  },
+  setupTypeNumber: function(test) {
+    var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+    var mod;
+    for (var i = 0; i < 18; i++) {
+      mod = !test && (bits >> i & 1) === 1;
+      this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+    }
+    for (var x = 0; x < 18; x++) {
+      mod = !test && (bits >> x & 1) === 1;
+      this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+    }
+  },
+  setupTypeInfo: function(test, maskPattern) {
+    var data = this.errorCorrectLevel << 3 | maskPattern;
+    var bits = QRUtil.getBCHTypeInfo(data);
+    var mod;
+    for (var v = 0; v < 15; v++) {
+      mod = !test && (bits >> v & 1) === 1;
+      if (v < 6) {
+        this.modules[v][8] = mod;
+      } else if (v < 8) {
+        this.modules[v + 1][8] = mod;
+      } else {
+        this.modules[this.moduleCount - 15 + v][8] = mod;
+      }
+    }
+    for (var h3 = 0; h3 < 15; h3++) {
+      mod = !test && (bits >> h3 & 1) === 1;
+      if (h3 < 8) {
+        this.modules[8][this.moduleCount - h3 - 1] = mod;
+      } else if (h3 < 9) {
+        this.modules[8][15 - h3 - 1 + 1] = mod;
+      } else {
+        this.modules[8][15 - h3 - 1] = mod;
+      }
+    }
+    this.modules[this.moduleCount - 8][8] = !test;
+  },
+  mapData: function(data, maskPattern) {
+    var inc = -1;
+    var row2 = this.moduleCount - 1;
+    var bitIndex = 7;
+    var byteIndex = 0;
+    for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      while (true) {
+        for (var c = 0; c < 2; c++) {
+          if (this.modules[row2][col - c] === null) {
+            var dark = false;
+            if (byteIndex < data.length) {
+              dark = (data[byteIndex] >>> bitIndex & 1) === 1;
+            }
+            var mask = QRUtil.getMask(maskPattern, row2, col - c);
+            if (mask) {
+              dark = !dark;
+            }
+            this.modules[row2][col - c] = dark;
+            bitIndex--;
+            if (bitIndex === -1) {
+              byteIndex++;
+              bitIndex = 7;
+            }
+          }
+        }
+        row2 += inc;
+        if (row2 < 0 || this.moduleCount <= row2) {
+          row2 -= inc;
+          inc = -inc;
+          break;
+        }
+      }
+    }
+  }
+};
+QRCode.PAD0 = 236;
+QRCode.PAD1 = 17;
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+  var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+  var buffer = new QRBitBuffer();
+  for (var i = 0; i < dataList.length; i++) {
+    var data = dataList[i];
+    buffer.put(data.mode, 4);
+    buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
+    data.write(buffer);
+  }
+  var totalDataCount = 0;
+  for (var x = 0; x < rsBlocks.length; x++) {
+    totalDataCount += rsBlocks[x].dataCount;
+  }
+  if (buffer.getLengthInBits() > totalDataCount * 8) {
+    throw new Error("code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")");
+  }
+  if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+    buffer.put(0, 4);
+  }
+  while (buffer.getLengthInBits() % 8 !== 0) {
+    buffer.putBit(false);
+  }
+  while (true) {
+    if (buffer.getLengthInBits() >= totalDataCount * 8) {
+      break;
+    }
+    buffer.put(QRCode.PAD0, 8);
+    if (buffer.getLengthInBits() >= totalDataCount * 8) {
+      break;
+    }
+    buffer.put(QRCode.PAD1, 8);
+  }
+  return QRCode.createBytes(buffer, rsBlocks);
+};
+QRCode.createBytes = function(buffer, rsBlocks) {
+  var offset = 0;
+  var maxDcCount = 0;
+  var maxEcCount = 0;
+  var dcdata = new Array(rsBlocks.length);
+  var ecdata = new Array(rsBlocks.length);
+  for (var r2 = 0; r2 < rsBlocks.length; r2++) {
+    var dcCount = rsBlocks[r2].dataCount;
+    var ecCount = rsBlocks[r2].totalCount - dcCount;
+    maxDcCount = Math.max(maxDcCount, dcCount);
+    maxEcCount = Math.max(maxEcCount, ecCount);
+    dcdata[r2] = new Array(dcCount);
+    for (var i = 0; i < dcdata[r2].length; i++) {
+      dcdata[r2][i] = 255 & buffer.buffer[i + offset];
+    }
+    offset += dcCount;
+    var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+    var rawPoly = new QRPolynomial(dcdata[r2], rsPoly.getLength() - 1);
+    var modPoly = rawPoly.mod(rsPoly);
+    ecdata[r2] = new Array(rsPoly.getLength() - 1);
+    for (var x = 0; x < ecdata[r2].length; x++) {
+      var modIndex = x + modPoly.getLength() - ecdata[r2].length;
+      ecdata[r2][x] = modIndex >= 0 ? modPoly.get(modIndex) : 0;
+    }
+  }
+  var totalCodeCount = 0;
+  for (var y = 0; y < rsBlocks.length; y++) {
+    totalCodeCount += rsBlocks[y].totalCount;
+  }
+  var data = new Array(totalCodeCount);
+  var index = 0;
+  for (var z = 0; z < maxDcCount; z++) {
+    for (var s = 0; s < rsBlocks.length; s++) {
+      if (z < dcdata[s].length) {
+        data[index++] = dcdata[s][z];
+      }
+    }
+  }
+  for (var xx = 0; xx < maxEcCount; xx++) {
+    for (var t = 0; t < rsBlocks.length; t++) {
+      if (xx < ecdata[t].length) {
+        data[index++] = ecdata[t][xx];
+      }
+    }
+  }
+  return data;
+};
+
+// web/panels.js
+function qr(value) {
+  const code = new QRCode(0, QRErrorCorrectLevel.M);
+  code.addData(value);
+  code.make();
+  const n = code.getModuleCount();
+  let path = "";
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++)
+      if (code.isDark(i, j)) path += "M" + j + " " + i + "h1v1h-1Z";
+  return `<svg class="qr" role="img" aria-label="QR-\u043A\u043E\u0434" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="white"/><path d="${path}" fill="black"/></svg>`;
+}
+function share(title, key2, value) {
+  const url = linkFor(key2, value);
+  sheet(
+    title,
+    qr(url) + (navigator.share ? btn("shareLink", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F", "send") : "") + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key2 === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
+  );
+  bind("shareLink", async () => {
+    try {
+      await navigator.share({ title, url });
+    } catch (e2) {
+      if (e2.name !== "AbortError") throw e2;
+    }
+  });
+  bind("copyLink", () => copy(url));
+  bind("copyCode", () => copy(value));
+}
+function person(nick = "") {
+  if (nick === state.me.nick) return editProfile();
+  const known = nick && state.rooms.find((r2) => r2.nick === nick);
+  if (known) {
+    close();
+    return state.open(known.id);
+  }
+  sheet(
+    "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442",
+    `<form>${personInput}${submit("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0430\u0442", "arrow-right")}</form>`
+  );
+  $("dialog [name=nick]").value = nick;
+  if (!nick) $("dialog [name=nick]").focus();
+  form(async (fields) => {
+    const r2 = await api("direct", fields);
+    close();
+    await state.open(r2.id);
+  });
+}
+function roomPicture(r2) {
+  sheet("\u0410\u0432\u0430\u0442\u0430\u0440 \u0447\u0430\u0442\u0430", `<div class="profileHeader">${avatar(r2, "huge")}</div>
+    ${btn("uploadRoom", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044E", "camera", "btn primary")}
+    <small>\u0418\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0437\u043D\u0430\u0447\u043E\u043A</small>
+    <div class="badgeGrid">${[...roomSymbols].map(([key2, [icon, label]]) => `<button type="button" aria-label="${h(label)}" data-badge="${h(key2)}">${I(icon, 25)}</button>`).join("")}</div>
+    ${btn("resetRoom", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0430\u0432\u0430\u0442\u0430\u0440")}`);
+  bind("uploadRoom", async () => {
+    const file = await choose("image/*");
+    if (!file || !$("#uploadRoom")) return;
+    await api("roomAvatar", { room: r2.id }, await photoFile(file, true));
+    close();
+    await state.sync();
+  });
+  const apply = async (badge) => {
+    await setRoom("roomBadge", { badge }, r2);
+  };
+  bind("resetRoom", () => apply(""));
+  for (const el of $$("[data-badge]")) el.onclick = safe(() => apply(el.dataset.badge));
+}
+async function administrators(r2) {
+  sheet("\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", `${btn("backToInfo", "\u041A \u0441\u0432\u0435\u0434\u0435\u043D\u0438\u044F\u043C \u043E \u0447\u0430\u0442\u0435", "arrow-left")}
+    <div id="roomAdmins" class="stack" aria-busy="true"><p class="muted">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</p></div>`);
+  bind("backToInfo", info);
+  const list2 = $("#roomAdmins");
+  let people;
+  try {
+    ({ people } = await api("members", { room: r2.id }));
+  } catch (error) {
+    if (!list2.isConnected) return;
+    list2.removeAttribute("aria-busy");
+    list2.innerHTML = btn("retryAdmins", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
+    bind("retryAdmins", () => administrators(r2));
+    throw error;
+  }
+  if (!list2.isConnected) return;
+  list2.removeAttribute("aria-busy");
+  const members = people.filter((p) => !p.admin && !p.owns);
+  const item = (p) => `${avatar(p, "compact")}${column(p.name, "@" + p.nick)}`;
+  const edit2 = (p) => `<button type="button" class="person" id="adminPerson${p.id}">${item(p)}${I("chevron-right")}</button>`;
+  list2.innerHTML = `<div class="menu"><h3>\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</h3>${people.filter((p) => p.owns || p.admin).map((p) => p.owns ? `<div class="person">${item(p)}<small>\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446</small></div>` : edit2(p)).join("")}</div>
+    <h3>\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430</h3>
+    ${members.length ? '<label>\u041D\u0430\u0439\u0442\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430<input id="findAdmin" type="search" placeholder="\u0418\u043C\u044F \u0438\u043B\u0438 @\u043D\u0438\u043A" autocomplete="off"></label>' : ""}
+    <div id="adminCandidates" class="menu"></div>`;
+  const openRights = (p) => permissions(r2, p, () => administrators(r2));
+  for (const p of people.filter((p2) => p2.admin && !p2.owns)) bind("adminPerson" + p.id, () => openRights(p));
+  const search2 = $("#findAdmin");
+  const candidates = $("#adminCandidates");
+  candidates.innerHTML = members.length ? members.map(edit2).join("") + '<p id="noAdminMatches" class="muted" role="status" hidden>\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B</p>' : '<p class="muted">\u0412\u0441\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0443\u0436\u0435 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0442 \u0447\u0430\u0442\u043E\u043C. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u043D\u043E\u0432\u043E\u0433\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430, \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 \u0447\u0430\u0442.</p>';
+  if (!search2) return;
+  const rows = members.map((p) => {
+    const id = "adminPerson" + p.id;
+    bind(id, () => openRights(p));
+    return { element: document.getElementById(id), name: p.name.toLowerCase(), nick: p.nick.toLowerCase() };
+  });
+  search2.oninput = () => {
+    const query = search2.value.trim().toLowerCase().replace(/^@/, "");
+    for (const row2 of rows) row2.element.hidden = !row2.name.includes(query) && !row2.nick.includes(query);
+    $("#noAdminMatches").hidden = rows.some((row2) => !row2.element.hidden);
+  };
+}
+function permissions(r2, p, back2) {
+  const items = [[1, "\u041C\u0435\u043D\u044F\u0442\u044C \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0430\u0432\u0430\u0442\u0430\u0440"], [2, "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0438 \u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432"], [4, "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0438 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u043E\u043F\u0440\u043E\u0441\u044B"], [8, "\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u044F\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"]];
+  if (r2.kind === "channel") items.push([16, "\u041F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0432 \u043A\u0430\u043D\u0430\u043B\u0435"]);
+  sheet("\u041F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430", `${back2 ? btn("backToAdmins", "\u041A \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430\u043C", "arrow-left") : ""}
+    <form><div class="row">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}</div>
+    ${items.map(([flag, label]) => `<label class="grant"><input type="checkbox" name="flag${flag}" ${!p.admin || p.rights & flag ? "checked" : ""}>${label}</label>`).join("")}
+    ${submit(p.admin ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u043C")}</form>
+    ${p.admin ? btn("revoke", "\u0421\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430", "", "btn danger") : ""}`);
+  const editor = $("form", modal);
+  let saving = false;
+  const update = async (value, rights) => {
+    if (saving) return;
+    saving = true;
+    try {
+      const fields = { mode: "admin", person: p.id, value, rights };
+      if (!back2) return await setRoom("moderate", fields, r2);
+      await api("moderate", { room: r2.id, ...fields });
+      if (editor.isConnected) await back2();
+    } finally {
+      saving = false;
+    }
+  };
+  if (back2) bind("backToAdmins", () => {
+    if (!saving) return back2();
+  });
+  form((data) => update(true, items.reduce((mask, [flag]) => data["flag" + flag] ? mask | flag : mask, 0)));
+  bind("revoke", () => update(false, 0));
+}
+function group(channel, r2) {
+  const kind = channel ? "channel" : "group";
+  const title = r2 ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" : channel ? "\u041D\u043E\u0432\u044B\u0439 \u043A\u0430\u043D\u0430\u043B" : "\u041D\u043E\u0432\u0430\u044F \u0433\u0440\u0443\u043F\u043F\u0430";
+  sheet(
+    title,
+    `<form><label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input required name="title" maxlength="48" value="${h(r2?.name)}" placeholder="${channel ? "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043A\u0430\u043D\u0430\u043B\u0430" : "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u044B"}"></label><label>\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435<textarea name="about" rows="3" maxlength="240" placeholder="\u041D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E">${h(r2?.about)}</textarea></label><small>${channel ? "\u041F\u0438\u0441\u0430\u0442\u044C \u043C\u043E\u0433\u0443\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B. " : ""}\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0432\u0438\u0434\u044F\u0442 \u0432\u0441\u044E \u0438\u0441\u0442\u043E\u0440\u0438\u044E. \u0414\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u043D\u0443\u0436\u043D\u0430 \u0441\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 \u043A\u043E\u0434.</small>${submit(r2 ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C" : "\u0421\u043E\u0437\u0434\u0430\u0442\u044C")}</form>`
+  );
+  form(async (fields) => {
+    if (r2) {
+      await api("roomProfile", { ...fields, room: r2.id });
+      close();
+      await state.sync();
+      return;
+    }
+    const result = await api("create", { ...fields, kind });
+    close();
+    await state.open(result.id);
+    if (room()?.invite) share("\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "join", room().invite);
+  });
+}
+async function join(invite = "") {
+  if (!invite) {
+    sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", `<form><label>\u041A\u043E\u0434 \u0438\u043B\u0438 \u0441\u0441\u044B\u043B\u043A\u0430<input name="invite" autocapitalize="off" required maxlength="200" placeholder="\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"></label>${submit("\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C")}</form>`);
+    form((data) => join(data.invite.trim().split("#join=").pop()));
+    return;
+  }
+  sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", '<p id="checking">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0441\u0441\u044B\u043B\u043A\u0443\u2026</p>');
+  const marker = $("#checking");
+  let r2;
+  try {
+    r2 = await api("previewInvite", { invite });
+  } catch (e2) {
+    if (!marker.isConnected) return;
+    marker.textContent = "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435.";
+    throw e2;
+  }
+  if (!marker.isConnected) return;
+  const group2 = r2.kind === "group";
+  sheet(
+    r2.joined ? "\u0412\u044B \u0443\u0436\u0435 \u0443\u0447\u0430\u0441\u0442\u0432\u0443\u0435\u0442\u0435" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u0433\u0440\u0443\u043F\u043F\u0443?" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F \u043D\u0430 \u043A\u0430\u043D\u0430\u043B?",
+    showEmpty(group2 ? "users-round" : "megaphone", r2.title, "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \xB7 " + r2.total) + `<form>${submit(r2.joined ? "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0430\u0442" : r2.approval ? "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F")}</form>` + btn("decline", "\u041E\u0442\u043C\u0435\u043D\u0430")
+  );
+  bind("decline", close);
+  form(async () => {
+    const result = r2.joined ? r2 : await api("join", { invite });
+    close();
+    if (result.requested) return toast("\u0417\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0443");
+    await state.open(result.id);
+  });
+}
+async function saved2() {
+  const { id } = await api("saved");
+  close();
+  await state.open(id);
+}
+function create() {
+  sheet(
+    "\u0421\u043E\u0437\u0434\u0430\u0442\u044C",
+    `<div class="menu">${entry("dm", "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442", "message-circle", "\u041F\u043E \u043D\u0438\u043A\u0443 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430")}${entry("group", "\u0413\u0440\u0443\u043F\u043F\u0430", "users-round", "\u041E\u0431\u0449\u0430\u044F \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0430 \u0438 \u0437\u0432\u043E\u043D\u043A\u0438")}${entry("channel", "\u041A\u0430\u043D\u0430\u043B", "megaphone", "\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438 \u0434\u043B\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432")}${entry("createStory", "\u0418\u0441\u0442\u043E\u0440\u0438\u044F", "circle-plus", "\u041D\u0430 24 \u0447\u0430\u0441\u0430 \u0434\u043B\u044F \u0432\u0437\u0430\u0438\u043C\u043D\u044B\u0445 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432")}${entry("join", "\u0412\u043E\u0439\u0442\u0438 \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E", "link", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 \u043A\u043E\u0434")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark", "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0441\u0435\u0431\u044F")}</div>`
+  );
+  bind("dm", () => person());
+  bind("group", () => group(false));
+  bind("channel", () => group(true));
+  bind("createStory", createStory);
+  bind("join", () => join());
+  bind("saved", saved2);
+}
+function addContact(nick = "") {
+  sheet(
+    "\u041D\u043E\u0432\u044B\u0439 \u043A\u043E\u043D\u0442\u0430\u043A\u0442",
+    `<form>${personInput}${submit("\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C", "user-plus")}</form>`
+  );
+  $("[name=nick]", modal).value = nick;
+  form(async (fields) => {
+    await api("contact", { ...fields, value: true });
+    close();
+    toast("\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D");
+    await state.contacts();
+    await state.sync();
+  });
+}
+function contact(p) {
+  sheet(
+    p.name,
+    `${profileCard(p)}
+ <div class="profileActions">${btn("contactChat", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle", "btn primary")}${btn("contactCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}</div>${btn("removeContact", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "user-minus")}`
+  );
+  showSharedPhone(p.id);
+  const open = async () => {
+    const { id } = await api("direct", { nick: p.nick });
+    close();
+    await state.open(id);
+  };
+  bind("contactChat", open);
+  bind("contactCall", async () => {
+    await open();
+    await state.call(false);
+  });
+  bind("removeContact", async () => {
+    await api("contact", { nick: p.nick, value: false });
+    close();
+    await state.contacts();
+    await state.sync();
+  });
+}
+async function setRoom(action, fields, r2 = room()) {
+  await api(action, { room: r2.id, ...fields });
+  close();
+  if (action === "leave" || action === "clear") {
+    if (state.active === r2.id) state.back();
+    state.filter = "all";
+  }
+  await state.sync();
+  state.list();
+}
+function options(r2) {
+  const toggle = (key2, on, off, icon) => btn("toggle" + key2, r2[key2] ? off : on, icon, "menuBtn");
+  sheet(
+    r2.name,
+    `<div class="menu">${toggle("favorite", "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "pin")}${btn("roomNotification", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell", "menuBtn")}${toggle("archived", "\u0412 \u0430\u0440\u0445\u0438\u0432", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430", "archive")}
+ ${btn("folder", r2.folder ? "\u041F\u0430\u043F\u043A\u0430 \xB7 " + r2.folder : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u0430\u043F\u043A\u0443", "folder", "menuBtn")}
+ ${btn("clear", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F", "eraser", "menuBtn negative")}</div>`
+  );
+  for (const key2 of ["favorite", "muted", "archived"])
+    bind(
+      "toggle" + key2,
+      () => setRoom("preferences", { key: key2, value: !r2[key2] }, r2)
+    );
+  bind("roomNotification", () => {
+    const mode = r2.muted ? "none" : r2.notifyMode || "all";
+    sheet("\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0447\u0430\u0442\u0430", `<form>
+      <label>\u0420\u0435\u0436\u0438\u043C<select name="mode">
+        <option value="all" ${mode === "all" ? "selected" : ""}>\u0412\u0441\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</option>
+        <option value="mentions" ${mode === "mentions" ? "selected" : ""}>\u0422\u043E\u043B\u044C\u043A\u043E \u0443\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u044F \u0438 \u043E\u0442\u0432\u0435\u0442\u044B</option>
+        <option value="none" ${mode === "none" ? "selected" : ""}>\u0411\u0435\u0437 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439</option>
+      </select></label>
+      <label>\u041F\u0430\u0443\u0437\u0430<select name="pause"><option value="">\u041D\u0435\u0442</option><option value="3600000">\u041D\u0430 \u0447\u0430\u0441</option>
+        <option value="morning">\u0414\u043E 08:00</option></select></label>
+      ${r2.notifyUntil > Date.now() ? " <small>\u041F\u0430\u0443\u0437\u0430 \u0434\u043E " + h(clock(r2.notifyUntil)) + "</small>" : ""}
+      ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>`);
+    form((fields) => {
+      let pause = fields.pause ? Number(fields.pause) : null;
+      if (fields.pause === "morning") {
+        const morning = /* @__PURE__ */ new Date();
+        morning.setHours(8, 0, 0, 0);
+        if (morning.getTime() <= Date.now()) morning.setDate(morning.getDate() + 1);
+        pause = Math.min(864e5, Math.max(1, morning.getTime() - Date.now()));
+      }
+      return setRoom("notificationMode", { mode: fields.mode, pause }, r2);
+    });
+  });
+  bind("folder", () => {
+    const folders = [...new Set(state.rooms.map((x) => x.folder).filter(Boolean))];
+    sheet(
+      "\u041F\u0430\u043F\u043A\u0430 \u0447\u0430\u0442\u0430",
+      `<form><label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input name="folder" value="${h(r2.folder)}" maxlength="24" placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u0423\u0447\u0451\u0431\u0430"></label><div class="filters">${folders.map((f) => `<button type="button" class="chip">${h(f)}</button>`).join("")}</div>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>${r2.folder ? btn("removeFolder", "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043F\u0430\u043F\u043A\u0438") : ""}`
+    );
+    for (const b of $$(".chip", modal))
+      b.onclick = () => $("[name=folder]").value = b.textContent;
+    form(
+      (fields) => setRoom("preferences", { key: "folder", value: fields.folder }, r2)
+    );
+    bind(
+      "removeFolder",
+      () => setRoom("preferences", { key: "folder", value: "" }, r2)
+    );
+  });
+  bind(
+    "clear",
+    () => confirmBox(
+      "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u0441\u0435\u0431\u044F?",
+      "\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0431\u0443\u0434\u0435\u0442 \u0441\u043A\u0440\u044B\u0442\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u0432\u0430\u0441. \u0412\u0430\u0448\u0438 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0432 \u0447\u0430\u0442\u0435 \u0431\u0443\u0434\u0443\u0442 \u043E\u0442\u043C\u0435\u043D\u0435\u043D\u044B.",
+      "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C",
+      () => setRoom("clear", {}, r2)
+    )
+  );
+}
+function member(r2, p) {
+  if (p.id === state.me.id) return editProfile();
+  const canBan = manage(r2, 2) && !p.owns && (!p.admin || r2.owns);
+  sheet(
+    p.name,
+    `<p>@${h(p.nick)}</p>${btn("dm", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}${btn("saveUser", "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "user-plus")}
+ ${r2.owns ? btn("setAdmin", p.admin ? "\u041F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430" : "\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u043C", "shield") : ""}
+ ${r2.owns && p.admin ? btn("transfer", "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435", "key-round") : ""}
+ ${canBan ? btn("kick", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u0447\u0430\u0442\u0430", "user-minus") + btn("ban", "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "user-minus", "btn danger") : ""}`
+  );
+  bind("dm", () => person(p.nick));
+  bind("saveUser", () => addContact(p.nick));
+  bind("setAdmin", () => permissions(r2, p));
+  bind("kick", () => confirmBox("\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u0447\u0430\u0442\u0430?", p.name + " \u0441\u043C\u043E\u0436\u0435\u0442 \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E.", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", () => setRoom("moderate", { mode: "kick", person: p.id }, r2)));
+  bind(
+    "transfer",
+    () => confirmBox(
+      "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435?",
+      p.name + " \u0441\u0442\u0430\u043D\u0435\u0442 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0435\u043C. \u0412\u044B \u0441\u0442\u0430\u043D\u0435\u0442\u0435 \u043E\u0431\u044B\u0447\u043D\u044B\u043C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u043C. \u0421\u0441\u044B\u043B\u043A\u0430-\u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0441\u044F.",
+      "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C",
+      () => setRoom("transfer", { person: p.id }, r2)
+    )
+  );
+  bind(
+    "ban",
+    () => confirmBox(
+      "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430?",
+      "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0432\u0445\u043E\u0434 \u043F\u043E \u0441\u0441\u044B\u043B\u043A\u0435 \u0441\u0442\u0430\u043D\u0435\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D.",
+      "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
+      () => setRoom("moderate", { mode: "ban", person: p.id }, r2)
+    )
+  );
+}
+async function info() {
+  const r2 = room();
+  if (!r2) return;
+  const groupChat = isGroup(r2);
+  const sub = r2.nick ? "@" + r2.nick : r2.kind === "closed" ? "\u0427\u0430\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u0447\u0442\u0435\u043D\u0438\u044F" : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? "\u041A\u0430\u043D\u0430\u043B" : "\u0413\u0440\u0443\u043F\u043F\u0430";
+  sheet(
+    "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F",
+    `${r2.nick ? profileCard(r2) : `<div class="profileHeader">${avatar(r2, "huge")}<h3>${h(r2.name)}</h3><span>${h(sub)}</span><small>${h(r2.about || r2.bio)}</small></div>`}
+ <div class="profileActions">${btn("files", "\u041C\u0435\u0434\u0438\u0430", "images")}${btn("searchHere", "\u041F\u043E\u0438\u0441\u043A", "search")}${btn("options", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", "sliders-horizontal")}</div>
+ <div class="menu roomDetails">
+ ${r2.nick && !r2.blocked ? entry("peerPassport", "SSAIT ID", "shield-check") : ""}
+ ${r2.nick && !r2.blocked ? entry("contact", r2.contact ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432" : "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", r2.contact ? "user-minus" : "user-plus") : ""}
+ ${entry("chatAppearance", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0447\u0430\u0442\u0430", "palette", "\u0412\u0438\u0434 \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F")}
+ ${r2.invite ? entry("invite", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "link", "\u0421\u0441\u044B\u043B\u043A\u0430, \u043A\u043E\u0434 \u0438 QR") : ""}
+ ${groupChat && manage(r2, 1) ? entry("picture", "\u0410\u0432\u0430\u0442\u0430\u0440 \u0447\u0430\u0442\u0430", "camera", "\u0424\u043E\u0442\u043E \u0438\u043B\u0438 \u0437\u043D\u0430\u0447\u043E\u043A") : ""}
+ ${groupChat && r2.owns ? entry("roomAdminSettings", "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", "shield", "\u041D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u0438 \u043F\u0440\u0430\u0432\u0430") : ""}
+ ${groupChat && r2.owns ? entry("spam", "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 " + (r2.antispam ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"), "shield", "10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \xB7 \u043C\u0443\u0442 \u043D\u0430 2 \u043C\u0438\u043D\u0443\u0442\u044B") : ""}
+ ${groupChat && manage(r2, 1) ? entry("editGroup", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435", "pencil") : ""}
+ 
+ ${r2.invite ? entry("joinRequests", "\u0417\u0430\u044F\u0432\u043A\u0438 \u043D\u0430 \u0432\u0441\u0442\u0443\u043F\u043B\u0435\u043D\u0438\u0435", "user-plus") : ""}
+ ${r2.invite ? entry("renew", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "refresh-cw") : ""}
+ ${r2.nick ? entry("block", r2.blocked ? "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C" : "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "ban", "", r2.blocked ? "" : "negative") : ""}
+ ${groupChat && !r2.owns ? entry("leave", r2.kind === "channel" ? "\u041E\u0442\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F" : "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0433\u0440\u0443\u043F\u043F\u044B", "log-out", "", "negative") : ""}
+ </div>${groupChat ? '<div id="people" class="stack">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</div>' : ""}`
+  );
+  if (r2.nick && !r2.blocked) showSharedPhone(r2.person);
+  bind("peerPassport", () => openPassport(r2.nick));
+  bind("contact", async () => {
+    await api("contact", { nick: r2.nick, value: !r2.contact });
+    close();
+    await state.sync();
+    toast(r2.contact ? "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0443\u0434\u0430\u043B\u0451\u043D" : "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D");
+  });
+  bind("chatAppearance", () => appearanceSettings({ room: r2.id }));
+  bind("invite", () => share("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", r2.invite));
+  bind("picture", () => roomPicture(r2));
+  bind("roomAdminSettings", () => administrators(r2));
+  bind("spam", () => confirmBox("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C", "\u041F\u043E\u0441\u043B\u0435 10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C 2 \u043C\u0438\u043D\u0443\u0442\u044B. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u0444\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440\u044B. \u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0441\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F.", r2.antispam ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C", () => setRoom("antispam", { value: !r2.antispam }, r2), false));
+  bind("editGroup", () => group(r2.kind === "channel", r2));
+  bind("files", library);
+  bind("options", () => options(r2));
+  bind("searchHere", () => search(true));
+  bind("joinRequests", () => joinRequests(r2));
+  bind("renew", () => {
+    sheet("\u041D\u043E\u0432\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430", `<form>
+      <label class="check"><input name="day" type="checkbox" checked>\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0441\u0443\u0442\u043A\u0438</label>
+      <label class="check"><input name="approval" type="checkbox" checked>\u0412\u0445\u043E\u0434 \u043F\u043E\u0441\u043B\u0435 \u043E\u0434\u043E\u0431\u0440\u0435\u043D\u0438\u044F</label>
+      <small>\u0421\u0442\u0430\u0440\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043D\u0435\u0442 \u0434\u0435\u0439\u0441\u0442\u0432\u043E\u0432\u0430\u0442\u044C.</small>${submit("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443")}</form>`);
+    form(async (fields) => {
+      await setRoom("renew", { day: Boolean(fields.day), approval: Boolean(fields.approval) }, r2);
+      const updated = state.rooms.find((item) => item.id === r2.id);
+      if (updated?.invite) share("\u041D\u043E\u0432\u043E\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", updated.invite);
+    });
+  });
+  bind(
+    "block",
+    () => r2.blocked ? setRoom("block", { value: false }, r2) : confirmBox(
+      "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C?",
+      "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C \u0438 \u0437\u0432\u043E\u043D\u0438\u0442\u044C \u0432\u0430\u043C \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u0447\u0430\u0442\u0435.",
+      "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+      () => setRoom("block", { value: true }, r2)
+    )
+  );
+  bind(
+    "leave",
+    () => confirmBox(
+      "\u041F\u043E\u043A\u0438\u043D\u0443\u0442\u044C \u0447\u0430\u0442?",
+      "\u0427\u0442\u043E\u0431\u044B \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F, \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u0442\u0441\u044F \u043D\u043E\u0432\u043E\u0435 \u0438\u043B\u0438 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u044E\u0449\u0435\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435.",
+      "\u0412\u044B\u0439\u0442\u0438",
+      () => setRoom("leave", {}, r2)
+    )
+  );
+  if (groupChat) {
+    const el = $("#people");
+    const { people, bans } = await api("members", { room: r2.id });
+    if (!el.isConnected) return;
+    el.innerHTML = `<h3>${r2.kind === "channel" && !manage(r2, 2) ? "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B \u0438 \u0432\u044B" : "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \xB7 " + r2.count}</h3>${people.map((p) => `<button class="person" id="user${p.id}">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}<small>${role(p)}</small></button>`).join("")}${bans.length ? "<h3>\u0418\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u044B</h3>" : ""}${bans.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("allow" + p.id, "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0432\u0445\u043E\u0434")}</div>`).join("")}`;
+    for (const p of people) bind("user" + p.id, () => member(r2, p));
+    for (const p of bans)
+      bind(
+        "allow" + p.id,
+        () => setRoom("moderate", { mode: "unban", person: p.id }, r2)
+      );
+  }
+}
+function search(here = false, q = "") {
+  const rid = here ? state.active : null;
+  sheet(
+    here ? "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435" : "\u041F\u043E\u0438\u0441\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
+    `<form class="row"><input type="search" name="q" required maxlength="90" value="${h(q)}" placeholder="\u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F">${submit("\u041D\u0430\u0439\u0442\u0438")}</form> ${here ? btn("searchFiles", "\u0424\u043E\u0442\u043E, \u0432\u0438\u0434\u0435\u043E, \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435 \u0438 \u0444\u0430\u0439\u043B\u044B", "images", "plain") + btn("searchUrls", "\u0421\u0441\u044B\u043B\u043A\u0438", "link", "plain") : ""}<div id="results"></div>${btn("nextResults", "\u0415\u0449\u0451")}`
+  );
+  bind("searchFiles", () => library());
+  bind("searchUrls", () => search(true, "http"));
+  const results = $("#results");
+  $("#nextResults").hidden = true;
+  let last, text;
+  const find = async (needle, more2 = false) => {
+    if (!needle.trim()) return;
+    if (!more2) {
+      text = needle;
+      last = void 0;
+      results.innerHTML = "";
+    }
+    const { items, before } = await api("search", { room: rid, q: text, before: last });
+    if (!results.isConnected || text !== needle) return;
+    last = before ?? (before === void 0 && items.length === 40 ? items.at(-1)?.id : null);
+    $("#nextResults").hidden = !last;
+    if (more2 && results.firstElementChild?.classList.contains("empty")) results.replaceChildren();
+    results.insertAdjacentHTML(
+      "beforeend",
+      items.map(
+        (m) => `<button class="entry" id="go${m.id}">${column(m.name + " \xB7 " + day(m.created) + " " + clock(m.created), m.body)}${I("arrow-up-right", 17)}</button>`
+      ).join("")
+    );
+    if (!results.children.length)
+      results.innerHTML = showEmpty("search", "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E");
+    for (const m of items)
+      bind("go" + m.id, async () => {
+        close();
+        if (rid !== m.room) await state.open(m.room);
+        await state.jump(m.id);
+      });
+  };
+  form((fields) => find(fields.q));
+  bind("nextResults", () => find(text, true));
+  $("[name=q]").focus();
+  if (q) return find(q);
+}
+async function showSharedPhone(person2) {
+  const slot = $(".richProfile .sharedPhone", modal);
+  if (!slot || !Number.isSafeInteger(person2)) return;
+  const account = state.me.id;
+  try {
+    const { phone: phone2 } = await api("profilePhone", { person: person2 });
+    if (account !== state.me?.id || !slot.isConnected || !/^\+79[0-9]{9}$/.test(phone2)) return;
+    slot.href = "tel:" + phone2;
+    slot.textContent = formatPhoneNumber(phone2);
+    slot.hidden = false;
+  } catch {
+  }
+}
+function profileCard(p) {
+  const tint = /^#[0-9a-f]{6}$/i.test(p.tint) ? p.tint : "#f96235";
+  const theme = p.rewardGalaxy ? "galaxyReward" : h(p.motif || "wave");
+  return `<div class="identity richProfile" style="--paint:${tint};--cover-map:${tint === "#67bdff" ? "var(--sky-map)" : tint === "#9164fa" ? "var(--violet-map)" : tint === "#f96235" ? "var(--orange-map)" : "none"}">
+    <div class="cover ${theme} ${p.cover ? "profileUserCover" : ""}">${p.cover ? p.coverKind === "video" ? `<video muted autoplay loop playsinline preload="metadata" data-photo="${h(p.cover)}" aria-label="\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044F"></video>` : `<img alt="\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044F" data-photo="${h(p.cover)}">` : ""}</div>${avatar(p, "huge")}
+    <h3>${h(p.name)}</h3>
+    <small class="profileNick ${p.rewardGreen ? "greenNick" : p.referrals >= 10 ? "goldNick" : ""}">@${h(p.nick)}${p.referrals >= 10 ? I("award", 16) : ""}${nameMarks(p)}</small>
+    ${!p.person && p.id === state.me?.id && p.phone ? `<a class="profilePhone" href="tel:${h(p.phone)}">${h(formatPhoneNumber(p.phone))}</a>` : '<a class="sharedPhone profilePhone" hidden></a>'}
+    ${p.presence ? `<small>${h(statusLine(p))}</small>` : ""}
+    <div class="profileMarks">
+      ${p.referrals ? inviteBadge(p.referrals) : ""}
+      ${p.avatar && p.bio?.trim() ? `<span class="inviteBadge">${I("check", 15)} \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0437\u0430\u043F\u043E\u043B\u043D\u0435\u043D</span>` : ""}
+    </div>
+    ${p.mood ? `<span class="mood">${h(p.mood)}</span>` : ""}
+    ${p.bio ? `<p>${h(p.bio)}</p>` : ""}
+  </div>`;
+}
+function customization(u) {
+  return `<label>\u0421\u0442\u0430\u0442\u0443\u0441<input name="mood" maxlength="48" placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u0441\u043B\u0443\u0448\u0430\u044E \u043C\u0443\u0437\u044B\u043A\u0443" value="${h(u.mood)}"></label>
+ <div class="moods">${moodChoices.map(([icon, text]) => `<button type="button" title="${text}" aria-label="${text}" data-mood="${text}">${I(icon, 20)}</button>`).join("")}</div>
+ <label>\u0426\u0432\u0435\u0442 \u043F\u0440\u043E\u0444\u0438\u043B\u044F</label><div class="paints">${["#67bdff", "#9164fa", "#f96235", "#f4ac20", "#1faa80", "#149add", "#6454da", "#ce4887", "#353543", "#087f8c", "#ce334d", "#a17021", "#3667c2"].map((t) => `<button type="button" aria-label="\u0426\u0432\u0435\u0442 ${t}" data-color="${t}" style="background:${t}"></button>`).join("")}<input type="color" name="tint" aria-label="\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442" value="${h(u.tint || "#f96235")}"></div>
+ <div class="row"><label>\u041E\u0431\u043B\u043E\u0436\u043A\u0430<select name="motif">${Object.entries({
+    frost: "\u041B\u0451\u0434",
+    snowfall: "\u0421\u043D\u0435\u0433",
+    orbit: "\u041E\u0440\u0431\u0438\u0442\u044B",
+    postage: "\u041C\u0430\u0440\u043A\u0438",
+    wave: "\u0412\u043E\u043B\u043D\u044B",
+    stars: "\u0421\u043E\u0437\u0432\u0435\u0437\u0434\u0438\u0435",
+    grid: "\u041A\u043B\u0435\u0442\u043A\u0430",
+    flat: "\u041E\u0434\u043D\u043E\u0442\u043E\u043D\u043D\u0430\u044F",
+    aurora: "\u0421\u0438\u044F\u043D\u0438\u0435",
+    sunset: "\u0417\u0430\u043A\u0430\u0442",
+    rings: "\u041A\u043E\u043B\u044C\u0446\u0430"
+  }).map(
+    ([v, label]) => `<option value="${v}" ${v === u.motif ? "selected" : ""}>${label}</option>`
+  ).join("")}</select></label>
+ <label>\u0410\u0432\u0430\u0442\u0430\u0440<select name="shape">${Object.entries({
+    round: "\u041A\u0440\u0443\u0433",
+    square: "\u041A\u0432\u0430\u0434\u0440\u0430\u0442",
+    petal: "\u041B\u0435\u043F\u0435\u0441\u0442\u043E\u043A",
+    squircle: "\u0421\u043A\u0440\u0443\u0433\u043B\u0451\u043D\u043D\u044B\u0439"
+  }).map(
+    ([v, label]) => `<option value="${v}" ${v === u.shape ? "selected" : ""}>${label}</option>`
+  ).join("")}</select></label></div>`;
+}
+function editProfile() {
+  const styles = { frost: ["\u041B\u0451\u0434", "#67bdff", "round"], snowfall: ["\u0421\u043D\u0435\u0433", "#3961a5", "squircle"], orbit: ["\u041E\u0440\u0431\u0438\u0442\u044B", "#8664bc", "petal"], postage: ["\u041C\u0430\u0440\u043A\u0438", "#bd714c", "square"] };
+  const u = state.me;
+  sheet(
+    "\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C",
+    `<div id="previewProfile">${profileCard(u)}</div>
+ <div class="profileMediaTools">
+   <div>${btn("uploadAvatar", "\u0424\u043E\u0442\u043E \u043F\u0440\u043E\u0444\u0438\u043B\u044F", "camera")}${circle("clearAvatar", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0444\u043E\u0442\u043E", "trash-2")}</div>
+   <div>${btn("uploadCover", "\u041E\u0431\u043B\u043E\u0436\u043A\u0430", "image")}${u.cover ? circle("clearCover", "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0431\u043B\u043E\u0436\u043A\u0443", "trash-2") : ""}</div>
+ </div>
+ ${entry("profilePhone", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D", "phone", u.phone ? u.phoneContacts ? "\u0412\u0438\u0434\u0435\u043D \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C SSAIT" : "\u0412\u0438\u0434\u0435\u043D \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0430\u043C" : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440")}
+ ${entry("profileWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles", "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F \u0437\u043D\u0430\u0447\u043A\u043E\u0432 \u0438 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432")}
+ <form id="personal">
+ <div class="profileLooks" role="group" aria-label="\u0413\u043E\u0442\u043E\u0432\u043E\u0435 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435">${Object.entries(styles).map(([v, [title, color]]) => `<button type="button" data-look="${v}" aria-pressed="false"><span class="cover ${v}" style="--paint:${color}"></span>${title}</button>`).join("")}</div>
+ ${u.cover ? "<small>\u0427\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0443\u0437\u043E\u0440 \u0432\u043C\u0435\u0441\u0442\u043E \u0441\u0432\u043E\u0435\u0439 \u043E\u0431\u043B\u043E\u0436\u043A\u0438, \u0443\u0431\u0435\u0440\u0438\u0442\u0435 \u0435\u0451 \u043A\u043D\u043E\u043F\u043A\u043E\u0439 \u0440\u044F\u0434\u043E\u043C \u0441 \xAB\u041E\u0431\u043B\u043E\u0436\u043A\u0430\xBB.</small>" : ""}
+ ${customization(u)}<label>\u0418\u043C\u044F<input name="name" required maxlength="36" value="${h(u.name)}"></label><label>\u041D\u0438\u043A<input name="nick" required maxlength="24" autocapitalize="off" value="${h(u.nick)}"></label>
+ <label>\u041E \u0441\u0435\u0431\u0435<textarea name="bio" rows="3" maxlength="160">${h(u.bio)}</textarea></label>
+ <small>\u041D\u0438\u043A \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0434\u043B\u044F \u0432\u0445\u043E\u0434\u0430. \u0415\u0441\u043B\u0438 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u0435\u0433\u043E, \u0441\u0442\u0430\u0440\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043D\u0435\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C.</small>
+ ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>${btn("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438 QR-\u043A\u043E\u0434", "qr-code")}`
+  );
+  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
+  bind("profileWheel", () => rewardWheel(editProfile));
+  bind("profilePhone", phoneContacts);
+  bind("uploadCover", async () => {
+    const file = await choose("image/*,video/*");
+    if (!file) return;
+    const kind = mediaKind(file);
+    if (!["photo", "video"].includes(kind)) throw problem("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043E\u0442\u043E \u0438\u043B\u0438 \u0432\u0438\u0434\u0435\u043E");
+    const prepared = kind === "photo" ? await photoFile(file, false, 1400) : file;
+    await api("profileCover", { kind }, prepared);
+    await state.sync();
+    editProfile();
+  });
+  bind("clearCover", async () => {
+    await api("profileCover", { remove: true });
+    await state.sync();
+    editProfile();
+  });
+  const personal = $("#personal");
+  $("#clearAvatar").hidden = !u.avatar;
+  const refresh = () => {
+    const fields = Object.fromEntries(new FormData(personal));
+    $("#previewProfile").innerHTML = profileCard({ ...state.me, ...fields });
+    for (const el of $$("[data-look]", personal)) el.setAttribute("aria-pressed", String(fields.motif === el.dataset.look));
+    for (const b of $$("[data-color]", personal))
+      b.classList.toggle("picked", fields.tint === b.dataset.color);
+  };
+  personal.oninput = refresh;
+  for (const el of $$("[data-look]", personal)) el.onclick = () => {
+    const [_2, color, shape] = styles[el.dataset.look];
+    personal.elements.motif.value = el.dataset.look;
+    personal.elements.tint.value = color;
+    personal.elements.shape.value = shape;
+    refresh();
+    $("#previewProfile").scrollIntoView({ block: "nearest" });
+  };
+  for (const b of $$("[data-color]", personal))
+    b.onclick = () => {
+      personal.elements.tint.value = b.dataset.color;
+      refresh();
+    };
+  for (const b of $$("[data-mood]", personal))
+    b.onclick = () => {
+      const el = personal.elements.mood;
+      el.value = b.dataset.mood;
+      el.focus();
+      el.select();
+      refresh();
+    };
+  refresh();
+  bind("uploadAvatar", async () => {
+    const file = await choose("image/*");
+    if (!file) return;
+    await api("avatar", {}, await photoFile(file, true));
+    $("#clearAvatar").hidden = false;
+    await state.sync();
+    if (personal.isConnected) refresh();
+  });
+  bind("clearAvatar", async () => {
+    await api("avatar", { remove: true });
+    $("#clearAvatar").hidden = true;
+    await state.sync();
+    if (personal.isConnected) refresh();
+  });
+  form(async (fields) => {
+    await api("profile", fields);
+    close();
+    await state.sync();
+    toast("\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0451\u043D");
+  });
+}
+function appearance() {
+  appearanceSettings();
+}
+async function privacy() {
+  const u = state.me;
+  const { blocked } = await api("contacts");
+  sheet(
+    "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C",
+    `<form>
+ <label>\u041A\u0442\u043E \u043C\u043E\u0436\u0435\u0442 \u0437\u0432\u043E\u043D\u0438\u0442\u044C<select name="calls">${["\u041D\u0438\u043A\u0442\u043E", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438 \u0442\u0435, \u043A\u043E\u043C\u0443 \u044F \u043F\u0438\u0441\u0430\u043B", "\u0412\u0441\u0435"].map((x, i) => `<option value="${i}" ${u.calls === i ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+ <p>\u0421\u0442\u0430\u0442\u0443\u0441 \u0438 \u0432\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0432\u0438\u0434\u043D\u044B \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430\u043C.</p>
+ <label class="check"><input name="requests" type="checkbox" ${u.requests ? "checked" : ""}>\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043E\u0442 \u043D\u0435\u0437\u043D\u0430\u043A\u043E\u043C\u044B\u0445</label>
+ <small>HTTPS \u0437\u0430\u0449\u0438\u0449\u0430\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C. \u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435. \u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0437\u0432\u043E\u043D\u043A\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043C\u043E\u0433\u0443\u0442 \u0443\u0437\u043D\u0430\u0442\u044C IP-\u0430\u0434\u0440\u0435\u0441 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430.</small>
+ ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>
+ <h3>\u0427\u0451\u0440\u043D\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A</h3>${blocked.length ? blocked.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("unblock" + p.id, "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C")}</div>`).join("") : "<small>\u041D\u0435\u0442 \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439</small>"}`
+  );
+  for (const p of blocked)
+    bind("unblock" + p.id, async () => {
+      await api("unblock", { person: p.id });
+      await state.sync();
+      await privacy();
+    });
+  form(async (fields) => {
+    await api("privacy", {
+      visible: true,
+      requests: !!fields.requests,
+      calls: +fields.calls
+    });
+    close();
+    await state.sync();
+  });
+}
+function securityAction(action, totp) {
+  const label = {
+    backup: "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447",
+    setup2fa: "\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430",
+    disable2fa: "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0430\u0449\u0438\u0442\u0443",
+    password: "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C"
+  }[action];
+  const help = {
+    backup: "\u041D\u043E\u0432\u044B\u0439 \u043A\u043B\u044E\u0447 \u0437\u0430\u043C\u0435\u043D\u0438\u0442 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439. \u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0435\u0433\u043E \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E, \u0447\u0442\u043E\u0431\u044B \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F, \u0435\u0441\u043B\u0438 \u0437\u0430\u0431\u0443\u0434\u0435\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C.",
+    setup2fa: "\u041F\u0440\u0438 \u0432\u0445\u043E\u0434\u0435 \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u0442\u0441\u044F \u043A\u043E\u0434 \u0438\u0437 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u0438. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447.",
+    disable2fa: "\u0414\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0430\u0440\u043E\u043B\u044C.",
+    password: "\u041D\u0430 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u0432\u044B \u0432\u044B\u0439\u0434\u0435\u0442\u0435 \u0438\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430."
+  }[action];
+  sheet(
+    label,
+    `<p>${help}</p><form>${["password", "backup"].includes(action) ? "" : passField("\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u043F\u0430\u0440\u043E\u043B\u044C")}${action === "password" ? passField("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "newPassword", false) + passField("\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "confirmPassword", false) : ""}${totp ? otpField : ""}${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>`
+  );
+  form(async (fields) => {
+    if (action === "password" && fields.newPassword !== fields.confirmPassword) throw problem("\u041F\u0430\u0440\u043E\u043B\u0438 \u043D\u0435 \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442");
+    const out = await api(action, fields);
+    if (out.key) {
+      sheet(
+        "\u041A\u043B\u044E\u0447 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",
+        `<p>\u041E\u043D \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0434\u0438\u043D \u0440\u0430\u0437. \u041D\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043B\u044E\u0447 \u0434\u0440\u0443\u0433\u0438\u043C \u043B\u044E\u0434\u044F\u043C.</p><code class="key">${h(out.key)}</code>${btn("copyRecovery", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}`
+      );
+      bind("copyRecovery", () => copy(out.key));
+      return;
+    }
+    if (out.secret) {
+      const url = "otpauth://totp/ssait:" + encodeURIComponent(state.me.nick) + "?secret=" + out.secret + "&issuer=ssait&digits=6&period=30";
+      sheet(
+        "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0437\u0430\u0449\u0438\u0442\u044B",
+        `<small>\u041E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u043A\u043E\u0434 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438-\u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0435 \u0438\u043B\u0438 \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043B\u044E\u0447 \u0432\u0440\u0443\u0447\u043D\u0443\u044E. \u041D\u0435 \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u0430\u0439\u0442\u0435 QR-\u043A\u043E\u0434.</small>${qr(url)}<code class="key">${h(out.secret)}</code><form>${otpField}${submit("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C")}</form>`
+      );
+      form(async (data) => {
+        await api("enable2fa", data);
+        close();
+        toast("\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0430");
+      });
+      return;
+    }
+    close();
+    toast("\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
+  });
+}
+async function security() {
+  const { devices, password, totp, recovery } = await api("devices");
+  sheet(
+    "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C",
+    `${password ? `<div class="menu">${entry("change", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C", "lock-keyhole")}${entry("backup", "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447", "key-round", recovery ? "\u0421\u043E\u0437\u0434\u0430\u043D \xB7 \u041C\u043E\u0436\u043D\u043E \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C" : "\u0414\u043B\u044F \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043E\u0441\u0442\u0443\u043F\u0430")}${entry("otp", "\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430", "shield-check", totp ? "\u0412\u043A\u043B\u044E\u0447\u0435\u043D\u0430" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0430")}</div>` : ""}
+ <h3>\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430</h3>${devices.map((p) => `<div class="row">${I("monitor-smartphone")}${column(p.device || "\u0411\u0440\u0430\u0443\u0437\u0435\u0440", (p.current ? "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0441\u0435\u0430\u043D\u0441 \xB7 " : "") + day(p.created || p.expires - 2592e6))}${p.current ? "" : circle("out" + p.id, "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441", "x")}</div>`).join("")}
+ ${devices.length > 1 ? btn("revokeAll", "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445", "log-out") : ""}`
+  );
+  if (password) {
+    $(".sheetBody", modal).insertAdjacentHTML(
+      "beforeend",
+      btn(
+        "removeAccount",
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043C\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442",
+        "trash-2",
+        "menuBtn negative"
+      )
+    );
+    bind("removeAccount", () => {
+      sheet(
+        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442?",
+        `<p>\u041F\u0440\u043E\u0444\u0438\u043B\u044C, \u0432\u0430\u0448\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F, \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B, \u0438\u0441\u0442\u043E\u0440\u0438\u0438 \u0438 \u043B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u044B \u0431\u0435\u0437 \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F. \u041F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u043F\u0438\u0438 \u043C\u043E\u0433\u0443\u0442 \u043E\u0441\u0442\u0430\u0442\u044C\u0441\u044F \u0443 \u043F\u043E\u043B\u0443\u0447\u0430\u0442\u0435\u043B\u0435\u0439.</p>
+    <p class="muted">\u041F\u0435\u0440\u0435\u0434 \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0435\u043C \u043F\u0435\u0440\u0435\u0434\u0430\u0439\u0442\u0435 \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u0430\u043C\u0438 \u0438 \u043A\u0430\u043D\u0430\u043B\u0430\u043C\u0438 \u0441 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430\u043C\u0438 \u0434\u0440\u0443\u0433\u043E\u043C\u0443 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0443.</p>
+    <form><label>\u0412\u0432\u0435\u0434\u0438\u0442\u0435 @${h(state.me.nick)} \u0434\u043B\u044F \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F<input name="confirm" required autocomplete="off" autocapitalize="off"></label>
+    ${passField("\u041F\u0430\u0440\u043E\u043B\u044C")}${totp ? otpField : ""}<button type="submit" class="btn danger">\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043D\u0430\u0432\u0441\u0435\u0433\u0434\u0430</button></form>`
+      );
+      form(async (fields) => {
+        await api("removeAccount", fields);
+        state.phone.end();
+        setPref("push", null);
+        signout();
+      });
+    });
+  }
+  bind("change", () => securityAction("password", totp));
+  bind("backup", () => securityAction("backup", totp));
+  bind("otp", () => securityAction(totp ? "disable2fa" : "setup2fa", totp));
+  bind(
+    "revokeAll",
+    () => confirmBox(
+      "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445?",
+      "\u042D\u0442\u043E\u0442 \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u043D\u044B\u043C.",
+      "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
+      async () => {
+        await api("revoke", { all: true });
+        toast("\u0414\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B");
+      }
+    )
+  );
+  for (const p of devices)
+    bind("out" + p.id, async () => {
+      await api("revoke", { device: p.id });
+      await security();
+    });
+}
+function supportsFastDelivery() {
+  const match = navigator.userAgent.match(/SSAITApp\/(\d+)\.(\d+)\.(\d+)/);
+  if (!match) return false;
+  const [major, minor, patch] = match.slice(1).map(Number);
+  if (navigator.userAgent.includes("SSAITNotice/2")) return true;
+  return major > 1 || major === 1 && (minor > 9 || minor === 9 && patch >= 9);
+}
+function renderAndroidNotifications() {
+  const line = $("#androidNotificationState");
+  if (!line) return;
+  const enabled = window.ssaitMessageNotifications;
+  const fast = $("#fastNotices");
+  if (fast) {
+    fast.textContent = window.ssaitFastNotices ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0443\u044E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0443\u044E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443";
+    fast.setAttribute("aria-pressed", String(!!window.ssaitFastNotices));
+  }
+  line.innerHTML = I(enabled === false ? "bell-off" : "bell", 22) + "<span>" + (enabled === true ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u044B \u0432 Android" : enabled === false ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u044B \u0432 Android" : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435") + "</span>";
+}
+window.addEventListener("ssait-notifications", renderAndroidNotifications);
+async function notificationSettings() {
+  const native = navigator.userAgent.includes("SSAITApp/");
+  const supported = pushSupported();
+  sheet("\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", `
+    <div class="noticeSettings">
+      ${native ? '<div id="androidNotificationState" role="status"></div>' : '<p id="pushStatusText" role="status">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438\u2026</p>'}
+      <label class="check">${I("message-square", 21)}\u0411\u0430\u043D\u043D\u0435\u0440\u044B \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438<input type="checkbox" id="incomingBanner" ${prefs("incomingBanner", true) ? "checked" : ""}></label>
+      <label class="check">${I("volume-2", 21)}\u0417\u0432\u0443\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438<input type="checkbox" id="sound" ${prefs("sound", true) ? "checked" : ""}></label>
+    </div>
+    <small>\u0412 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F\u0445 \u0432\u0438\u0434\u043D\u044B \u0438\u043C\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u0435\u043B\u044F \u0438 \u0442\u0438\u043F \u0441\u043E\u0431\u044B\u0442\u0438\u044F. \u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442.</small>
+    ${native ? `<a class="btn primary" href="ssait-app://notifications">${I("settings-2", 19)}\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 Android</a>
+      ${supportsFastDelivery() ? `<div class="stack">
+        <a class="btn" href="ssait-app://notice-test">${navigator.userAgent.includes("SSAITNotice/2") ? "\u0422\u0435\u0441\u0442 \u0447\u0435\u0440\u0435\u0437 10 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435"}</a>
+        <a class="btn" id="fastNotices" href="ssait-app://fast-notices">\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430</a>
+        <small>\u0412 \u043E\u0431\u044B\u0447\u043D\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435 Android \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043F\u0440\u0438\u043C\u0435\u0440\u043D\u043E \u0440\u0430\u0437 \u0432 15 \u043C\u0438\u043D\u0443\u0442 \u0438\u043B\u0438 \u0440\u0435\u0436\u0435. \u0411\u044B\u0441\u0442\u0440\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442 \u0438\u0445 \u043A\u0430\u0436\u0434\u044B\u0435 8 \u0441\u0435\u043A\u0443\u043D\u0434 \u0432 \u0444\u043E\u043D\u0435, \u043F\u043E\u043A\u0430 \u0441\u0438\u0441\u0442\u0435\u043C\u0430 \u0440\u0430\u0437\u0440\u0435\u0448\u0430\u0435\u0442 \u0440\u0430\u0431\u043E\u0442\u0443. \u041F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435, \u0440\u0430\u0441\u0445\u043E\u0434 \u0431\u0430\u0442\u0430\u0440\u0435\u0438 \u0438 \u0442\u0440\u0430\u0444\u0438\u043A\u0430 \u0443\u0432\u0435\u043B\u0438\u0447\u0438\u0442\u0441\u044F.</small>
+      </div>` : ""}` : '<div id="pushActions" class="stack"></div>'}`);
+  $("#incomingBanner").onchange = (e2) => setPref("incomingBanner", e2.target.checked);
+  $("#sound").onchange = (e2) => setPref("sound", e2.target.checked);
+  if (native) {
+    renderAndroidNotifications();
+    return;
+  }
+  const status = $("#pushStatusText");
+  const actions2 = $("#pushActions");
+  if (needsInstallation()) {
+    status.textContent = "\u041D\u0430 iPhone \u0438 iPad \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 ssait \u043D\u0430 \u044D\u043A\u0440\u0430\u043D \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.";
+    actions2.innerHTML = btn("pushInstall", "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download");
+    bind("pushInstall", install);
+    return;
+  }
+  if (!supported || !state.vapid || Notification.permission === "denied") {
+    status.textContent = !supported ? "\u042D\u0442\u043E\u0442 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F." : !state.vapid ? "\u0421\u0435\u0440\u0432\u0435\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D." : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B. \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0438\u0445 \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.";
+    return;
+  }
+  let existing;
+  let enabled = false;
+  let statusError, lastTest;
+  function describe(test) {
+    if (!test) return "";
+    if (test.result === "waiting") return Date.now() + (state.clockOffset || 0) - test.started > 3e4 ? "\u041D\u0435\u0442 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043E\u0442 \u0441\u0435\u0440\u0432\u0435\u0440\u0430. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0442\u0435\u0441\u0442." : "\u0422\u0435\u0441\u0442 \u0437\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D. \u0421\u0432\u0435\u0440\u043D\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0430 10 \u0441\u0435\u043A\u0443\u043D\u0434.";
+    if (test.result === "accepted") return "Push-\u0441\u043B\u0443\u0436\u0431\u0430 \u043F\u0440\u0438\u043D\u044F\u043B\u0430 \u0442\u0435\u0441\u0442. \u0415\u0441\u043B\u0438 \u043E\u043D \u043D\u0435 \u043F\u043E\u044F\u0432\u0438\u043B\u0441\u044F, \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0441\u0438\u0441\u0442\u0435\u043C\u044B.";
+    if (["http401", "http403"].includes(test.result)) return "\u0421\u043B\u0443\u0436\u0431\u0430 \u043E\u0442\u043A\u043B\u043E\u043D\u0438\u043B\u0430 \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u044E. \u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F.";
+    return "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0442\u0435\u0441\u0442. " + (test.result === "network" ? "\u0421\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0441\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F \u0441 push-\u0441\u043B\u0443\u0436\u0431\u043E\u0439." : "\u041E\u0442\u0432\u0435\u0442 \u0441\u043B\u0443\u0436\u0431\u044B \u2014 " + test.result.slice(4) + ".");
+  }
+  if (Notification.permission === "granted") {
+    try {
+      const setup = await inspectPush();
+      existing = setup.existing;
+      if (setup.keyMatches)
+        ({ enabled, test: lastTest } = await api("pushStatus", { endpoint: existing.endpoint }));
+    } catch (e2) {
+      statusError = e2.show || e2.status ? e2.message : "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043D\u043E\u0432\u0430.";
+    }
+  }
+  if (!status.isConnected) return;
+  const fallback2 = fallbackEnabled();
+  status.textContent = (statusError ? statusError + (fallback2 ? " \u041F\u0440\u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u043C \u0441\u0430\u0439\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0430." : "") : "") || (enabled ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u044B \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : fallback2 ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442." : Notification.permission === "granted" ? "\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043E. \u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u043D\u0435 \u0430\u043A\u0442\u0438\u0432\u043D\u0430." : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0435\u0449\u0451 \u043D\u0435 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u044B.");
+  if (enabled && lastTest) status.textContent = describe(lastTest);
+  actions2.innerHTML = btn("push", enabled || fallback2 ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled || fallback2 ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0442\u0435\u0441\u0442 \u0447\u0435\u0440\u0435\u0437 10 \u0441\u0435\u043A\u0443\u043D\u0434", "send") : "") + (existing || statusError || fallback2 ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "") + (Notification.permission === "granted" ? btn("localPushTest", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "bell") : "");
+  const reconnect = async (renew) => {
+    try {
+      await enablePush({ renew });
+      if (status.isConnected) await notificationSettings();
+    } catch (e2) {
+      if (!status.isConnected) return;
+      if (fallbackEnabled() && !fallback2) {
+        await notificationSettings();
+        const updatedStatus = $("#pushStatusText");
+        if (updatedStatus) updatedStatus.textContent = e2.message;
+      } else {
+        status.textContent = e2.message;
+      }
+    }
+  };
+  bind("push", async () => {
+    if (enabled || fallback2) {
+      await disablePush(existing);
+      if (status.isConnected) await notificationSettings();
+    } else await reconnect(false);
+  });
+  bind("repairPush", () => reconnect(true));
+  bind("localPushTest", async () => {
+    try {
+      await showLocalNotification();
+      if (status.isConnected) status.textContent = "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u043D\u043E \u0441\u0438\u0441\u0442\u0435\u043C\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0442\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439.";
+    } catch (e2) {
+      if (status.isConnected) status.textContent = e2.message;
+    }
+  });
+  bind("pushTest", async () => {
+    const button2 = $("#pushTest");
+    status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C \u0442\u0435\u0441\u0442\u2026";
+    try {
+      const response = await api("pushTest", { endpoint: existing.endpoint, delay: 10 });
+      if (!response.scheduled) {
+        status.textContent = "\u0417\u0430\u043F\u0440\u043E\u0448\u0435\u043D \u043D\u0435\u043C\u0435\u0434\u043B\u0435\u043D\u043D\u044B\u0439 \u0442\u0435\u0441\u0442. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0442\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439.";
+        return;
+      }
+      status.textContent = "\u0421\u0432\u0435\u0440\u043D\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435. \u0421\u0435\u0440\u0432\u0435\u0440 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442 \u0442\u0435\u0441\u0442 \u0447\u0435\u0440\u0435\u0437 10 \u0441\u0435\u043A\u0443\u043D\u0434.";
+      for (const ms of [11e3, 3e3, 6e3, 1e4]) {
+        await new Promise((done) => setTimeout(done, ms));
+        if (!status.isConnected) return;
+        const result = await api("pushStatus", { endpoint: existing.endpoint });
+        if (!result.enabled) {
+          status.textContent = "\u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u0443\u0441\u0442\u0430\u0440\u0435\u043B\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F\xBB.";
+          break;
+        }
+        status.textContent = describe(result.test) || "\u041D\u0435\u0442 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438.";
+        if (result.test?.result !== "waiting") break;
+      }
+    } catch (e2) {
+      status.textContent = e2.message;
+      if (e2.status === 409) button2.hidden = true;
+    }
+  });
+}
+var inviteLevels = [1, 5, 10, 50, 100];
+function inviteBadge(count) {
+  const best = inviteLevels.filter((level2) => level2 <= count).at(-1);
+  return best ? `<span class="inviteBadge" title="${best} \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439 \u043F\u043E \u0441\u0441\u044B\u043B\u043A\u0435">${I("award", 15)} ${best}</span>` : "";
+}
+async function referralPanel() {
+  sheet("\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", '<p id="referralLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C\u2026</p>');
+  const loading2 = $("#referralLoading");
+  const { code, count, profileReady } = await api("referrals");
+  if (!loading2.isConnected) return;
+  const next = inviteLevels.find((level2) => level2 > count);
+  sheet("\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", `
+    <div class="referralProgress"><strong>${count}</strong><span>\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439 \u043F\u043E \u0442\u0432\u043E\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435</span></div>
+    ${next ? `<progress value="${count}" max="${next}" aria-label="\u041F\u0440\u043E\u0433\u0440\u0435\u0441\u0441 \u0434\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u0437\u043D\u0430\u0447\u043A\u0430"></progress><small>\u0414\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u0437\u043D\u0430\u0447\u043A\u0430 \xB7 ${next - count}</small>` : ""}
+    <div class="inviteLevels">${inviteLevels.map(
+    (level2) => `<span class="inviteBadge ${count >= level2 ? "" : "lockedBadge"}" aria-label="${level2} \xB7 ${count >= level2 ? "\u043F\u043E\u043B\u0443\u0447\u0435\u043D" : "\u0437\u0430\u043A\u0440\u044B\u0442"}">${I("award", 15)} ${level2}</span>`
+  ).join("")}</div>
+    <div class="adminAccount"><b>\u0417\u043E\u043B\u043E\u0442\u043E\u0439 \u043D\u0438\u043A</b><small>${count >= 10 ? "\u041F\u043E\u043B\u0443\u0447\u0435\u043D" : "\u041E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 10 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439 \u043F\u043E \u0441\u0441\u044B\u043B\u043A\u0435"}</small></div>
+    <div class="adminAccount"><b>\u0417\u043D\u0430\u0447\u043E\u043A \u043F\u0440\u043E\u0444\u0438\u043B\u044F</b><small>${profileReady ? "\u041F\u043E\u043B\u0443\u0447\u0435\u043D" : "\u0414\u043E\u0431\u0430\u0432\u044C \u0444\u043E\u0442\u043E \u0438 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u043F\u0440\u043E\u0444\u0438\u043B\u044F"}</small>
+    ${profileReady ? "" : btn("completeProfile", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round")}</div>
+    ${btn("shareReferral", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u0441\u0441\u044B\u043B\u043A\u043E\u0439", "send", "btn primary")}`);
+  bind("shareReferral", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", code));
+  bind("completeProfile", editProfile);
+}
+function ghostSettings() {
+  const enabled = Boolean(state.me.ghost);
+  sheet("\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", `
+    <p>\u041F\u043E\u043A\u0430 \u0440\u0435\u0436\u0438\u043C \u0432\u043A\u043B\u044E\u0447\u0451\u043D, \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0438 \u043D\u0435 \u0443\u0432\u0438\u0434\u044F\u0442 \u0438\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440 \u043D\u0430\u0431\u043E\u0440\u0430 \u0438 \u043D\u043E\u0432\u044B\u0435 \u043E\u0442\u043C\u0435\u0442\u043A\u0438 \u043E \u043F\u0440\u043E\u0447\u0442\u0435\u043D\u0438\u0438. \u0421\u0442\u0430\u0442\u0443\u0441 \u0438 \u0432\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0432\u0438\u0434\u043D\u044B.</p>
+    <p class="muted">\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u043D\u0430 \u0432\u0441\u0435\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \xB7 ${enabled ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}</p>
+    ${btn("ghostToggle", enabled ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0440\u0435\u0436\u0438\u043C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0440\u0435\u0436\u0438\u043C", "eye", "btn primary")}`);
+  bind("ghostToggle", async () => {
+    await api("ghost", { value: !enabled });
+    state.me.ghost = !enabled;
+    close();
+    await state.sync();
+    toast(enabled ? "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D" : "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430 \u0432\u043A\u043B\u044E\u0447\u0451\u043D");
+  });
+}
+async function suggestionBox() {
+  sheet("\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", `
+    <form><label>\u0418\u0434\u0435\u044F \u0438\u043B\u0438 \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0430
+      <textarea name="body" rows="4" maxlength="1200" required placeholder="\u0427\u0442\u043E \u0441\u0442\u043E\u0438\u0442 \u0443\u043B\u0443\u0447\u0448\u0438\u0442\u044C?"></textarea>
+    </label><small>\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0438 \u0442\u0432\u043E\u0439 \u043D\u0438\u043A \u0443\u0432\u0438\u0434\u044F\u0442 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B.</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "send")}</form>
+    <div id="mineSuggestions" class="stack"></div>`);
+  const list2 = $("#mineSuggestions");
+  form(async ({ body }) => {
+    await api("suggest", { body: body.trim() });
+    if (list2.isConnected) await suggestionBox();
+    toast("\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E");
+  });
+  const { suggestions } = await api("mySuggestions");
+  if (!list2.isConnected || !suggestions.length) return;
+  list2.innerHTML = "<h3>\u041C\u043E\u0438 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F</h3>" + suggestions.map(
+    (item) => `<article class="suggestion"><small>${item.reviewed ? "\u0420\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"} \xB7 ${brief(item.created)}</small><p>${h(item.body)}</p></article>`
+  ).join("");
+}
+async function adminInbox() {
+  sheet("\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", '<div id="adminSuggestions" class="stack"></div>');
+  const list2 = $("#adminSuggestions");
+  let before;
+  async function load() {
+    const { suggestions } = await api("adminSuggestions", { before });
+    if (!list2.isConnected) return;
+    if (!before && !suggestions.length) list2.textContent = "\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0439.";
+    list2.insertAdjacentHTML("beforeend", suggestions.map((item) => `
+      <article class="suggestion">
+        <small>${item.nick ? "@" + h(item.nick) : "\u0423\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442"} \xB7 ${brief(item.created)}</small>
+        <p>${h(item.body)}</p>
+        ${btn("reviewSuggestion" + item.id, item.reviewed ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0432 \u043D\u043E\u0432\u044B\u0435" : "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043D\u044B\u043C", "check")}
+      </article>`).join(""));
+    for (const item of suggestions) {
+      bind("reviewSuggestion" + item.id, async () => {
+        await api("adminReview", { id: item.id, value: !item.reviewed });
+        if (!list2.isConnected) return;
+        item.reviewed = !item.reviewed;
+        const button2 = $("#reviewSuggestion" + item.id);
+        const label = item.reviewed ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0432 \u043D\u043E\u0432\u044B\u0435" : "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043D\u044B\u043C";
+        button2.innerHTML = I("check") + h(label);
+        button2.title = label;
+        button2.setAttribute("aria-label", label);
+      });
+    }
+    if (suggestions.length === 30) {
+      before = suggestions.at(-1).id;
+      list2.insertAdjacentHTML("beforeend", btn("moreSuggestions", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451"));
+      bind("moreSuggestions", async () => {
+        $("#moreSuggestions").remove();
+        await load();
+      });
+    }
+  }
+  await load();
+}
+function editStaffBadge(profile, back2) {
+  const options3 = [["", ["circle-slash", "\u0411\u0435\u0437 \u0437\u043D\u0430\u0447\u043A\u0430"]], ...Object.entries(staffBadges)];
+  sheet("\u0417\u043D\u0430\u0447\u043E\u043A \u0434\u043B\u044F @" + profile.nick, `
+    <form><fieldset class="staffPicker"><legend>\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A</legend>
+      ${options3.map(
+    ([key2, [icon, label]]) => `<label><input type="radio" name="badge" value="${key2}" ${key2 === profile.staffBadge ? "checked" : ""} required>
+          <span aria-hidden="true">${I(icon, 22)}</span><b>${h(label)}</b>
+        </label>`
+  ).join("")}
+    </fieldset>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A")}</form>${btn("backAdmin", "\u041D\u0430\u0437\u0430\u0434")}`);
+  bind("backAdmin", back2);
+  form(async ({ badge }) => {
+    await api("adminBadge", { person: profile.id, nick: profile.nick, badge });
+    await state.sync();
+    toast(badge ? "\u0417\u043D\u0430\u0447\u043E\u043A \u0432\u044B\u0434\u0430\u043D" : "\u0417\u043D\u0430\u0447\u043E\u043A \u0441\u043D\u044F\u0442");
+    await back2();
+  });
+}
+function editVerification(profile) {
+  const values = [["", "\u0411\u0435\u0437 \u0433\u0430\u043B\u043E\u0447\u043A\u0438"], ["blue", "\u0421\u0438\u043D\u044F\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430"], ["gold", "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430"]];
+  sheet("\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u0434\u043B\u044F @" + profile.nick, `
+    <form><fieldset class="verificationPicker"><legend>\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044F</legend>
+     ${values.map(([value, label]) => `<label class="grant">
+       <input type="radio" name="verification" value="${value}" ${(profile.verification || "") === value ? "checked" : ""}>
+       ${checkmark(value)}${label}</label>`).join("")}
+    </fieldset>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>`);
+  form(async ({ verification }) => {
+    await api("adminVerification", { person: profile.id, nick: profile.nick, verification });
+    toast("\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430");
+    await adminPanel(profile.nick);
+  });
+}
+function editStaffRights(profile) {
+  const flags = [
+    ["overview", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u043F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432", "\u0412\u043A\u043B\u044E\u0447\u0430\u044F \u0441\u043F\u0438\u0441\u043E\u043A \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0445 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439"],
+    ["suggestions", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0438 \u043E\u0442\u043C\u0435\u0442\u043A\u0430 \xAB\u0420\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043E\xBB"],
+    ["badges", "\u0417\u043D\u0430\u0447\u043A\u0438", "\u041F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432, \u0432\u044B\u0434\u0430\u0447\u0430 \u0438 \u0441\u043D\u044F\u0442\u0438\u0435 \u0437\u043D\u0430\u0447\u043A\u043E\u0432"],
+    ["announcements", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F", "\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u044F \u0434\u043B\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430"]
+  ];
+  const back2 = () => adminPanel(profile.nick);
+  const current = profile.siteAdmin ? profile.siteRights : adminRights.overview;
+  sheet("\u0414\u043E\u0441\u0442\u0443\u043F \u0434\u043B\u044F @" + profile.nick, `
+    <form>${flags.map(
+    ([key2, title, detail]) => `<label class="grant"><input type="checkbox" name="${key2}" ${current & adminRights[key2] ? "checked" : ""}>${column(title, detail)}</label>`
+  ).join("")}
+    ${submit(profile.siteAdmin ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0412\u044B\u0434\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F")}</form>
+    ${profile.siteAdmin ? btn("removeStaff", "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F", "shield-off", "btn danger") : ""}
+    ${btn("backAdmin", "\u041D\u0430\u0437\u0430\u0434")}`);
+  bind("backAdmin", back2);
+  const target = { person: profile.id, nick: profile.nick };
+  form(async (fields) => {
+    const rights = flags.reduce((mask, [key2]) => fields[key2] ? mask | adminRights[key2] : mask, 0);
+    if (!rights) throw problem("\u041E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0445\u043E\u0442\u044F \u0431\u044B \u043E\u0434\u043D\u043E \u043F\u0440\u0430\u0432\u043E.");
+    await api("adminRole", { ...target, value: true, rights });
+    toast("\u041F\u0440\u0430\u0432\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
+    await back2();
+  });
+  bind("removeStaff", () => confirmBox(
+    "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F?",
+    "@" + profile.nick + " \u043F\u043E\u0442\u0435\u0440\u044F\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438.",
+    "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C",
+    async () => {
+      await api("adminRole", { ...target, value: false });
+      toast("\u0414\u043E\u0441\u0442\u0443\u043F \u043E\u0442\u043E\u0437\u0432\u0430\u043D");
+      await back2();
+    }
+  ));
+}
+async function deletionLog() {
+  sheet("\u0416\u0443\u0440\u043D\u0430\u043B \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0439", '<p class="muted">\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0435 30 \u0434\u043D\u0435\u0439. \u0422\u0435\u043A\u0441\u0442 \u0432\u0438\u0434\u0435\u043D \u0434\u043B\u044F \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439, \u0443\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0445 \u043C\u043E\u0434\u0435\u0440\u0430\u0442\u043E\u0440\u043E\u043C \u0432 \u0433\u0440\u0443\u043F\u043F\u0435 \u0438\u043B\u0438 \u043A\u0430\u043D\u0430\u043B\u0435.</p><div id="deletionLog" class="stack"></div>');
+  const list2 = $("#deletionLog");
+  let before;
+  async function load() {
+    const { events: events2 } = await api("adminDeletions", { before });
+    if (!list2.isConnected) return;
+    if (!before && !events2.length) list2.textContent = "\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u0435\u0439.";
+    const types = { direct: "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442", group: "\u0413\u0440\u0443\u043F\u043F\u0430", channel: "\u041A\u0430\u043D\u0430\u043B", saved: "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435" };
+    list2.insertAdjacentHTML("beforeend", events2.map((item) => `<article class="suggestion"><small>${types[item.kind] || "\u0427\u0430\u0442"} \xB7 ${brief(item.deleted)} ${clock(item.deleted)}</small>
+        ${item.title ? `<b>${h(item.title)}</b>` : ""}
+        ${item.excerpt ? `<p>${h(item.excerpt)}</p>` : ""}</article>`).join(""));
+    if (events2.length === 30) {
+      before = events2.at(-1).id;
+      list2.insertAdjacentHTML("beforeend", btn("moreDeletions", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451"));
+      bind("moreDeletions", async () => {
+        const button2 = $("#moreDeletions");
+        button2.id = "loadingDeletions";
+        button2.disabled = true;
+        try {
+          await load();
+          button2.remove();
+        } catch (e2) {
+          button2.id = "moreDeletions";
+          throw e2;
+        } finally {
+          button2.disabled = false;
+        }
+      });
+    }
+  }
+  await load();
+}
+async function adminPanel(selected2 = "") {
+  if (typeof selected2 !== "string") selected2 = "";
+  sheet("\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", '<p id="adminLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0443\u2026</p>');
+  const loading2 = $("#adminLoading");
+  const stats = await api("adminOverview");
+  if (!loading2.isConnected) return;
+  const rights = stats.rights ?? state.me.siteRights ?? 7;
+  const overview = rights & adminRights.overview;
+  const badges = rights & adminRights.badges;
+  const counts = [
+    ["\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438", stats.users],
+    ["\u0421\u0435\u0439\u0447\u0430\u0441 \u0432 \u0441\u0435\u0442\u0438", stats.online ?? 0],
+    ["\u041D\u043E\u0432\u044B\u0435 \u0437\u0430 24 \u0447\u0430\u0441\u0430", stats.today ?? 0],
+    ["\u041D\u043E\u0432\u044B\u0435 \u0437\u0430 7 \u0434\u043D\u0435\u0439", stats.week ?? 0],
+    ["\u0413\u0440\u0443\u043F\u043F\u044B", stats.groups],
+    ["\u041A\u0430\u043D\u0430\u043B\u044B", stats.channels],
+    ["\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u0437\u0432\u043E\u043D\u043A\u0438", stats.calls],
+    ["\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u0441\u0435\u0430\u043D\u0441\u044B", stats.sessions ?? 0],
+    ["\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0439 \u0436\u0434\u0443\u0442 \u043E\u0442\u0432\u0435\u0442\u0430", stats.pending ?? 0],
+    ["\u0424\u0430\u0439\u043B\u044B \xB7 \u041C\u0411", Math.round((stats.storage || 0) / 1048576)]
+  ];
+  const conversations = state.rooms.filter((r2) => r2.kind === "direct" && !r2.blocked);
+  sheet("\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", `
+    <div class="adminHero"><div><small>SSAIT</small><h2>\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</h2><p class="muted">\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E \xB7 ${clock(Date.now())}</p></div>${circle("adminRefresh", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div>
+    ${overview ? entry("adminDirectory", "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438", "users-round", "\u041F\u043E\u0438\u0441\u043A, \u0444\u0438\u043B\u044C\u0442\u0440\u044B \u0438 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432") : ""}
+    ${state.me.siteOwner ? entry("adminAudit", "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432", "history", "\u041F\u0440\u0430\u0432\u0430, \u0437\u043D\u0430\u0447\u043A\u0438, \u0441\u0431\u0440\u043E\u0441\u044B \u0438 \u0437\u0430\u043C\u0435\u0442\u043A\u0438") : ""}
+    ${overview ? `<dl class="adminStats">${counts.map(
+    ([label, count]) => `<div><dt>${label}</dt><dd>${Number(count).toLocaleString("ru-RU")}</dd></div>`
+  ).join("")}</dl>` : ""}
+    ${rights & adminRights.suggestions ? entry("adminInbox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", "message-circle", "\u0418\u0434\u0435\u0438 \u0438 \u0437\u0430\u043C\u0435\u0447\u0430\u043D\u0438\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439") : ""}
+    ${rights & adminRights.announcements ? entry("adminAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone", "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0444\u043E\u0442\u043E \u0438 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435") : ""}
+    ${state.me.siteOwner ? entry("pendingStickers", "\u041D\u0430\u0431\u043E\u0440\u044B \u043D\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0435", "sticker") : ""}
+    ${state.me.siteOwner ? entry("adminSupport", "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", "headphones", "\u0414\u043E \u0442\u0440\u0451\u0445 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432") : ""}
+    ${state.me.siteOwner ? entry("deletionLog", "\u0416\u0443\u0440\u043D\u0430\u043B \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0439", "trash-2") : ""}
+    ${state.me.siteOwner ? entry("grantAdmin", "\u0412\u044B\u0434\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043F\u0430\u043D\u0435\u043B\u0438", "user-plus", "\u041D\u0430\u0439\u0442\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u0438 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u043F\u0440\u0430\u0432\u0430") : ""}
+    ${overview ? `<h3>\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B</h3>
+    <div class="menu">${(stats.admins || []).map(
+    (p, i) => entry("adminMember" + i, p.name, "shield-check", "@" + p.nick + (p.siteOwner ? " \xB7 \u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446" : " \xB7 \u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440"))
+  ).join("")}</div>` : ""}
+    ${overview || badges ? `<form id="adminSearch">${personInput}${submit("\u041D\u0430\u0439\u0442\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442", "search")}</form>
+    <div id="adminResult" aria-live="polite"></div>` : ""}
+    ${overview ? `<h3>\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0435 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438</h3>
+    <div class="menu">${(stats.recent || []).map(
+    (p, i) => entry("adminRecent" + i, p.name, "user-round", "@" + p.nick + " \xB7 " + new Date(p.created).toLocaleString("ru-RU"))
+  ).join("") || '<p class="muted">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439.</p>'}</div>
+    ` : ""}
+    <h3>\u041B\u0438\u0447\u043D\u044B\u0435 \u0447\u0430\u0442\u044B \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430</h3>
+    <div class="menu">${conversations.slice(0, 20).map(
+    (r2) => entry("adminChat" + r2.id, r2.name, "message-circle", "@" + r2.nick)
+  ).join("") || '<p class="muted">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u043B\u0438\u0447\u043D\u044B\u0445 \u0447\u0430\u0442\u043E\u0432.</p>'}</div>`);
+  modal.classList.add("adminConsole");
+  const result = $("#adminResult");
+  bind("adminRefresh", () => adminPanel(selected2));
+  bind("adminDirectory", () => adminDirectory((nick) => adminPanel(nick), () => adminPanel()));
+  bind("adminAudit", () => adminAudit(() => adminPanel()));
+  bind("adminInbox", adminInbox);
+  bind("adminAnnouncement", () => editAnnouncement(adminPanel));
+  bind("pendingStickers", () => searchPacks("", true));
+  bind("adminSupport", () => editSupport(adminPanel));
+  bind("deletionLog", deletionLog);
+  bind("grantAdmin", () => {
+    const field = $("#adminSearch [name=nick]");
+    field.scrollIntoView({ block: "center" });
+    field.focus();
+  });
+  async function lookup(nick) {
+    result.replaceChildren();
+    const { profile } = await api("adminLookup", { nick });
+    if (!result.isConnected) return;
+    if (!profile) {
+      result.textContent = "\u0410\u043A\u043A\u0430\u0443\u043D\u0442 \u0441 \u0442\u0430\u043A\u0438\u043C \u043D\u0438\u043A\u043E\u043C \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D.";
+      return;
+    }
+    const created = new Date(profile.created).toLocaleDateString("ru-RU");
+    result.innerHTML = `<div class="adminAccount">${column(profile.name, "@" + profile.nick, nameMarks(profile))}
+      ${profile.created ? "<small>\u0414\u0430\u0442\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \xB7 " + h(created) + "</small>" : ""}
+      ${profile.siteOwner ? "<small>\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446</small>" : profile.siteAdmin ? "<small>\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440</small>" : ""}
+      ${state.me.siteOwner ? btn("adminAccountDetails", "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430, \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u0437\u0430\u043C\u0435\u0442\u043A\u0438", "contact-round") : ""}
+      ${state.me.siteOwner ? btn("adminResetPassword", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C", "key-round") : ""}
+      ${state.me.siteOwner ? btn("staffVerification", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0433\u0430\u043B\u043E\u0447\u043A\u0443", "check") : ""}
+      ${btn("staffPassport", "\u0421\u0442\u0430\u0442\u0443\u0441 SSAIT ID", "shield-check")}
+      ${badges ? btn("staffBadge", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A", "star") : ""}
+      ${state.me.siteOwner && !profile.siteOwner ? btn("staffRole", profile.siteAdmin ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0414\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438", "shield-check") : ""}
+      ${profile.nick === state.me.nick ? "" : btn("adminWrite", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}</div>`;
+    bind("adminAccountDetails", () => adminAccountDetails(profile, () => adminPanel(profile.nick)));
+    bind("adminWrite", () => person(profile.nick));
+    bind("staffPassport", async () => {
+      const current = await api("passport", { nick: profile.nick });
+      const statuses = [["", "\u0411\u0435\u0437 \u0441\u0442\u0430\u0442\u0443\u0441\u0430"], ["new", "\u041D\u043E\u0432\u0438\u0447\u043E\u043A"], ["active", "\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0439 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C"], ["veteran", "\u0412\u0435\u0442\u0435\u0440\u0430\u043D"], ["legend", "\u041B\u0435\u0433\u0435\u043D\u0434\u0430 SSAIT"]];
+      sheet("\u0421\u0442\u0430\u0442\u0443\u0441 SSAIT ID", `<form><label>@${h(profile.nick)}<select name="status">${statuses.map(([id, label]) => `<option value="${id}" ${(current.status || "") === id ? "selected" : ""}>${label}</option>`).join("")}</select></label>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>`);
+      form(async (fields) => {
+        await api("passportStatus", { nick: profile.nick, status: fields.status || null });
+        toast("\u0421\u0442\u0430\u0442\u0443\u0441 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D");
+        await adminPanel(profile.nick);
+      });
+    });
+    bind("staffBadge", () => editStaffBadge(profile, () => adminPanel(profile.nick)));
+    bind("staffRole", () => editStaffRights(profile));
+    bind("staffVerification", () => editVerification(profile));
+    bind("adminResetPassword", () => {
+      sheet("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C \u0434\u043B\u044F @" + profile.nick, `<form id="resetAccountPassword">
+        <p>\u0412\u0441\u0435 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u044D\u0442\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u0431\u0443\u0434\u0443\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B. \u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F.</p>
+        <label>\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C<input name="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+        <label>\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C<input name="repeat" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+        ${submit("\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C")}</form>`);
+      form(async (fields) => {
+        if (fields.newPassword !== fields.repeat) throw problem("\u041F\u0430\u0440\u043E\u043B\u0438 \u043D\u0435 \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442");
+        await api("adminResetPassword", { person: profile.id, nick: profile.nick, newPassword: fields.newPassword });
+        close();
+        toast("\u041F\u0430\u0440\u043E\u043B\u044C \u0438\u0437\u043C\u0435\u043D\u0451\u043D. \u0421\u0435\u0430\u043D\u0441\u044B \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B.");
+      }, "#resetAccountPassword");
+    });
+  }
+  if (result) {
+    form(({ nick }) => lookup(nick), "#adminSearch");
+    if (selected2) {
+      $("#adminSearch [name=nick]").value = selected2;
+      await lookup(selected2);
+      if (result.isConnected) result.scrollIntoView({ block: "nearest" });
+    }
+  }
+  for (const [i, p] of (stats.admins || []).entries()) bind("adminMember" + i, async () => {
+    await lookup(p.nick);
+    if (result.isConnected) result.scrollIntoView({ block: "nearest" });
+  });
+  for (const [i, p] of (stats.recent || []).entries()) bind("adminRecent" + i, () => lookup(p.nick));
+  for (const r2 of conversations.slice(0, 20))
+    bind("adminChat" + r2.id, () => state.open(r2.id));
+}
+async function openPassport(nick) {
+  const card = await api("passport", typeof nick === "string" ? { nick } : {});
+  const own = !!card.privacy;
+  const label = { new: "\u041D\u043E\u0432\u0438\u0447\u043E\u043A", active: "\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0439 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C", veteran: "\u0412\u0435\u0442\u0435\u0440\u0430\u043D", legend: "\u041B\u0435\u0433\u0435\u043D\u0434\u0430 SSAIT" };
+  const xp = card.stats?.xp;
+  const url = linkFor("u", card.nick);
+  sheet("SSAIT ID", `<article class="passportCard">
+    <header><img src="./icon.svg" width="32" height="32" alt=""> <b>SSAIT ID</b>${I("shield-check", 24)}</header>
+    <div class="passportIdentity">${avatar(own ? state.me : room(), "big")}<div><h2>${h(card.name)}</h2>
+    <code>SSAIT-${String(card.number).padStart(6, "0")}</code></div></div>
+    ${card.status ? '<p class="passportStatus ' + card.status + '">' + h(label[card.status]) + "</p>" : ""}
+    ${card.created ? `<p>\u0414\u0430\u0442\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \xB7 ${h(new Date(card.created).toLocaleDateString("ru-RU"))}</p>` : ""}
+    ${card.stats ? `<p>\u0423\u0440\u043E\u0432\u0435\u043D\u044C ${1 + Math.floor(xp / 100)} \xB7 ${xp} \u043E\u043F\u044B\u0442\u0430 \xB7 \u041A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432 ${card.stats.contacts}</p>
+    <progress max="100" value="${xp % 100}" aria-label="\u041E\u043F\u044B\u0442 \u0434\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u0443\u0440\u043E\u0432\u043D\u044F"></progress>` : ""}
+    <a class="passportQR" href="${h(url)}">${qr(url)}<span>\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u043E\u0444\u0438\u043B\u044C</span></a>
+  </article>${own ? `<form><label class="check"><input name="stats" type="checkbox" ${card.privacy.stats ? "checked" : ""}>\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0443</label>
+    <label class="check"><input name="date" type="checkbox" ${card.privacy.date ? "checked" : ""}>\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C \u0434\u0430\u0442\u0443 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438</label>
+    ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C")}</form>` : ""}`);
+  if (own) form(async (data) => {
+    await api("passportPrivacy", { stats: data.stats === "on", date: data.date === "on" });
+    toast("\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430");
+  });
+}
+async function openServerPanel() {
+  const { route: route2, providers, stats, canChange, checked } = await api("serverStatus");
+  sheet("\u0421\u0435\u0440\u0432\u0435\u0440\u044B SSAIT", `<section class="serverOverview">
+    <p>\u041F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u043E \u0432 ${h(new Date(checked).toLocaleTimeString("ru-RU"))}</p>
+    <dl><div><dt>LiveKit</dt><dd>${providers.livekit ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0435\u043D" : "\u041D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D"}</dd></div>
+    <div><dt>TURN</dt><dd>${providers.turn ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0435\u043D" : "\u041D\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D"}</dd></div>
+    <div><dt>\u0420\u0435\u0436\u0438\u043C \u043D\u043E\u0432\u044B\u0445 \u0437\u0432\u043E\u043D\u043A\u043E\u0432</dt><dd>${route2 === "auto" ? "LiveKit \u043F\u0440\u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A" : "WebRTC"}</dd></div>
+    <div><dt>\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0445 \u0441\u0435\u0439\u0447\u0430\u0441</dt><dd>${stats.active}</dd></div>
+    <div><dt>\u0412\u044B\u0437\u043E\u0432\u043E\u0432 \u0437\u0430 24 \u0447\u0430\u0441\u0430</dt><dd>${stats.calls}</dd></div>
+    <div><dt>\u041F\u0440\u0438\u043D\u044F\u0442\u043E \u0437\u0430 24 \u0447\u0430\u0441\u0430</dt><dd>${stats.answered}</dd></div>
+    <div><dt>\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E \u043F\u043E \u0442\u0430\u0439\u043C-\u0430\u0443\u0442\u0443</dt><dd>${stats.timeouts}</dd></div></dl>
+    <p>\u0421\u0442\u0430\u0442\u0443\u0441 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442 \u043D\u0430\u043B\u0438\u0447\u0438\u0435 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438. \u0414\u043E\u0441\u0442\u0443\u043F\u043D\u043E\u0441\u0442\u044C \u043C\u0435\u0434\u0438\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442\u0441\u044F \u0437\u0432\u043E\u043D\u043A\u043E\u043C.</p>
+    ${btn("serverReload", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}
+    ${canChange ? `<form><label>\u041C\u0430\u0440\u0448\u0440\u0443\u0442 \u043D\u043E\u0432\u044B\u0445 \u0437\u0432\u043E\u043D\u043A\u043E\u0432<select name="route">
+      <option value="auto" ${route2 === "auto" ? "selected" : ""}>LiveKit \u043F\u0440\u0438 \u043D\u0430\u043B\u0438\u0447\u0438\u0438 \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043A</option>
+      <option value="classic" ${route2 === "classic" ? "selected" : ""}>WebRTC</option></select></label>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>` : ""}
+    </section>`);
+  bind("serverReload", openServerPanel);
+  if (canChange) form(async (data) => {
+    await api("serverCallRoute", { route: data.route });
+    await openServerPanel();
+  });
+}
+function settings() {
+  const u = state.me;
+  const native = window.ssaitApp;
+  $("#list").innerHTML = `<div class="settings"><div class="accountTop"><div class="accountTools">${circle("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${btn("profile", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C", "pencil", "plain")}</div>${avatar(u, "big")}<h2><span class="festiveName">${h(u.name)}</span> ${nameMarks(u)}</h2><small>@${h(u.nick)}</small>${u.phone ? `<small class="accountPhone">${h(formatPhoneNumber(u.phone))}</small>` : ""}</div>
+    ${entry("accountPhoto", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044E", "camera")}
+    ${entry("accountPresence", "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F", "clock", "\u0412\u0438\u0434\u043D\u043E \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430\u043C")}
+    <section class="settingsGroup"><h2>\u041C\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442</h2><div>${entry("phoneContacts", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round", u.phone ? u.phoneContacts ? "\u041D\u043E\u043C\u0435\u0440 \u0432\u0438\u0434\u0435\u043D \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C SSAIT" : "\u041D\u043E\u043C\u0435\u0440 \u0432\u0438\u0434\u0435\u043D \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0430\u043C" : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}${entry("bookmarks", "\u041D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark-check")}${entry("stickerPacks", "\u041C\u043E\u0438 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", "star")}</div></section>
+    <section class="settingsGroup"><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0438 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><div>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}</div></section>
+    <section class="settingsGroup"><h2>\u041D\u0430\u0433\u0440\u0430\u0434\u044B</h2><div>${entry("openWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles")}${entry("referrals", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", "star")}${entry("shareApp", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u043E\u043C", "send", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430")}</div></section>
+    <section class="settingsGroup"><h2>\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F</h2><div>${entry("aboutEncryption", "\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435", "lock-keyhole", "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0438 \u043D\u043E\u0432\u044B\u0435 \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u044F")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye", "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0432\u0438\u0434\u043D\u043E")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}</div></section>
+    <section class="settingsGroup"><h2>\u0421\u0435\u0440\u0432\u0438\u0441\u044B SSAIT</h2><div>${entry("settingsGames", "SSAIT Games", "gamepad-2", "\u0418\u0433\u0440\u044B, \u0440\u0435\u0439\u0442\u0438\u043D\u0433 \u0438 \u0437\u0430\u0434\u0430\u043D\u0438\u044F")}${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("latestAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone")}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u043E\u0442\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438")}${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div></section></div>`;
+  $(".settings").insertAdjacentHTML("beforeend", entry("releaseInfo", "\u0427\u0442\u043E \u043D\u043E\u0432\u043E\u0433\u043E", "sparkles", "SSAIT 1.9.1"));
+  bind("releaseInfo", () => {
+    sheet("SSAIT 1.9.1", `<div class="releaseList">
+      <div>${I("sticker", 22)}<p><b>\u0421\u0442\u0438\u043A\u0435\u0440\u044B</b>\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \xAB\u043F\u0440\u0438\u0432\u0435\u0442\xBB, \xAB\u0441\u043F\u0430\u0441\u0438\u0431\u043E\xBB \u0438\u043B\u0438 \xAB\u0441\u043F\u043E\u043A\u043E\u0439\u043D\u043E\u0439 \u043D\u043E\u0447\u0438\xBB. \u0412 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0410\u0432\u0442\u043E\u0440\u044B\xBB \u043C\u043E\u0436\u043D\u043E \u043F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u0441\u0432\u043E\u0438\u043C \u043D\u0430\u0431\u043E\u0440\u043E\u043C.</p></div>
+      <div>${I("palette", 22)}<p><b>\u041F\u0440\u043E\u0444\u0438\u043B\u044C</b>\u041F\u0440\u0438\u043C\u0435\u0440\u044C\u0442\u0435 \u043E\u0431\u043B\u043E\u0436\u043A\u0443, \u0446\u0432\u0435\u0442 \u0438 \u0444\u043E\u0440\u043C\u0443 \u0430\u0432\u0430\u0442\u0430\u0440\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB, \u043A\u043E\u0433\u0434\u0430 \u043F\u043E\u0434\u0431\u0435\u0440\u0451\u0442\u0435 \u0441\u043E\u0447\u0435\u0442\u0430\u043D\u0438\u0435.</p></div>
+      <div>${I("gamepad-2", 22)}<p><b>\u0418\u0433\u0440\u044B</b>\u0412\u0441\u0435 \u0448\u0435\u0441\u0442\u044C \u0438\u0433\u0440 \u0441\u043E\u0431\u0440\u0430\u043D\u044B \u0432 \u043E\u0434\u043D\u043E\u043C \u0441\u043F\u0438\u0441\u043A\u0435. \u0422\u0435\u043A\u0443\u0449\u0438\u0435 \u043F\u0430\u0440\u0442\u0438\u0438 \u0438 \u043E\u0447\u043A\u0438 \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0441 \u0432\u0430\u043C\u0438.</p></div>
+      <div>${I("bell", 22)}<p><b>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</b>\u0422\u0435\u043F\u0435\u0440\u044C \u0432\u0438\u0434\u043D\u043E \u0438\u043C\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u0435\u043B\u044F. ${native ? "\u0412 Android \u043C\u043E\u0436\u043D\u043E \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0443\u044E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443 \u0432 \u0444\u043E\u043D\u0435." : "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u044B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0443\u0431\u0438\u0440\u0430\u044E\u0442\u0441\u044F \u0438\u0437 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u044D\u0442\u043E\u0433\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430."}</p></div>
+    </div>${btn("checkNoticeOptions", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}`);
+    bind("checkNoticeOptions", notificationSettings);
+  });
+  if (native?.version) {
+    $(".settings").insertAdjacentHTML("beforeend", entry("refreshAndroid", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441", "refresh-cw", "SSAIT Android " + native.version));
+    bind("refreshAndroid", () => native.refresh());
+  }
+  $(".settings").querySelector(".accountTop").insertAdjacentHTML("afterend", entry("passportOpen", "SSAIT ID", "shield-check", "\u0426\u0438\u0444\u0440\u043E\u0432\u043E\u0439 \u043F\u0430\u0441\u043F\u043E\u0440\u0442"));
+  bind("passportOpen", openPassport);
+  bind("profile", editProfile);
+  bind("aboutEncryption", () => sheet("\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435", "<p>\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u043E HTTPS (TLS).</p><p>\u041D\u043E\u0432\u044B\u0435 \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0441 \u0432\u0435\u0440\u0441\u0438\u0438 1.9.1 \u0448\u0438\u0444\u0440\u0443\u044E\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u0441 \u043F\u043E\u043C\u043E\u0449\u044C\u044E AES-256-GCM. \u0421\u0442\u0430\u0440\u044B\u0435 \u0444\u0430\u0439\u043B\u044B \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u0432 \u0438\u0441\u0445\u043E\u0434\u043D\u043E\u043C \u0432\u0438\u0434\u0435.</p><p>\u0421\u0435\u0440\u0432\u0435\u0440 \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0438 \u043C\u043E\u0436\u0435\u0442 \u0447\u0438\u0442\u0430\u0442\u044C \u0444\u0430\u0439\u043B\u044B. \u0421\u043A\u0432\u043E\u0437\u043D\u043E\u0433\u043E \u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u044F \u043D\u0435\u0442.</p>"));
+  bind("accountPresence", privacy);
+  bind("accountPhoto", async () => {
+    const file = await choose("image/*");
+    if (!file) return;
+    await api("avatar", {}, await photoFile(file, true));
+    await state.sync();
+  });
+  bind("saved", saved2);
+  bind("bookmarks", bookmarksPanel);
+  bind("stickerPacks", stickerPacks);
+  if (u.siteAdmin) {
+    $(".settings").insertAdjacentHTML("beforeend", entry("serverOverview", "\u0421\u0435\u0440\u0432\u0435\u0440\u044B SSAIT", "activity", "\u041C\u0430\u0440\u0448\u0440\u0443\u0442\u044B \u0437\u0432\u043E\u043D\u043A\u043E\u0432 \u0438 \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430"));
+    bind("serverOverview", () => {
+      location.href = "./servers.html";
+    });
+  }
+  bind("siteAdmin", adminPanel);
+  bind("shareApp", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", u.referral));
+  bind("referrals", referralPanel);
+  bind("openWheel", () => rewardWheel(editProfile));
+  bind("settingsGames", openGames);
+  bind("support", support);
+  bind("latestAnnouncement", viewAnnouncement);
+  bind("style", appearance);
+  bind("notifications", notificationSettings);
+  bind("privacy", privacy);
+  bind("phoneContacts", phoneContacts);
+  bind("ghostMode", ghostSettings);
+  bind("suggestionBox", suggestionBox);
+  bind("assistantSettings", () => assistant());
+  bind("security", security);
+  bind("install", install);
+  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
+  bind(
+    "logout",
+    () => confirmBox(
+      "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430?",
+      "\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0432 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435.",
+      "\u0412\u044B\u0439\u0442\u0438",
+      async () => {
+        state.phone.end();
+        try {
+          await api("logout");
+        } finally {
+          setPref("push", null);
+          signout();
+        }
+      }
+    )
+  );
+}
+
+// web/onboarding.js
+var themes = [["auto", "\u041A\u0430\u043A \u0432 \u0441\u0438\u0441\u0442\u0435\u043C\u0435"], ["light", "\u0421\u0432\u0435\u0442\u043B\u0430\u044F"], ["dark", "\u0422\u0451\u043C\u043D\u0430\u044F"]];
+var accents = [["sky", "\u041D\u0435\u0431\u043E"], ["orange", "\u041A\u043E\u0440\u0430\u043B\u043B"], ["violet", "\u0421\u0438\u0440\u0435\u043D\u0435\u0432\u044B\u0439"], ["blue", "\u0418\u043D\u0434\u0438\u0433\u043E"], ["mint", "\u041C\u044F\u0442\u043D\u044B\u0439"]];
+function isAndroidApp() {
+  if (new URLSearchParams(location.search).get("app") === "android") {
+    setPref("androidApp", true);
+    return true;
+  }
+  return Boolean(prefs("androidApp"));
+}
+function options2(choices2, selected2) {
+  return choices2.map(([value, label]) => `<option value="${value}" ${value === selected2 ? "selected" : ""}>${label}</option>`).join("");
+}
+function offerOnboarding() {
+  const u = state.me;
+  const key2 = "onboarding." + u.id;
+  if (!isAndroidApp() || prefs(key2) || location.hash || $("#modal").open) return false;
+  sheet("\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430 ssait", `<form id="firstProfileSetup">
+    <label>\u0418\u043C\u044F \u0432 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0435<input name="name" autocomplete="nickname" maxlength="36" value="${h(u.name)}" required></label>
+    <label>\u041E \u0441\u0435\u0431\u0435<textarea name="bio" rows="2" maxlength="160" placeholder="\u041D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E">${h(u.bio)}</textarea></label>
+    <div class="row onboardingAppearance">
+      <label>\u0422\u0435\u043C\u0430<select name="theme">${options2(themes, prefs("theme", "dark"))}</select></label>
+      <label>\u0426\u0432\u0435\u0442<select name="accent">${options2(accents, prefs("accent", "sky"))}</select></label>
+    </div>
+    <label>\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430<input name="phone" type="tel" autocomplete="tel" inputmode="tel" value="${h(formatPhoneNumber(u.phone))}" required placeholder="+7 9XX XXX-XX-XX"></label>
+    ${phoneVisibility(u.phoneContacts)}
+    ${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>${btn("skipProfileSetup", "\u041F\u043E\u0437\u0436\u0435")}`);
+  bindPhoneInput($("#firstProfileSetup [name=phone]"));
+  bind("skipProfileSetup", () => {
+    setPref(key2, true);
+    close();
+  });
+  form(async ({ name, bio, theme, accent, phone: phone2, phoneContacts: phoneContacts2 }, el) => {
+    const share2 = phoneContacts2 === "on";
+    if ((phone2 !== formatPhoneNumber(u.phone) || share2 !== Boolean(u.phoneContacts)) && !await savePhoneNumber(phone2, share2)) return;
+    if (name.trim() !== u.name || bio.trim() !== u.bio)
+      await api("profile", { nick: u.nick, name, bio });
+    if (!el.isConnected || state.me?.id !== u.id) return;
+    setPref("theme", theme);
+    setPref("accent", accent);
+    setPref(key2, true);
+    applyTheme();
+    close();
+    await state.sync();
+  }, "#firstProfileSetup");
+  return true;
 }
 
 // node_modules/livekit-client/dist/livekit-client.esm.mjs
@@ -6113,9 +8668,9 @@ var Message = class {
    * If a message field is already present, it will be merged with the
    * new data.
    */
-  fromBinary(bytes2, options3) {
+  fromBinary(bytes, options3) {
     const type = this.getType(), format = type.runtime.bin, opt = format.makeReadOptions(options3);
-    format.readMessage(this, opt.readerFactory(bytes2), bytes2.byteLength, opt);
+    format.readMessage(this, opt.readerFactory(bytes), bytes.byteLength, opt);
     return this;
   }
   /**
@@ -6205,8 +8760,8 @@ function makeMessageType(runtime, typeName, fields, opt) {
     runtime,
     typeName,
     fields: runtime.util.newFieldList(fields),
-    fromBinary(bytes2, options3) {
-      return new type().fromBinary(bytes2, options3);
+    fromBinary(bytes, options3) {
+      return new type().fromBinary(bytes, options3);
     },
     fromJson(jsonValue, options3) {
       return new type().fromJson(jsonValue, options3);
@@ -6248,19 +8803,19 @@ function varint64read() {
   }
   throw new Error("invalid varint");
 }
-function varint64write(lo, hi, bytes2) {
+function varint64write(lo, hi, bytes) {
   for (let i = 0; i < 28; i = i + 7) {
     const shift = lo >>> i;
     const hasNext = !(shift >>> 7 == 0 && hi == 0);
     const byte = (hasNext ? shift | 128 : shift) & 255;
-    bytes2.push(byte);
+    bytes.push(byte);
     if (!hasNext) {
       return;
     }
   }
   const splitBits = lo >>> 28 & 15 | (hi & 7) << 4;
   const hasMoreBits = !(hi >> 3 == 0);
-  bytes2.push((hasMoreBits ? splitBits | 128 : splitBits) & 255);
+  bytes.push((hasMoreBits ? splitBits | 128 : splitBits) & 255);
   if (!hasMoreBits) {
     return;
   }
@@ -6268,12 +8823,12 @@ function varint64write(lo, hi, bytes2) {
     const shift = hi >>> i;
     const hasNext = !(shift >>> 7 == 0);
     const byte = (hasNext ? shift | 128 : shift) & 255;
-    bytes2.push(byte);
+    bytes.push(byte);
     if (!hasNext) {
       return;
     }
   }
-  bytes2.push(hi >>> 31 & 1);
+  bytes.push(hi >>> 31 & 1);
 }
 var TWO_PWR_32_DBL = 4294967296;
 function int64FromString(dec) {
@@ -6358,19 +8913,19 @@ var decimalFrom1e7WithLeadingZeros = (digit1e7) => {
   const partial = String(digit1e7);
   return "0000000".slice(partial.length) + partial;
 };
-function varint32write(value, bytes2) {
+function varint32write(value, bytes) {
   if (value >= 0) {
     while (value > 127) {
-      bytes2.push(value & 127 | 128);
+      bytes.push(value & 127 | 128);
       value = value >>> 7;
     }
-    bytes2.push(value);
+    bytes.push(value);
   } else {
     for (let i = 0; i < 9; i++) {
-      bytes2.push(value & 127 | 128);
+      bytes.push(value & 127 | 128);
       value = value >> 7;
     }
-    bytes2.push(1);
+    bytes.push(1);
   }
 }
 function varint32read() {
@@ -6602,14 +9157,14 @@ var BinaryWriter = class {
     this.chunks.push(new Uint8Array(this.buf));
     let len = 0;
     for (let i = 0; i < this.chunks.length; i++) len += this.chunks[i].length;
-    let bytes2 = new Uint8Array(len);
+    let bytes = new Uint8Array(len);
     let offset = 0;
     for (let i = 0; i < this.chunks.length; i++) {
-      bytes2.set(this.chunks[i], offset);
+      bytes.set(this.chunks[i], offset);
       offset += this.chunks[i].length;
     }
     this.chunks = [];
-    return bytes2;
+    return bytes;
   }
   /**
    * Start a new fork for length-delimited data like a message
@@ -7026,7 +9581,7 @@ var protoBase64 = {
     let es = base64Str.length * 3 / 4;
     if (base64Str[base64Str.length - 2] == "=") es -= 2;
     else if (base64Str[base64Str.length - 1] == "=") es -= 1;
-    let bytes2 = new Uint8Array(es), bytePos = 0, groupPos = 0, b, p = 0;
+    let bytes = new Uint8Array(es), bytePos = 0, groupPos = 0, b, p = 0;
     for (let i = 0; i < base64Str.length; i++) {
       b = decTable[base64Str.charCodeAt(i)];
       if (b === void 0) {
@@ -7052,31 +9607,31 @@ var protoBase64 = {
           groupPos = 1;
           break;
         case 1:
-          bytes2[bytePos++] = p << 2 | (b & 48) >> 4;
+          bytes[bytePos++] = p << 2 | (b & 48) >> 4;
           p = b;
           groupPos = 2;
           break;
         case 2:
-          bytes2[bytePos++] = (p & 15) << 4 | (b & 60) >> 2;
+          bytes[bytePos++] = (p & 15) << 4 | (b & 60) >> 2;
           p = b;
           groupPos = 3;
           break;
         case 3:
-          bytes2[bytePos++] = (p & 3) << 6 | b;
+          bytes[bytePos++] = (p & 3) << 6 | b;
           groupPos = 0;
           break;
       }
     }
     if (groupPos == 1) throw Error("invalid base64 string.");
-    return bytes2.subarray(0, bytePos);
+    return bytes.subarray(0, bytePos);
   },
   /**
    * Encode a byte array to a base64 string.
    */
-  enc(bytes2) {
+  enc(bytes) {
     let base64 = "", groupPos = 0, b, p = 0;
-    for (let i = 0; i < bytes2.length; i++) {
-      b = bytes2[i];
+    for (let i = 0; i < bytes.length; i++) {
+      b = bytes[i];
       switch (groupPos) {
         case 0:
           base64 += encTable[b >> 2];
@@ -7749,7 +10304,7 @@ function writeScalar$1(type, value) {
 var unknownFieldsSymbol = Symbol("@bufbuild/protobuf/unknown-fields");
 var readDefaults = {
   readUnknownFields: true,
-  readerFactory: (bytes2) => new BinaryReader(bytes2)
+  readerFactory: (bytes) => new BinaryReader(bytes)
 };
 var writeDefaults = {
   writeUnknownFields: true,
@@ -8628,8 +11183,8 @@ var Timestamp = class _Timestamp extends Message {
       nanos: ms % 1e3 * 1e6
     });
   }
-  static fromBinary(bytes2, options3) {
-    return new _Timestamp().fromBinary(bytes2, options3);
+  static fromBinary(bytes, options3) {
+    return new _Timestamp().fromBinary(bytes, options3);
   }
   static fromJson(jsonValue, options3) {
     return new _Timestamp().fromJson(jsonValue, options3);
@@ -28871,273 +31426,6 @@ var ConnectionCheck = class extends eventsExports.EventEmitter {
   }
 };
 
-// web/relay.js
-var raw = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
-var pack = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
-var bytes = (s) => new TextEncoder().encode(s);
-var alg = { name: "ECDH", namedCurve: "P-256" };
-var rate = 16e3;
-var encode = (x) => 128 + Math.round(
-  Math.sign(x) * 127 * Math.log1p(255 * Math.min(1, Math.abs(x))) / Math.LN2 / 8
-);
-var decode = (x) => Math.sign(x - 128) * (Math.pow(256, Math.abs(x - 128) / 127) - 1) / 255;
-async function protect(key2, binding, input) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const cipher = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv, additionalData: bytes(binding) },
-    key2,
-    input
-  );
-  return pack([...iv, ...new Uint8Array(cipher)]);
-}
-async function recover(key2, binding, packet) {
-  const data = raw(packet);
-  return new Uint8Array(
-    await crypto.subtle.decrypt(
-      {
-        name: "AES-GCM",
-        iv: data.subarray(0, 12),
-        additionalData: bytes(binding)
-      },
-      key2,
-      data.subarray(12)
-    )
-  );
-}
-function decodeAudio(ctx, data, peer) {
-  if (!data.length) return;
-  const buffer = ctx.createBuffer(1, data.length, rate);
-  const out = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) out[i] = decode(data[i]);
-  if (!peer.output) {
-    peer.output = ctx.createGain();
-    peer.output.connect(ctx.destination);
-  }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  source.connect(peer.output);
-  const now = ctx.currentTime;
-  if (!peer.next || peer.next < now - 0.03) peer.next = now + 0.25;
-  if (peer.next - now > 1.8) return;
-  source.start(Math.max(now, peer.next));
-  peer.next += buffer.duration;
-}
-var Relay = class {
-  constructor(session, client2, audio, ready) {
-    this.s = session;
-    this.client = client2;
-    this.ctx = audio;
-    this.ready = ready;
-    this.buffer = [];
-    this.seq = 0;
-    this.closed = false;
-    this.index = 0;
-    this.canvas = document.createElement("canvas");
-  }
-  async request(p, key2) {
-    if (this.closed || p.removed) return;
-    p.relayAttemptAt ||= Date.now();
-    if (!p.keyPromise) {
-      p.keyPromise = crypto.subtle.generateKey(alg, false, ["deriveKey"]).catch((error) => {
-        p.keyPromise = null;
-        throw error;
-      });
-    }
-    const pair = await p.keyPromise;
-    if (this.closed || p.removed) return;
-    if (!p.keySending && (!p.keySentAt || Date.now() - p.keySentAt >= 2500)) {
-      p.keySending = true;
-      try {
-        const pub = pack(await crypto.subtle.exportKey("raw", pair.publicKey));
-        await p.signal({ type: "relay", key: pub });
-        p.keySent = true;
-        p.keySentAt = Date.now();
-      } catch (e2) {
-        p.keySent = false;
-        p.keySentAt = 0;
-        throw e2;
-      } finally {
-        p.keySending = false;
-      }
-    }
-    if (p.relay) {
-      await this.begin();
-      return;
-    }
-    if (!key2) return;
-    const publicKey = await crypto.subtle.importKey(
-      "raw",
-      raw(key2),
-      alg,
-      false,
-      []
-    );
-    const secret = await crypto.subtle.deriveKey(
-      { name: "ECDH", public: publicKey },
-      pair.privateKey,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt", "decrypt"]
-    );
-    if (this.closed || p.removed) return;
-    p.relay = { key: secret, after: 0 };
-    p.pc.close();
-    p.player.srcObject = null;
-    p.frame = document.createElement("img");
-    p.frame.alt = "";
-    p.frame.className = "relayFrame";
-    p.el.prepend(p.frame);
-    await this.begin();
-  }
-  async begin() {
-    if (this.running || this.closed) return;
-    const ctx = this.ctx;
-    if (!ctx) throw problem("\u0414\u043B\u044F \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u043E\u0439 \u0441\u0432\u044F\u0437\u0438 \u043D\u0443\u0436\u0435\u043D Web Audio");
-    this.running = true;
-    try {
-      if (ctx.state !== "running") ctx.resume().catch(() => {
-      });
-      this.source = ctx.createMediaStreamSource(new MediaStream([this.s.audio]));
-      const sample = (chunk) => {
-        if (this.closed || this.s.muted) return;
-        const ratio = ctx.sampleRate / rate;
-        for (; this.index < chunk.length; this.index += ratio)
-          this.buffer.push(encode(chunk[Math.floor(this.index)]));
-        this.index -= chunk.length;
-        if (this.buffer.length > rate * 2)
-          this.buffer.splice(0, this.buffer.length - rate);
-      };
-      let loading2;
-      try {
-        await Promise.race([
-          ctx.audioWorklet.addModule("./audio.js?v=22"),
-          new Promise((_2, reject) => {
-            loading2 = setTimeout(() => reject(Error("Audio module timeout")), 3e3);
-          })
-        ]);
-        if (this.closed) return;
-        this.tap = new AudioWorkletNode(ctx, "ssait-tap");
-        this.tap.port.onmessage = (e2) => sample(e2.data);
-      } catch {
-        if (this.closed) return;
-        this.tap = ctx.createScriptProcessor(2048, 1, 1);
-        this.tap.onaudioprocess = (e2) => sample(e2.inputBuffer.getChannelData(0));
-      } finally {
-        clearTimeout(loading2);
-      }
-      this.source.connect(this.tap);
-      this.tap.connect(ctx.destination);
-      this.loop();
-    } catch (error) {
-      this.running = false;
-      this.source?.disconnect();
-      this.tap?.disconnect();
-      if (this.tap?.port) this.tap.port.close();
-      this.source = null;
-      this.tap = null;
-      throw error;
-    }
-  }
-  async image() {
-    const view2 = $("#selfView");
-    if (!view2 || !view2.videoWidth || !view2.videoHeight || !this.s.camera && !this.s.share)
-      return new Uint8Array();
-    const scale = Math.min(
-      1,
-      (this.s.share ? 664 : 384) / Math.max(view2.videoWidth, view2.videoHeight)
-    );
-    this.canvas.width = Math.round(view2.videoWidth * scale);
-    this.canvas.height = Math.round(view2.videoHeight * scale);
-    this.canvas.getContext("2d").drawImage(view2, 0, 0, this.canvas.width, this.canvas.height);
-    const shot = await new Promise(
-      (resolve) => this.canvas.toBlob(resolve, "image/jpeg", 0.57)
-    );
-    if (!shot || shot.size > 21e3 || !this.s.camera && !this.s.share)
-      return new Uint8Array();
-    return new Uint8Array(await shot.arrayBuffer());
-  }
-  async loop() {
-    if (this.closed) return;
-    const s = this.s, start = performance.now();
-    let delay2 = 280;
-    try {
-      const list2 = [...s.peers.values()].filter((p) => p.relay && !p.removed);
-      if (!list2.length) {
-        this.buffer.length = 0;
-        delay2 = 650;
-        return;
-      }
-      const seq = ++this.seq;
-      const frame = await this.image();
-      const samples = this.s.muted ? [] : this.buffer.slice(-rate);
-      this.buffer.length = 0;
-      const input = new Uint8Array([
-        samples.length >> 8,
-        samples.length & 255,
-        ...samples,
-        ...frame
-      ]);
-      const to = await Promise.all(
-        list2.map(async (p) => ({
-          person: p.person,
-          client: p.client,
-          after: p.relay.after,
-          packet: await protect(
-            p.relay.key,
-            [s.id, this.client, p.client, seq].join(":"),
-            input
-          )
-        }))
-      );
-      if (this.closed) return;
-      const out = await api("exchange", {
-        room: s.room,
-        call: s.id,
-        client: this.client,
-        seq,
-        to
-      });
-      if (this.closed || out.ended) return;
-      for (const packet of out.packets) {
-        const p = s.peers.get(packet.sender);
-        if (!p?.relay || p.removed || packet.seq <= p.relay.after) continue;
-        const msg = await recover(
-          p.relay.key,
-          [s.id, p.client, this.client, packet.seq].join(":"),
-          packet.packet
-        );
-        if (this.closed || p.removed) return;
-        const n = msg[0] * 256 + msg[1];
-        if (n > rate || 2 + n > msg.length) continue;
-        p.relay.after = packet.seq;
-        p.live = Date.now();
-        if (n) decodeAudio(this.ctx, msg.subarray(2, 2 + n), p);
-        if (msg.length > n + 2) {
-          p.frame.src = "data:image/jpeg;base64," + pack(msg.subarray(n + 2));
-          p.frame.hidden = false;
-        } else p.frame.hidden = true;
-        this.ready(p);
-      }
-    } catch (e2) {
-      delay2 = 900;
-    } finally {
-      if (!this.closed)
-        this.timer = setTimeout(
-          () => this.loop(),
-          Math.max(20, delay2 - (performance.now() - start))
-        );
-    }
-  }
-  close() {
-    this.closed = true;
-    clearTimeout(this.timer);
-    this.source?.disconnect();
-    this.tap?.disconnect();
-    if (this.tap?.port) this.tap.port.close();
-    this.buffer.length = 0;
-  }
-};
-
 // web/calls.js
 var client = crypto.randomUUID();
 var call = $("#call");
@@ -29160,10 +31448,23 @@ var sound = (hz, ms, delay2 = 0) => {
   }
 };
 var tone;
+var ringtoneBuffer;
+var ringtoneUrl = new URL("./incoming-ring.mp3", location.href);
+function loadRingtone() {
+  if (!tone || ringtoneBuffer) return;
+  ringtoneBuffer = fetch(ringtoneUrl).then((response) => {
+    if (!response.ok) throw Error("Ringtone unavailable");
+    return response.arrayBuffer();
+  }).then((bytes) => tone.decodeAudioData(bytes)).catch(() => {
+    ringtoneBuffer = null;
+    return null;
+  });
+}
 function unlock() {
   try {
     const Context = window.AudioContext || window.webkitAudioContext;
     tone ||= new Context();
+    loadRingtone();
     if (tone.state !== "running") tone.resume().catch(() => {
     });
   } catch {
@@ -29174,6 +31475,12 @@ document.addEventListener("keydown", unlock, { once: true });
 function chime() {
   sound(780, 160);
   sound(1030, 210, 0.08);
+}
+function connectedCue(callState) {
+  if (callState.playedConnectionCue) return;
+  callState.playedConnectionCue = true;
+  sound(440, 130);
+  sound(660, 200, 0.1);
 }
 function ring() {
   sound(586, 360);
@@ -29189,9 +31496,9 @@ var feature = () => {
 };
 var cameraMode = (side) => ({
   facingMode: { ideal: side },
-  width: { ideal: 960 },
-  height: { ideal: 540 },
-  frameRate: { ideal: 24 }
+  width: { ideal: 640 },
+  height: { ideal: 360 },
+  frameRate: { ideal: 20, max: 24 }
 });
 function button(id, active, label, icon) {
   const el = $("#" + id);
@@ -29257,15 +31564,38 @@ var Phone = class {
     if (!a || this.incoming) return;
     this.incoming = a;
     call.className = "ring";
-    call.innerHTML = `<section class="incoming">${avatar({ name: a.caller, avatar: a.callerAvatar }, "huge")}<h2>${h(a.caller)}</h2><p>${a.video ? "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0432\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A" : "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0430\u0443\u0434\u0438\u043E\u0437\u0432\u043E\u043D\u043E\u043A"}</p><small>@${h(a.callerNick)}</small>
+    call.innerHTML = `<section class="incoming">${avatar({ name: a.caller, avatar: a.callerAvatar }, "huge")}<h2><span class="festiveName">${h(a.caller)}</span></h2><p>${a.video ? "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0432\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A" : "\u0412\u0445\u043E\u0434\u044F\u0449\u0438\u0439 \u0430\u0443\u0434\u0438\u043E\u0437\u0432\u043E\u043D\u043E\u043A"}</p><small>@${h(a.callerNick)}</small>
  <div class="callRow">${circle("reject", "\u041E\u0442\u043A\u043B\u043E\u043D\u0438\u0442\u044C", "phone-off", "red")}${a.video ? circle("answerAudio", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C \u0431\u0435\u0437 \u0432\u0438\u0434\u0435\u043E", "phone", "green") : ""}${circle("answer", "\u041E\u0442\u0432\u0435\u0442\u0438\u0442\u044C", a.video ? "video" : "phone", "green")}</div>
- <small>\u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A \u043C\u043E\u0436\u0435\u0442 \u0443\u0437\u043D\u0430\u0442\u044C \u0432\u0430\u0448 IP-\u0430\u0434\u0440\u0435\u0441.</small></section>`;
+</section>`;
     call.showModal();
     bind("reject", () => this.decline());
     bind("answer", () => this.join(a, !!a.video));
     bind("answerAudio", () => this.join(a, false));
-    ring();
-    this.ringer = setInterval(ring, 3e3);
+    if (prefs("sound", true)) {
+      const fallback2 = () => {
+        if (this.incoming !== a || !prefs("sound", true)) return;
+        this.ringtone = new Audio(ringtoneUrl);
+        this.ringtone.loop = true;
+        this.ringtone.play().catch(() => {
+          if (this.incoming !== a || !prefs("sound", true)) return;
+          ring();
+          this.ringer = setInterval(ring, 3e3);
+        });
+      };
+      if (tone?.state === "running") {
+        loadRingtone();
+        ringtoneBuffer?.then((buffer) => {
+          if (this.incoming !== a || !prefs("sound", true)) return;
+          if (!buffer || tone.state !== "running") return fallback2();
+          const source = tone.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          source.connect(tone.destination);
+          this.ringtoneSource = source;
+          source.start();
+        });
+      } else fallback2();
+    }
     this.timeout = setTimeout(() => {
       if (this.incoming === a) {
         this.ignored.add(a.id);
@@ -29276,6 +31606,11 @@ var Phone = class {
   dismiss() {
     clearTimeout(this.timeout);
     clearInterval(this.ringer);
+    this.ringtoneSource?.stop();
+    this.ringtoneSource?.disconnect();
+    this.ringtoneSource = null;
+    this.ringtone?.pause();
+    this.ringtone = null;
     this.incoming = null;
     call.close();
     call.replaceChildren();
@@ -29358,6 +31693,7 @@ var Phone = class {
         room: r2.id,
         video,
         call: a?.id,
+        livekit: true,
         client
       });
       if (this.current !== s) {
@@ -29367,7 +31703,6 @@ var Phone = class {
       }
       s.id = out.id;
       s.ice = out.iceServers;
-      s.relayAfter = Math.max(1e3, Math.min(1e4, Number(out.relayAfter) || 2200));
       s.livekitConfig = out.livekit;
       s.last = Date.now();
       for (const el of $$(".callRow button", call)) el.disabled = false;
@@ -29375,19 +31710,7 @@ var Phone = class {
         try {
           await this.connectLiveKit(s);
         } catch {
-          if (this.current !== s) return;
-          const failed = s.livekit;
-          s.livekit = null;
-          s.livekitConfig = null;
-          failed?.removeAllListeners();
-          await failed?.disconnect(false).catch(() => {
-          });
-          if (this.current !== s) return;
-          for (const peer of s.peers.values()) this.remove(peer);
-          s.peers.clear();
-          s.connected = 0;
-          s.last = Date.now();
-          $("#callError").textContent = "\u041F\u0435\u0440\u0435\u043A\u043B\u044E\u0447\u0430\u044E\u0441\u044C \u043D\u0430 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u043E\u0435 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435\u2026";
+          throw problem("\u0421\u0435\u0440\u0432\u0435\u0440 \u0437\u0432\u043E\u043D\u043A\u043E\u0432 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0435\u0442\u044C \u0438 \u043F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A.");
         }
       }
       if (s !== this.current) return;
@@ -29402,13 +31725,6 @@ var Phone = class {
         () => this.camera(s, s.side === "user" ? "environment" : "user")
       );
       action("screen", () => this.screen(s));
-      if (!s.livekitConfig) s.relay = new Relay(s, client, tone, () => {
-        if (this.current === s) {
-          s.connected ||= Date.now();
-          $("#callError").textContent = "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C \xB7 HTTPS";
-          $("#enableSound").hidden = tone?.state === "running";
-        }
-      });
       this.preview(s);
       this.tick(s);
       s.clock = setInterval(() => this.time(s), 500);
@@ -29473,7 +31789,7 @@ var Phone = class {
     }
     await Promise.all(
       [...s.peers.values()].map(
-        (peer) => peer.relay ? null : peer.video?.replaceTrack(s.share || s.camera || null)
+        (peer) => peer.video?.replaceTrack(s.share || s.camera || null)
       )
     );
   }
@@ -29538,7 +31854,6 @@ var Phone = class {
     if (!btn2) return;
     btn2.hidden = true;
     unlock();
-    if (this.current?.relay && !this.current.relay.ctx) this.current.relay.ctx = tone;
     tone?.resume().then(() => {
       if (this.current && tone.state !== "running") btn2.hidden = false;
     }).catch(() => {
@@ -29579,29 +31894,7 @@ var Phone = class {
   time(s) {
     if (this.current !== s) return;
     const established = (p) => p.pc.connectionState === "connected" || ["completed", "connected"].includes(p.pc.iceConnectionState);
-    const active = s.livekit ? s.livekit.state === "connected" : [...s.peers.values()].some(
-      (p) => established(p) || Date.now() - p.live < 4500
-    );
-    for (const p of s.livekit ? [] : s.peers.values()) {
-      if (established(p)) {
-        p.lastGood = Date.now();
-        continue;
-      }
-      if ((!p.relay || !p.live || Date.now() - p.live > 4500) && Date.now() - p.lastGood > s.relayAfter) {
-        const waitingSince = p.live || p.relayAttemptAt;
-        if (!active && waitingSince && Date.now() - waitingSince > 2e4) {
-          this.end("\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B\u0430. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0437\u0432\u043E\u043D\u043E\u043A.");
-          return;
-        }
-        if (!p.relayAttemptAt) $("#callError").textContent = "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u0443\u044E \u0441\u0432\u044F\u0437\u044C\u2026";
-        s.relay.request(p).catch((error) => {
-          if (this.current === s) {
-            $("#callError").textContent = "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u0430\u044F \u0441\u0432\u044F\u0437\u044C \u0435\u0449\u0451 \u043D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u0432\u0442\u043E\u0440\u044F\u044E\u2026";
-            $("#enableSound").hidden = false;
-          }
-        });
-      }
-    }
+    const active = s.livekit ? s.livekit.state === "connected" : [...s.peers.values()].some(established);
     if (active) s.lastMedia = Date.now();
     if (s.connected && !active && s.peers.size && Date.now() - (s.lastMedia || s.connected) > 28e3) {
       this.end("\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u043F\u0440\u0435\u0440\u0432\u0430\u043B\u0430\u0441\u044C");
@@ -29705,6 +31998,7 @@ var Phone = class {
     });
     room2.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
       if (this.current !== s || s.livekit !== room2) return;
+      connectedCue(s);
       const person2 = Number(participant.identity);
       let peer = s.peers.get(person2);
       if (!peer) peer = this.add(s, { person: person2, name: participant.name || "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A" });
@@ -29749,7 +32043,7 @@ var Phone = class {
       if (this.current === s && s.livekit === room2 && s.published)
         this.end("\u0421\u0432\u044F\u0437\u044C \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C \u0437\u0432\u043E\u043D\u043A\u043E\u0432 \u043F\u0440\u0435\u0440\u0432\u0430\u043B\u0430\u0441\u044C");
     });
-    await room2.connect(s.livekitConfig.url, s.livekitConfig.token, { autoSubscribe: true });
+    await room2.connect(s.livekitConfig.url, s.livekitConfig.token, { autoSubscribe: true, maxRetries: 0, websocketTimeout: 4500, peerConnectionTimeout: 8e3 });
     await room2.localParticipant.publishTrack(s.audio, { source: Track.Source.Microphone });
     if (s.camera) {
       await room2.localParticipant.publishTrack(s.camera, { source: Track.Source.Camera });
@@ -29764,7 +32058,8 @@ var Phone = class {
   async addPeer(s, p) {
     const pc = new RTCPeerConnection({
       iceServers: s.ice,
-      bundlePolicy: "max-bundle"
+      bundlePolicy: "max-bundle",
+      iceCandidatePoolSize: 1
     });
     const el = document.createElement("div");
     el.className = "tile";
@@ -29782,6 +32077,7 @@ var Phone = class {
       payload
     });
     pc.ontrack = ({ track }) => {
+      connectedCue(s);
       stream.addTrack(track);
       player.play().catch(() => {
         if (player.srcObject && this.current === s)
@@ -29847,9 +32143,8 @@ var Phone = class {
   }
   async receive(peer, data) {
     const { pc, signal, queue: queue2 } = peer;
-    if (data.type === "relay")
-      return this.current?.relay.request(peer, data.key);
-    if (peer.relay) return;
+    if (data.type === "relay") return;
+    if (pc.signalingState === "closed") return;
     if (data.type === "ice") {
       if (!pc.remoteDescription) queue2.push(data.candidate);
       else await pc.addIceCandidate(data.candidate);
@@ -29888,7 +32183,6 @@ var Phone = class {
     if (s.id) this.ignored.add(s.id);
     clearTimeout(s.timer);
     clearInterval(s.clock);
-    s.relay?.close();
     s.livekit?.disconnect();
     for (const p of s.peers.values()) this.remove(p);
     stop(s.audio);
@@ -29905,2288 +32199,6 @@ var Phone = class {
     state.refreshCalls?.();
   }
 };
-
-// web/admin-console.js
-var date = (value) => value ? day(value) + " \xB7 " + clock(value) : "\u0415\u0449\u0451 \u043D\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u043B\u0441\u044F";
-var activity = (value) => value && Date.now() - value < 78e3 ? "\u0412 \u0441\u0435\u0442\u0438" : date(value);
-var actions = { review_suggestion: "\u0418\u0437\u043C\u0435\u043D\u0451\u043D \u0441\u0442\u0430\u0442\u0443\u0441 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", support_team: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0430 \u043A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", announcement: "\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", announcement_remove: "\u0423\u0434\u0430\u043B\u0435\u043D\u043E \u043E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", password_reset: "\u0421\u0431\u0440\u043E\u0441 \u043F\u0430\u0440\u043E\u043B\u044F", admin_grant: "\u0412\u044B\u0434\u0430\u043D \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043F\u0430\u043D\u0435\u043B\u0438", admin_revoke: "\u041E\u0442\u043E\u0437\u0432\u0430\u043D \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043F\u0430\u043D\u0435\u043B\u0438", verification: "\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u0430 \u0433\u0430\u043B\u043E\u0447\u043A\u0430", badge: "\u0418\u0437\u043C\u0435\u043D\u0451\u043D \u0437\u043D\u0430\u0447\u043E\u043A", note: "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430 \u0437\u0430\u043C\u0435\u0442\u043A\u0430", revoke_sessions: "\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B \u0441\u0435\u0430\u043D\u0441\u044B" };
-async function adminDirectory(openAccount, back2) {
-  sheet("\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438", `<div class="adminToolbar">${btn("adminBack", "\u041F\u0430\u043D\u0435\u043B\u044C", "chevron-left")}${btn("directoryRefresh", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div>
-    <form id="directorySearch"><label>\u0418\u043C\u044F \u0438\u043B\u0438 \u043D\u0438\u043A<input type="search" name="query" maxlength="60" autocomplete="off" placeholder="\u041F\u043E\u0438\u0441\u043A \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439"></label>
-    <label>\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C<select name="filter"><option value="all">\u0412\u0441\u0435\u0445</option><option value="online">\u0412 \u0441\u0435\u0442\u0438</option><option value="new">\u041D\u043E\u0432\u044B\u0445 \u0437\u0430 \u0441\u0443\u0442\u043A\u0438</option><option value="admins">\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432</option><option value="verified">\u0421 \u0433\u0430\u043B\u043E\u0447\u043A\u043E\u0439</option></select></label>${submit("\u041D\u0430\u0439\u0442\u0438", "search")}</form>
-    <p id="directoryStatus" role="status"></p><div id="directoryList" class="menu"></div>${btn("directoryMore", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451")}`, "adminConsole");
-  bind("adminBack", back2);
-  const list2 = $("#directoryList"), status = $("#directoryStatus"), more2 = $("#directoryMore");
-  let before = null, query = "", filter = "all", version3 = 0, all = [];
-  async function load(reset = false) {
-    const request = ++version3;
-    if (reset) {
-      before = null;
-      all = [];
-      list2.replaceChildren();
-    }
-    more2.disabled = true;
-    more2.hidden = true;
-    status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439\u2026";
-    try {
-      const out = await api("adminUsers", { query, filter, before });
-      if (!list2.isConnected || request !== version3) return;
-      before = out.next;
-      all.push(...out.users);
-      list2.innerHTML = all.map((p, i) => `<button type="button" class="entry adminPerson" id="directoryUser${i}"><span class="adminInitial" aria-hidden="true">${h([...p.name][0])}</span>${column(p.name, "@" + p.nick + " \xB7 " + activity(p.presence), nameMarks(p))}<span class="muted">${p.siteOwner ? "\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446" : p.siteAdmin ? "\u0410\u0434\u043C\u0438\u043D" : ""}</span></button>`).join("");
-      all.forEach((p, i) => bind("directoryUser" + i, () => openAccount(p.nick)));
-      status.textContent = all.length ? "\u041F\u043E\u043A\u0430\u0437\u0430\u043D\u043E \xB7 " + all.length : "\u041F\u043E \u044D\u0442\u043E\u043C\u0443 \u0437\u0430\u043F\u0440\u043E\u0441\u0443 \u043D\u0438\u043A\u043E\u0433\u043E \u043D\u0435\u0442.";
-      more2.hidden = !before;
-    } catch (error) {
-      if (status.isConnected && request === version3) {
-        status.textContent = error.message || "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A";
-        more2.hidden = false;
-      }
-    } finally {
-      if (more2.isConnected && request === version3) more2.disabled = false;
-    }
-  }
-  form(async (fields) => {
-    query = fields.query;
-    filter = fields.filter;
-    await load(true);
-  }, "#directorySearch");
-  bind("directoryRefresh", () => load(true));
-  bind("directoryMore", () => load());
-  await load(true);
-}
-async function adminAccountDetails(target, back2) {
-  sheet("@" + target.nick, '<p id="accountLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430\u2026</p>', "adminConsole");
-  const marker = $("#accountLoading");
-  const out = await api("adminUserDetails", { person: target.id, nick: target.nick });
-  if (!marker.isConnected) return;
-  sheet("\u0410\u043A\u043A\u0430\u0443\u043D\u0442 \xB7 @" + target.nick, `<div class="adminToolbar">${btn("accountBack", "\u041D\u0430\u0437\u0430\u0434", "chevron-left")}${btn("accountReload", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div>
-    <div class="adminIdentity">${column(out.profile.name, "@" + out.profile.nick, nameMarks(target))}<small>ID \xB7 ${target.id}</small><small>\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044F \xB7 ${h(date(out.profile.created))}</small><small>\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0432\u0438\u0437\u0438\u0442 \xB7 ${h(activity(out.profile.presence))}</small></div>
-    <section class="adminSection"><h3>\u0421\u0435\u0430\u043D\u0441\u044B \xB7 ${out.sessions.length}${out.sessions.length === 30 ? " \u0438 \u0431\u043E\u043B\u0435\u0435" : ""}</h3>
-    ${out.sessions.map((item) => `<div class="adminSession">${column(item.device || "\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u043E", "\u0412\u0445\u043E\u0434 \xB7 " + date(item.created))}<small>\u0418\u0441\u0442\u0435\u043A\u0430\u0435\u0442 \xB7 ${h(date(item.expires))}</small></div>`).join("") || '<p class="muted">\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0445 \u0441\u0435\u0430\u043D\u0441\u043E\u0432 \u043D\u0435\u0442.</p>'}
-    ${btn("accountRevoke", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B", "log-out")}</section>
-    <form id="accountNote"><label>\u0417\u0430\u043C\u0435\u0442\u043A\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430<textarea name="body" rows="4" maxlength="2000" placeholder="\u041A\u043E\u043D\u0442\u0435\u043A\u0441\u0442 \u043E\u0431\u0440\u0430\u0449\u0435\u043D\u0438\u044F \u0438\u043B\u0438 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u043D\u044B\u0435 \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044F">${h(out.note.body)}</textarea></label>
-    <small>\u0414\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0443 SSAIT.${out.note.updated ? " \u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430 \xB7 " + h(date(out.note.updated)) : ""}</small>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u0430\u043C\u0435\u0442\u043A\u0443", "save")}</form>`, "adminConsole");
-  bind("accountBack", back2);
-  bind("accountReload", () => adminAccountDetails(target, back2));
-  bind("accountRevoke", () => confirmBox("\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441\u044B @" + target.nick + "?", target.id === state.me.id ? "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u0435\u043D." : "\u041D\u0430 \u0432\u0441\u0435\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u044D\u0442\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u043F\u043E\u0442\u0440\u0435\u0431\u0443\u0435\u0442\u0441\u044F \u043F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0432\u0445\u043E\u0434.", "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C", async () => {
-    const result = await api("adminRevokeSessions", { person: target.id, nick: target.nick });
-    toast("\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E \u0441\u0435\u0430\u043D\u0441\u043E\u0432 \xB7 " + result.count);
-    await adminAccountDetails(target, back2);
-  }));
-  form(async (fields) => {
-    await api("adminNote", { person: target.id, nick: target.nick, body: fields.body });
-    toast("\u0417\u0430\u043C\u0435\u0442\u043A\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u0430");
-  }, "#accountNote");
-}
-async function adminAudit(back2) {
-  sheet("\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432", `<div class="adminToolbar">${btn("auditBack", "\u041F\u0430\u043D\u0435\u043B\u044C", "chevron-left")}${btn("auditRefresh", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div><p id="auditStatus" role="status"></p><div id="auditEvents" class="adminTimeline"></div>${btn("auditMore", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451")}`, "adminConsole");
-  bind("auditBack", back2);
-  const list2 = $("#auditEvents"), status = $("#auditStatus"), more2 = $("#auditMore");
-  let before = null, version3 = 0;
-  async function load(reset = false) {
-    const request = ++version3;
-    if (reset) {
-      before = null;
-      list2.replaceChildren();
-    }
-    more2.hidden = true;
-    more2.disabled = true;
-    status.textContent = "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0436\u0443\u0440\u043D\u0430\u043B\u2026";
-    try {
-      const out = await api("adminAudit", { before });
-      if (!list2.isConnected || request !== version3) return;
-      before = out.next;
-      list2.insertAdjacentHTML("beforeend", out.events.map((item) => `<article class="adminEvent"><small>${h(date(item.created))}</small><b>${h(actions[item.action] || item.action)}</b><p>@${h(item.actor || "\u0443\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442")}${item.targetNick ? " \u2192 @" + h(item.targetNick) : item.target ? " \u2192 ID " + item.target : ""}</p>${item.action === "admin_grant" ? "<small>\u041F\u0440\u0430\u0432\u0430 \xB7 " + h(item.detail) + "</small>" : ""}</article>`).join(""));
-      status.textContent = list2.children.length ? "" : "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442.";
-      more2.hidden = !before;
-    } catch (error) {
-      if (status.isConnected && request === version3) {
-        status.textContent = error.message;
-        more2.hidden = false;
-      }
-    } finally {
-      if (more2.isConnected && request === version3) more2.disabled = false;
-    }
-  }
-  bind("auditRefresh", () => load(true));
-  bind("auditMore", () => load());
-  await load(true);
-}
-
-// web/qr.js
-var QRMode = {
-  MODE_NUMBER: 1 << 0,
-  MODE_ALPHA_NUM: 1 << 1,
-  MODE_8BIT_BYTE: 1 << 2,
-  MODE_KANJI: 1 << 3
-};
-var QRErrorCorrectLevel = {
-  L: 1,
-  M: 0,
-  Q: 3,
-  H: 2
-};
-var QRMaskPattern = {
-  PATTERN000: 0,
-  PATTERN001: 1,
-  PATTERN010: 2,
-  PATTERN011: 3,
-  PATTERN100: 4,
-  PATTERN101: 5,
-  PATTERN110: 6,
-  PATTERN111: 7
-};
-var QRMath = {
-  glog: function(n) {
-    if (n < 1) {
-      throw new Error("glog(" + n + ")");
-    }
-    return QRMath.LOG_TABLE[n];
-  },
-  gexp: function(n) {
-    while (n < 0) {
-      n += 255;
-    }
-    while (n >= 256) {
-      n -= 255;
-    }
-    return QRMath.EXP_TABLE[n];
-  },
-  EXP_TABLE: new Array(256),
-  LOG_TABLE: new Array(256)
-};
-for (i = 0; i < 8; i++) {
-  QRMath.EXP_TABLE[i] = 1 << i;
-}
-var i;
-for (i = 8; i < 256; i++) {
-  QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
-}
-var i;
-for (i = 0; i < 255; i++) {
-  QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
-}
-var i;
-function QRPolynomial(num, shift) {
-  if (num.length === void 0) {
-    throw new Error(num.length + "/" + shift);
-  }
-  var offset = 0;
-  while (offset < num.length && num[offset] === 0) {
-    offset++;
-  }
-  this.num = new Array(num.length - offset + shift);
-  for (var i = 0; i < num.length - offset; i++) {
-    this.num[i] = num[i + offset];
-  }
-}
-QRPolynomial.prototype = {
-  get: function(index) {
-    return this.num[index];
-  },
-  getLength: function() {
-    return this.num.length;
-  },
-  multiply: function(e2) {
-    var num = new Array(this.getLength() + e2.getLength() - 1);
-    for (var i = 0; i < this.getLength(); i++) {
-      for (var j = 0; j < e2.getLength(); j++) {
-        num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e2.get(j)));
-      }
-    }
-    return new QRPolynomial(num, 0);
-  },
-  mod: function(e2) {
-    if (this.getLength() - e2.getLength() < 0) {
-      return this;
-    }
-    var ratio = QRMath.glog(this.get(0)) - QRMath.glog(e2.get(0));
-    var num = new Array(this.getLength());
-    for (var i = 0; i < this.getLength(); i++) {
-      num[i] = this.get(i);
-    }
-    for (var x = 0; x < e2.getLength(); x++) {
-      num[x] ^= QRMath.gexp(QRMath.glog(e2.get(x)) + ratio);
-    }
-    return new QRPolynomial(num, 0).mod(e2);
-  }
-};
-var QRUtil = {
-  PATTERN_POSITION_TABLE: [
-    [],
-    [6, 18],
-    [6, 22],
-    [6, 26],
-    [6, 30],
-    [6, 34],
-    [6, 22, 38],
-    [6, 24, 42],
-    [6, 26, 46],
-    [6, 28, 50],
-    [6, 30, 54],
-    [6, 32, 58],
-    [6, 34, 62],
-    [6, 26, 46, 66],
-    [6, 26, 48, 70],
-    [6, 26, 50, 74],
-    [6, 30, 54, 78],
-    [6, 30, 56, 82],
-    [6, 30, 58, 86],
-    [6, 34, 62, 90],
-    [6, 28, 50, 72, 94],
-    [6, 26, 50, 74, 98],
-    [6, 30, 54, 78, 102],
-    [6, 28, 54, 80, 106],
-    [6, 32, 58, 84, 110],
-    [6, 30, 58, 86, 114],
-    [6, 34, 62, 90, 118],
-    [6, 26, 50, 74, 98, 122],
-    [6, 30, 54, 78, 102, 126],
-    [6, 26, 52, 78, 104, 130],
-    [6, 30, 56, 82, 108, 134],
-    [6, 34, 60, 86, 112, 138],
-    [6, 30, 58, 86, 114, 142],
-    [6, 34, 62, 90, 118, 146],
-    [6, 30, 54, 78, 102, 126, 150],
-    [6, 24, 50, 76, 102, 128, 154],
-    [6, 28, 54, 80, 106, 132, 158],
-    [6, 32, 58, 84, 110, 136, 162],
-    [6, 26, 54, 82, 110, 138, 166],
-    [6, 30, 58, 86, 114, 142, 170]
-  ],
-  G15: 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0,
-  G18: 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0,
-  G15_MASK: 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1,
-  getBCHTypeInfo: function(data) {
-    var d = data << 10;
-    while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
-      d ^= QRUtil.G15 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15);
-    }
-    return (data << 10 | d) ^ QRUtil.G15_MASK;
-  },
-  getBCHTypeNumber: function(data) {
-    var d = data << 12;
-    while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
-      d ^= QRUtil.G18 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18);
-    }
-    return data << 12 | d;
-  },
-  getBCHDigit: function(data) {
-    var digit = 0;
-    while (data !== 0) {
-      digit++;
-      data >>>= 1;
-    }
-    return digit;
-  },
-  getPatternPosition: function(typeNumber) {
-    return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
-  },
-  getMask: function(maskPattern, i, j) {
-    switch (maskPattern) {
-      case QRMaskPattern.PATTERN000:
-        return (i + j) % 2 === 0;
-      case QRMaskPattern.PATTERN001:
-        return i % 2 === 0;
-      case QRMaskPattern.PATTERN010:
-        return j % 3 === 0;
-      case QRMaskPattern.PATTERN011:
-        return (i + j) % 3 === 0;
-      case QRMaskPattern.PATTERN100:
-        return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
-      case QRMaskPattern.PATTERN101:
-        return i * j % 2 + i * j % 3 === 0;
-      case QRMaskPattern.PATTERN110:
-        return (i * j % 2 + i * j % 3) % 2 === 0;
-      case QRMaskPattern.PATTERN111:
-        return (i * j % 3 + (i + j) % 2) % 2 === 0;
-      default:
-        throw new Error("bad maskPattern:" + maskPattern);
-    }
-  },
-  getErrorCorrectPolynomial: function(errorCorrectLength) {
-    var a = new QRPolynomial([1], 0);
-    for (var i = 0; i < errorCorrectLength; i++) {
-      a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
-    }
-    return a;
-  },
-  getLengthInBits: function(mode, type) {
-    if (1 <= type && type < 10) {
-      switch (mode) {
-        case QRMode.MODE_NUMBER:
-          return 10;
-        case QRMode.MODE_ALPHA_NUM:
-          return 9;
-        case QRMode.MODE_8BIT_BYTE:
-          return 8;
-        case QRMode.MODE_KANJI:
-          return 8;
-        default:
-          throw new Error("mode:" + mode);
-      }
-    } else if (type < 27) {
-      switch (mode) {
-        case QRMode.MODE_NUMBER:
-          return 12;
-        case QRMode.MODE_ALPHA_NUM:
-          return 11;
-        case QRMode.MODE_8BIT_BYTE:
-          return 16;
-        case QRMode.MODE_KANJI:
-          return 10;
-        default:
-          throw new Error("mode:" + mode);
-      }
-    } else if (type < 41) {
-      switch (mode) {
-        case QRMode.MODE_NUMBER:
-          return 14;
-        case QRMode.MODE_ALPHA_NUM:
-          return 13;
-        case QRMode.MODE_8BIT_BYTE:
-          return 16;
-        case QRMode.MODE_KANJI:
-          return 12;
-        default:
-          throw new Error("mode:" + mode);
-      }
-    } else {
-      throw new Error("type:" + type);
-    }
-  },
-  getLostPoint: function(qrCode) {
-    var moduleCount = qrCode.getModuleCount();
-    var lostPoint = 0;
-    var row2 = 0;
-    var col = 0;
-    for (row2 = 0; row2 < moduleCount; row2++) {
-      for (col = 0; col < moduleCount; col++) {
-        var sameCount = 0;
-        var dark = qrCode.isDark(row2, col);
-        for (var r2 = -1; r2 <= 1; r2++) {
-          if (row2 + r2 < 0 || moduleCount <= row2 + r2) {
-            continue;
-          }
-          for (var c = -1; c <= 1; c++) {
-            if (col + c < 0 || moduleCount <= col + c) {
-              continue;
-            }
-            if (r2 === 0 && c === 0) {
-              continue;
-            }
-            if (dark === qrCode.isDark(row2 + r2, col + c)) {
-              sameCount++;
-            }
-          }
-        }
-        if (sameCount > 5) {
-          lostPoint += 3 + sameCount - 5;
-        }
-      }
-    }
-    for (row2 = 0; row2 < moduleCount - 1; row2++) {
-      for (col = 0; col < moduleCount - 1; col++) {
-        var count = 0;
-        if (qrCode.isDark(row2, col)) count++;
-        if (qrCode.isDark(row2 + 1, col)) count++;
-        if (qrCode.isDark(row2, col + 1)) count++;
-        if (qrCode.isDark(row2 + 1, col + 1)) count++;
-        if (count === 0 || count === 4) {
-          lostPoint += 3;
-        }
-      }
-    }
-    for (row2 = 0; row2 < moduleCount; row2++) {
-      for (col = 0; col < moduleCount - 6; col++) {
-        if (qrCode.isDark(row2, col) && !qrCode.isDark(row2, col + 1) && qrCode.isDark(row2, col + 2) && qrCode.isDark(row2, col + 3) && qrCode.isDark(row2, col + 4) && !qrCode.isDark(row2, col + 5) && qrCode.isDark(row2, col + 6)) {
-          lostPoint += 40;
-        }
-      }
-    }
-    for (col = 0; col < moduleCount; col++) {
-      for (row2 = 0; row2 < moduleCount - 6; row2++) {
-        if (qrCode.isDark(row2, col) && !qrCode.isDark(row2 + 1, col) && qrCode.isDark(row2 + 2, col) && qrCode.isDark(row2 + 3, col) && qrCode.isDark(row2 + 4, col) && !qrCode.isDark(row2 + 5, col) && qrCode.isDark(row2 + 6, col)) {
-          lostPoint += 40;
-        }
-      }
-    }
-    var darkCount = 0;
-    for (col = 0; col < moduleCount; col++) {
-      for (row2 = 0; row2 < moduleCount; row2++) {
-        if (qrCode.isDark(row2, col)) {
-          darkCount++;
-        }
-      }
-    }
-    var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
-    lostPoint += ratio * 10;
-    return lostPoint;
-  }
-};
-function QRBitBuffer() {
-  this.buffer = [];
-  this.length = 0;
-}
-QRBitBuffer.prototype = {
-  get: function(index) {
-    var bufIndex = Math.floor(index / 8);
-    return (this.buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
-  },
-  put: function(num, length) {
-    for (var i = 0; i < length; i++) {
-      this.putBit((num >>> length - i - 1 & 1) == 1);
-    }
-  },
-  getLengthInBits: function() {
-    return this.length;
-  },
-  putBit: function(bit) {
-    var bufIndex = Math.floor(this.length / 8);
-    if (this.buffer.length <= bufIndex) {
-      this.buffer.push(0);
-    }
-    if (bit) {
-      this.buffer[bufIndex] |= 128 >>> this.length % 8;
-    }
-    this.length++;
-  }
-};
-function QRRSBlock(totalCount, dataCount) {
-  this.totalCount = totalCount;
-  this.dataCount = dataCount;
-}
-QRRSBlock.RS_BLOCK_TABLE = [
-  // L
-  // M
-  // Q
-  // H
-  // 1
-  [1, 26, 19],
-  [1, 26, 16],
-  [1, 26, 13],
-  [1, 26, 9],
-  // 2
-  [1, 44, 34],
-  [1, 44, 28],
-  [1, 44, 22],
-  [1, 44, 16],
-  // 3
-  [1, 70, 55],
-  [1, 70, 44],
-  [2, 35, 17],
-  [2, 35, 13],
-  // 4		
-  [1, 100, 80],
-  [2, 50, 32],
-  [2, 50, 24],
-  [4, 25, 9],
-  // 5
-  [1, 134, 108],
-  [2, 67, 43],
-  [2, 33, 15, 2, 34, 16],
-  [2, 33, 11, 2, 34, 12],
-  // 6
-  [2, 86, 68],
-  [4, 43, 27],
-  [4, 43, 19],
-  [4, 43, 15],
-  // 7		
-  [2, 98, 78],
-  [4, 49, 31],
-  [2, 32, 14, 4, 33, 15],
-  [4, 39, 13, 1, 40, 14],
-  // 8
-  [2, 121, 97],
-  [2, 60, 38, 2, 61, 39],
-  [4, 40, 18, 2, 41, 19],
-  [4, 40, 14, 2, 41, 15],
-  // 9
-  [2, 146, 116],
-  [3, 58, 36, 2, 59, 37],
-  [4, 36, 16, 4, 37, 17],
-  [4, 36, 12, 4, 37, 13],
-  // 10		
-  [2, 86, 68, 2, 87, 69],
-  [4, 69, 43, 1, 70, 44],
-  [6, 43, 19, 2, 44, 20],
-  [6, 43, 15, 2, 44, 16],
-  // 11
-  [4, 101, 81],
-  [1, 80, 50, 4, 81, 51],
-  [4, 50, 22, 4, 51, 23],
-  [3, 36, 12, 8, 37, 13],
-  // 12
-  [2, 116, 92, 2, 117, 93],
-  [6, 58, 36, 2, 59, 37],
-  [4, 46, 20, 6, 47, 21],
-  [7, 42, 14, 4, 43, 15],
-  // 13
-  [4, 133, 107],
-  [8, 59, 37, 1, 60, 38],
-  [8, 44, 20, 4, 45, 21],
-  [12, 33, 11, 4, 34, 12],
-  // 14
-  [3, 145, 115, 1, 146, 116],
-  [4, 64, 40, 5, 65, 41],
-  [11, 36, 16, 5, 37, 17],
-  [11, 36, 12, 5, 37, 13],
-  // 15
-  [5, 109, 87, 1, 110, 88],
-  [5, 65, 41, 5, 66, 42],
-  [5, 54, 24, 7, 55, 25],
-  [11, 36, 12],
-  // 16
-  [5, 122, 98, 1, 123, 99],
-  [7, 73, 45, 3, 74, 46],
-  [15, 43, 19, 2, 44, 20],
-  [3, 45, 15, 13, 46, 16],
-  // 17
-  [1, 135, 107, 5, 136, 108],
-  [10, 74, 46, 1, 75, 47],
-  [1, 50, 22, 15, 51, 23],
-  [2, 42, 14, 17, 43, 15],
-  // 18
-  [5, 150, 120, 1, 151, 121],
-  [9, 69, 43, 4, 70, 44],
-  [17, 50, 22, 1, 51, 23],
-  [2, 42, 14, 19, 43, 15],
-  // 19
-  [3, 141, 113, 4, 142, 114],
-  [3, 70, 44, 11, 71, 45],
-  [17, 47, 21, 4, 48, 22],
-  [9, 39, 13, 16, 40, 14],
-  // 20
-  [3, 135, 107, 5, 136, 108],
-  [3, 67, 41, 13, 68, 42],
-  [15, 54, 24, 5, 55, 25],
-  [15, 43, 15, 10, 44, 16],
-  // 21
-  [4, 144, 116, 4, 145, 117],
-  [17, 68, 42],
-  [17, 50, 22, 6, 51, 23],
-  [19, 46, 16, 6, 47, 17],
-  // 22
-  [2, 139, 111, 7, 140, 112],
-  [17, 74, 46],
-  [7, 54, 24, 16, 55, 25],
-  [34, 37, 13],
-  // 23
-  [4, 151, 121, 5, 152, 122],
-  [4, 75, 47, 14, 76, 48],
-  [11, 54, 24, 14, 55, 25],
-  [16, 45, 15, 14, 46, 16],
-  // 24
-  [6, 147, 117, 4, 148, 118],
-  [6, 73, 45, 14, 74, 46],
-  [11, 54, 24, 16, 55, 25],
-  [30, 46, 16, 2, 47, 17],
-  // 25
-  [8, 132, 106, 4, 133, 107],
-  [8, 75, 47, 13, 76, 48],
-  [7, 54, 24, 22, 55, 25],
-  [22, 45, 15, 13, 46, 16],
-  // 26
-  [10, 142, 114, 2, 143, 115],
-  [19, 74, 46, 4, 75, 47],
-  [28, 50, 22, 6, 51, 23],
-  [33, 46, 16, 4, 47, 17],
-  // 27
-  [8, 152, 122, 4, 153, 123],
-  [22, 73, 45, 3, 74, 46],
-  [8, 53, 23, 26, 54, 24],
-  [12, 45, 15, 28, 46, 16],
-  // 28
-  [3, 147, 117, 10, 148, 118],
-  [3, 73, 45, 23, 74, 46],
-  [4, 54, 24, 31, 55, 25],
-  [11, 45, 15, 31, 46, 16],
-  // 29
-  [7, 146, 116, 7, 147, 117],
-  [21, 73, 45, 7, 74, 46],
-  [1, 53, 23, 37, 54, 24],
-  [19, 45, 15, 26, 46, 16],
-  // 30
-  [5, 145, 115, 10, 146, 116],
-  [19, 75, 47, 10, 76, 48],
-  [15, 54, 24, 25, 55, 25],
-  [23, 45, 15, 25, 46, 16],
-  // 31
-  [13, 145, 115, 3, 146, 116],
-  [2, 74, 46, 29, 75, 47],
-  [42, 54, 24, 1, 55, 25],
-  [23, 45, 15, 28, 46, 16],
-  // 32
-  [17, 145, 115],
-  [10, 74, 46, 23, 75, 47],
-  [10, 54, 24, 35, 55, 25],
-  [19, 45, 15, 35, 46, 16],
-  // 33
-  [17, 145, 115, 1, 146, 116],
-  [14, 74, 46, 21, 75, 47],
-  [29, 54, 24, 19, 55, 25],
-  [11, 45, 15, 46, 46, 16],
-  // 34
-  [13, 145, 115, 6, 146, 116],
-  [14, 74, 46, 23, 75, 47],
-  [44, 54, 24, 7, 55, 25],
-  [59, 46, 16, 1, 47, 17],
-  // 35
-  [12, 151, 121, 7, 152, 122],
-  [12, 75, 47, 26, 76, 48],
-  [39, 54, 24, 14, 55, 25],
-  [22, 45, 15, 41, 46, 16],
-  // 36
-  [6, 151, 121, 14, 152, 122],
-  [6, 75, 47, 34, 76, 48],
-  [46, 54, 24, 10, 55, 25],
-  [2, 45, 15, 64, 46, 16],
-  // 37
-  [17, 152, 122, 4, 153, 123],
-  [29, 74, 46, 14, 75, 47],
-  [49, 54, 24, 10, 55, 25],
-  [24, 45, 15, 46, 46, 16],
-  // 38
-  [4, 152, 122, 18, 153, 123],
-  [13, 74, 46, 32, 75, 47],
-  [48, 54, 24, 14, 55, 25],
-  [42, 45, 15, 32, 46, 16],
-  // 39
-  [20, 147, 117, 4, 148, 118],
-  [40, 75, 47, 7, 76, 48],
-  [43, 54, 24, 22, 55, 25],
-  [10, 45, 15, 67, 46, 16],
-  // 40
-  [19, 148, 118, 6, 149, 119],
-  [18, 75, 47, 31, 76, 48],
-  [34, 54, 24, 34, 55, 25],
-  [20, 45, 15, 61, 46, 16]
-];
-QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
-  var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
-  if (rsBlock === void 0) {
-    throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
-  }
-  var length = rsBlock.length / 3;
-  var list2 = [];
-  for (var i = 0; i < length; i++) {
-    var count = rsBlock[i * 3 + 0];
-    var totalCount = rsBlock[i * 3 + 1];
-    var dataCount = rsBlock[i * 3 + 2];
-    for (var j = 0; j < count; j++) {
-      list2.push(new QRRSBlock(totalCount, dataCount));
-    }
-  }
-  return list2;
-};
-QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
-  switch (errorCorrectLevel) {
-    case QRErrorCorrectLevel.L:
-      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
-    case QRErrorCorrectLevel.M:
-      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
-    case QRErrorCorrectLevel.Q:
-      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
-    case QRErrorCorrectLevel.H:
-      return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
-    default:
-      return void 0;
-  }
-};
-function QR8bitByte(data) {
-  this.mode = QRMode.MODE_8BIT_BYTE;
-  this.data = data;
-}
-QR8bitByte.prototype = {
-  getLength: function() {
-    return this.data.length;
-  },
-  write: function(buffer) {
-    for (var i = 0; i < this.data.length; i++) {
-      buffer.put(this.data.charCodeAt(i), 8);
-    }
-  }
-};
-function QRCode(typeNumber, errorCorrectLevel) {
-  this.typeNumber = typeNumber;
-  this.errorCorrectLevel = errorCorrectLevel;
-  this.modules = null;
-  this.moduleCount = 0;
-  this.dataCache = null;
-  this.dataList = [];
-}
-QRCode.prototype = {
-  addData: function(data) {
-    var newData = new QR8bitByte(data);
-    this.dataList.push(newData);
-    this.dataCache = null;
-  },
-  isDark: function(row2, col) {
-    if (row2 < 0 || this.moduleCount <= row2 || col < 0 || this.moduleCount <= col) {
-      throw new Error(row2 + "," + col);
-    }
-    return this.modules[row2][col];
-  },
-  getModuleCount: function() {
-    return this.moduleCount;
-  },
-  make: function() {
-    if (this.typeNumber < 1) {
-      var typeNumber = 1;
-      for (typeNumber = 1; typeNumber < 40; typeNumber++) {
-        var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
-        var buffer = new QRBitBuffer();
-        var totalDataCount = 0;
-        for (var i = 0; i < rsBlocks.length; i++) {
-          totalDataCount += rsBlocks[i].dataCount;
-        }
-        for (var x = 0; x < this.dataList.length; x++) {
-          var data = this.dataList[x];
-          buffer.put(data.mode, 4);
-          buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
-          data.write(buffer);
-        }
-        if (buffer.getLengthInBits() <= totalDataCount * 8)
-          break;
-      }
-      this.typeNumber = typeNumber;
-    }
-    this.makeImpl(false, this.getBestMaskPattern());
-  },
-  makeImpl: function(test, maskPattern) {
-    this.moduleCount = this.typeNumber * 4 + 17;
-    this.modules = new Array(this.moduleCount);
-    for (var row2 = 0; row2 < this.moduleCount; row2++) {
-      this.modules[row2] = new Array(this.moduleCount);
-      for (var col = 0; col < this.moduleCount; col++) {
-        this.modules[row2][col] = null;
-      }
-    }
-    this.setupPositionProbePattern(0, 0);
-    this.setupPositionProbePattern(this.moduleCount - 7, 0);
-    this.setupPositionProbePattern(0, this.moduleCount - 7);
-    this.setupPositionAdjustPattern();
-    this.setupTimingPattern();
-    this.setupTypeInfo(test, maskPattern);
-    if (this.typeNumber >= 7) {
-      this.setupTypeNumber(test);
-    }
-    if (this.dataCache === null) {
-      this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
-    }
-    this.mapData(this.dataCache, maskPattern);
-  },
-  setupPositionProbePattern: function(row2, col) {
-    for (var r2 = -1; r2 <= 7; r2++) {
-      if (row2 + r2 <= -1 || this.moduleCount <= row2 + r2) continue;
-      for (var c = -1; c <= 7; c++) {
-        if (col + c <= -1 || this.moduleCount <= col + c) continue;
-        if (0 <= r2 && r2 <= 6 && (c === 0 || c === 6) || 0 <= c && c <= 6 && (r2 === 0 || r2 === 6) || 2 <= r2 && r2 <= 4 && 2 <= c && c <= 4) {
-          this.modules[row2 + r2][col + c] = true;
-        } else {
-          this.modules[row2 + r2][col + c] = false;
-        }
-      }
-    }
-  },
-  getBestMaskPattern: function() {
-    var minLostPoint = 0;
-    var pattern = 0;
-    for (var i = 0; i < 8; i++) {
-      this.makeImpl(true, i);
-      var lostPoint = QRUtil.getLostPoint(this);
-      if (i === 0 || minLostPoint > lostPoint) {
-        minLostPoint = lostPoint;
-        pattern = i;
-      }
-    }
-    return pattern;
-  },
-  createMovieClip: function(target_mc, instance_name, depth) {
-    var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
-    var cs = 1;
-    this.make();
-    for (var row2 = 0; row2 < this.modules.length; row2++) {
-      var y = row2 * cs;
-      for (var col = 0; col < this.modules[row2].length; col++) {
-        var x = col * cs;
-        var dark = this.modules[row2][col];
-        if (dark) {
-          qr_mc.beginFill(0, 100);
-          qr_mc.moveTo(x, y);
-          qr_mc.lineTo(x + cs, y);
-          qr_mc.lineTo(x + cs, y + cs);
-          qr_mc.lineTo(x, y + cs);
-          qr_mc.endFill();
-        }
-      }
-    }
-    return qr_mc;
-  },
-  setupTimingPattern: function() {
-    for (var r2 = 8; r2 < this.moduleCount - 8; r2++) {
-      if (this.modules[r2][6] !== null) {
-        continue;
-      }
-      this.modules[r2][6] = r2 % 2 === 0;
-    }
-    for (var c = 8; c < this.moduleCount - 8; c++) {
-      if (this.modules[6][c] !== null) {
-        continue;
-      }
-      this.modules[6][c] = c % 2 === 0;
-    }
-  },
-  setupPositionAdjustPattern: function() {
-    var pos = QRUtil.getPatternPosition(this.typeNumber);
-    for (var i = 0; i < pos.length; i++) {
-      for (var j = 0; j < pos.length; j++) {
-        var row2 = pos[i];
-        var col = pos[j];
-        if (this.modules[row2][col] !== null) {
-          continue;
-        }
-        for (var r2 = -2; r2 <= 2; r2++) {
-          for (var c = -2; c <= 2; c++) {
-            if (Math.abs(r2) === 2 || Math.abs(c) === 2 || r2 === 0 && c === 0) {
-              this.modules[row2 + r2][col + c] = true;
-            } else {
-              this.modules[row2 + r2][col + c] = false;
-            }
-          }
-        }
-      }
-    }
-  },
-  setupTypeNumber: function(test) {
-    var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
-    var mod;
-    for (var i = 0; i < 18; i++) {
-      mod = !test && (bits >> i & 1) === 1;
-      this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
-    }
-    for (var x = 0; x < 18; x++) {
-      mod = !test && (bits >> x & 1) === 1;
-      this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
-    }
-  },
-  setupTypeInfo: function(test, maskPattern) {
-    var data = this.errorCorrectLevel << 3 | maskPattern;
-    var bits = QRUtil.getBCHTypeInfo(data);
-    var mod;
-    for (var v = 0; v < 15; v++) {
-      mod = !test && (bits >> v & 1) === 1;
-      if (v < 6) {
-        this.modules[v][8] = mod;
-      } else if (v < 8) {
-        this.modules[v + 1][8] = mod;
-      } else {
-        this.modules[this.moduleCount - 15 + v][8] = mod;
-      }
-    }
-    for (var h3 = 0; h3 < 15; h3++) {
-      mod = !test && (bits >> h3 & 1) === 1;
-      if (h3 < 8) {
-        this.modules[8][this.moduleCount - h3 - 1] = mod;
-      } else if (h3 < 9) {
-        this.modules[8][15 - h3 - 1 + 1] = mod;
-      } else {
-        this.modules[8][15 - h3 - 1] = mod;
-      }
-    }
-    this.modules[this.moduleCount - 8][8] = !test;
-  },
-  mapData: function(data, maskPattern) {
-    var inc = -1;
-    var row2 = this.moduleCount - 1;
-    var bitIndex = 7;
-    var byteIndex = 0;
-    for (var col = this.moduleCount - 1; col > 0; col -= 2) {
-      if (col === 6) col--;
-      while (true) {
-        for (var c = 0; c < 2; c++) {
-          if (this.modules[row2][col - c] === null) {
-            var dark = false;
-            if (byteIndex < data.length) {
-              dark = (data[byteIndex] >>> bitIndex & 1) === 1;
-            }
-            var mask = QRUtil.getMask(maskPattern, row2, col - c);
-            if (mask) {
-              dark = !dark;
-            }
-            this.modules[row2][col - c] = dark;
-            bitIndex--;
-            if (bitIndex === -1) {
-              byteIndex++;
-              bitIndex = 7;
-            }
-          }
-        }
-        row2 += inc;
-        if (row2 < 0 || this.moduleCount <= row2) {
-          row2 -= inc;
-          inc = -inc;
-          break;
-        }
-      }
-    }
-  }
-};
-QRCode.PAD0 = 236;
-QRCode.PAD1 = 17;
-QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
-  var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
-  var buffer = new QRBitBuffer();
-  for (var i = 0; i < dataList.length; i++) {
-    var data = dataList[i];
-    buffer.put(data.mode, 4);
-    buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
-    data.write(buffer);
-  }
-  var totalDataCount = 0;
-  for (var x = 0; x < rsBlocks.length; x++) {
-    totalDataCount += rsBlocks[x].dataCount;
-  }
-  if (buffer.getLengthInBits() > totalDataCount * 8) {
-    throw new Error("code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")");
-  }
-  if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
-    buffer.put(0, 4);
-  }
-  while (buffer.getLengthInBits() % 8 !== 0) {
-    buffer.putBit(false);
-  }
-  while (true) {
-    if (buffer.getLengthInBits() >= totalDataCount * 8) {
-      break;
-    }
-    buffer.put(QRCode.PAD0, 8);
-    if (buffer.getLengthInBits() >= totalDataCount * 8) {
-      break;
-    }
-    buffer.put(QRCode.PAD1, 8);
-  }
-  return QRCode.createBytes(buffer, rsBlocks);
-};
-QRCode.createBytes = function(buffer, rsBlocks) {
-  var offset = 0;
-  var maxDcCount = 0;
-  var maxEcCount = 0;
-  var dcdata = new Array(rsBlocks.length);
-  var ecdata = new Array(rsBlocks.length);
-  for (var r2 = 0; r2 < rsBlocks.length; r2++) {
-    var dcCount = rsBlocks[r2].dataCount;
-    var ecCount = rsBlocks[r2].totalCount - dcCount;
-    maxDcCount = Math.max(maxDcCount, dcCount);
-    maxEcCount = Math.max(maxEcCount, ecCount);
-    dcdata[r2] = new Array(dcCount);
-    for (var i = 0; i < dcdata[r2].length; i++) {
-      dcdata[r2][i] = 255 & buffer.buffer[i + offset];
-    }
-    offset += dcCount;
-    var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
-    var rawPoly = new QRPolynomial(dcdata[r2], rsPoly.getLength() - 1);
-    var modPoly = rawPoly.mod(rsPoly);
-    ecdata[r2] = new Array(rsPoly.getLength() - 1);
-    for (var x = 0; x < ecdata[r2].length; x++) {
-      var modIndex = x + modPoly.getLength() - ecdata[r2].length;
-      ecdata[r2][x] = modIndex >= 0 ? modPoly.get(modIndex) : 0;
-    }
-  }
-  var totalCodeCount = 0;
-  for (var y = 0; y < rsBlocks.length; y++) {
-    totalCodeCount += rsBlocks[y].totalCount;
-  }
-  var data = new Array(totalCodeCount);
-  var index = 0;
-  for (var z = 0; z < maxDcCount; z++) {
-    for (var s = 0; s < rsBlocks.length; s++) {
-      if (z < dcdata[s].length) {
-        data[index++] = dcdata[s][z];
-      }
-    }
-  }
-  for (var xx = 0; xx < maxEcCount; xx++) {
-    for (var t = 0; t < rsBlocks.length; t++) {
-      if (xx < ecdata[t].length) {
-        data[index++] = ecdata[t][xx];
-      }
-    }
-  }
-  return data;
-};
-
-// web/panels.js
-function qr(value) {
-  const code = new QRCode(0, QRErrorCorrectLevel.M);
-  code.addData(value);
-  code.make();
-  const n = code.getModuleCount();
-  let path = "";
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < n; j++)
-      if (code.isDark(i, j)) path += "M" + j + " " + i + "h1v1h-1Z";
-  return `<svg class="qr" role="img" aria-label="QR-\u043A\u043E\u0434" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n + 8}" height="${n + 8}" fill="white"/><path d="${path}" fill="black"/></svg>`;
-}
-function share(title, key2, value) {
-  const url = linkFor(key2, value);
-  sheet(
-    title,
-    qr(url) + (navigator.share ? btn("shareLink", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F", "send") : "") + `<p class="url">${h(url)}</p>` + btn("copyLink", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443", "copy", "btn primary") + (key2 === "join" ? btn("copyCode", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u043A\u043E\u0434", "hash") : "")
-  );
-  bind("shareLink", async () => {
-    try {
-      await navigator.share({ title, url });
-    } catch (e2) {
-      if (e2.name !== "AbortError") throw e2;
-    }
-  });
-  bind("copyLink", () => copy(url));
-  bind("copyCode", () => copy(value));
-}
-function person(nick = "") {
-  if (nick === state.me.nick) return editProfile();
-  const known = nick && state.rooms.find((r2) => r2.nick === nick);
-  if (known) {
-    close();
-    return state.open(known.id);
-  }
-  sheet(
-    "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442",
-    `<form>${personInput}${submit("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0430\u0442", "arrow-right")}</form>`
-  );
-  $("dialog [name=nick]").value = nick;
-  if (!nick) $("dialog [name=nick]").focus();
-  form(async (fields) => {
-    const r2 = await api("direct", fields);
-    close();
-    await state.open(r2.id);
-  });
-}
-function roomPicture(r2) {
-  sheet("\u0410\u0432\u0430\u0442\u0430\u0440 \u0447\u0430\u0442\u0430", `<div class="profileHeader">${avatar(r2, "huge")}</div>
-    ${btn("uploadRoom", "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044E", "camera", "btn primary")}
-    <small>\u0418\u043B\u0438 \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0437\u043D\u0430\u0447\u043E\u043A</small>
-    <div class="badgeGrid">${[...roomSymbols].map(([key2, [icon, label]]) => `<button type="button" aria-label="${h(label)}" data-badge="${h(key2)}">${I(icon, 25)}</button>`).join("")}</div>
-    ${btn("resetRoom", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0430\u0432\u0430\u0442\u0430\u0440")}`);
-  bind("uploadRoom", async () => {
-    const file = await choose("image/*");
-    if (!file || !$("#uploadRoom")) return;
-    await api("roomAvatar", { room: r2.id }, await photoFile(file, true));
-    close();
-    await state.sync();
-  });
-  const apply = async (badge) => {
-    await setRoom("roomBadge", { badge }, r2);
-  };
-  bind("resetRoom", () => apply(""));
-  for (const el of $$("[data-badge]")) el.onclick = safe(() => apply(el.dataset.badge));
-}
-async function administrators(r2) {
-  sheet("\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", `${btn("backToInfo", "\u041A \u0441\u0432\u0435\u0434\u0435\u043D\u0438\u044F\u043C \u043E \u0447\u0430\u0442\u0435", "arrow-left")}
-    <div id="roomAdmins" class="stack" aria-busy="true"><p class="muted">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</p></div>`);
-  bind("backToInfo", info);
-  const list2 = $("#roomAdmins");
-  let people;
-  try {
-    ({ people } = await api("members", { room: r2.id }));
-  } catch (error) {
-    if (!list2.isConnected) return;
-    list2.removeAttribute("aria-busy");
-    list2.innerHTML = btn("retryAdmins", "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u043A\u0443", "refresh-cw");
-    bind("retryAdmins", () => administrators(r2));
-    throw error;
-  }
-  if (!list2.isConnected) return;
-  list2.removeAttribute("aria-busy");
-  const members = people.filter((p) => !p.admin && !p.owns);
-  const item = (p) => `${avatar(p, "compact")}${column(p.name, "@" + p.nick)}`;
-  const edit2 = (p) => `<button type="button" class="person" id="adminPerson${p.id}">${item(p)}${I("chevron-right")}</button>`;
-  list2.innerHTML = `<div class="menu"><h3>\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</h3>${people.filter((p) => p.owns || p.admin).map((p) => p.owns ? `<div class="person">${item(p)}<small>\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446</small></div>` : edit2(p)).join("")}</div>
-    <h3>\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430</h3>
-    ${members.length ? '<label>\u041D\u0430\u0439\u0442\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430<input id="findAdmin" type="search" placeholder="\u0418\u043C\u044F \u0438\u043B\u0438 @\u043D\u0438\u043A" autocomplete="off"></label>' : ""}
-    <div id="adminCandidates" class="menu"></div>`;
-  const openRights = (p) => permissions(r2, p, () => administrators(r2));
-  for (const p of people.filter((p2) => p2.admin && !p2.owns)) bind("adminPerson" + p.id, () => openRights(p));
-  const search2 = $("#findAdmin");
-  const candidates = $("#adminCandidates");
-  candidates.innerHTML = members.length ? members.map(edit2).join("") + '<p id="noAdminMatches" class="muted" role="status" hidden>\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B</p>' : '<p class="muted">\u0412\u0441\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0443\u0436\u0435 \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0442 \u0447\u0430\u0442\u043E\u043C. \u0427\u0442\u043E\u0431\u044B \u043D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u043D\u043E\u0432\u043E\u0433\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430, \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u0435 \u0435\u0433\u043E \u0432 \u0447\u0430\u0442.</p>';
-  if (!search2) return;
-  const rows = members.map((p) => {
-    const id = "adminPerson" + p.id;
-    bind(id, () => openRights(p));
-    return { element: document.getElementById(id), name: p.name.toLowerCase(), nick: p.nick.toLowerCase() };
-  });
-  search2.oninput = () => {
-    const query = search2.value.trim().toLowerCase().replace(/^@/, "");
-    for (const row2 of rows) row2.element.hidden = !row2.name.includes(query) && !row2.nick.includes(query);
-    $("#noAdminMatches").hidden = rows.some((row2) => !row2.element.hidden);
-  };
-}
-function permissions(r2, p, back2) {
-  const items = [[1, "\u041C\u0435\u043D\u044F\u0442\u044C \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u0438 \u0430\u0432\u0430\u0442\u0430\u0440"], [2, "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0438 \u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432"], [4, "\u0423\u0434\u0430\u043B\u044F\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0438 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u043E\u043F\u0440\u043E\u0441\u044B"], [8, "\u0417\u0430\u043A\u0440\u0435\u043F\u043B\u044F\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F"]];
-  if (r2.kind === "channel") items.push([16, "\u041F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0432 \u043A\u0430\u043D\u0430\u043B\u0435"]);
-  sheet("\u041F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430", `${back2 ? btn("backToAdmins", "\u041A \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430\u043C", "arrow-left") : ""}
-    <form><div class="row">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}</div>
-    ${items.map(([flag, label]) => `<label class="grant"><input type="checkbox" name="flag${flag}" ${!p.admin || p.rights & flag ? "checked" : ""}>${label}</label>`).join("")}
-    ${submit(p.admin ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u043C")}</form>
-    ${p.admin ? btn("revoke", "\u0421\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430", "", "btn danger") : ""}`);
-  const editor = $("form", modal);
-  let saving = false;
-  const update = async (value, rights) => {
-    if (saving) return;
-    saving = true;
-    try {
-      const fields = { mode: "admin", person: p.id, value, rights };
-      if (!back2) return await setRoom("moderate", fields, r2);
-      await api("moderate", { room: r2.id, ...fields });
-      if (editor.isConnected) await back2();
-    } finally {
-      saving = false;
-    }
-  };
-  if (back2) bind("backToAdmins", () => {
-    if (!saving) return back2();
-  });
-  form((data) => update(true, items.reduce((mask, [flag]) => data["flag" + flag] ? mask | flag : mask, 0)));
-  bind("revoke", () => update(false, 0));
-}
-function group(channel, r2) {
-  const kind = channel ? "channel" : "group";
-  const title = r2 ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438" : channel ? "\u041D\u043E\u0432\u044B\u0439 \u043A\u0430\u043D\u0430\u043B" : "\u041D\u043E\u0432\u0430\u044F \u0433\u0440\u0443\u043F\u043F\u0430";
-  sheet(
-    title,
-    `<form><label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input required name="title" maxlength="48" value="${h(r2?.name)}" placeholder="${channel ? "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043A\u0430\u043D\u0430\u043B\u0430" : "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u044B"}"></label><label>\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435<textarea name="about" rows="3" maxlength="240" placeholder="\u041D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E">${h(r2?.about)}</textarea></label><small>${channel ? "\u041F\u0438\u0441\u0430\u0442\u044C \u043C\u043E\u0433\u0443\u0442 \u0442\u043E\u043B\u044C\u043A\u043E \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B. " : ""}\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u0432\u0438\u0434\u044F\u0442 \u0432\u0441\u044E \u0438\u0441\u0442\u043E\u0440\u0438\u044E. \u0414\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u043D\u0443\u0436\u043D\u0430 \u0441\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 \u043A\u043E\u0434.</small>${submit(r2 ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C" : "\u0421\u043E\u0437\u0434\u0430\u0442\u044C")}</form>`
-  );
-  form(async (fields) => {
-    if (r2) {
-      await api("roomProfile", { ...fields, room: r2.id });
-      close();
-      await state.sync();
-      return;
-    }
-    const result = await api("create", { ...fields, kind });
-    close();
-    await state.open(result.id);
-    if (room()?.invite) share("\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "join", room().invite);
-  });
-}
-async function join(invite = "") {
-  if (!invite) {
-    sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", `<form><label>\u041A\u043E\u0434 \u0438\u043B\u0438 \u0441\u0441\u044B\u043B\u043A\u0430<input name="invite" autocapitalize="off" required maxlength="200" placeholder="\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435"></label>${submit("\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C")}</form>`);
-    form((data) => join(data.invite.trim().split("#join=").pop()));
-    return;
-  }
-  sheet("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", '<p id="checking">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0441\u0441\u044B\u043B\u043A\u0443\u2026</p>');
-  const marker = $("#checking");
-  let r2;
-  try {
-    r2 = await api("previewInvite", { invite });
-  } catch (e2) {
-    if (!marker.isConnected) return;
-    marker.textContent = "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435.";
-    throw e2;
-  }
-  if (!marker.isConnected) return;
-  const group2 = r2.kind === "group";
-  sheet(
-    r2.joined ? "\u0412\u044B \u0443\u0436\u0435 \u0443\u0447\u0430\u0441\u0442\u0432\u0443\u0435\u0442\u0435" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C \u0432 \u0433\u0440\u0443\u043F\u043F\u0443?" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F \u043D\u0430 \u043A\u0430\u043D\u0430\u043B?",
-    showEmpty(group2 ? "users-round" : "megaphone", r2.title, "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432 \xB7 " + r2.total) + `<form>${submit(r2.joined ? "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0447\u0430\u0442" : r2.approval ? "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443" : group2 ? "\u0412\u0441\u0442\u0443\u043F\u0438\u0442\u044C" : "\u041F\u043E\u0434\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F")}</form>` + btn("decline", "\u041E\u0442\u043C\u0435\u043D\u0430")
-  );
-  bind("decline", close);
-  form(async () => {
-    const result = r2.joined ? r2 : await api("join", { invite });
-    close();
-    if (result.requested) return toast("\u0417\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0443");
-    await state.open(result.id);
-  });
-}
-async function saved2() {
-  const { id } = await api("saved");
-  close();
-  await state.open(id);
-}
-function create() {
-  sheet(
-    "\u0421\u043E\u0437\u0434\u0430\u0442\u044C",
-    `<div class="menu">${entry("dm", "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442", "message-circle", "\u041F\u043E \u043D\u0438\u043A\u0443 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430")}${entry("group", "\u0413\u0440\u0443\u043F\u043F\u0430", "users-round", "\u041E\u0431\u0449\u0430\u044F \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0430 \u0438 \u0437\u0432\u043E\u043D\u043A\u0438")}${entry("channel", "\u041A\u0430\u043D\u0430\u043B", "megaphone", "\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u0438 \u0434\u043B\u044F \u043F\u043E\u0434\u043F\u0438\u0441\u0447\u0438\u043A\u043E\u0432")}${entry("createStory", "\u0418\u0441\u0442\u043E\u0440\u0438\u044F", "circle-plus", "\u041D\u0430 24 \u0447\u0430\u0441\u0430 \u0434\u043B\u044F \u0432\u0437\u0430\u0438\u043C\u043D\u044B\u0445 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432")}${entry("join", "\u0412\u043E\u0439\u0442\u0438 \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E", "link", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438\u043B\u0438 \u043A\u043E\u0434")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark", "\u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0441\u0435\u0431\u044F")}</div>`
-  );
-  bind("dm", () => person());
-  bind("group", () => group(false));
-  bind("channel", () => group(true));
-  bind("createStory", createStory);
-  bind("join", () => join());
-  bind("saved", saved2);
-}
-function addContact(nick = "") {
-  sheet(
-    "\u041D\u043E\u0432\u044B\u0439 \u043A\u043E\u043D\u0442\u0430\u043A\u0442",
-    `<form>${personInput}${submit("\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C", "user-plus")}</form>`
-  );
-  $("[name=nick]", modal).value = nick;
-  form(async (fields) => {
-    await api("contact", { ...fields, value: true });
-    close();
-    toast("\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D");
-    await state.contacts();
-    await state.sync();
-  });
-}
-function contact(p) {
-  sheet(
-    p.name,
-    `${profileCard(p)}
- <div class="profileActions">${btn("contactChat", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle", "btn primary")}${btn("contactCall", "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C", "phone")}</div>${btn("removeContact", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432", "user-minus")}`
-  );
-  showSharedPhone(p.id);
-  const open = async () => {
-    const { id } = await api("direct", { nick: p.nick });
-    close();
-    await state.open(id);
-  };
-  bind("contactChat", open);
-  bind("contactCall", async () => {
-    await open();
-    await state.call(false);
-  });
-  bind("removeContact", async () => {
-    await api("contact", { nick: p.nick, value: false });
-    close();
-    await state.contacts();
-    await state.sync();
-  });
-}
-async function setRoom(action, fields, r2 = room()) {
-  await api(action, { room: r2.id, ...fields });
-  close();
-  if (action === "leave" || action === "clear") {
-    if (state.active === r2.id) state.back();
-    state.filter = "all";
-  }
-  await state.sync();
-  state.list();
-}
-function options2(r2) {
-  const toggle = (key2, on, off, icon) => btn("toggle" + key2, r2[key2] ? off : on, icon, "menuBtn");
-  sheet(
-    r2.name,
-    `<div class="menu">${toggle("favorite", "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "\u041E\u0442\u043A\u0440\u0435\u043F\u0438\u0442\u044C \u0447\u0430\u0442", "pin")}${btn("roomNotification", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell", "menuBtn")}${toggle("archived", "\u0412 \u0430\u0440\u0445\u0438\u0432", "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430", "archive")}
- ${btn("folder", r2.folder ? "\u041F\u0430\u043F\u043A\u0430 \xB7 " + r2.folder : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u0432 \u043F\u0430\u043F\u043A\u0443", "folder", "menuBtn")}
- ${btn("clear", "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u043C\u0435\u043D\u044F", "eraser", "menuBtn negative")}</div>`
-  );
-  for (const key2 of ["favorite", "muted", "archived"])
-    bind(
-      "toggle" + key2,
-      () => setRoom("preferences", { key: key2, value: !r2[key2] }, r2)
-    );
-  bind("roomNotification", () => {
-    const mode = r2.muted ? "none" : r2.notifyMode || "all";
-    sheet("\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0447\u0430\u0442\u0430", `<form>
-      <label>\u0420\u0435\u0436\u0438\u043C<select name="mode">
-        <option value="all" ${mode === "all" ? "selected" : ""}>\u0412\u0441\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</option>
-        <option value="mentions" ${mode === "mentions" ? "selected" : ""}>\u0422\u043E\u043B\u044C\u043A\u043E \u0443\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u044F \u0438 \u043E\u0442\u0432\u0435\u0442\u044B</option>
-        <option value="none" ${mode === "none" ? "selected" : ""}>\u0411\u0435\u0437 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439</option>
-      </select></label>
-      <label>\u041F\u0430\u0443\u0437\u0430<select name="pause"><option value="">\u041D\u0435\u0442</option><option value="3600000">\u041D\u0430 \u0447\u0430\u0441</option>
-        <option value="morning">\u0414\u043E 08:00</option></select></label>
-      ${r2.notifyUntil > Date.now() ? " <small>\u041F\u0430\u0443\u0437\u0430 \u0434\u043E " + h(clock(r2.notifyUntil)) + "</small>" : ""}
-      ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>`);
-    form((fields) => {
-      let pause = fields.pause ? Number(fields.pause) : null;
-      if (fields.pause === "morning") {
-        const morning = /* @__PURE__ */ new Date();
-        morning.setHours(8, 0, 0, 0);
-        if (morning.getTime() <= Date.now()) morning.setDate(morning.getDate() + 1);
-        pause = Math.min(864e5, Math.max(1, morning.getTime() - Date.now()));
-      }
-      return setRoom("notificationMode", { mode: fields.mode, pause }, r2);
-    });
-  });
-  bind("folder", () => {
-    const folders = [...new Set(state.rooms.map((x) => x.folder).filter(Boolean))];
-    sheet(
-      "\u041F\u0430\u043F\u043A\u0430 \u0447\u0430\u0442\u0430",
-      `<form><label>\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435<input name="folder" value="${h(r2.folder)}" maxlength="24" placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u0423\u0447\u0451\u0431\u0430"></label><div class="filters">${folders.map((f) => `<button type="button" class="chip">${h(f)}</button>`).join("")}</div>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>${r2.folder ? btn("removeFolder", "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043F\u0430\u043F\u043A\u0438") : ""}`
-    );
-    for (const b of $$(".chip", modal))
-      b.onclick = () => $("[name=folder]").value = b.textContent;
-    form(
-      (fields) => setRoom("preferences", { key: "folder", value: fields.folder }, r2)
-    );
-    bind(
-      "removeFolder",
-      () => setRoom("preferences", { key: "folder", value: "" }, r2)
-    );
-  });
-  bind(
-    "clear",
-    () => confirmBox(
-      "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0443 \u0441\u0435\u0431\u044F?",
-      "\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u0431\u0443\u0434\u0435\u0442 \u0441\u043A\u0440\u044B\u0442\u0430 \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u0432\u0430\u0441. \u0412\u0430\u0448\u0438 \u043E\u0442\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0432 \u0447\u0430\u0442\u0435 \u0431\u0443\u0434\u0443\u0442 \u043E\u0442\u043C\u0435\u043D\u0435\u043D\u044B.",
-      "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C",
-      () => setRoom("clear", {}, r2)
-    )
-  );
-}
-function member(r2, p) {
-  if (p.id === state.me.id) return editProfile();
-  const canBan = manage(r2, 2) && !p.owns && (!p.admin || r2.owns);
-  sheet(
-    p.name,
-    `<p>@${h(p.nick)}</p>${btn("dm", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}${btn("saveUser", "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "user-plus")}
- ${r2.owns ? btn("setAdmin", p.admin ? "\u041F\u0440\u0430\u0432\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430" : "\u041D\u0430\u0437\u043D\u0430\u0447\u0438\u0442\u044C \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u043C", "shield") : ""}
- ${r2.owns && p.admin ? btn("transfer", "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435", "key-round") : ""}
- ${canBan ? btn("kick", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u0447\u0430\u0442\u0430", "user-minus") + btn("ban", "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "user-minus", "btn danger") : ""}`
-  );
-  bind("dm", () => person(p.nick));
-  bind("saveUser", () => addContact(p.nick));
-  bind("setAdmin", () => permissions(r2, p));
-  bind("kick", () => confirmBox("\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0438\u0437 \u0447\u0430\u0442\u0430?", p.name + " \u0441\u043C\u043E\u0436\u0435\u0442 \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043F\u043E \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u044E.", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C", () => setRoom("moderate", { mode: "kick", person: p.id }, r2)));
-  bind(
-    "transfer",
-    () => confirmBox(
-      "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435?",
-      p.name + " \u0441\u0442\u0430\u043D\u0435\u0442 \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0435\u043C. \u0412\u044B \u0441\u0442\u0430\u043D\u0435\u0442\u0435 \u043E\u0431\u044B\u0447\u043D\u044B\u043C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u043C. \u0421\u0441\u044B\u043B\u043A\u0430-\u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0441\u044F.",
-      "\u041F\u0435\u0440\u0435\u0434\u0430\u0442\u044C",
-      () => setRoom("transfer", { person: p.id }, r2)
-    )
-  );
-  bind(
-    "ban",
-    () => confirmBox(
-      "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430?",
-      "\u041F\u043E\u0432\u0442\u043E\u0440\u043D\u044B\u0439 \u0432\u0445\u043E\u0434 \u043F\u043E \u0441\u0441\u044B\u043B\u043A\u0435 \u0441\u0442\u0430\u043D\u0435\u0442 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D.",
-      "\u0418\u0441\u043A\u043B\u044E\u0447\u0438\u0442\u044C",
-      () => setRoom("moderate", { mode: "ban", person: p.id }, r2)
-    )
-  );
-}
-async function info() {
-  const r2 = room();
-  if (!r2) return;
-  const groupChat = isGroup(r2);
-  const sub = r2.nick ? "@" + r2.nick : r2.kind === "closed" ? "\u0427\u0430\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u0447\u0442\u0435\u043D\u0438\u044F" : r2.kind === "saved" ? "\u041B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438" : r2.kind === "channel" ? "\u041A\u0430\u043D\u0430\u043B" : "\u0413\u0440\u0443\u043F\u043F\u0430";
-  sheet(
-    "\u0421\u0432\u0435\u0434\u0435\u043D\u0438\u044F",
-    `${r2.nick ? profileCard(r2) : `<div class="profileHeader">${avatar(r2, "huge")}<h3>${h(r2.name)}</h3><span>${h(sub)}</span><small>${h(r2.about || r2.bio)}</small></div>`}
- <div class="profileActions">${btn("files", "\u041C\u0435\u0434\u0438\u0430", "images")}${btn("searchHere", "\u041F\u043E\u0438\u0441\u043A", "search")}${btn("options", "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438", "sliders-horizontal")}</div>
- <div class="menu roomDetails">
- ${r2.nick && !r2.blocked ? entry("contact", r2.contact ? "\u0423\u0431\u0440\u0430\u0442\u044C \u0438\u0437 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u043E\u0432" : "\u0412 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", r2.contact ? "user-minus" : "user-plus") : ""}
- ${entry("chatAppearance", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0447\u0430\u0442\u0430", "palette", "\u0412\u0438\u0434 \u0442\u043E\u043B\u044C\u043A\u043E \u0443 \u0442\u0435\u0431\u044F")}
- ${r2.invite ? entry("invite", "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C", "link", "\u0421\u0441\u044B\u043B\u043A\u0430, \u043A\u043E\u0434 \u0438 QR") : ""}
- ${groupChat && manage(r2, 1) ? entry("picture", "\u0410\u0432\u0430\u0442\u0430\u0440 \u0447\u0430\u0442\u0430", "camera", "\u0424\u043E\u0442\u043E \u0438\u043B\u0438 \u0437\u043D\u0430\u0447\u043E\u043A") : ""}
- ${groupChat && r2.owns ? entry("roomAdminSettings", "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B", "shield", "\u041D\u0430\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \u0438 \u043F\u0440\u0430\u0432\u0430") : ""}
- ${groupChat && r2.owns ? entry("spam", "\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C \xB7 " + (r2.antispam ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"), "shield", "10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \xB7 \u043C\u0443\u0442 \u043D\u0430 2 \u043C\u0438\u043D\u0443\u0442\u044B") : ""}
- ${groupChat && manage(r2, 1) ? entry("editGroup", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435", "pencil") : ""}
- 
- ${r2.invite ? entry("joinRequests", "\u0417\u0430\u044F\u0432\u043A\u0438 \u043D\u0430 \u0432\u0441\u0442\u0443\u043F\u043B\u0435\u043D\u0438\u0435", "user-plus") : ""}
- ${r2.invite ? entry("renew", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "refresh-cw") : ""}
- ${r2.nick ? entry("block", r2.blocked ? "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C" : "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "ban", "", r2.blocked ? "" : "negative") : ""}
- ${groupChat && !r2.owns ? entry("leave", r2.kind === "channel" ? "\u041E\u0442\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F" : "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0433\u0440\u0443\u043F\u043F\u044B", "log-out", "", "negative") : ""}
- </div>${groupChat ? '<div id="people" class="stack">\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u043E\u0432\u2026</div>' : ""}`
-  );
-  if (r2.nick && !r2.blocked) showSharedPhone(r2.person);
-  bind("contact", async () => {
-    await api("contact", { nick: r2.nick, value: !r2.contact });
-    close();
-    await state.sync();
-    toast(r2.contact ? "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0443\u0434\u0430\u043B\u0451\u043D" : "\u041A\u043E\u043D\u0442\u0430\u043A\u0442 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D");
-  });
-  bind("chatAppearance", () => appearanceSettings({ room: r2.id }));
-  bind("invite", () => share("\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", r2.invite));
-  bind("picture", () => roomPicture(r2));
-  bind("roomAdminSettings", () => administrators(r2));
-  bind("spam", () => confirmBox("\u0410\u043D\u0442\u0438\u0441\u043F\u0430\u043C", "\u041F\u043E\u0441\u043B\u0435 10 \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432 \u0437\u0430 5 \u0441\u0435\u043A\u0443\u043D\u0434 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C 2 \u043C\u0438\u043D\u0443\u0442\u044B. \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u0438 \u0444\u043E\u0442\u043E\u0441\u0442\u0438\u043A\u0435\u0440\u044B. \u041E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0441\u043D\u0438\u043C\u0430\u0435\u0442 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u043E\u0433\u0440\u0430\u043D\u0438\u0447\u0435\u043D\u0438\u044F.", r2.antispam ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C", () => setRoom("antispam", { value: !r2.antispam }, r2), false));
-  bind("editGroup", () => group(r2.kind === "channel", r2));
-  bind("files", library);
-  bind("options", () => options2(r2));
-  bind("searchHere", () => search(true));
-  bind("joinRequests", () => joinRequests(r2));
-  bind("renew", () => {
-    sheet("\u041D\u043E\u0432\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430", `<form>
-      <label class="check"><input name="day" type="checkbox" checked>\u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0435\u0442 \u0441\u0443\u0442\u043A\u0438</label>
-      <label class="check"><input name="approval" type="checkbox" checked>\u0412\u0445\u043E\u0434 \u043F\u043E\u0441\u043B\u0435 \u043E\u0434\u043E\u0431\u0440\u0435\u043D\u0438\u044F</label>
-      <small>\u0421\u0442\u0430\u0440\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043D\u0435\u0442 \u0434\u0435\u0439\u0441\u0442\u0432\u043E\u0432\u0430\u0442\u044C.</small>${submit("\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0441\u0441\u044B\u043B\u043A\u0443")}</form>`);
-    form(async (fields) => {
-      await setRoom("renew", { day: Boolean(fields.day), approval: Boolean(fields.approval) }, r2);
-      const updated = state.rooms.find((item) => item.id === r2.id);
-      if (updated?.invite) share("\u041D\u043E\u0432\u043E\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435", "join", updated.invite);
-    });
-  });
-  bind(
-    "block",
-    () => r2.blocked ? setRoom("block", { value: false }, r2) : confirmBox(
-      "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C?",
-      "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u044C \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0438\u0441\u0430\u0442\u044C \u0438 \u0437\u0432\u043E\u043D\u0438\u0442\u044C \u0432\u0430\u043C \u0432 \u043B\u0438\u0447\u043D\u043E\u043C \u0447\u0430\u0442\u0435.",
-      "\u0417\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
-      () => setRoom("block", { value: true }, r2)
-    )
-  );
-  bind(
-    "leave",
-    () => confirmBox(
-      "\u041F\u043E\u043A\u0438\u043D\u0443\u0442\u044C \u0447\u0430\u0442?",
-      "\u0427\u0442\u043E\u0431\u044B \u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F, \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u0442\u0441\u044F \u043D\u043E\u0432\u043E\u0435 \u0438\u043B\u0438 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u044E\u0449\u0435\u0435 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435.",
-      "\u0412\u044B\u0439\u0442\u0438",
-      () => setRoom("leave", {}, r2)
-    )
-  );
-  if (groupChat) {
-    const el = $("#people");
-    const { people, bans } = await api("members", { room: r2.id });
-    if (!el.isConnected) return;
-    el.innerHTML = `<h3>${r2.kind === "channel" && !manage(r2, 2) ? "\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B \u0438 \u0432\u044B" : "\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \xB7 " + r2.count}</h3>${people.map((p) => `<button class="person" id="user${p.id}">${avatar(p, "compact")}${column(p.name, "@" + p.nick)}<small>${role(p)}</small></button>`).join("")}${bans.length ? "<h3>\u0418\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u044B</h3>" : ""}${bans.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("allow" + p.id, "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0432\u0445\u043E\u0434")}</div>`).join("")}`;
-    for (const p of people) bind("user" + p.id, () => member(r2, p));
-    for (const p of bans)
-      bind(
-        "allow" + p.id,
-        () => setRoom("moderate", { mode: "unban", person: p.id }, r2)
-      );
-  }
-}
-function search(here = false, q = "") {
-  const rid = here ? state.active : null;
-  sheet(
-    here ? "\u041F\u043E\u0438\u0441\u043A \u0432 \u0447\u0430\u0442\u0435" : "\u041F\u043E\u0438\u0441\u043A \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439",
-    `<form class="row"><input type="search" name="q" required maxlength="90" value="${h(q)}" placeholder="\u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F">${submit("\u041D\u0430\u0439\u0442\u0438")}</form> ${here ? btn("searchFiles", "\u0424\u043E\u0442\u043E, \u0432\u0438\u0434\u0435\u043E, \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u044B\u0435 \u0438 \u0444\u0430\u0439\u043B\u044B", "images", "plain") + btn("searchUrls", "\u0421\u0441\u044B\u043B\u043A\u0438", "link", "plain") : ""}<div id="results"></div>${btn("nextResults", "\u0415\u0449\u0451")}`
-  );
-  bind("searchFiles", () => library());
-  bind("searchUrls", () => search(true, "http"));
-  const results = $("#results");
-  $("#nextResults").hidden = true;
-  let last, text;
-  const find = async (needle, more2 = false) => {
-    if (!needle.trim()) return;
-    if (!more2) {
-      text = needle;
-      last = void 0;
-      results.innerHTML = "";
-    }
-    const { items } = await api("search", { room: rid, q: text, before: last });
-    if (!results.isConnected || text !== needle) return;
-    last = items.at(-1)?.id;
-    $("#nextResults").hidden = items.length < 40;
-    results.insertAdjacentHTML(
-      "beforeend",
-      items.map(
-        (m) => `<button class="entry" id="go${m.id}">${column(m.name + " \xB7 " + day(m.created) + " " + clock(m.created), m.body)}${I("arrow-up-right", 17)}</button>`
-      ).join("")
-    );
-    if (!results.children.length)
-      results.innerHTML = showEmpty("search", "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E");
-    for (const m of items)
-      bind("go" + m.id, async () => {
-        close();
-        if (rid !== m.room) await state.open(m.room);
-        await state.jump(m.id);
-      });
-  };
-  form((fields) => find(fields.q));
-  bind("nextResults", () => find(text, true));
-  $("[name=q]").focus();
-  if (q) return find(q);
-}
-async function showSharedPhone(person2) {
-  const slot = $(".richProfile .sharedPhone", modal);
-  if (!slot || !Number.isSafeInteger(person2)) return;
-  const account = state.me.id;
-  try {
-    const { phone: phone2 } = await api("profilePhone", { person: person2 });
-    if (account !== state.me?.id || !slot.isConnected || !/^\+79[0-9]{9}$/.test(phone2)) return;
-    slot.href = "tel:" + phone2;
-    slot.textContent = formatPhoneNumber(phone2);
-    slot.hidden = false;
-  } catch {
-  }
-}
-function profileCard(p) {
-  const tint = /^#[0-9a-f]{6}$/i.test(p.tint) ? p.tint : "#f96235";
-  const theme = p.rewardGalaxy ? "galaxyReward" : h(p.motif || "wave");
-  return `<div class="identity richProfile" style="--paint:${tint};--cover-map:${tint === "#67bdff" ? "var(--sky-map)" : tint === "#9164fa" ? "var(--violet-map)" : tint === "#f96235" ? "var(--orange-map)" : "none"}">
-    <div class="cover ${theme} ${p.cover ? "profileUserCover" : ""}">${p.cover ? p.coverKind === "video" ? `<video muted autoplay loop playsinline preload="metadata" data-photo="${h(p.cover)}" aria-label="\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044F"></video>` : `<img alt="\u041E\u0431\u043B\u043E\u0436\u043A\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044F" data-photo="${h(p.cover)}">` : ""}</div>${avatar(p, "huge")}
-    <h3>${h(p.name)}</h3>
-    <small class="profileNick ${p.rewardGreen ? "greenNick" : p.referrals >= 10 ? "goldNick" : ""}">@${h(p.nick)}${p.referrals >= 10 ? I("award", 16) : ""}${nameMarks(p)}</small>
-    ${!p.person && p.id === state.me?.id && p.phone ? `<a class="profilePhone" href="tel:${h(p.phone)}">${h(formatPhoneNumber(p.phone))}</a>` : '<a class="sharedPhone profilePhone" hidden></a>'}
-    ${p.presence ? `<small>${h(statusLine(p))}</small>` : ""}
-    <div class="profileMarks">
-      ${p.referrals ? inviteBadge(p.referrals) : ""}
-      ${p.avatar && p.bio?.trim() ? `<span class="inviteBadge">${I("check", 15)} \u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0437\u0430\u043F\u043E\u043B\u043D\u0435\u043D</span>` : ""}
-    </div>
-    ${p.mood ? `<span class="mood">${h(p.mood)}</span>` : ""}
-    ${p.bio ? `<p>${h(p.bio)}</p>` : ""}
-  </div>`;
-}
-function customization(u) {
-  return `<label>\u0421\u0442\u0430\u0442\u0443\u0441<input name="mood" maxlength="48" placeholder="\u041D\u0430\u043F\u0440\u0438\u043C\u0435\u0440, \u0441\u043B\u0443\u0448\u0430\u044E \u043C\u0443\u0437\u044B\u043A\u0443" value="${h(u.mood)}"></label>
- <div class="moods">${moodChoices.map(([icon, text]) => `<button type="button" title="${text}" aria-label="${text}" data-mood="${text}">${I(icon, 20)}</button>`).join("")}</div>
- <label>\u0426\u0432\u0435\u0442 \u043F\u0440\u043E\u0444\u0438\u043B\u044F</label><div class="paints">${["#67bdff", "#9164fa", "#f96235", "#f4ac20", "#1faa80", "#149add", "#6454da", "#ce4887", "#353543", "#087f8c", "#ce334d", "#a17021", "#3667c2"].map((t) => `<button type="button" aria-label="\u0426\u0432\u0435\u0442 ${t}" data-color="${t}" style="background:${t}"></button>`).join("")}<input type="color" name="tint" aria-label="\u0421\u0432\u043E\u0439 \u0446\u0432\u0435\u0442" value="${h(u.tint || "#f96235")}"></div>
- <div class="row"><label>\u041E\u0431\u043B\u043E\u0436\u043A\u0430<select name="motif">${Object.entries({
-    frost: "\u041B\u0451\u0434",
-    snowfall: "\u0421\u043D\u0435\u0433",
-    orbit: "\u041E\u0440\u0431\u0438\u0442\u044B",
-    postage: "\u041C\u0430\u0440\u043A\u0438",
-    wave: "\u0412\u043E\u043B\u043D\u044B",
-    stars: "\u0421\u043E\u0437\u0432\u0435\u0437\u0434\u0438\u0435",
-    grid: "\u041A\u043B\u0435\u0442\u043A\u0430",
-    flat: "\u041E\u0434\u043D\u043E\u0442\u043E\u043D\u043D\u0430\u044F",
-    aurora: "\u0421\u0438\u044F\u043D\u0438\u0435",
-    sunset: "\u0417\u0430\u043A\u0430\u0442",
-    rings: "\u041A\u043E\u043B\u044C\u0446\u0430"
-  }).map(
-    ([v, label]) => `<option value="${v}" ${v === u.motif ? "selected" : ""}>${label}</option>`
-  ).join("")}</select></label>
- <label>\u0410\u0432\u0430\u0442\u0430\u0440<select name="shape">${Object.entries({
-    round: "\u041A\u0440\u0443\u0433",
-    square: "\u041A\u0432\u0430\u0434\u0440\u0430\u0442",
-    petal: "\u041B\u0435\u043F\u0435\u0441\u0442\u043E\u043A",
-    squircle: "\u0421\u043A\u0440\u0443\u0433\u043B\u0451\u043D\u043D\u044B\u0439"
-  }).map(
-    ([v, label]) => `<option value="${v}" ${v === u.shape ? "selected" : ""}>${label}</option>`
-  ).join("")}</select></label></div>`;
-}
-function editProfile() {
-  const styles = { frost: ["\u041B\u0451\u0434", "#67bdff", "round"], snowfall: ["\u0421\u043D\u0435\u0433", "#3961a5", "squircle"], orbit: ["\u041E\u0440\u0431\u0438\u0442\u044B", "#8664bc", "petal"], postage: ["\u041C\u0430\u0440\u043A\u0438", "#bd714c", "square"] };
-  const u = state.me;
-  sheet(
-    "\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C",
-    `<div id="previewProfile">${profileCard(u)}</div>
- <div class="profileMediaTools">
-   <div>${btn("uploadAvatar", "\u0424\u043E\u0442\u043E \u043F\u0440\u043E\u0444\u0438\u043B\u044F", "camera")}${circle("clearAvatar", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0444\u043E\u0442\u043E", "trash-2")}</div>
-   <div>${btn("uploadCover", "\u041E\u0431\u043B\u043E\u0436\u043A\u0430", "image")}${u.cover ? circle("clearCover", "\u0423\u0431\u0440\u0430\u0442\u044C \u043E\u0431\u043B\u043E\u0436\u043A\u0443", "trash-2") : ""}</div>
- </div>
- ${entry("profilePhone", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D", "phone", u.phone ? u.phoneContacts ? "\u0412\u0438\u0434\u0435\u043D \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C SSAIT" : "\u0412\u0438\u0434\u0435\u043D \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0430\u043C" : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440")}
- ${entry("profileWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles", "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F \u0437\u043D\u0430\u0447\u043A\u043E\u0432 \u0438 \u044D\u0444\u0444\u0435\u043A\u0442\u043E\u0432")}
- <form id="personal">
- <div class="profileLooks" role="group" aria-label="\u0413\u043E\u0442\u043E\u0432\u043E\u0435 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435">${Object.entries(styles).map(([v, [title, color]]) => `<button type="button" data-look="${v}" aria-pressed="false"><span class="cover ${v}" style="--paint:${color}"></span>${title}</button>`).join("")}</div>
- ${u.cover ? "<small>\u0427\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0443\u0437\u043E\u0440 \u0432\u043C\u0435\u0441\u0442\u043E \u0441\u0432\u043E\u0435\u0439 \u043E\u0431\u043B\u043E\u0436\u043A\u0438, \u0443\u0431\u0435\u0440\u0438\u0442\u0435 \u0435\u0451 \u043A\u043D\u043E\u043F\u043A\u043E\u0439 \u0440\u044F\u0434\u043E\u043C \u0441 \xAB\u041E\u0431\u043B\u043E\u0436\u043A\u0430\xBB.</small>" : ""}
- ${customization(u)}<label>\u0418\u043C\u044F<input name="name" required maxlength="36" value="${h(u.name)}"></label><label>\u041D\u0438\u043A<input name="nick" required maxlength="24" autocapitalize="off" value="${h(u.nick)}"></label>
- <label>\u041E \u0441\u0435\u0431\u0435<textarea name="bio" rows="3" maxlength="160">${h(u.bio)}</textarea></label>
- <small>\u041D\u0438\u043A \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442\u0441\u044F \u0434\u043B\u044F \u0432\u0445\u043E\u0434\u0430. \u0415\u0441\u043B\u0438 \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u0435\u0433\u043E, \u0441\u0442\u0430\u0440\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u043F\u0435\u0440\u0435\u0441\u0442\u0430\u043D\u0435\u0442 \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C.</small>
- ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>${btn("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u0438 QR-\u043A\u043E\u0434", "qr-code")}`
-  );
-  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
-  bind("profileWheel", () => rewardWheel(editProfile));
-  bind("profilePhone", phoneContacts);
-  bind("uploadCover", async () => {
-    const file = await choose("image/*,video/*");
-    if (!file) return;
-    const kind = mediaKind(file);
-    if (!["photo", "video"].includes(kind)) throw problem("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0444\u043E\u0442\u043E \u0438\u043B\u0438 \u0432\u0438\u0434\u0435\u043E");
-    const prepared = kind === "photo" ? await photoFile(file, false, 1400) : file;
-    await api("profileCover", { kind }, prepared);
-    await state.sync();
-    editProfile();
-  });
-  bind("clearCover", async () => {
-    await api("profileCover", { remove: true });
-    await state.sync();
-    editProfile();
-  });
-  const personal = $("#personal");
-  $("#clearAvatar").hidden = !u.avatar;
-  const refresh = () => {
-    const fields = Object.fromEntries(new FormData(personal));
-    $("#previewProfile").innerHTML = profileCard({ ...state.me, ...fields });
-    for (const el of $$("[data-look]", personal)) el.setAttribute("aria-pressed", String(fields.motif === el.dataset.look));
-    for (const b of $$("[data-color]", personal))
-      b.classList.toggle("picked", fields.tint === b.dataset.color);
-  };
-  personal.oninput = refresh;
-  for (const el of $$("[data-look]", personal)) el.onclick = () => {
-    const [_2, color, shape] = styles[el.dataset.look];
-    personal.elements.motif.value = el.dataset.look;
-    personal.elements.tint.value = color;
-    personal.elements.shape.value = shape;
-    refresh();
-    $("#previewProfile").scrollIntoView({ block: "nearest" });
-  };
-  for (const b of $$("[data-color]", personal))
-    b.onclick = () => {
-      personal.elements.tint.value = b.dataset.color;
-      refresh();
-    };
-  for (const b of $$("[data-mood]", personal))
-    b.onclick = () => {
-      const el = personal.elements.mood;
-      el.value = b.dataset.mood;
-      el.focus();
-      el.select();
-      refresh();
-    };
-  refresh();
-  bind("uploadAvatar", async () => {
-    const file = await choose("image/*");
-    if (!file) return;
-    await api("avatar", {}, await photoFile(file, true));
-    $("#clearAvatar").hidden = false;
-    await state.sync();
-    if (personal.isConnected) refresh();
-  });
-  bind("clearAvatar", async () => {
-    await api("avatar", { remove: true });
-    $("#clearAvatar").hidden = true;
-    await state.sync();
-    if (personal.isConnected) refresh();
-  });
-  form(async (fields) => {
-    await api("profile", fields);
-    close();
-    await state.sync();
-    toast("\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u0451\u043D");
-  });
-}
-function appearance() {
-  appearanceSettings();
-}
-async function privacy() {
-  const u = state.me;
-  const { blocked } = await api("contacts");
-  sheet(
-    "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C",
-    `<form>
- <label>\u041A\u0442\u043E \u043C\u043E\u0436\u0435\u0442 \u0437\u0432\u043E\u043D\u0438\u0442\u044C<select name="calls">${["\u041D\u0438\u043A\u0442\u043E", "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0438 \u0442\u0435, \u043A\u043E\u043C\u0443 \u044F \u043F\u0438\u0441\u0430\u043B", "\u0412\u0441\u0435"].map((x, i) => `<option value="${i}" ${u.calls === i ? "selected" : ""}>${x}</option>`).join("")}</select></label>
- <p>\u0421\u0442\u0430\u0442\u0443\u0441 \u0438 \u0432\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0432\u0438\u0434\u043D\u044B \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430\u043C.</p>
- <label class="check"><input name="requests" type="checkbox" ${u.requests ? "checked" : ""}>\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043E\u0442 \u043D\u0435\u0437\u043D\u0430\u043A\u043E\u043C\u044B\u0445</label>
- <small>HTTPS \u0437\u0430\u0449\u0438\u0449\u0430\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C. \u0421\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435. \u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0437\u0432\u043E\u043D\u043A\u0435 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043C\u043E\u0433\u0443\u0442 \u0443\u0437\u043D\u0430\u0442\u044C IP-\u0430\u0434\u0440\u0435\u0441 \u0434\u0440\u0443\u0433 \u0434\u0440\u0443\u0433\u0430.</small>
- ${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>
- <h3>\u0427\u0451\u0440\u043D\u044B\u0439 \u0441\u043F\u0438\u0441\u043E\u043A</h3>${blocked.length ? blocked.map((p) => `<div class="row">${column(p.name, "@" + p.nick)}${btn("unblock" + p.id, "\u0420\u0430\u0437\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u0442\u044C")}</div>`).join("") : "<small>\u041D\u0435\u0442 \u0437\u0430\u0431\u043B\u043E\u043A\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0445 \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439</small>"}`
-  );
-  for (const p of blocked)
-    bind("unblock" + p.id, async () => {
-      await api("unblock", { person: p.id });
-      await state.sync();
-      await privacy();
-    });
-  form(async (fields) => {
-    await api("privacy", {
-      visible: true,
-      requests: !!fields.requests,
-      calls: +fields.calls
-    });
-    close();
-    await state.sync();
-  });
-}
-function securityAction(action, totp) {
-  const label = {
-    backup: "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447",
-    setup2fa: "\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430",
-    disable2fa: "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0430\u0449\u0438\u0442\u0443",
-    password: "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C"
-  }[action];
-  const help = {
-    backup: "\u041D\u043E\u0432\u044B\u0439 \u043A\u043B\u044E\u0447 \u0437\u0430\u043C\u0435\u043D\u0438\u0442 \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439. \u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0435\u0433\u043E \u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E, \u0447\u0442\u043E\u0431\u044B \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F, \u0435\u0441\u043B\u0438 \u0437\u0430\u0431\u0443\u0434\u0435\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C.",
-    setup2fa: "\u041F\u0440\u0438 \u0432\u0445\u043E\u0434\u0435 \u043F\u043E\u043D\u0430\u0434\u043E\u0431\u0438\u0442\u0441\u044F \u043A\u043E\u0434 \u0438\u0437 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0434\u043B\u044F \u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u0438. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u0440\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447.",
-    disable2fa: "\u0414\u043B\u044F \u0432\u0445\u043E\u0434\u0430 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0430\u0440\u043E\u043B\u044C.",
-    password: "\u041D\u0430 \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \u0432\u044B \u0432\u044B\u0439\u0434\u0435\u0442\u0435 \u0438\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430."
-  }[action];
-  sheet(
-    label,
-    `<p>${help}</p><form>${["password", "backup"].includes(action) ? "" : passField("\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u043F\u0430\u0440\u043E\u043B\u044C")}${action === "password" ? passField("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "newPassword", false) + passField("\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C", "confirmPassword", false) : ""}${totp ? otpField : ""}${submit("\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C")}</form>`
-  );
-  form(async (fields) => {
-    if (action === "password" && fields.newPassword !== fields.confirmPassword) throw problem("\u041F\u0430\u0440\u043E\u043B\u0438 \u043D\u0435 \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442");
-    const out = await api(action, fields);
-    if (out.key) {
-      sheet(
-        "\u041A\u043B\u044E\u0447 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",
-        `<p>\u041E\u043D \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u043E\u0434\u0438\u043D \u0440\u0430\u0437. \u041D\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u0432\u0430\u0439\u0442\u0435 \u043A\u043B\u044E\u0447 \u0434\u0440\u0443\u0433\u0438\u043C \u043B\u044E\u0434\u044F\u043C.</p><code class="key">${h(out.key)}</code>${btn("copyRecovery", "\u0421\u043A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "copy")}`
-      );
-      bind("copyRecovery", () => copy(out.key));
-      return;
-    }
-    if (out.secret) {
-      const url = "otpauth://totp/ssait:" + encodeURIComponent(state.me.nick) + "?secret=" + out.secret + "&issuer=ssait&digits=6&period=30";
-      sheet(
-        "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u0435 \u0437\u0430\u0449\u0438\u0442\u044B",
-        `<small>\u041E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 \u043A\u043E\u0434 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438-\u0430\u0443\u0442\u0435\u043D\u0442\u0438\u0444\u0438\u043A\u0430\u0442\u043E\u0440\u0435 \u0438\u043B\u0438 \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u043B\u044E\u0447 \u0432\u0440\u0443\u0447\u043D\u0443\u044E. \u041D\u0435 \u043F\u0435\u0440\u0435\u0441\u044B\u043B\u0430\u0439\u0442\u0435 QR-\u043A\u043E\u0434.</small>${qr(url)}<code class="key">${h(out.secret)}</code><form>${otpField}${submit("\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C")}</form>`
-      );
-      form(async (data) => {
-        await api("enable2fa", data);
-        close();
-        toast("\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u0430");
-      });
-      return;
-    }
-    close();
-    toast("\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
-  });
-}
-async function security() {
-  const { devices, password, totp, recovery } = await api("devices");
-  sheet(
-    "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C",
-    `${password ? `<div class="menu">${entry("change", "\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C", "lock-keyhole")}${entry("backup", "\u0420\u0435\u0437\u0435\u0440\u0432\u043D\u044B\u0439 \u043A\u043B\u044E\u0447", "key-round", recovery ? "\u0421\u043E\u0437\u0434\u0430\u043D \xB7 \u041C\u043E\u0436\u043D\u043E \u0437\u0430\u043C\u0435\u043D\u0438\u0442\u044C" : "\u0414\u043B\u044F \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0434\u043E\u0441\u0442\u0443\u043F\u0430")}${entry("otp", "\u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430", "shield-check", totp ? "\u0412\u043A\u043B\u044E\u0447\u0435\u043D\u0430" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u0430")}</div>` : ""}
- <h3>\u0423\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430</h3>${devices.map((p) => `<div class="row">${I("monitor-smartphone")}${column(p.device || "\u0411\u0440\u0430\u0443\u0437\u0435\u0440", (p.current ? "\u0422\u0435\u043A\u0443\u0449\u0438\u0439 \u0441\u0435\u0430\u043D\u0441 \xB7 " : "") + day(p.created || p.expires - 2592e6))}${p.current ? "" : circle("out" + p.id, "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0441\u0435\u0430\u043D\u0441", "x")}</div>`).join("")}
- ${devices.length > 1 ? btn("revokeAll", "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445", "log-out") : ""}`
-  );
-  if (password) {
-    $(".sheetBody", modal).insertAdjacentHTML(
-      "beforeend",
-      btn(
-        "removeAccount",
-        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043C\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442",
-        "trash-2",
-        "menuBtn negative"
-      )
-    );
-    bind("removeAccount", () => {
-      sheet(
-        "\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0430\u043A\u043A\u0430\u0443\u043D\u0442?",
-        `<p>\u041F\u0440\u043E\u0444\u0438\u043B\u044C, \u0432\u0430\u0448\u0438 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F, \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B, \u0438\u0441\u0442\u043E\u0440\u0438\u0438 \u0438 \u043B\u0438\u0447\u043D\u044B\u0435 \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u044B \u0431\u0435\u0437 \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u043E\u0441\u0442\u0438 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F. \u041F\u0435\u0440\u0435\u0441\u043B\u0430\u043D\u043D\u044B\u0435 \u043A\u043E\u043F\u0438\u0438 \u043C\u043E\u0433\u0443\u0442 \u043E\u0441\u0442\u0430\u0442\u044C\u0441\u044F \u0443 \u043F\u043E\u043B\u0443\u0447\u0430\u0442\u0435\u043B\u0435\u0439.</p>
-    <p class="muted">\u041F\u0435\u0440\u0435\u0434 \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0435\u043C \u043F\u0435\u0440\u0435\u0434\u0430\u0439\u0442\u0435 \u0432\u043B\u0430\u0434\u0435\u043D\u0438\u0435 \u0433\u0440\u0443\u043F\u043F\u0430\u043C\u0438 \u0438 \u043A\u0430\u043D\u0430\u043B\u0430\u043C\u0438 \u0441 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0430\u043C\u0438 \u0434\u0440\u0443\u0433\u043E\u043C\u0443 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0443.</p>
-    <form><label>\u0412\u0432\u0435\u0434\u0438\u0442\u0435 @${h(state.me.nick)} \u0434\u043B\u044F \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F<input name="confirm" required autocomplete="off" autocapitalize="off"></label>
-    ${passField("\u041F\u0430\u0440\u043E\u043B\u044C")}${totp ? otpField : ""}<button type="submit" class="btn danger">\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u043D\u0430\u0432\u0441\u0435\u0433\u0434\u0430</button></form>`
-      );
-      form(async (fields) => {
-        await api("removeAccount", fields);
-        state.phone.end();
-        setPref("push", null);
-        signout();
-      });
-    });
-  }
-  bind("change", () => securityAction("password", totp));
-  bind("backup", () => securityAction("backup", totp));
-  bind("otp", () => securityAction(totp ? "disable2fa" : "setup2fa", totp));
-  bind(
-    "revokeAll",
-    () => confirmBox(
-      "\u0412\u044B\u0439\u0442\u0438 \u043D\u0430 \u0434\u0440\u0443\u0433\u0438\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445?",
-      "\u042D\u0442\u043E\u0442 \u0441\u0435\u0430\u043D\u0441 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0430\u043A\u0442\u0438\u0432\u043D\u044B\u043C.",
-      "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
-      async () => {
-        await api("revoke", { all: true });
-        toast("\u0414\u0440\u0443\u0433\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B");
-      }
-    )
-  );
-  for (const p of devices)
-    bind("out" + p.id, async () => {
-      await api("revoke", { device: p.id });
-      await security();
-    });
-}
-function supportsFastDelivery() {
-  const match = navigator.userAgent.match(/SSAITApp\/(\d+)\.(\d+)\.(\d+)/);
-  if (!match) return false;
-  const [major, minor, patch] = match.slice(1).map(Number);
-  if (navigator.userAgent.includes("SSAITNotice/2")) return true;
-  return major > 1 || major === 1 && (minor > 9 || minor === 9 && patch >= 9);
-}
-function renderAndroidNotifications() {
-  const line = $("#androidNotificationState");
-  if (!line) return;
-  const enabled = window.ssaitMessageNotifications;
-  const fast = $("#fastNotices");
-  if (fast) {
-    fast.textContent = window.ssaitFastNotices ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0443\u044E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0443\u044E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443";
-    fast.setAttribute("aria-pressed", String(!!window.ssaitFastNotices));
-  }
-  line.innerHTML = I(enabled === false ? "bell-off" : "bell", 22) + "<span>" + (enabled === true ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u044B \u0432 Android" : enabled === false ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u043E\u0442\u043A\u043B\u044E\u0447\u0435\u043D\u044B \u0432 Android" : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435") + "</span>";
-}
-window.addEventListener("ssait-notifications", renderAndroidNotifications);
-async function notificationSettings() {
-  const native = navigator.userAgent.includes("SSAITApp/");
-  const supported = pushSupported();
-  sheet("\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", `
-    <div class="noticeSettings">
-      ${native ? '<div id="androidNotificationState" role="status"></div>' : '<p id="pushStatusText" role="status">\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438\u2026</p>'}
-      <label class="check">${I("message-square", 21)}\u0411\u0430\u043D\u043D\u0435\u0440\u044B \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438<input type="checkbox" id="incomingBanner" ${prefs("incomingBanner", true) ? "checked" : ""}></label>
-      <label class="check">${I("volume-2", 21)}\u0417\u0432\u0443\u043A\u0438 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438<input type="checkbox" id="sound" ${prefs("sound", true) ? "checked" : ""}></label>
-    </div>
-    <small>\u0412 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F\u0445 \u0432\u0438\u0434\u043D\u044B \u0438\u043C\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u0435\u043B\u044F \u0438 \u0442\u0438\u043F \u0441\u043E\u0431\u044B\u0442\u0438\u044F. \u0422\u0435\u043A\u0441\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0441\u043A\u0440\u044B\u0442.</small>
-    ${native ? `<a class="btn primary" href="ssait-app://notifications">${I("settings-2", 19)}\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 Android</a>
-      ${supportsFastDelivery() ? `<div class="stack">
-        <a class="btn" href="ssait-app://notice-test">${navigator.userAgent.includes("SSAITNotice/2") ? "\u0422\u0435\u0441\u0442 \u0447\u0435\u0440\u0435\u0437 10 \u0441\u0435\u043A\u0443\u043D\u0434" : "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435"}</a>
-        <a class="btn" id="fastNotices" href="ssait-app://fast-notices">\u0411\u044B\u0441\u0442\u0440\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430</a>
-        <small>\u0412 \u043E\u0431\u044B\u0447\u043D\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435 Android \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u043F\u0440\u0438\u043C\u0435\u0440\u043D\u043E \u0440\u0430\u0437 \u0432 15 \u043C\u0438\u043D\u0443\u0442 \u0438\u043B\u0438 \u0440\u0435\u0436\u0435. \u0411\u044B\u0441\u0442\u0440\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442 \u0438\u0445 \u043A\u0430\u0436\u0434\u044B\u0435 8 \u0441\u0435\u043A\u0443\u043D\u0434 \u0432 \u0444\u043E\u043D\u0435, \u043F\u043E\u043A\u0430 \u0441\u0438\u0441\u0442\u0435\u043C\u0430 \u0440\u0430\u0437\u0440\u0435\u0448\u0430\u0435\u0442 \u0440\u0430\u0431\u043E\u0442\u0443. \u041F\u043E\u044F\u0432\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u0442\u043E\u044F\u043D\u043D\u043E\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435, \u0440\u0430\u0441\u0445\u043E\u0434 \u0431\u0430\u0442\u0430\u0440\u0435\u0438 \u0438 \u0442\u0440\u0430\u0444\u0438\u043A\u0430 \u0443\u0432\u0435\u043B\u0438\u0447\u0438\u0442\u0441\u044F.</small>
-      </div>` : ""}` : '<div id="pushActions" class="stack"></div>'}`);
-  $("#incomingBanner").onchange = (e2) => setPref("incomingBanner", e2.target.checked);
-  $("#sound").onchange = (e2) => setPref("sound", e2.target.checked);
-  if (native) {
-    renderAndroidNotifications();
-    return;
-  }
-  const status = $("#pushStatusText");
-  const actions2 = $("#pushActions");
-  if (needsInstallation()) {
-    status.textContent = "\u041D\u0430 iPhone \u0438 iPad \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 ssait \u043D\u0430 \u044D\u043A\u0440\u0430\u043D \xAB\u0414\u043E\u043C\u043E\u0439\xBB \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441 \u0438\u043A\u043E\u043D\u043A\u0438.";
-    actions2.innerHTML = btn("pushInstall", "\u041A\u0430\u043A \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C", "download");
-    bind("pushInstall", install);
-    return;
-  }
-  if (!supported || !state.vapid || Notification.permission === "denied") {
-    status.textContent = !supported ? "\u042D\u0442\u043E\u0442 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442 push-\u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F." : !state.vapid ? "\u0421\u0435\u0440\u0432\u0435\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0441\u0435\u0439\u0447\u0430\u0441 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u0435\u043D." : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0437\u0430\u043F\u0440\u0435\u0449\u0435\u043D\u044B. \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0438\u0445 \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438\u043B\u0438 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F.";
-    return;
-  }
-  let existing;
-  let enabled = false;
-  let statusError, lastTest;
-  function describe(test) {
-    if (!test) return "";
-    if (test.result === "waiting") return Date.now() + (state.clockOffset || 0) - test.started > 3e4 ? "\u041D\u0435\u0442 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043E\u0442 \u0441\u0435\u0440\u0432\u0435\u0440\u0430. \u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u0442\u0435\u0441\u0442." : "\u0422\u0435\u0441\u0442 \u0437\u0430\u043F\u043B\u0430\u043D\u0438\u0440\u043E\u0432\u0430\u043D. \u0421\u0432\u0435\u0440\u043D\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043D\u0430 10 \u0441\u0435\u043A\u0443\u043D\u0434.";
-    if (test.result === "accepted") return "Push-\u0441\u043B\u0443\u0436\u0431\u0430 \u043F\u0440\u0438\u043D\u044F\u043B\u0430 \u0442\u0435\u0441\u0442. \u0415\u0441\u043B\u0438 \u043E\u043D \u043D\u0435 \u043F\u043E\u044F\u0432\u0438\u043B\u0441\u044F, \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0435\u0436\u0438\u043C \u0444\u043E\u043A\u0443\u0441\u0438\u0440\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0441\u0438\u0441\u0442\u0435\u043C\u044B.";
-    if (["http401", "http403"].includes(test.result)) return "\u0421\u043B\u0443\u0436\u0431\u0430 \u043E\u0442\u043A\u043B\u043E\u043D\u0438\u043B\u0430 \u0430\u0432\u0442\u043E\u0440\u0438\u0437\u0430\u0446\u0438\u044E. \u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F.";
-    return "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0442\u0435\u0441\u0442. " + (test.result === "network" ? "\u0421\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u0441\u043C\u043E\u0433 \u0441\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F \u0441 push-\u0441\u043B\u0443\u0436\u0431\u043E\u0439." : "\u041E\u0442\u0432\u0435\u0442 \u0441\u043B\u0443\u0436\u0431\u044B \u2014 " + test.result.slice(4) + ".");
-  }
-  if (Notification.permission === "granted") {
-    try {
-      const setup = await inspectPush();
-      existing = setup.existing;
-      if (setup.keyMatches)
-        ({ enabled, test: lastTest } = await api("pushStatus", { endpoint: existing.endpoint }));
-    } catch (e2) {
-      statusError = e2.show || e2.status ? e2.message : "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0443. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0441\u043D\u043E\u0432\u0430.";
-    }
-  }
-  if (!status.isConnected) return;
-  const fallback2 = fallbackEnabled();
-  status.textContent = (statusError ? statusError + (fallback2 ? " \u041F\u0440\u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u043E\u043C \u0441\u0430\u0439\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u043C\u0435\u0441\u0442\u043D\u0430\u044F \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0430." : "") : "") || (enabled ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u044B \u043D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435." : fallback2 ? "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442, \u043F\u043E\u043A\u0430 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440 \u043E\u0442\u043A\u0440\u044B\u0442." : Notification.permission === "granted" ? "\u0420\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435 \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043E. \u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u043D\u0435 \u0430\u043A\u0442\u0438\u0432\u043D\u0430." : "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F \u0435\u0449\u0451 \u043D\u0435 \u0432\u043A\u043B\u044E\u0447\u0435\u043D\u044B.");
-  if (enabled && lastTest) status.textContent = describe(lastTest);
-  actions2.innerHTML = btn("push", enabled || fallback2 ? "\u041E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", enabled || fallback2 ? "bell-off" : "bell", "btn primary") + (enabled ? btn("pushTest", "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0442\u0435\u0441\u0442 \u0447\u0435\u0440\u0435\u0437 10 \u0441\u0435\u043A\u0443\u043D\u0434", "send") : "") + (existing || statusError || fallback2 ? btn("repairPush", "\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "refresh-cw") : "") + (Notification.permission === "granted" ? btn("localPushTest", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437 \u043D\u0430 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435", "bell") : "");
-  const reconnect = async (renew) => {
-    try {
-      await enablePush({ renew });
-      if (status.isConnected) await notificationSettings();
-    } catch (e2) {
-      if (!status.isConnected) return;
-      if (fallbackEnabled() && !fallback2) {
-        await notificationSettings();
-        const updatedStatus = $("#pushStatusText");
-        if (updatedStatus) updatedStatus.textContent = e2.message;
-      } else {
-        status.textContent = e2.message;
-      }
-    }
-  };
-  bind("push", async () => {
-    if (enabled || fallback2) {
-      await disablePush(existing);
-      if (status.isConnected) await notificationSettings();
-    } else await reconnect(false);
-  });
-  bind("repairPush", () => reconnect(true));
-  bind("localPushTest", async () => {
-    try {
-      await showLocalNotification();
-      if (status.isConnected) status.textContent = "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0435 \u043F\u0435\u0440\u0435\u0434\u0430\u043D\u043E \u0441\u0438\u0441\u0442\u0435\u043C\u0435. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0442\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439.";
-    } catch (e2) {
-      if (status.isConnected) status.textContent = e2.message;
-    }
-  });
-  bind("pushTest", async () => {
-    const button2 = $("#pushTest");
-    status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C \u0442\u0435\u0441\u0442\u2026";
-    try {
-      const response = await api("pushTest", { endpoint: existing.endpoint, delay: 10 });
-      if (!response.scheduled) {
-        status.textContent = "\u0417\u0430\u043F\u0440\u043E\u0448\u0435\u043D \u043D\u0435\u043C\u0435\u0434\u043B\u0435\u043D\u043D\u044B\u0439 \u0442\u0435\u0441\u0442. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0446\u0435\u043D\u0442\u0440 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439.";
-        return;
-      }
-      status.textContent = "\u0421\u0432\u0435\u0440\u043D\u0438\u0442\u0435 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435. \u0421\u0435\u0440\u0432\u0435\u0440 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442 \u0442\u0435\u0441\u0442 \u0447\u0435\u0440\u0435\u0437 10 \u0441\u0435\u043A\u0443\u043D\u0434.";
-      for (const ms of [11e3, 3e3, 6e3, 1e4]) {
-        await new Promise((done) => setTimeout(done, ms));
-        if (!status.isConnected) return;
-        const result = await api("pushStatus", { endpoint: existing.endpoint });
-        if (!result.enabled) {
-          status.textContent = "\u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u0443\u0441\u0442\u0430\u0440\u0435\u043B\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u041F\u0435\u0440\u0435\u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F\xBB.";
-          break;
-        }
-        status.textContent = describe(result.test) || "\u041D\u0435\u0442 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u043A\u0438.";
-        if (result.test?.result !== "waiting") break;
-      }
-    } catch (e2) {
-      status.textContent = e2.message;
-      if (e2.status === 409) button2.hidden = true;
-    }
-  });
-}
-var inviteLevels = [1, 5, 10, 50, 100];
-function inviteBadge(count) {
-  const best = inviteLevels.filter((level2) => level2 <= count).at(-1);
-  return best ? `<span class="inviteBadge" title="${best} \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439 \u043F\u043E \u0441\u0441\u044B\u043B\u043A\u0435">${I("award", 15)} ${best}</span>` : "";
-}
-async function referralPanel() {
-  sheet("\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", '<p id="referralLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C\u2026</p>');
-  const loading2 = $("#referralLoading");
-  const { code, count, profileReady } = await api("referrals");
-  if (!loading2.isConnected) return;
-  const next = inviteLevels.find((level2) => level2 > count);
-  sheet("\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", `
-    <div class="referralProgress"><strong>${count}</strong><span>\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439 \u043F\u043E \u0442\u0432\u043E\u0435\u0439 \u0441\u0441\u044B\u043B\u043A\u0435</span></div>
-    ${next ? `<progress value="${count}" max="${next}" aria-label="\u041F\u0440\u043E\u0433\u0440\u0435\u0441\u0441 \u0434\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u0437\u043D\u0430\u0447\u043A\u0430"></progress><small>\u0414\u043E \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0433\u043E \u0437\u043D\u0430\u0447\u043A\u0430 \xB7 ${next - count}</small>` : ""}
-    <div class="inviteLevels">${inviteLevels.map(
-    (level2) => `<span class="inviteBadge ${count >= level2 ? "" : "lockedBadge"}" aria-label="${level2} \xB7 ${count >= level2 ? "\u043F\u043E\u043B\u0443\u0447\u0435\u043D" : "\u0437\u0430\u043A\u0440\u044B\u0442"}">${I("award", 15)} ${level2}</span>`
-  ).join("")}</div>
-    <div class="adminAccount"><b>\u0417\u043E\u043B\u043E\u0442\u043E\u0439 \u043D\u0438\u043A</b><small>${count >= 10 ? "\u041F\u043E\u043B\u0443\u0447\u0435\u043D" : "\u041E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 10 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439 \u043F\u043E \u0441\u0441\u044B\u043B\u043A\u0435"}</small></div>
-    <div class="adminAccount"><b>\u0417\u043D\u0430\u0447\u043E\u043A \u043F\u0440\u043E\u0444\u0438\u043B\u044F</b><small>${profileReady ? "\u041F\u043E\u043B\u0443\u0447\u0435\u043D" : "\u0414\u043E\u0431\u0430\u0432\u044C \u0444\u043E\u0442\u043E \u0438 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 \u043F\u0440\u043E\u0444\u0438\u043B\u044F"}</small>
-    ${profileReady ? "" : btn("completeProfile", "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "user-round")}</div>
-    ${btn("shareReferral", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u0441\u0441\u044B\u043B\u043A\u043E\u0439", "send", "btn primary")}`);
-  bind("shareReferral", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", code));
-  bind("completeProfile", editProfile);
-}
-function ghostSettings() {
-  const enabled = Boolean(state.me.ghost);
-  sheet("\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", `
-    <p>\u041F\u043E\u043A\u0430 \u0440\u0435\u0436\u0438\u043C \u0432\u043A\u043B\u044E\u0447\u0451\u043D, \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0438 \u043D\u0435 \u0443\u0432\u0438\u0434\u044F\u0442 \u0438\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440 \u043D\u0430\u0431\u043E\u0440\u0430 \u0438 \u043D\u043E\u0432\u044B\u0435 \u043E\u0442\u043C\u0435\u0442\u043A\u0438 \u043E \u043F\u0440\u043E\u0447\u0442\u0435\u043D\u0438\u0438. \u0421\u0442\u0430\u0442\u0443\u0441 \u0438 \u0432\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0432\u0438\u0434\u043D\u044B.</p>
-    <p class="muted">\u0421\u043E\u0441\u0442\u043E\u044F\u043D\u0438\u0435 \u043D\u0430 \u0432\u0441\u0435\u0445 \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430\u0445 \xB7 ${enabled ? "\u0432\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D"}</p>
-    ${btn("ghostToggle", enabled ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0440\u0435\u0436\u0438\u043C" : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0440\u0435\u0436\u0438\u043C", "eye", "btn primary")}`);
-  bind("ghostToggle", async () => {
-    await api("ghost", { value: !enabled });
-    state.me.ghost = !enabled;
-    close();
-    await state.sync();
-    toast(enabled ? "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D" : "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430 \u0432\u043A\u043B\u044E\u0447\u0451\u043D");
-  });
-}
-async function suggestionBox() {
-  sheet("\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", `
-    <form><label>\u0418\u0434\u0435\u044F \u0438\u043B\u0438 \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0430
-      <textarea name="body" rows="4" maxlength="1200" required placeholder="\u0427\u0442\u043E \u0441\u0442\u043E\u0438\u0442 \u0443\u043B\u0443\u0447\u0448\u0438\u0442\u044C?"></textarea>
-    </label><small>\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0438 \u0442\u0432\u043E\u0439 \u043D\u0438\u043A \u0443\u0432\u0438\u0434\u044F\u0442 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B.</small>${submit("\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C", "send")}</form>
-    <div id="mineSuggestions" class="stack"></div>`);
-  const list2 = $("#mineSuggestions");
-  form(async ({ body }) => {
-    await api("suggest", { body: body.trim() });
-    if (list2.isConnected) await suggestionBox();
-    toast("\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E");
-  });
-  const { suggestions } = await api("mySuggestions");
-  if (!list2.isConnected || !suggestions.length) return;
-  list2.innerHTML = "<h3>\u041C\u043E\u0438 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F</h3>" + suggestions.map(
-    (item) => `<article class="suggestion"><small>${item.reviewed ? "\u0420\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043E" : "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u043E"} \xB7 ${brief(item.created)}</small><p>${h(item.body)}</p></article>`
-  ).join("");
-}
-async function adminInbox() {
-  sheet("\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", '<div id="adminSuggestions" class="stack"></div>');
-  const list2 = $("#adminSuggestions");
-  let before;
-  async function load() {
-    const { suggestions } = await api("adminSuggestions", { before });
-    if (!list2.isConnected) return;
-    if (!before && !suggestions.length) list2.textContent = "\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0439.";
-    list2.insertAdjacentHTML("beforeend", suggestions.map((item) => `
-      <article class="suggestion">
-        <small>${item.nick ? "@" + h(item.nick) : "\u0423\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442"} \xB7 ${brief(item.created)}</small>
-        <p>${h(item.body)}</p>
-        ${btn("reviewSuggestion" + item.id, item.reviewed ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0432 \u043D\u043E\u0432\u044B\u0435" : "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043D\u044B\u043C", "check")}
-      </article>`).join(""));
-    for (const item of suggestions) {
-      bind("reviewSuggestion" + item.id, async () => {
-        await api("adminReview", { id: item.id, value: !item.reviewed });
-        if (!list2.isConnected) return;
-        item.reviewed = !item.reviewed;
-        const button2 = $("#reviewSuggestion" + item.id);
-        const label = item.reviewed ? "\u0412\u0435\u0440\u043D\u0443\u0442\u044C \u0432 \u043D\u043E\u0432\u044B\u0435" : "\u041E\u0442\u043C\u0435\u0442\u0438\u0442\u044C \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043D\u044B\u043C";
-        button2.innerHTML = I("check") + h(label);
-        button2.title = label;
-        button2.setAttribute("aria-label", label);
-      });
-    }
-    if (suggestions.length === 30) {
-      before = suggestions.at(-1).id;
-      list2.insertAdjacentHTML("beforeend", btn("moreSuggestions", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451"));
-      bind("moreSuggestions", async () => {
-        $("#moreSuggestions").remove();
-        await load();
-      });
-    }
-  }
-  await load();
-}
-function editStaffBadge(profile, back2) {
-  const options3 = [["", ["circle-slash", "\u0411\u0435\u0437 \u0437\u043D\u0430\u0447\u043A\u0430"]], ...Object.entries(staffBadges)];
-  sheet("\u0417\u043D\u0430\u0447\u043E\u043A \u0434\u043B\u044F @" + profile.nick, `
-    <form><fieldset class="staffPicker"><legend>\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A</legend>
-      ${options3.map(
-    ([key2, [icon, label]]) => `<label><input type="radio" name="badge" value="${key2}" ${key2 === profile.staffBadge ? "checked" : ""} required>
-          <span aria-hidden="true">${I(icon, 22)}</span><b>${h(label)}</b>
-        </label>`
-  ).join("")}
-    </fieldset>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A")}</form>${btn("backAdmin", "\u041D\u0430\u0437\u0430\u0434")}`);
-  bind("backAdmin", back2);
-  form(async ({ badge }) => {
-    await api("adminBadge", { person: profile.id, nick: profile.nick, badge });
-    await state.sync();
-    toast(badge ? "\u0417\u043D\u0430\u0447\u043E\u043A \u0432\u044B\u0434\u0430\u043D" : "\u0417\u043D\u0430\u0447\u043E\u043A \u0441\u043D\u044F\u0442");
-    await back2();
-  });
-}
-function editVerification(profile) {
-  const values = [["", "\u0411\u0435\u0437 \u0433\u0430\u043B\u043E\u0447\u043A\u0438"], ["blue", "\u0421\u0438\u043D\u044F\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430"], ["gold", "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u0433\u0430\u043B\u043E\u0447\u043A\u0430"]];
-  sheet("\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u0434\u043B\u044F @" + profile.nick, `
-    <form><fieldset class="verificationPicker"><legend>\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044F</legend>
-     ${values.map(([value, label]) => `<label class="grant">
-       <input type="radio" name="verification" value="${value}" ${(profile.verification || "") === value ? "checked" : ""}>
-       ${checkmark(value)}${label}</label>`).join("")}
-    </fieldset>${submit("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C")}</form>`);
-  form(async ({ verification }) => {
-    await api("adminVerification", { person: profile.id, nick: profile.nick, verification });
-    toast("\u0413\u0430\u043B\u043E\u0447\u043A\u0430 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430");
-    await adminPanel(profile.nick);
-  });
-}
-function editStaffRights(profile) {
-  const flags = [
-    ["overview", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u043F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432", "\u0412\u043A\u043B\u044E\u0447\u0430\u044F \u0441\u043F\u0438\u0441\u043E\u043A \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0445 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439"],
-    ["suggestions", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0438 \u043E\u0442\u043C\u0435\u0442\u043A\u0430 \xAB\u0420\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u043E\xBB"],
-    ["badges", "\u0417\u043D\u0430\u0447\u043A\u0438", "\u041F\u043E\u0438\u0441\u043A \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432, \u0432\u044B\u0434\u0430\u0447\u0430 \u0438 \u0441\u043D\u044F\u0442\u0438\u0435 \u0437\u043D\u0430\u0447\u043A\u043E\u0432"],
-    ["announcements", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u044F", "\u041F\u0443\u0431\u043B\u0438\u043A\u0430\u0446\u0438\u044F \u0434\u043B\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439 \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u0430"]
-  ];
-  const back2 = () => adminPanel(profile.nick);
-  const current = profile.siteAdmin ? profile.siteRights : adminRights.overview;
-  sheet("\u0414\u043E\u0441\u0442\u0443\u043F \u0434\u043B\u044F @" + profile.nick, `
-    <form>${flags.map(
-    ([key2, title, detail]) => `<label class="grant"><input type="checkbox" name="${key2}" ${current & adminRights[key2] ? "checked" : ""}>${column(title, detail)}</label>`
-  ).join("")}
-    ${submit(profile.siteAdmin ? "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0412\u044B\u0434\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F")}</form>
-    ${profile.siteAdmin ? btn("removeStaff", "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F", "shield-off", "btn danger") : ""}
-    ${btn("backAdmin", "\u041D\u0430\u0437\u0430\u0434")}`);
-  bind("backAdmin", back2);
-  const target = { person: profile.id, nick: profile.nick };
-  form(async (fields) => {
-    const rights = flags.reduce((mask, [key2]) => fields[key2] ? mask | adminRights[key2] : mask, 0);
-    if (!rights) throw problem("\u041E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0445\u043E\u0442\u044F \u0431\u044B \u043E\u0434\u043D\u043E \u043F\u0440\u0430\u0432\u043E.");
-    await api("adminRole", { ...target, value: true, rights });
-    toast("\u041F\u0440\u0430\u0432\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u044B");
-    await back2();
-  });
-  bind("removeStaff", () => confirmBox(
-    "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F?",
-    "@" + profile.nick + " \u043F\u043E\u0442\u0435\u0440\u044F\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438.",
-    "\u041E\u0442\u043E\u0437\u0432\u0430\u0442\u044C",
-    async () => {
-      await api("adminRole", { ...target, value: false });
-      toast("\u0414\u043E\u0441\u0442\u0443\u043F \u043E\u0442\u043E\u0437\u0432\u0430\u043D");
-      await back2();
-    }
-  ));
-}
-async function deletionLog() {
-  sheet("\u0416\u0443\u0440\u043D\u0430\u043B \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0439", '<p class="muted">\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0435 30 \u0434\u043D\u0435\u0439. \u0422\u0435\u043A\u0441\u0442 \u0432\u0438\u0434\u0435\u043D \u0434\u043B\u044F \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0439, \u0443\u0434\u0430\u043B\u0451\u043D\u043D\u044B\u0445 \u043C\u043E\u0434\u0435\u0440\u0430\u0442\u043E\u0440\u043E\u043C \u0432 \u0433\u0440\u0443\u043F\u043F\u0435 \u0438\u043B\u0438 \u043A\u0430\u043D\u0430\u043B\u0435.</p><div id="deletionLog" class="stack"></div>');
-  const list2 = $("#deletionLog");
-  let before;
-  async function load() {
-    const { events: events2 } = await api("adminDeletions", { before });
-    if (!list2.isConnected) return;
-    if (!before && !events2.length) list2.textContent = "\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0437\u0430\u043F\u0438\u0441\u0435\u0439.";
-    const types = { direct: "\u041B\u0438\u0447\u043D\u044B\u0439 \u0447\u0430\u0442", group: "\u0413\u0440\u0443\u043F\u043F\u0430", channel: "\u041A\u0430\u043D\u0430\u043B", saved: "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435" };
-    list2.insertAdjacentHTML("beforeend", events2.map((item) => `<article class="suggestion"><small>${types[item.kind] || "\u0427\u0430\u0442"} \xB7 ${brief(item.deleted)} ${clock(item.deleted)}</small>
-        ${item.title ? `<b>${h(item.title)}</b>` : ""}
-        ${item.excerpt ? `<p>${h(item.excerpt)}</p>` : ""}</article>`).join(""));
-    if (events2.length === 30) {
-      before = events2.at(-1).id;
-      list2.insertAdjacentHTML("beforeend", btn("moreDeletions", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0435\u0449\u0451"));
-      bind("moreDeletions", async () => {
-        const button2 = $("#moreDeletions");
-        button2.id = "loadingDeletions";
-        button2.disabled = true;
-        try {
-          await load();
-          button2.remove();
-        } catch (e2) {
-          button2.id = "moreDeletions";
-          throw e2;
-        } finally {
-          button2.disabled = false;
-        }
-      });
-    }
-  }
-  await load();
-}
-async function adminPanel(selected2 = "") {
-  if (typeof selected2 !== "string") selected2 = "";
-  sheet("\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", '<p id="adminLoading" role="status">\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043C \u0441\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0443\u2026</p>');
-  const loading2 = $("#adminLoading");
-  const stats = await api("adminOverview");
-  if (!loading2.isConnected) return;
-  const rights = stats.rights ?? state.me.siteRights ?? 7;
-  const overview = rights & adminRights.overview;
-  const badges = rights & adminRights.badges;
-  const counts = [
-    ["\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438", stats.users],
-    ["\u0421\u0435\u0439\u0447\u0430\u0441 \u0432 \u0441\u0435\u0442\u0438", stats.online ?? 0],
-    ["\u041D\u043E\u0432\u044B\u0435 \u0437\u0430 24 \u0447\u0430\u0441\u0430", stats.today ?? 0],
-    ["\u041D\u043E\u0432\u044B\u0435 \u0437\u0430 7 \u0434\u043D\u0435\u0439", stats.week ?? 0],
-    ["\u0413\u0440\u0443\u043F\u043F\u044B", stats.groups],
-    ["\u041A\u0430\u043D\u0430\u043B\u044B", stats.channels],
-    ["\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u0437\u0432\u043E\u043D\u043A\u0438", stats.calls],
-    ["\u0410\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u0441\u0435\u0430\u043D\u0441\u044B", stats.sessions ?? 0],
-    ["\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u0439 \u0436\u0434\u0443\u0442 \u043E\u0442\u0432\u0435\u0442\u0430", stats.pending ?? 0],
-    ["\u0424\u0430\u0439\u043B\u044B \xB7 \u041C\u0411", Math.round((stats.storage || 0) / 1048576)]
-  ];
-  const conversations = state.rooms.filter((r2) => r2.kind === "direct" && !r2.blocked);
-  sheet("\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", `
-    <div class="adminHero"><div><small>SSAIT</small><h2>\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435</h2><p class="muted">\u041E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u043E \xB7 ${clock(Date.now())}</p></div>${circle("adminRefresh", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C", "refresh-cw")}</div>
-    ${overview ? entry("adminDirectory", "\u041F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0438", "users-round", "\u041F\u043E\u0438\u0441\u043A, \u0444\u0438\u043B\u044C\u0442\u0440\u044B \u0438 \u043A\u0430\u0440\u0442\u043E\u0447\u043A\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u043E\u0432") : ""}
-    ${state.me.siteOwner ? entry("adminAudit", "\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u044F \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u043E\u0432", "history", "\u041F\u0440\u0430\u0432\u0430, \u0437\u043D\u0430\u0447\u043A\u0438, \u0441\u0431\u0440\u043E\u0441\u044B \u0438 \u0437\u0430\u043C\u0435\u0442\u043A\u0438") : ""}
-    ${overview ? `<dl class="adminStats">${counts.map(
-    ([label, count]) => `<div><dt>${label}</dt><dd>${Number(count).toLocaleString("ru-RU")}</dd></div>`
-  ).join("")}</dl>` : ""}
-    ${rights & adminRights.suggestions ? entry("adminInbox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F", "message-circle", "\u0418\u0434\u0435\u0438 \u0438 \u0437\u0430\u043C\u0435\u0447\u0430\u043D\u0438\u044F \u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u0435\u043B\u0435\u0439") : ""}
-    ${rights & adminRights.announcements ? entry("adminAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone", "\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0444\u043E\u0442\u043E \u0438 \u043E\u043F\u0438\u0441\u0430\u043D\u0438\u0435") : ""}
-    ${state.me.siteOwner ? entry("pendingStickers", "\u041D\u0430\u0431\u043E\u0440\u044B \u043D\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0435", "sticker") : ""}
-    ${state.me.siteOwner ? entry("adminSupport", "\u041A\u043E\u043C\u0430\u043D\u0434\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438", "headphones", "\u0414\u043E \u0442\u0440\u0451\u0445 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432") : ""}
-    ${state.me.siteOwner ? entry("deletionLog", "\u0416\u0443\u0440\u043D\u0430\u043B \u0443\u0434\u0430\u043B\u0435\u043D\u0438\u0439", "trash-2") : ""}
-    ${state.me.siteOwner ? entry("grantAdmin", "\u0412\u044B\u0434\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043F\u0430\u043D\u0435\u043B\u0438", "user-plus", "\u041D\u0430\u0439\u0442\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442 \u0438 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u043F\u0440\u0430\u0432\u0430") : ""}
-    ${overview ? `<h3>\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u044B</h3>
-    <div class="menu">${(stats.admins || []).map(
-    (p, i) => entry("adminMember" + i, p.name, "shield-check", "@" + p.nick + (p.siteOwner ? " \xB7 \u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446" : " \xB7 \u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440"))
-  ).join("")}</div>` : ""}
-    ${overview || badges ? `<form id="adminSearch">${personInput}${submit("\u041D\u0430\u0439\u0442\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442", "search")}</form>
-    <div id="adminResult" aria-live="polite"></div>` : ""}
-    ${overview ? `<h3>\u041F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0435 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438</h3>
-    <div class="menu">${(stats.recent || []).map(
-    (p, i) => entry("adminRecent" + i, p.name, "user-round", "@" + p.nick + " \xB7 " + new Date(p.created).toLocaleString("ru-RU"))
-  ).join("") || '<p class="muted">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0439.</p>'}</div>
-    ` : ""}
-    <h3>\u041B\u0438\u0447\u043D\u044B\u0435 \u0447\u0430\u0442\u044B \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430</h3>
-    <div class="menu">${conversations.slice(0, 20).map(
-    (r2) => entry("adminChat" + r2.id, r2.name, "message-circle", "@" + r2.nick)
-  ).join("") || '<p class="muted">\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u043B\u0438\u0447\u043D\u044B\u0445 \u0447\u0430\u0442\u043E\u0432.</p>'}</div>`);
-  modal.classList.add("adminConsole");
-  const result = $("#adminResult");
-  bind("adminRefresh", () => adminPanel(selected2));
-  bind("adminDirectory", () => adminDirectory((nick) => adminPanel(nick), () => adminPanel()));
-  bind("adminAudit", () => adminAudit(() => adminPanel()));
-  bind("adminInbox", adminInbox);
-  bind("adminAnnouncement", () => editAnnouncement(adminPanel));
-  bind("pendingStickers", () => searchPacks("", true));
-  bind("adminSupport", () => editSupport(adminPanel));
-  bind("deletionLog", deletionLog);
-  bind("grantAdmin", () => {
-    const field = $("#adminSearch [name=nick]");
-    field.scrollIntoView({ block: "center" });
-    field.focus();
-  });
-  async function lookup(nick) {
-    result.replaceChildren();
-    const { profile } = await api("adminLookup", { nick });
-    if (!result.isConnected) return;
-    if (!profile) {
-      result.textContent = "\u0410\u043A\u043A\u0430\u0443\u043D\u0442 \u0441 \u0442\u0430\u043A\u0438\u043C \u043D\u0438\u043A\u043E\u043C \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D.";
-      return;
-    }
-    const created = new Date(profile.created).toLocaleDateString("ru-RU");
-    result.innerHTML = `<div class="adminAccount">${column(profile.name, "@" + profile.nick, nameMarks(profile))}
-      ${profile.created ? "<small>\u0414\u0430\u0442\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \xB7 " + h(created) + "</small>" : ""}
-      ${profile.siteOwner ? "<small>\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446</small>" : profile.siteAdmin ? "<small>\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440</small>" : ""}
-      ${state.me.siteOwner ? btn("adminAccountDetails", "\u041A\u0430\u0440\u0442\u043E\u0447\u043A\u0430, \u0441\u0435\u0430\u043D\u0441\u044B \u0438 \u0437\u0430\u043C\u0435\u0442\u043A\u0438", "contact-round") : ""}
-      ${state.me.siteOwner ? btn("adminResetPassword", "\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C", "key-round") : ""}
-      ${state.me.siteOwner ? btn("staffVerification", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0433\u0430\u043B\u043E\u0447\u043A\u0443", "check") : ""}
-      ${badges ? btn("staffBadge", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u043D\u0430\u0447\u043E\u043A", "star") : ""}
-      ${state.me.siteOwner && !profile.siteOwner ? btn("staffRole", profile.siteAdmin ? "\u041D\u0430\u0441\u0442\u0440\u043E\u0438\u0442\u044C \u043F\u0440\u0430\u0432\u0430" : "\u0414\u0430\u0442\u044C \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u0430\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u0438", "shield-check") : ""}
-      ${profile.nick === state.me.nick ? "" : btn("adminWrite", "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C", "message-circle")}</div>`;
-    bind("adminAccountDetails", () => adminAccountDetails(profile, () => adminPanel(profile.nick)));
-    bind("adminWrite", () => person(profile.nick));
-    bind("staffBadge", () => editStaffBadge(profile, () => adminPanel(profile.nick)));
-    bind("staffRole", () => editStaffRights(profile));
-    bind("staffVerification", () => editVerification(profile));
-    bind("adminResetPassword", () => {
-      sheet("\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C \u0434\u043B\u044F @" + profile.nick, `<form id="resetAccountPassword">
-        <p>\u0412\u0441\u0435 \u0442\u0435\u043A\u0443\u0449\u0438\u0435 \u0441\u0435\u0430\u043D\u0441\u044B \u044D\u0442\u043E\u0433\u043E \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u0431\u0443\u0434\u0443\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B. \u0414\u0432\u0443\u0445\u044D\u0442\u0430\u043F\u043D\u0430\u044F \u0437\u0430\u0449\u0438\u0442\u0430 \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F.</p>
-        <label>\u041D\u043E\u0432\u044B\u0439 \u043F\u0430\u0440\u043E\u043B\u044C<input name="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
-        <label>\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435 \u043F\u0430\u0440\u043E\u043B\u044C<input name="repeat" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
-        ${submit("\u0421\u043C\u0435\u043D\u0438\u0442\u044C \u043F\u0430\u0440\u043E\u043B\u044C")}</form>`);
-      form(async (fields) => {
-        if (fields.newPassword !== fields.repeat) throw problem("\u041F\u0430\u0440\u043E\u043B\u0438 \u043D\u0435 \u0441\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442");
-        await api("adminResetPassword", { person: profile.id, nick: profile.nick, newPassword: fields.newPassword });
-        close();
-        toast("\u041F\u0430\u0440\u043E\u043B\u044C \u0438\u0437\u043C\u0435\u043D\u0451\u043D. \u0421\u0435\u0430\u043D\u0441\u044B \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u044B.");
-      }, "#resetAccountPassword");
-    });
-  }
-  if (result) {
-    form(({ nick }) => lookup(nick), "#adminSearch");
-    if (selected2) {
-      $("#adminSearch [name=nick]").value = selected2;
-      await lookup(selected2);
-      if (result.isConnected) result.scrollIntoView({ block: "nearest" });
-    }
-  }
-  for (const [i, p] of (stats.admins || []).entries()) bind("adminMember" + i, async () => {
-    await lookup(p.nick);
-    if (result.isConnected) result.scrollIntoView({ block: "nearest" });
-  });
-  for (const [i, p] of (stats.recent || []).entries()) bind("adminRecent" + i, () => lookup(p.nick));
-  for (const r2 of conversations.slice(0, 20))
-    bind("adminChat" + r2.id, () => state.open(r2.id));
-}
-function settings() {
-  const u = state.me;
-  const native = window.ssaitApp;
-  $("#list").innerHTML = `<div class="settings"><div class="accountTop"><div class="accountTools">${circle("shareProfile", "\u0421\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "qr-code")}${btn("profile", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C", "pencil", "plain")}</div>${avatar(u, "big")}<h2>${h(u.name)} ${nameMarks(u)}</h2><small>@${h(u.nick)}</small>${u.phone ? `<small class="accountPhone">${h(formatPhoneNumber(u.phone))}</small>` : ""}</div>
-    ${entry("accountPhoto", "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044E", "camera")}
-    ${entry("accountPresence", "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F", "clock", "\u0412\u0438\u0434\u043D\u043E \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430\u043C")}
-    <section class="settingsGroup"><h2>\u041C\u043E\u0439 \u0430\u043A\u043A\u0430\u0443\u043D\u0442</h2><div>${entry("phoneContacts", "\u0422\u0435\u043B\u0435\u0444\u043E\u043D \u0438 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B", "users-round", u.phone ? u.phoneContacts ? "\u041D\u043E\u043C\u0435\u0440 \u0432\u0438\u0434\u0435\u043D \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u0430\u043C SSAIT" : "\u041D\u043E\u043C\u0435\u0440 \u0432\u0438\u0434\u0435\u043D \u0442\u043E\u043B\u044C\u043A\u043E \u0432\u0430\u043C" : "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440")}${entry("saved", "\u0418\u0437\u0431\u0440\u0430\u043D\u043D\u043E\u0435", "bookmark")}${entry("bookmarks", "\u041D\u0430 \u043F\u043E\u0442\u043E\u043C", "bookmark-check")}${entry("stickerPacks", "\u041C\u043E\u0438 \u043D\u0430\u0431\u043E\u0440\u044B \u0441\u0442\u0438\u043A\u0435\u0440\u043E\u0432", "star")}</div></section>
-    <section class="settingsGroup"><h2>\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435 \u0438 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</h2><div>${entry("style", "\u041E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u0435", "palette")}${entry("notifications", "\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}</div></section>
-    <section class="settingsGroup"><h2>\u041D\u0430\u0433\u0440\u0430\u0434\u044B</h2><div>${entry("openWheel", "\u041A\u043E\u043B\u0435\u0441\u043E \u0444\u043E\u0440\u0442\u0443\u043D\u044B", "sparkles")}${entry("referrals", "\u0420\u0435\u0444\u0435\u0440\u0430\u043B\u044B \u0438 \u043D\u0430\u0433\u0440\u0430\u0434\u044B", "star")}${entry("shareApp", "\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u043C\u0435\u0441\u0441\u0435\u043D\u0434\u0436\u0435\u0440\u043E\u043C", "send", "\u041F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430")}</div></section>
-    <section class="settingsGroup"><h2>\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C \u0438 \u0434\u043E\u0441\u0442\u0443\u043F</h2><div>${entry("aboutEncryption", "\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435", "lock-keyhole", "\u041F\u0435\u0440\u0435\u0434\u0430\u0447\u0430 \u0438 \u043D\u043E\u0432\u044B\u0435 \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u044F")}${entry("privacy", "\u041F\u0440\u0438\u0432\u0430\u0442\u043D\u043E\u0441\u0442\u044C", "eye", "\u0412\u0440\u0435\u043C\u044F \u043F\u043E\u0441\u0435\u0449\u0435\u043D\u0438\u044F \u0432\u0438\u0434\u043D\u043E")}${entry("ghostMode", "\u0420\u0435\u0436\u0438\u043C \u043F\u0440\u0438\u0437\u0440\u0430\u043A\u0430", "eye", u.ghost ? "\u0412\u043A\u043B\u044E\u0447\u0451\u043D" : "\u0412\u044B\u043A\u043B\u044E\u0447\u0435\u043D")}${entry("security", "\u0411\u0435\u0437\u043E\u043F\u0430\u0441\u043D\u043E\u0441\u0442\u044C", "shield-check")}</div></section>
-    <section class="settingsGroup"><h2>\u0421\u0435\u0440\u0432\u0438\u0441\u044B SSAIT</h2><div>${entry("settingsGames", "SSAIT Games", "gamepad-2", "\u0418\u0433\u0440\u044B, \u0440\u0435\u0439\u0442\u0438\u043D\u0433 \u0438 \u0437\u0430\u0434\u0430\u043D\u0438\u044F")}${entry("assistantSettings", "\u041F\u043E\u043C\u043E\u0449\u043D\u0438\u043A", "sparkles", "\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A\u0438 \u0438 \u043A\u0440\u0430\u0442\u043A\u0438\u0439 \u043F\u0435\u0440\u0435\u0441\u043A\u0430\u0437")}${entry("suggestionBox", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u043A\u0430", "message-circle", "\u041F\u0440\u0435\u0434\u043B\u043E\u0436\u0438\u0442\u044C \u0438\u0434\u0435\u044E \u0438\u043B\u0438 \u0441\u043E\u043E\u0431\u0449\u0438\u0442\u044C \u043E \u043F\u0440\u043E\u0431\u043B\u0435\u043C\u0435")}${entry("latestAnnouncement", "\u041E\u0431\u044A\u044F\u0432\u043B\u0435\u043D\u0438\u0435", "megaphone")}${entry("support", "\u0422\u0435\u0445\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0430", "headphones", "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0431\u043E\u0442\u0430 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0438")}${u.siteAdmin ? entry("siteAdmin", "\u0410\u0434\u043C\u0438\u043D-\u043F\u0430\u043D\u0435\u043B\u044C", "shield-check", "\u0421\u0442\u0430\u0442\u0438\u0441\u0442\u0438\u043A\u0430 \u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u044B") : ""}${entry("install", "\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435", "download")}${entry("logout", "\u0412\u044B\u0439\u0442\u0438", "log-out", "", "negative")}</div></section></div>`;
-  $(".settings").insertAdjacentHTML("beforeend", entry("releaseInfo", "\u0427\u0442\u043E \u043D\u043E\u0432\u043E\u0433\u043E", "sparkles", "SSAIT 1.9.1"));
-  bind("releaseInfo", () => {
-    sheet("SSAIT 1.9.1", `<div class="releaseList">
-      <div>${I("sticker", 22)}<p><b>\u0421\u0442\u0438\u043A\u0435\u0440\u044B</b>\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \xAB\u043F\u0440\u0438\u0432\u0435\u0442\xBB, \xAB\u0441\u043F\u0430\u0441\u0438\u0431\u043E\xBB \u0438\u043B\u0438 \xAB\u0441\u043F\u043E\u043A\u043E\u0439\u043D\u043E\u0439 \u043D\u043E\u0447\u0438\xBB. \u0412 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0410\u0432\u0442\u043E\u0440\u044B\xBB \u043C\u043E\u0436\u043D\u043E \u043F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F \u0441\u0432\u043E\u0438\u043C \u043D\u0430\u0431\u043E\u0440\u043E\u043C.</p></div>
-      <div>${I("palette", 22)}<p><b>\u041F\u0440\u043E\u0444\u0438\u043B\u044C</b>\u041F\u0440\u0438\u043C\u0435\u0440\u044C\u0442\u0435 \u043E\u0431\u043B\u043E\u0436\u043A\u0443, \u0446\u0432\u0435\u0442 \u0438 \u0444\u043E\u0440\u043C\u0443 \u0430\u0432\u0430\u0442\u0430\u0440\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB, \u043A\u043E\u0433\u0434\u0430 \u043F\u043E\u0434\u0431\u0435\u0440\u0451\u0442\u0435 \u0441\u043E\u0447\u0435\u0442\u0430\u043D\u0438\u0435.</p></div>
-      <div>${I("gamepad-2", 22)}<p><b>\u0418\u0433\u0440\u044B</b>\u0412\u0441\u0435 \u0448\u0435\u0441\u0442\u044C \u0438\u0433\u0440 \u0441\u043E\u0431\u0440\u0430\u043D\u044B \u0432 \u043E\u0434\u043D\u043E\u043C \u0441\u043F\u0438\u0441\u043A\u0435. \u0422\u0435\u043A\u0443\u0449\u0438\u0435 \u043F\u0430\u0440\u0442\u0438\u0438 \u0438 \u043E\u0447\u043A\u0438 \u043E\u0441\u0442\u0430\u044E\u0442\u0441\u044F \u0441 \u0432\u0430\u043C\u0438.</p></div>
-      <div>${I("bell", 22)}<p><b>\u0423\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F</b>\u0422\u0435\u043F\u0435\u0440\u044C \u0432\u0438\u0434\u043D\u043E \u0438\u043C\u044F \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u0435\u043B\u044F. ${native ? "\u0412 Android \u043C\u043E\u0436\u043D\u043E \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0431\u044B\u0441\u0442\u0440\u0443\u044E \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0443 \u0432 \u0444\u043E\u043D\u0435." : "\u041F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u043D\u044B\u0435 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0443\u0431\u0438\u0440\u0430\u044E\u0442\u0441\u044F \u0438\u0437 \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u0439 \u044D\u0442\u043E\u0433\u043E \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0430."}</p></div>
-    </div>${btn("checkNoticeOptions", "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u0443\u0432\u0435\u0434\u043E\u043C\u043B\u0435\u043D\u0438\u044F", "bell")}`);
-    bind("checkNoticeOptions", notificationSettings);
-  });
-  if (native?.version) {
-    $(".settings").insertAdjacentHTML("beforeend", entry("refreshAndroid", "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u044C \u0438\u043D\u0442\u0435\u0440\u0444\u0435\u0439\u0441", "refresh-cw", "SSAIT Android " + native.version));
-    bind("refreshAndroid", () => native.refresh());
-  }
-  bind("profile", editProfile);
-  bind("aboutEncryption", () => sheet("\u0428\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u0435", "<p>\u0421\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0435 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u043E HTTPS (TLS).</p><p>\u041D\u043E\u0432\u044B\u0435 \u0432\u043B\u043E\u0436\u0435\u043D\u0438\u044F \u0441 \u0432\u0435\u0440\u0441\u0438\u0438 1.9.1 \u0448\u0438\u0444\u0440\u0443\u044E\u0442\u0441\u044F \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u0441 \u043F\u043E\u043C\u043E\u0449\u044C\u044E AES-256-GCM. \u0421\u0442\u0430\u0440\u044B\u0435 \u0444\u0430\u0439\u043B\u044B \u0445\u0440\u0430\u043D\u044F\u0442\u0441\u044F \u0432 \u0438\u0441\u0445\u043E\u0434\u043D\u043E\u043C \u0432\u0438\u0434\u0435.</p><p>\u0421\u0435\u0440\u0432\u0435\u0440 \u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442 \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u044F \u0438 \u043C\u043E\u0436\u0435\u0442 \u0447\u0438\u0442\u0430\u0442\u044C \u0444\u0430\u0439\u043B\u044B. \u0421\u043A\u0432\u043E\u0437\u043D\u043E\u0433\u043E \u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u0438\u044F \u043D\u0435\u0442.</p>"));
-  bind("accountPresence", privacy);
-  bind("accountPhoto", async () => {
-    const file = await choose("image/*");
-    if (!file) return;
-    await api("avatar", {}, await photoFile(file, true));
-    await state.sync();
-  });
-  bind("saved", saved2);
-  bind("bookmarks", bookmarksPanel);
-  bind("stickerPacks", stickerPacks);
-  bind("siteAdmin", adminPanel);
-  bind("shareApp", () => share("\u041F\u043E\u0434\u0435\u043B\u0438\u0442\u044C\u0441\u044F ssait", "ref", u.referral));
-  bind("referrals", referralPanel);
-  bind("openWheel", () => rewardWheel(editProfile));
-  bind("settingsGames", openGames);
-  bind("support", support);
-  bind("latestAnnouncement", viewAnnouncement);
-  bind("style", appearance);
-  bind("notifications", notificationSettings);
-  bind("privacy", privacy);
-  bind("phoneContacts", phoneContacts);
-  bind("ghostMode", ghostSettings);
-  bind("suggestionBox", suggestionBox);
-  bind("assistantSettings", () => assistant());
-  bind("security", security);
-  bind("install", install);
-  bind("shareProfile", () => share("\u041C\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C", "u", u.nick));
-  bind(
-    "logout",
-    () => confirmBox(
-      "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430?",
-      "\u0418\u0441\u0442\u043E\u0440\u0438\u044F \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0438 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0432 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0435.",
-      "\u0412\u044B\u0439\u0442\u0438",
-      async () => {
-        state.phone.end();
-        try {
-          await api("logout");
-        } finally {
-          setPref("push", null);
-          signout();
-        }
-      }
-    )
-  );
-}
 
 // web/main.js
 var views = {
@@ -32298,7 +32310,7 @@ function nav() {
     const b = e2.target.closest("[data-open]");
     if (!b) return;
     e2.preventDefault();
-    options2(state.rooms.find((r2) => r2.id === +b.dataset.open));
+    options(state.rooms.find((r2) => r2.id === +b.dataset.open));
   };
   blank();
   view("chats");
@@ -32519,7 +32531,7 @@ async function startCall(video) {
   if (!prefs("callPrivacy")) {
     confirmBox(
       video ? "\u0412\u0438\u0434\u0435\u043E\u0437\u0432\u043E\u043D\u043E\u043A" : "\u0410\u0443\u0434\u0438\u043E\u0437\u0432\u043E\u043D\u043E\u043A",
-      "\u041F\u0440\u0438 \u043F\u0440\u044F\u043C\u043E\u043C \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u0438 \u0443\u0447\u0430\u0441\u0442\u043D\u0438\u043A\u0438 \u043C\u043E\u0433\u0443\u0442 \u0443\u0437\u043D\u0430\u0442\u044C \u0432\u0430\u0448 IP-\u0430\u0434\u0440\u0435\u0441. \u0415\u0441\u043B\u0438 \u043E\u043D\u043E \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E, \u0437\u0430\u0448\u0438\u0444\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u043F\u043E\u0439\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0435\u0440\u0432\u0435\u0440. \u041D\u0443\u0436\u0435\u043D \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0443" + (video ? " \u0438 \u043A\u0430\u043C\u0435\u0440\u0435." : "."),
+      "\u041D\u0443\u0436\u0435\u043D \u0434\u043E\u0441\u0442\u0443\u043F \u043A \u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D\u0443" + (video ? " \u0438 \u043A\u0430\u043C\u0435\u0440\u0435." : "."),
       existing ? "\u041F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F" : "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C",
       () => {
         setPref("callPrivacy", true);
@@ -32533,6 +32545,18 @@ async function startCall(video) {
 }
 async function route() {
   const hash = new URLSearchParams(location.hash.slice(1));
+  if (location.pathname.endsWith("/servers.html") || hash.has("servers")) {
+    if (!state.me?.siteAdmin) {
+      toast("\u041F\u0430\u043D\u0435\u043B\u044C \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0430\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440\u0430\u043C SSAIT");
+      return;
+    }
+    return openServerPanel();
+  }
+  const game = hash.get("game");
+  if (game && /^[a-f0-9]{20}$/.test(game)) {
+    history.replaceState(null, "", location.pathname);
+    return openGames(game);
+  }
   if (hash.has("style")) return offerLook(hash.get("style"));
   const rid = Number(hash.get("room"));
   if (rid && state.rooms.some((r2) => r2.id === rid)) return openRoom(rid, false);

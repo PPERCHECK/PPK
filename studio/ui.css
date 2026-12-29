@@ -865,3 +865,11 @@ footer .about {
     font-size: 13px;
   }
 }
+
+.ssait-start{margin-block:clamp(24px,8vw,100px);padding:clamp(24px,6vw,90px);color:#fff;background:radial-gradient(ellipse at 92% 10%,#49221a 0%,transparent 55%),#09090b;border-radius:28px}
+.ssait-start h1{font-size:clamp(2rem,6vw,5rem);line-height:1.04;margin:24px 0 12px;color:inherit}
+.ssait-start p{color:#ddd;margin:0 0 32px}
+.ssait-start nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ssait-start .nav-link{display:flex;justify-content:center;gap:8px;min-height:54px;padding:12px;color:#fff;background:#222227;border-radius:12px}
+.ssait-start .nav-link:first-child{background:#ff632d;color:#151013}
+@media(max-width:600px){.ssait-start nav{grid-template-columns:1fr}.ssait-start .nav-link span{display:inline}}
