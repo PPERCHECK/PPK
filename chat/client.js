@@ -1758,6 +1758,151 @@ async function rewardWheel(back2) {
   });
 }
 
+// shared/games.js
+var gamesCatalog = [["ttt", "\u041A\u0440\u0435\u0441\u0442\u0438\u043A\u0438-\u043D\u043E\u043B\u0438\u043A\u0438", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u043E\u0434\u0438\u043D \u043D\u0430 \u043E\u0434\u0438\u043D", "grid-3x3"], ["snake", "\u0417\u043C\u0435\u0439\u043A\u0430", "\u0421\u043E\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u044F\u0431\u043B\u043E\u043A\u0438", "activity"], ["2048", "2048", "\u041E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0439\u0442\u0435 \u043F\u043B\u0438\u0442\u043A\u0438", "layers"], ["rps", "\u041A\u0430\u043C\u0435\u043D\u044C, \u043D\u043E\u0436\u043D\u0438\u0446\u044B, \u0431\u0443\u043C\u0430\u0433\u0430", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u0434\u043E \u0434\u0432\u0443\u0445 \u043F\u043E\u0431\u0435\u0434", "hand"], ["reaction", "\u0420\u0435\u0430\u043A\u0446\u0438\u044F", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043F\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0443", "zap"], ["quiz", "\u0412\u0438\u043A\u0442\u043E\u0440\u0438\u043D\u0430", "\u041F\u044F\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u043E\u0432 \u043D\u0430 \u043A\u0440\u0443\u0433\u043E\u0437\u043E\u0440", "brain"]];
+var gameShop = [
+  { id: "theme-violet", type: "theme", value: "violet", name: "\u0422\u0438\u0445\u0430\u044F \u0441\u0438\u0440\u0435\u043D\u044C", price: 100, icon: "diamond" },
+  { id: "theme-sunset", type: "theme", value: "sunset", name: "\u0417\u0430\u043A\u0430\u0442\u043D\u0430\u044F \u0430\u0440\u0435\u043D\u0430", price: 140, icon: "sun" },
+  { id: "theme-ocean", type: "theme", value: "ocean", name: "\u0413\u043B\u0443\u0431\u043E\u043A\u0438\u0439 \u043E\u043A\u0435\u0430\u043D", price: 140, icon: "waves" },
+  { id: "frame-neon", type: "frame", value: "neon", name: "\u041C\u044F\u0442\u043D\u0430\u044F \u0440\u0430\u043C\u043A\u0430", price: 100, icon: "circle-dot" },
+  { id: "frame-gold", type: "frame", value: "gold", name: "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u043E\u0440\u0431\u0438\u0442\u0430", price: 220, icon: "sun-medium" },
+  { id: "frame-galaxy", type: "frame", value: "galaxy", name: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", price: 320, icon: "orbit" },
+  { id: "avatar-fox", type: "avatarStyle", value: "fox", name: "\u041B\u0438\u0441\u0451\u043D\u043E\u043A", price: 100, icon: "ss-fox" },
+  { id: "avatar-frog", type: "avatarStyle", value: "frog", name: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", price: 120, icon: "ss-frog" },
+  { id: "avatar-robot", type: "avatarStyle", value: "robot", name: "\u0420\u043E\u0431\u043E\u0442", price: 120, icon: "bot" }
+];
+function randomGame(seed) {
+  let n = seed >>> 0;
+  return () => {
+    n = Math.imul(n, 1664525) + 1013904223 >>> 0;
+    return n / 4294967296;
+  };
+}
+var directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+function snakeStart(seed) {
+  const p = { body: [[7, 8], [6, 8], [5, 8]], dir: 1, score: 0, over: false, apple: null };
+  const rng = randomGame(seed);
+  snakeApple(p, rng);
+  return { p, rng };
+}
+function snakeApple(p, rng) {
+  const free = [];
+  for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) if (!p.body.some((b) => b[0] === x && b[1] === y)) free.push([x, y]);
+  p.apple = free[Math.floor(rng() * free.length)] || null;
+  if (!p.apple) p.over = true;
+}
+function snakeStep(p, dir, rng) {
+  if (p.over) return p;
+  if (Number.isInteger(dir) && dir >= 0 && dir < 4 && (dir + 2) % 4 !== p.dir) p.dir = dir;
+  const v = directions[p.dir], head = [p.body[0][0] + v[0], p.body[0][1] + v[1]], eat = p.apple && head[0] === p.apple[0] && head[1] === p.apple[1];
+  const body = eat ? p.body : p.body.slice(0, -1);
+  if (head.some((v2) => v2 < 0 || v2 > 16) || body.some((b) => b[0] === head[0] && b[1] === head[1])) {
+    p.over = true;
+    return p;
+  }
+  p.body.unshift(head);
+  if (eat) {
+    p.score += 10;
+    snakeApple(p, rng);
+  } else p.body.pop();
+  return p;
+}
+function slide2048(board, dir) {
+  let next = board.slice(), score = 0, changed = false;
+  for (let line = 0; line < 4; line++) {
+    const ids = Array.from({ length: 4 }, (_2, j) => dir === 0 ? j * 4 + line : dir === 1 ? line * 4 + 3 - j : dir === 2 ? (3 - j) * 4 + line : line * 4 + j);
+    const old = ids.map((i) => board[i]), v = old.filter(Boolean), out = [];
+    for (let i = 0; i < v.length; i++) {
+      if (v[i] === v[i + 1]) {
+        out.push(v[i] * 2);
+        score += v[i] * 2;
+        i++;
+      } else out.push(v[i]);
+    }
+    while (out.length < 4) out.push(0);
+    ids.forEach((id, j) => {
+      next[id] = out[j];
+      changed ||= out[j] !== old[j];
+    });
+  }
+  return { board: next, score, changed };
+}
+function addTile(board, rng) {
+  const slots = board.map((v, i) => v ? null : i).filter((v) => v !== null);
+  if (slots.length) board[slots[Math.floor(rng() * slots.length)]] = rng() < 0.9 ? 2 : 4;
+}
+function tilesStart(seed) {
+  const rng = randomGame(seed), p = { board: Array(16).fill(0), score: 0, over: false };
+  addTile(p.board, rng);
+  addTile(p.board, rng);
+  return { p, rng };
+}
+function tilesStep(p, dir, rng) {
+  if (p.over) return false;
+  const v = slide2048(p.board, dir);
+  if (!v.changed) return false;
+  p.board = v.board;
+  p.score += v.score;
+  addTile(p.board, rng);
+  p.over = ![0, 1, 2, 3].some((d) => slide2048(p.board, d).changed);
+  return true;
+}
+function tttWinner(board) {
+  for (const [a, b, c] of [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]) if (board[a] && board[a] === board[b] && board[b] === board[c]) return board[a];
+  return board.every(Boolean) ? "draw" : null;
+}
+
+// web/practice.js
+function practice(host, kind) {
+  const board = Array(9).fill(null), gestures = ["\u041A\u0430\u043C\u0435\u043D\u044C", "\u0411\u0443\u043C\u0430\u0433\u0430", "\u041D\u043E\u0436\u043D\u0438\u0446\u044B"];
+  let mine = 0, bot = 0, report = "";
+  function draw() {
+    const winner = tttWinner(board);
+    const done = kind === "ttt" ? Boolean(winner) : Math.max(mine, bot) >= 2;
+    const message = kind === "ttt" ? winner === 1 ? "\u0422\u044B \u043F\u043E\u0431\u0435\u0434\u0438\u043B" : winner === 2 ? "\u0411\u043E\u0442 \u043F\u043E\u0431\u0435\u0434\u0438\u043B" : winner ? "\u041D\u0438\u0447\u044C\u044F" : "\u0422\u0432\u043E\u0439 \u0445\u043E\u0434" : report + " \u0421\u0447\u0451\u0442 " + mine + " : " + bot;
+    host.innerHTML = '<p role="status">' + message + '</p><div class="gameTtt">' + (kind === "ttt" ? board : gestures).map((value, i) => '<button data-i="' + i + '" ' + (done || kind === "ttt" && value ? "disabled" : "") + ">" + (kind === "ttt" ? value === 1 ? "\xD7" : value === 2 ? "\u25CB" : "\xB7" : value) + "</button>").join("") + "</div>";
+  }
+  function search2(turn) {
+    const w = tttWinner(board);
+    if (w) return w === 2 ? 10 : w === 1 ? -10 : 0;
+    const scores = [];
+    for (let i = 0; i < 9; i++) if (!board[i]) {
+      board[i] = turn;
+      scores.push(search2(3 - turn));
+      board[i] = null;
+    }
+    return turn === 2 ? Math.max(...scores) : Math.min(...scores);
+  }
+  host.onclick = (e2) => {
+    const button2 = e2.target.closest("[data-i]");
+    if (!button2 || button2.disabled) return;
+    const i = Number(button2.dataset.i);
+    if (kind === "ttt") {
+      board[i] = 1;
+      if (!tttWinner(board)) {
+        let best = -Infinity, cell;
+        for (const j of [4, 0, 2, 6, 8, 1, 3, 5, 7]) if (!board[j]) {
+          board[j] = 2;
+          const score = search2(1);
+          board[j] = null;
+          if (score > best) {
+            best = score;
+            cell = j;
+          }
+        }
+        board[cell] = 2;
+      }
+    } else {
+      const j = Math.floor(Math.random() * 3);
+      if ((i - j + 3) % 3 === 1) mine++;
+      else if (i !== j) bot++;
+      report = "\u0411\u043E\u0442 \u0432\u044B\u0431\u0440\u0430\u043B: " + gestures[j] + ".";
+    }
+    draw();
+  };
+  draw();
+}
+
 // web/snack-duel.js
 function playChips(host) {
   let phase, traps, mine, opened, botOpened, message;
@@ -1992,96 +2137,6 @@ function gameDiagram(id) {
   return '<svg aria-hidden="true" focusable="false" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">' + drawings[id] + "</svg>";
 }
 
-// shared/games.js
-var gamesCatalog = [["ttt", "\u041A\u0440\u0435\u0441\u0442\u0438\u043A\u0438-\u043D\u043E\u043B\u0438\u043A\u0438", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u043E\u0434\u0438\u043D \u043D\u0430 \u043E\u0434\u0438\u043D", "grid-3x3"], ["snake", "\u0417\u043C\u0435\u0439\u043A\u0430", "\u0421\u043E\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u044F\u0431\u043B\u043E\u043A\u0438", "activity"], ["2048", "2048", "\u041E\u0431\u044A\u0435\u0434\u0438\u043D\u044F\u0439\u0442\u0435 \u043F\u043B\u0438\u0442\u043A\u0438", "layers"], ["rps", "\u041A\u0430\u043C\u0435\u043D\u044C, \u043D\u043E\u0436\u043D\u0438\u0446\u044B, \u0431\u0443\u043C\u0430\u0433\u0430", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \xB7 \u0434\u043E \u0434\u0432\u0443\u0445 \u043F\u043E\u0431\u0435\u0434", "hand"], ["reaction", "\u0420\u0435\u0430\u043A\u0446\u0438\u044F", "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043F\u043E \u0441\u0438\u0433\u043D\u0430\u043B\u0443", "zap"], ["quiz", "\u0412\u0438\u043A\u0442\u043E\u0440\u0438\u043D\u0430", "\u041F\u044F\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u043E\u0432 \u043D\u0430 \u043A\u0440\u0443\u0433\u043E\u0437\u043E\u0440", "brain"]];
-var gameShop = [
-  { id: "theme-violet", type: "theme", value: "violet", name: "\u0422\u0438\u0445\u0430\u044F \u0441\u0438\u0440\u0435\u043D\u044C", price: 100, icon: "diamond" },
-  { id: "theme-sunset", type: "theme", value: "sunset", name: "\u0417\u0430\u043A\u0430\u0442\u043D\u0430\u044F \u0430\u0440\u0435\u043D\u0430", price: 140, icon: "sun" },
-  { id: "theme-ocean", type: "theme", value: "ocean", name: "\u0413\u043B\u0443\u0431\u043E\u043A\u0438\u0439 \u043E\u043A\u0435\u0430\u043D", price: 140, icon: "waves" },
-  { id: "frame-neon", type: "frame", value: "neon", name: "\u041C\u044F\u0442\u043D\u0430\u044F \u0440\u0430\u043C\u043A\u0430", price: 100, icon: "circle-dot" },
-  { id: "frame-gold", type: "frame", value: "gold", name: "\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u043E\u0440\u0431\u0438\u0442\u0430", price: 220, icon: "sun-medium" },
-  { id: "frame-galaxy", type: "frame", value: "galaxy", name: "\u0413\u0430\u043B\u0430\u043A\u0442\u0438\u043A\u0430", price: 320, icon: "orbit" },
-  { id: "avatar-fox", type: "avatarStyle", value: "fox", name: "\u041B\u0438\u0441\u0451\u043D\u043E\u043A", price: 100, icon: "ss-fox" },
-  { id: "avatar-frog", type: "avatarStyle", value: "frog", name: "\u041B\u044F\u0433\u0443\u0448\u043A\u0430", price: 120, icon: "ss-frog" },
-  { id: "avatar-robot", type: "avatarStyle", value: "robot", name: "\u0420\u043E\u0431\u043E\u0442", price: 120, icon: "bot" }
-];
-function randomGame(seed) {
-  let n = seed >>> 0;
-  return () => {
-    n = Math.imul(n, 1664525) + 1013904223 >>> 0;
-    return n / 4294967296;
-  };
-}
-var directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-function snakeStart(seed) {
-  const p = { body: [[7, 8], [6, 8], [5, 8]], dir: 1, score: 0, over: false, apple: null };
-  const rng = randomGame(seed);
-  snakeApple(p, rng);
-  return { p, rng };
-}
-function snakeApple(p, rng) {
-  const free = [];
-  for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) if (!p.body.some((b) => b[0] === x && b[1] === y)) free.push([x, y]);
-  p.apple = free[Math.floor(rng() * free.length)] || null;
-  if (!p.apple) p.over = true;
-}
-function snakeStep(p, dir, rng) {
-  if (p.over) return p;
-  if (Number.isInteger(dir) && dir >= 0 && dir < 4 && (dir + 2) % 4 !== p.dir) p.dir = dir;
-  const v = directions[p.dir], head = [p.body[0][0] + v[0], p.body[0][1] + v[1]], eat = p.apple && head[0] === p.apple[0] && head[1] === p.apple[1];
-  const body = eat ? p.body : p.body.slice(0, -1);
-  if (head.some((v2) => v2 < 0 || v2 > 16) || body.some((b) => b[0] === head[0] && b[1] === head[1])) {
-    p.over = true;
-    return p;
-  }
-  p.body.unshift(head);
-  if (eat) {
-    p.score += 10;
-    snakeApple(p, rng);
-  } else p.body.pop();
-  return p;
-}
-function slide2048(board, dir) {
-  let next = board.slice(), score = 0, changed = false;
-  for (let line = 0; line < 4; line++) {
-    const ids = Array.from({ length: 4 }, (_2, j) => dir === 0 ? j * 4 + line : dir === 1 ? line * 4 + 3 - j : dir === 2 ? (3 - j) * 4 + line : line * 4 + j);
-    const old = ids.map((i) => board[i]), v = old.filter(Boolean), out = [];
-    for (let i = 0; i < v.length; i++) {
-      if (v[i] === v[i + 1]) {
-        out.push(v[i] * 2);
-        score += v[i] * 2;
-        i++;
-      } else out.push(v[i]);
-    }
-    while (out.length < 4) out.push(0);
-    ids.forEach((id, j) => {
-      next[id] = out[j];
-      changed ||= out[j] !== old[j];
-    });
-  }
-  return { board: next, score, changed };
-}
-function addTile(board, rng) {
-  const slots = board.map((v, i) => v ? null : i).filter((v) => v !== null);
-  if (slots.length) board[slots[Math.floor(rng() * slots.length)]] = rng() < 0.9 ? 2 : 4;
-}
-function tilesStart(seed) {
-  const rng = randomGame(seed), p = { board: Array(16).fill(0), score: 0, over: false };
-  addTile(p.board, rng);
-  addTile(p.board, rng);
-  return { p, rng };
-}
-function tilesStep(p, dir, rng) {
-  if (p.over) return false;
-  const v = slide2048(p.board, dir);
-  if (!v.changed) return false;
-  p.board = v.board;
-  p.score += v.score;
-  addTile(p.board, rng);
-  p.over = ![0, 1, 2, 3].some((d) => slide2048(p.board, d).changed);
-  return true;
-}
-
 // web/games.js
 var names = Object.fromEntries(gamesCatalog.map((g) => [g[0], g[1]]));
 names.chips = "\u0427\u0438\u043F\u0441\u044B \u0441 \u0441\u043E\u0443\u0441\u043E\u043C";
@@ -2157,7 +2212,7 @@ async function openGames(invitation) {
     const d = ctx.hub;
     body.innerHTML = hero() + stats() + `<section class="gameSection"><div class="gameSectionTitle"><h2>\u041C\u0438\u043D\u0438-\u0438\u0433\u0440\u044B</h2></div><div class="gameGrid">${gamesCatalog.map(([id, title, sub, icon]) => `<button id="play-${id}" class="gameCard gameCard-${id}"><span class="gameCardArt">${gameDiagram(id)}</span><span class="gameCopy"><strong>${title}</strong><small>${sub}</small></span><span class="gameCardPlay">${d.solo.some((g) => g.kind === id) ? "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C" : ""} ${I("chevron-right", 18)}</span></button>`).join("")}</div></section><section class="gameSection"><h2>\u041C\u0430\u0442\u0447\u0438 \u0441 \u0434\u0440\u0443\u0437\u044C\u044F\u043C\u0438</h2><div id="gameInvites">${invitations(d.active)}</div></section><p class="gameFootnote">\u041E\u0447\u043A\u0438 \u0438 \u043C\u043E\u043D\u0435\u0442\u044B \u043D\u0430\u0447\u0438\u0441\u043B\u044F\u044E\u0442\u0441\u044F \u0437\u0430 \u043F\u0435\u0440\u0432\u044B\u0435 20 \u043F\u0430\u0440\u0442\u0438\u0439 \u0432 \u0434\u0435\u043D\u044C. \u0421 \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u043E\u043C \u0443\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F \u043F\u0435\u0440\u0432\u044B\u0435 3 \u043F\u0430\u0440\u0442\u0438\u0438. \u0414\u0435\u043D\u044C \u043E\u0431\u043D\u043E\u0432\u043B\u044F\u0435\u0442\u0441\u044F \u0432 00:00 \u041C\u0421\u041A.</p>`;
     action("gameMyProfile", () => profileView(false));
-    gamesCatalog.forEach(([kind]) => action("play-" + kind, () => kind === "ttt" || kind === "rps" ? invite(kind) : start(kind)));
+    gamesCatalog.forEach(([kind]) => action("play-" + kind, () => kind === "ttt" || kind === "rps" ? mode(kind) : start(kind)));
     body.querySelector(".gameGrid").insertAdjacentHTML("beforeend", puzzleCards(I));
     for (const [id, title] of puzzleModes) action("play-" + id, () => {
       view2("home", `<button id="gameBack" class="gameBack">\u2190 \u0418\u0433\u0440\u044B</button><h2>${title}</h2><section id="puzzleBoard"></section>`);
@@ -2189,6 +2244,12 @@ async function openGames(invitation) {
   }
   function wireInvites() {
     ctx.hub.active.forEach((g) => action("gameOpen-" + g.id, async () => match(await api("gameSync", { game: g.id }))));
+  }
+  function mode(kind) {
+    view2("home", btn("gameBack", "\u0418\u0433\u0440\u044B", "", "gameBack") + "<h2>" + names[kind] + '</h2><section id="practice">' + btn("botPlay", "\u0421 \u0431\u043E\u0442\u043E\u043C", "bot") + btn("peerPlay", "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C", "users") + "</section>");
+    action("gameBack", () => home());
+    action("peerPlay", () => invite(kind));
+    action("botPlay", () => practice($("#practice"), kind));
   }
   async function invite(kind) {
     const e2 = view2("home", `<button id="gameBack" class="gameBack">${I("chevron-left")}\u0412\u0441\u0435 \u0438\u0433\u0440\u044B</button><div class="gameSectionTitle"><h2>${names[kind]}</h2></div><p class="gameMuted">\u0412\u044B\u0431\u0435\u0440\u0438 \u0441\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A\u0430. \u0414\u0440\u0443\u0433 \u0443\u0432\u0438\u0434\u0438\u0442 \u043F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u0440\u0430\u0437\u0434\u0435\u043B\u0435 \xAB\u0418\u0433\u0440\u044B\xBB.</p><input id="gameFriendSearch" class="gameSearch" type="search" placeholder="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430" aria-label="\u041D\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u0430"><div id="gameFriendList" class="gameFriends"></div>`);
