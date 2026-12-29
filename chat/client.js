@@ -3965,7 +3965,7 @@ function preparePushWorker() {
   workerRegistration = (async () => {
     const sw = navigator.serviceWorker;
     let last;
-    for (const script of ["sw.js", "sw.js?v=74"]) {
+    for (const script of ["sw.js", "sw.js?v=75"]) {
       try {
         const reg = await withDeadline(sw.register(new URL(script, scope).href, { scope, updateViaCache: "none" }));
         if (reg.scope === scope) return reg;
@@ -31778,8 +31778,6 @@ async function notificationSettings() {
   });
   bind("pushTest", async () => {
     const button2 = $("#pushTest");
-    if (button2.disabled) return;
-    button2.disabled = true;
     status.textContent = "\u041E\u0442\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u043C \u0442\u0435\u0441\u0442\u2026";
     try {
       const response = await api("pushTest", { endpoint: existing.endpoint, delay: 10 });
@@ -31802,8 +31800,6 @@ async function notificationSettings() {
     } catch (e2) {
       status.textContent = e2.message;
       if (e2.status === 409) button2.hidden = true;
-    } finally {
-      button2.disabled = false;
     }
   });
 }

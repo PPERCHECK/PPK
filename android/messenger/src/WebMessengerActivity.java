@@ -94,13 +94,13 @@ public final class WebMessengerActivity extends Activity {
         web.setBackgroundColor(0xff000000);
         if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
-        if(prefs.getInt("bundledInterfaceBuild",0)<30){
+        if(prefs.getInt("bundledInterfaceBuild",0)<31){
             boolean updated=prefs.getInt("bundledInterfaceBuild",0)>0;
             try {
                 android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),0);
                 updated|=installed.lastUpdateTime>installed.firstInstallTime;
             }catch(PackageManager.NameNotFoundException ignored){}
-            prefs.edit().putBoolean("updatedBuildNotice",updated).putInt("bundledInterfaceBuild",30).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
+            prefs.edit().putBoolean("updatedBuildNotice",updated).putInt("bundledInterfaceBuild",31).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
         }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -218,7 +218,7 @@ public final class WebMessengerActivity extends Activity {
         });
         stage.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
         String url=getIntent().getDataString();
-        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=30");
+        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=31");
         MessageJob.schedule(this);
     }
     private void refreshInterface(boolean ask) {

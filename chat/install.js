@@ -53,7 +53,7 @@
     $("device").innerHTML = device(platform);
     const android = platform === "android";
     const prompt = platform === "pc" && window.ssaitInstall?.available();
-    $("guide").innerHTML = `<ol>${guides[platform].map(([icon, title, text]) => `<li>${I(icon, 23)}<div><b>${title}</b><p>${text}</p></div></li>`).join("")}</ol>` + (android ? `<a class="primary" href="/store/ssait-messenger.apk?v=19130" download="ssait-messenger.apk">${I("download")}\u0421\u043A\u0430\u0447\u0430\u0442\u044C APK \xB7 1.9.1</a><a class="footerLink" href="/store/">${I("shopping-bag", 16)}SSAIT Store</a>` : prompt ? `<button class="primary" id="go">${I("monitor-down")}\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043D\u0430 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440</button>` : `<a class="primary" id="open">\u041E\u0442\u043A\u0440\u044B\u0442\u044C SSAIT ${I("arrow-right")}</a>`);
+    $("guide").innerHTML = `<ol>${guides[platform].map(([icon, title, text]) => `<li>${I(icon, 23)}<div><b>${title}</b><p>${text}</p></div></li>`).join("")}</ol>` + (android ? `<a class="primary" href="/store/ssait-messenger.apk?v=19131" download="ssait-messenger.apk">${I("download")}\u0421\u043A\u0430\u0447\u0430\u0442\u044C APK \xB7 1.9.1</a><a class="footerLink" href="/store/">${I("shopping-bag", 16)}SSAIT Store</a>` : prompt ? `<button class="primary" id="go">${I("monitor-down")}\u0423\u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u044C \u043D\u0430 \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440</button>` : `<a class="primary" id="open">\u041E\u0442\u043A\u0440\u044B\u0442\u044C SSAIT ${I("arrow-right")}</a>`);
     if ($("open")) $("open").href = link;
     if ($("go")) $("go").onclick = async () => {
       try {
