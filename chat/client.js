@@ -2025,7 +2025,7 @@ var puzzleModes = [
   ["chips", "\u0427\u0438\u043F\u0441\u044B \u0441 \u0441\u043E\u0443\u0441\u043E\u043C"]
 ];
 var puzzleIcons = ["route", "map", "lightbulb", "grid-2x2", "puzzle", "copy", "flame"];
-var puzzleCards = (icon) => puzzleModes.map(([id, title], index) => `<button id="play-${id}" class="gameCard"><span class="gameArt" aria-hidden="true">${icon(puzzleIcons[index], 32)}</span><span class="gameCopy"><strong>${title}</strong><small>\u041E\u0434\u0438\u043D\u043E\u0447\u043D\u0430\u044F \u0433\u043E\u043B\u043E\u0432\u043E\u043B\u043E\u043C\u043A\u0430</small></span></button>`).join("");
+var puzzleCards = (icon) => puzzleModes.map(([id, title], index) => `<button id="play-${id}" class="gameCard"><span class="gameArt" aria-hidden="true">${icon(puzzleIcons[index], 32)}</span><span class="gameCopy"><strong>${title}</strong><small>${id === "chips" ? "\u0421 \u0434\u0440\u0443\u0433\u043E\u043C \u043E\u043D\u043B\u0430\u0439\u043D \u0438\u043B\u0438 \u0441 \u0431\u043E\u0442\u043E\u043C" : "\u041E\u0434\u0438\u043D\u043E\u0447\u043D\u0430\u044F \u0433\u043E\u043B\u043E\u0432\u043E\u043B\u043E\u043C\u043A\u0430"}</small></span></button>`).join("");
 function playPuzzle(host, id) {
   if (id === "pairs") return playPairs(host);
   if (id === "chips") return playChips(host);
@@ -2147,7 +2147,7 @@ function face(p, large = false) {
   const symbol = { fox: "ss-fox", frog: "ss-frog", robot: "bot" }[p.avatarStyle || p.avatar_style];
   return `<span class="gameAvatar frame-${h(p.frame || "base")} ${large ? "large" : ""}">${symbol ? `<span class="gameSymbolAvatar">${I(symbol, large ? 38 : 24)}</span>` : avatar({ ...p, id: p.person || p.id }, large ? "big" : "compact")}</span>`;
 }
-async function openGames(invitation) {
+async function openGames(invitation, accept = false) {
   const ctx = { alive: true, epoch: 0, timers: [], clean: [], hub: null, match: null, period: "all", busy: false };
   const stop2 = () => {
     ctx.epoch++;
@@ -2657,7 +2657,9 @@ async function openGames(invitation) {
   try {
     if (typeof invitation === "string") {
       await refresh();
-      match(await api("gameSync", { game: invitation }));
+      let game = await api("gameSync", { game: invitation });
+      if (accept && game.status === "waiting" && game.peer === state.me.id) game = await api("gameAccept", { game: invitation });
+      if (ctx.alive) match(game);
     } else await home();
   } catch (e2) {
     if (ctx.alive) {
@@ -3361,7 +3363,19 @@ var pictograph = /(\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pi
 function messageWords(text) {
   return text.split(pictograph).map((part, i) => i % 2 ? `<span class="ssEmoji inlineEmoji">${h(part)}</span>` : h(part)).join("");
 }
+document.addEventListener("click", safe(async (event) => {
+  const button2 = event.target.closest?.("[data-game-invite]");
+  if (!button2 || button2.disabled) return;
+  button2.disabled = true;
+  try {
+    await openGames(button2.dataset.gameInvite, true);
+  } finally {
+    button2.disabled = false;
+  }
+}));
 function messageText(body) {
+  const invite = /^Приглашаю сыграть в ([^\r\n]{1,70})\nhttps:\/\/ssait\.ru\/chat\/#game=([a-f0-9]{20})$/.exec(body);
+  if (invite) return '<div class="stack"><strong>' + h(invite[1]) + '</strong><small>\u041F\u0440\u0438\u0433\u043B\u0430\u0448\u0435\u043D\u0438\u0435 \u0432 \u0438\u0433\u0440\u0443</small><button type="button" class="btn primary" data-game-invite="' + invite[2] + '">' + I("gamepad-2", 18) + " \u041E\u0442\u043A\u0440\u044B\u0442\u044C \u043F\u0430\u0440\u0442\u0438\u044E</button></div>";
   const solo = body.length <= 64 && !body.replace(pictograph, "").trim() && (body.match(pictograph)?.length || 0) <= 6;
   return `<p dir="auto"${solo ? ' class="onlyEmoji"' : ""}>${pretty(body)}</p>`;
 }
