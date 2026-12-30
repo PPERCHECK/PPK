@@ -1,5 +1,5 @@
 import { $, $$, icon, safe, action, read, save, toast, dialog, updateRange, button, copy } from './common.js';
-import { tools, games } from './catalog.js';
+import { tools, games } from './catalog.js?v=19939';
 const all = [...tools, ...games],
   onGames = document.body.dataset.page === 'games';
 const home = document.body.dataset.page==='home' ? '#' : './';
@@ -19,7 +19,7 @@ $('#site').innerHTML = `
     ${onGames ? nav('tools/', 'Grid2X2', 'Инструменты', 'home-link') : ''}
     ${nav('chat/install.html','Download','Установить','install-link')}
     ${nav('chat/', 'MessagesSquare', 'Сообщения', 'chat-link')}
-    ${nav('#favorites', 'Bookmark', 'Избранное', 'favorites-link')}
+    ${nav(location.pathname+'#favorites', 'Bookmark', 'Избранное', 'favorites-link')}
     ${onGames ? '' : nav('games/', 'Gamepad2', 'Игры', 'games-link')}
     <i class="divider"></i>${action('theme', 'Тёмная тема', 'Moon')}${action('menu', 'Меню', 'Menu')}
   </nav>
@@ -40,10 +40,7 @@ $('#site').innerHTML = `
   </div>
 </div></header>
 <main class="wrap">
-  ${onGames?`<a class="arenaPortal" id="arenaPortal" href="chat/#games">
-    ${icon('Gamepad2',30)}<div><b>SSAIT Games</b><span>18 игр внутри мессенджера</span></div>
-    <strong>Играть с друзьями</strong>${icon('ArrowUpRight',22)}
-  </a>`:`<section class="ssait-start" id="ssaitStart" hidden>
+  ${onGames?'':`<section class="ssait-start" id="ssaitStart" hidden>
     <div class="start-message">
       <div class="start-words">
         <h1>Вышел <br>мессенджер <br><span>SSAIT</span></h1>
@@ -57,7 +54,7 @@ $('#site').innerHTML = `
     </div>
     <nav aria-label="Разделы SSAIT">
       ${nav('chat/', 'MessagesSquare', 'Мессенджер', 'start-chat')}
-      ${nav('#tools', 'Grid2X2', 'Инструменты', 'start-tools')}
+      ${nav('tools/', 'Grid2X2', 'Инструменты', 'start-tools')}
       ${nav('games/', 'Gamepad2', 'Игры', 'start-games')}
     </nav>
   </section>`}
@@ -75,7 +72,7 @@ $('#site').innerHTML = `
   </section>
   <section id="workspace" hidden></section>
 </main>
-<footer class="wrap"><a class="start-store" href="store/">${icon('Download',17)} ssait Store</a><div class="row">${icon('ShieldCheck', 18)}Файлы остаются на устройстве</div><button class="about">О сайте</button></footer>`;
+<footer class="wrap"><a class="start-store" href="store/">${icon('Download',17)} ssait Store</a><div class="row">${icon('ShieldCheck', 18)}${onGames?'Игры в браузере':'Файлы остаются на устройстве'}</div><button class="about">О сайте</button></footer>`;
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const b = $('#theme');
@@ -168,8 +165,8 @@ function pin(item) {
 }
 function tile(item, i) {
   return `<article class="card">
-   <a href="${item.mod === 'train' && section === 'Избранное' ? '#' + item.id : item.url}" ${item.id === 'ncs' ? 'target="_blank" rel="noopener"' : ''}>
-    <div class="object"><img src="studio/img/${item.img}.webp" width="504" height="423" alt="" draggable="false" ${i >= 8 ? 'loading="lazy"' : ''}></div>
+   <a href="${location.pathname}#${item.id}">
+    <div class="object"><img src="studio/img/${item.img}.${['percent','units','dates','json','tower','flood'].includes(item.img)?'svg':'webp'}" width="504" height="423" alt="" draggable="false" ${i >= 8 ? 'loading="lazy"' : ''}></div>
     <div class="copy"><h2>${item.title}</h2><span>${item.desc}</span></div>
    </a>${pin(item)}
   </article>`;
@@ -199,7 +196,7 @@ function renderCards() {
   if (section === 'Избранное' && !source.length) {
     empty.innerHTML =
       icon('Bookmark', 40) +
-      '<h2>Пока пусто</h2><p>Нажмите на закладку в углу карточки, чтобы добавить её сюда.</p><a class="btn primary" href="./">К инструментам</a>';
+      '<h2>Пока пусто</h2><p>Нажмите на закладку в углу карточки, чтобы добавить её сюда.</p><a class="btn primary" href="tools/">К инструментам</a>';
   } else {
     empty.innerHTML =
       icon('SearchX', 40) +
@@ -285,6 +282,8 @@ document.addEventListener('click', (e) => {
   }
 });
 const editors = {
+  arcade: () => import('./arcade.js'),
+  extras: () => import('./extras.js'),
   train: () => import('./train.js'),
   desk: () => import('./desk.js'),
   images: () => import('./images.js'),
@@ -309,8 +308,8 @@ async function route() {
   workspace.hidden = !item;
   const landing = document.body.dataset.page==='home' && !id;
   document.body.classList.toggle('isLanding',landing);
-  $('meta[name=theme-color]').content=landing?'#000000':document.documentElement.dataset.theme==='dark'?'#151515':'#ffffff';
-  if(onGames)$('#arenaPortal').hidden=!!id;
+  $('meta[name=theme-color]').content=document.documentElement.dataset.theme==='dark'?(landing?'#000000':'#151515'):'#ffffff';
+  document.body.classList.toggle('playing',item?.mod==='arcade');
   const start = $('#ssaitStart');
   if (start) start.hidden = !landing;
   list.hidden = !!item || landing;
@@ -330,14 +329,14 @@ async function route() {
   }
   window.scrollTo(0, 0);
   document.title = item.title + ' — ssait';
-  const back = section === 'Избранное' ? '#favorites' : item.mod === 'train' ? 'games/#' : '#tools';
+  const back = location.pathname+(section==='Избранное'?'#favorites':onGames?'':'#tools');
   workspace.innerHTML = `<div class="editor-title"><a class="icon" href="${back}" aria-label="Назад" title="Назад">${icon('ArrowLeft', 23)}</a><h1>${item.title}</h1>
-    <div class="row">${pin(item)}${action('share', 'Скопировать ссылку на инструмент', 'Link')}</div></div>
+    <div class="row">${pin(item)}${action('share', 'Скопировать ссылку', 'Link')}</div></div>
     <div id="editor" class="editor"><div class="loading">Загрузка…</div></div>`;
-  $('#share').onclick = () => copy(new URL('#' + id, document.baseURI).href);
+  $('#share').onclick = () => copy(new URL('#' + id, location.href).href);
   try {
     const mod = await editors[item.mod]();
-    if (!signal.aborted) mod[item.id]($('#editor'), signal);
+    if (!signal.aborted) (item.mod==='arcade'?mod.start.bind(null,id):mod[item.id])($('#editor'), signal);
   } catch (e) {
     console.error(e);
     if (!signal.aborted)

@@ -874,7 +874,7 @@ body.isLanding {
   background:#000;color:#fff;color-scheme:dark;
 }
 .isLanding #site>header {border-color:transparent}
-.isLanding .top-inner nav>:not(#install-link):not(#menu),.isLanding footer .row {display:none}
+.isLanding .top-inner nav>:not(#install-link):not(#menu):not(#theme),.isLanding footer .row {display:none}
 .isLanding #install-link {width:auto;height:auto;display:flex;align-items:center;background:#19191c;border-radius:28px;padding:12px 19px;margin-right:8px}
 .isLanding #install-link span {display:inline}
 .isLanding #install-link:hover {background:#29292f}
@@ -942,3 +942,28 @@ body.isLanding {
   .isLanding #install-link {font-size:13px;margin:0;padding:10px}
   .isLanding .brand {font-size:27px}
 }
+[data-theme=light] body.isLanding{--bg:white;--ink:#151515;--muted:#666;--line:#ddd;--soft:#f4f4f3;--sheet:#fff;--hover:#eee;background:white;color:#151515;color-scheme:light}
+[data-theme=light] .isLanding :is(.start-words p,footer .about,.start-store){color:#56565c}
+[data-theme=light] .isLanding :is(#install-link,.nav-link:not(:first-child)){background:#f1f1f3;color:#151515}
+[data-theme=light] .isLanding .ssait-start a:not(:first-child):hover{background:#e2e2e5}
+body.playing #site>header,body.playing footer{display:none}
+body.playing main.wrap{padding:0 12px;width:100%;max-width:1700px}
+body.playing #workspace .editor-title{margin:0 auto;height:70px;gap:12px}
+body.playing #workspace h1{font-size:clamp(20px,3vw,30px)}
+.playFrame{width:100%;height:calc(100vh - 82px);height:calc(100dvh - 82px);display:block;border:0;border-radius:20px;background:var(--soft)}
+.mini,.extra{max-width:620px;margin:auto;background:var(--soft);border-radius:26px;padding:clamp(14px,3vw,30px);display:grid;gap:16px}
+.mini{text-align:center;justify-items:center}
+.mini canvas,.arenaInfo,.swatches{width:min(100%,52vh,440px)}
+.mini canvas{background:var(--bg);border-radius:12px;touch-action:manipulation}
+.arenaInfo,.swatches{display:flex;align-items:center;justify-content:space-between}
+.swatches:empty{display:none}
+.swatches button{width:17%;aspect-ratio:1;border-radius:25%;transition:transform .15s}
+.swatches button:hover{transform:translateY(-3px)}
+.mini p{margin:0;color:var(--muted)}
+.extra label{display:grid;gap:7px;min-width:0}
+.extra :is(input,textarea,select){width:100%;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit}
+.extra textarea{resize:vertical;font:16px monospace}
+.extra output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:19px}
+.extra>*{min-width:0}
+@media(max-width:500px){body.playing main.wrap{padding:0 6px}.playing .editor-title .row{gap:2px}.playing .editor-title .icon{width:36px;height:36px}.mini canvas,.arenaInfo,.swatches{width:100%}}
+.playFrame:fullscreen{height:100%;width:100%;border-radius:0}

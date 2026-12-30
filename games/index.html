@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <base href="../" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Тренажёры слуха, цвета и печати и девять браузерных игр ssait." />
+    <meta name="theme-color" content="#151515" />
+    <meta name="description" content="Браузерные игры SSAIT. Гонки, строительство, аркады и головоломки." />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" href="studio/font/onest-cy.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="studio/font/onest-la.woff2" as="font" type="font/woff2" crossorigin />
     <title>Игры — ssait</title>
     <script>
-      try { document.documentElement.dataset.theme = localStorage.getItem('ssait-theme') || 'light'; } catch {}
+      try { document.documentElement.dataset.theme = localStorage.getItem('ssait-theme') || 'dark'; } catch { document.documentElement.dataset.theme='dark'; }
     </script>
     <style>
       @layer fallback {
@@ -36,9 +36,9 @@
         link.href = link.href + '?retry=1';
       }, true);
     </script>
-    <link rel="stylesheet" href="studio/ui.css?v=19936" />
+    <link rel="stylesheet" href="studio/ui.css?v=19939" />
     <link rel="stylesheet" href="studio/edit.css" />
-    <script type="module" src="studio/main.js?v=19936"></script>
+    <script type="module" src="studio/main.js?v=19939"></script>
     <script defer src="offline.js"></script>
   </head>
   <body data-page="games">
@@ -47,10 +47,10 @@
         <a href="./" class="brand"><img src="favicon.svg" alt="" width="34" height="34" />ssait</a>
         <h1>Игры</h1>
         <div class="start-links">
-          <a href="ncs/">NCS</a><a href="alphacoffee/">Альфакофе</a><a href="game/">Beblox</a
-          ><a href="gta/">NEON CITY</a><a href="crafting/">Crafting Box</a><a href="drift/">Drift Box</a
-          ><a href="runner/">Night Runner</a><a href="puzzle/">Signal Shift</a
-          ><a href="memory/">Memory Bloom</a>
+          <a href="games/#ncs">NCS</a><a href="games/#tower">Башня</a><a href="games/#flood">Заливка</a><a href="games/#game">Beblox</a
+          ><a href="games/#gta">NEON CITY</a><a href="games/#crafting">Crafting Box</a><a href="games/#drift">Drift Box</a
+          ><a href="games/#runner">Night Runner</a><a href="games/#puzzle">Signal Shift</a
+          ><a href="games/#memory">Memory Bloom</a>
         </div>
         <noscript>Для работы инструментов нужен JavaScript.</noscript>
       </main>
