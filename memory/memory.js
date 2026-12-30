@@ -1,5 +1,5 @@
 const KEY = 'ssait-memory-best-v1';
-const symbols = ['🍓','🌙','🪐','🍄','🐸','🦋','🍋','🐙','🌻','🧊','🎈','🦊'];
+const symbols = ['A♥','K♠','Q♦','J♣','10♥','9♠','8♦','7♣','6♥','5♠','4♦','3♣'];
 const board = document.querySelector('#memory-board');
 const sizeSelect = document.querySelector('#memory-size');
 const movesNode = document.querySelector('#memory-moves');

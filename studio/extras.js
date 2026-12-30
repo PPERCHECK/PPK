@@ -50,3 +50,19 @@ export function json(host){
    catch(e){return 'Ошибка JSON: '+e.message}
  })
 }
+export function ratio(host){
+ tool(host,number('Ширина исходника','w',1920)+number('Высота исходника','h',1080)+number('Новая ширина','n',1280),({w,h,n})=>Math.min(w,h,n)>0?fmt(+n)+' × '+fmt(Math.round(n*h/w))+' пикселей':'Введите положительные размеры')
+}
+export function clockcalc(host,signal){
+ host.innerHTML='<section class="mini"><h2>0.00 с</h2><button class="btn primary">Старт</button><button class="btn">Круг</button><button class="btn">Сброс</button><ol></ol></section>'
+ const [run,lap,reset]=host.querySelectorAll('button'),list=host.querySelector('ol')
+ let time=0,start=null,last=0
+ const ms=()=>time+(start===null?0:performance.now()-start)
+ const stamp=m=>(m/1000).toFixed(2)+' с'
+ const tick=()=>host.querySelector('h2').textContent=stamp(ms())
+ const timer=setInterval(tick,30)
+ signal.addEventListener('abort',()=>clearInterval(timer),{once:true})
+ run.onclick=()=>{if(start===null){start=performance.now();run.textContent='Пауза'}else{time=ms();start=null;run.textContent='Старт'}tick()}
+ lap.onclick=()=>{if(start===null)return;const t=ms(),li=document.createElement('li');li.textContent=stamp(t-last);list.append(li);last=t}
+ reset.onclick=()=>{time=last=0;start=null;list.replaceChildren();run.textContent='Старт';tick()}
+}

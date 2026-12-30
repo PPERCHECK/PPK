@@ -3926,6 +3926,48 @@ aside:not([data-view=chats]) :is(#welcomeProfile,#pushOffer,#phoneContactsOffer)
 #modal.gamesCenter #duelField .guessForm input:focus{outline:2px solid #91cfff}
 #modal.gamesCenter #wordLength{color-scheme:dark;background:#19232d!important;color:#fff!important;border:0;box-shadow:none}
 #modal.gamesCenter .guessLog:empty{display:none}
+:root[data-mode=dark][data-wall=winter] .app .thread,#aiChat#aiChat{
+ background:radial-gradient(circle,#fff1 .75px,transparent 1px) 0 0/14px 14px,radial-gradient(ellipse at 80% 10%,#343538,transparent 69%),linear-gradient(140deg,#171719,#040404)!important
+}
+:root[data-wall=winter] .app .thread:before,#aiChat#aiChat:before{display:none!important}
+:root[data-shop=violet]{--shopGlow:#6945a7}
+:root[data-shop=ocean]{--shopGlow:#126e89}
+:root[data-shop=sunset]{--shopGlow:#cd5424}
+:root[data-shop=graphite]{--shopGlow:#45464b}
+:root:is([data-shop=graphite],[data-shop=sunset],[data-shop=ocean],[data-shop=violet]) body .app .thread,
+:root:is([data-shop=graphite],[data-shop=sunset],[data-shop=ocean],[data-shop=violet]) body #aiChat#aiChat{
+ background:radial-gradient(circle,#ffffff20 .7px,transparent 1px) 0 0/12px 12px,radial-gradient(ellipse at 100% -30%,#fff,var(--shopGlow) 30%,transparent 72%),#0e1016!important
+}
+:root[data-shop=sunset] body .app .thread{background:radial-gradient(circle,#fff3 .8px,transparent 1px) 0 0/12px 12px,linear-gradient(#15100d44,#150e0ddd),url(./shader-orange.webp) center/cover!important}
+:root[data-rim=neon]{--rim:#65fccc}
+:root[data-rim=gold]{--rim:#ffc460}
+:root[data-rim=galaxy]{--rim:#b997ff}
+:root[data-rim=ember]{--rim:#ff7946}
+:root[data-rim=ice]{--rim:#76daff}
+.rim-neon{--rim:#65fccc}.rim-gold{--rim:#ffc460}.rim-galaxy{--rim:#b997ff}.rim-ember{--rim:#ff7946}.rim-ice{--rim:#76daff}
+body .avatar.otherRim:not(.rim-base),body .avatar.ownRim{outline:3px solid var(--rim,transparent);outline-offset:1px}
+.app .msg:not(.roundMsg,.sticker,.mediaMsg) .bubble{min-width:0!important;padding:7px 12px 5px!important;border:none!important;box-shadow:none!important;overflow-wrap:anywhere}
+#aiHistory .aiQuestion{padding:7px 13px!important;max-width:85%;overflow-wrap:anywhere}
+#aiHistory .aiReply p{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+#gamesRoot .gameCardArt{width:55px;height:55px;border-radius:16px;background:linear-gradient(145deg,#28394b,#18212b);color:#98d4fa;display:grid;place-items:center}
+#gamesRoot .gameCardArt svg{width:76%;height:76%}
+#gamesRoot .gameCard:nth-child(3n+2) .gameCardArt{color:#ffbf7e;background:linear-gradient(145deg,#48382d,#261e1b)}
+#gamesRoot .gameCard:nth-child(3n) .gameCardArt{color:#93e5c4;background:linear-gradient(145deg,#234239,#142c28)}
+#gamesRoot #duelField .chipBoard button{background:transparent!important;box-shadow:none;border:0!important}
+#gamesRoot #duelField .chipBoard button svg{width:100%;max-width:110px;filter:drop-shadow(0 6px 6px #0008)}
+#gamesRoot .pairGrid button:not(.flipped,.paired){background:repeating-linear-gradient(45deg,#274d90 0 4px,#315da6 4px 8px);border:4px solid #e8edf5;box-shadow:inset 0 0 0 2px #142b59;color:white}
+#gamesRoot .pairGrid button{aspect-ratio:3/4;border-radius:10px}
+#gamesRoot .pairGrid button:is(.paired,.flipped){background:#fff5da;color:#bd4229;opacity:1}
+#gamesRoot .pairGrid button.paired{background:#aef6d4;color:#125343}
+#gamesRoot .orderGrid button{background:#18374e;color:#bde3ff;font-size:23px;border-radius:15px;aspect-ratio:1}
+#gamesRoot .orderGrid button:disabled{opacity:.2}
+.towerTap{padding:0;max-width:420px;display:block;margin:auto;background:#111820;touch-action:manipulation;width:100%;border-radius:18px;overflow:hidden}
+.towerTap canvas{width:100%;display:block}
+#gamesRoot .gameShopArt:has(.shopPreview){width:100%;height:82px;background:transparent}
+.shopPreview{display:block;width:100%;height:72px;border-radius:16px;background:linear-gradient(145deg,#fff,var(--sample),#10131c)}
+.theme-sunset,.frame-ember{--sample:#ff7436}.theme-ocean,.frame-ice{--sample:#62cbe9}.theme-graphite{--sample:#414148}.theme-violet,.frame-galaxy{--sample:#a584ff}.frame-neon{--sample:#68fbc4}.frame-gold{--sample:#ffca54}
+.gameShopItem[class*="frame-"] .shopPreview{width:65px;height:65px;border-radius:50%;border:4px solid var(--sample);background:#21252e}
+#gamesRoot .gameShopItem [id^=gift-]{margin-top:5px;background:#26313c;color:white}
 
 #openAssistant {position:relative;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px;min-width:42px;min-height:42px;color:var(--winter-ink);font-size:14px;font-weight:550;border-radius:12px}
 #openAssistant.enabled {background:var(--wash)}

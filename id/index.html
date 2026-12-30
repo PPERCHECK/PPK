@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ssait-chat.neighborlybush64.chatgpt.site; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>SSAIT ID — аккаунт</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio/ui.css?v=20001"><link rel="stylesheet" href="account.css">
+<script type="module" src="account.js?v=20001"></script></head><body>
+<header><nav><a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">ssait</a><a href="/tools/">Инструменты</a><a href="/games/">Игры</a></nav></header>
+<main><article>
+<h1>SSAIT ID</h1>
+<p id="status" role="status">Проверяем вход…</p>
+<form hidden method="post">
+<label>Ник<input required name="nick" autocomplete="username" autocapitalize="off" placeholder="@ник"></label>
+<label>Пароль<input required name="password" type="password" autocomplete="current-password"></label>
+<label hidden id="factor">Код из приложения<input name="otp" disabled inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+<button class="btn primary">Войти</button><a href="/chat/">Регистрация и восстановление</a>
+</form>
+<section hidden><h2></h2><p id="number"></p><p id="xp"></p>
+<a class="btn primary" href="/chat/#passport">Открыть паспорт</a>
+<a class="btn" href="/chat/">Мессенджер</a>
+<a class="btn" href="/chat/#games">Игры с рейтингом</a>
+<button id="exit">Выйти на этом устройстве</button></section>
+</article></main></body></html>

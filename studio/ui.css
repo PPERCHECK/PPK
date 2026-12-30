@@ -874,7 +874,7 @@ body.isLanding {
   background:#000;color:#fff;color-scheme:dark;
 }
 .isLanding #site>header {border-color:transparent}
-.isLanding .top-inner nav>:not(#install-link):not(#menu):not(#theme),.isLanding footer .row {display:none}
+.isLanding .top-inner nav>:not(#install-link):not(#menu):not(#theme):not(#site-id),.isLanding footer .row {display:none}
 .isLanding #install-link {width:auto;height:auto;display:flex;align-items:center;background:#19191c;border-radius:28px;padding:12px 19px;margin-right:8px}
 .isLanding #install-link span {display:inline}
 .isLanding #install-link:hover {background:#29292f}
@@ -967,3 +967,8 @@ body.playing #workspace h1{font-size:clamp(20px,3vw,30px)}
 .extra>*{min-width:0}
 @media(max-width:500px){body.playing main.wrap{padding:0 6px}.playing .editor-title .row{gap:2px}.playing .editor-title .icon{width:36px;height:36px}.mini canvas,.arenaInfo,.swatches{width:100%}}
 .playFrame:fullscreen{height:100%;width:100%;border-radius:0}
+.isLanding .top-inner nav #site-id{display:flex!important;align-items:center}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,400px)}
+.numbers button{border-radius:16px;aspect-ratio:1;font-size:24px;background:var(--button);color:var(--inverse)}
+.numbers button:disabled{opacity:.17}
+@media(max-width:600px){.isLanding .top-inner nav #install-link{display:none!important}#site-id span{display:none}.top-inner nav{gap:4px}}

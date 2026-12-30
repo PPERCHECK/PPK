@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="SSAIT" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src-attr 'none'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://api.ssait.ru https://ssait-chat.neighborlybush64.chatgpt.site https://accounts.google.com https://ssait-rfhvm867.livekit.cloud wss://ssait-rfhvm867.livekit.cloud; script-src 'self' 'sha256-shStHSqMD390eV67UAQXDPWrC6BCdGipJhcnp6BMgsk=' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'self'; script-src-attr 'none'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://api.ssait.ru https://ssait-chat.neighborlybush64.chatgpt.site https://accounts.google.com https://ssait-rfhvm867.livekit.cloud wss://ssait-rfhvm867.livekit.cloud; script-src 'self' 'sha256-kaWtQJrwOGbtvhCYTrGDBdeJ/KSfFXb6YHufX1a/Bs0=' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <script>// Run before any stylesheet or external script. ES2017 for older Safari.
 (function(){
@@ -21,7 +21,7 @@
   var nativeApp=/SSAITApp\//.test(ua);
   var installed=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
   var platform=nativeApp?'android':ios?(installed?'ios-pwa':'ios-web'):installed?'pwa':/Android/.test(ua)?'android-web':'desktop';
-  var build=nativeApp?'1.9.9-38':'1.9.9';
+  var build=nativeApp?'1.9.9-39':'1.9.9';
   var sent={},finished=false;
   function report(stage){
     if(sent[stage])return;
@@ -70,7 +70,7 @@
     <meta property="og:url" content="https://ssait.ru/chat/" />
     <meta property="og:image" content="https://ssait.ru/chat/512.png" />
     <style>body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif}#root>.connecting{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:1rem;box-sizing:border-box}#startupRecovery{min-height:44px;background:#a0d8ff;color:#081720;border:0;border-radius:12px;padding:0 24px;font:inherit;cursor:pointer}#startupRecovery[hidden]{display:none}</style>
-    <link rel="icon" href="./icon.svg" />
+    <link rel="icon" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link
@@ -80,11 +80,11 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./style.css?v=19938" />
+    <link rel="stylesheet" href="./style.css?v=19940" />
     <script async src="../shared/snow.js?v=6"></script>
-    <script async src="./pwa-install.js?v=19938"></script>
-    <script type="module" src="./client.js?v=19938"></script>
-    <script async src="./check-update.js?v=19938"></script>
+    <script async src="./pwa-install.js?v=19940"></script>
+    <script type="module" src="./client.js?v=19940"></script>
+    <script async src="./check-update.js?v=19940"></script>
   </head>
   <body>
     <div id="root">

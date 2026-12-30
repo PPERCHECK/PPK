@@ -1,5 +1,5 @@
 import { $, $$, icon, safe, action, read, save, toast, dialog, updateRange, button, copy } from './common.js';
-import { tools, games } from './catalog.js?v=19939';
+import { tools, games } from './catalog.js?v=20001';
 const all = [...tools, ...games],
   onGames = document.body.dataset.page === 'games';
 const home = document.body.dataset.page==='home' ? '#' : './';
@@ -17,6 +17,7 @@ $('#site').innerHTML = `
   ${brand}
   <nav aria-label="Разделы">
     ${onGames ? nav('tools/', 'Grid2X2', 'Инструменты', 'home-link') : ''}
+    ${nav('id/', 'UserRound', 'SSAIT ID', 'site-id')}
     ${nav('chat/install.html','Download','Установить','install-link')}
     ${nav('chat/', 'MessagesSquare', 'Сообщения', 'chat-link')}
     ${nav(location.pathname+'#favorites', 'Bookmark', 'Избранное', 'favorites-link')}
@@ -28,9 +29,7 @@ $('#site').innerHTML = `
       ['tools/', 'Grid2X2', 'Инструменты'],
       ['chat/#ai','Sparkles','Помощник SSAIT'],
       ['games/', 'Gamepad2', 'Игры'],
-      ['profile/', 'UserRound', 'Профиль'],
-      ['quests/', 'ListTodo', 'Мои задачи'],
-      ['idea-lab/', 'Lightbulb', 'Генератор идей'],
+      ['id/', 'UserRound', 'SSAIT ID'],
       ['notes/', 'BookOpen', 'Журнал'],
       ['chat/', 'MessagesSquare', 'Сообщения'],
     ]
@@ -282,8 +281,8 @@ document.addEventListener('click', (e) => {
   }
 });
 const editors = {
-  arcade: () => import('./arcade.js'),
-  extras: () => import('./extras.js'),
+  arcade: () => import('./arcade.js?v=20001'),
+  extras: () => import('./extras.js?v=20001'),
   train: () => import('./train.js'),
   desk: () => import('./desk.js'),
   images: () => import('./images.js'),

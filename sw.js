@@ -7,10 +7,10 @@ const required = [
   'games/',
   'tools/',
   'offline.js',
-  'studio/ui.css?v=19939',
-  'studio/main.js?v=19939',
+  'studio/ui.css?v=20001',
+  'studio/main.js?v=20001',
   'studio/edit.css',
-  'studio/catalog.js?v=19939', ...['tower','flood','units','percent','json','dates'].map(k=>'studio/img/'+k+'.svg'),
+  'studio/catalog.js?v=20001','studio/arcade.js?v=20001','studio/extras.js?v=20001', ...['tower','flood','units','percent','json','dates'].map(k=>'studio/img/'+k+'.svg'),
   ...[
     'main',
     'catalog',

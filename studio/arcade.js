@@ -1,7 +1,8 @@
 import {read,save,action} from './common.js'
 
 export function start(id,host,signal){
- if(id==='tower'||id==='flood')return play(id,host,signal)
+ if(id==='order')return order(host)
+ if(id==='tower')return play(id,host,signal)
  const frame=document.createElement('iframe')
  frame.title=document.querySelector('.editor-title h1').textContent
  frame.allowFullscreen=true
@@ -45,33 +46,26 @@ export function start(id,host,signal){
  host.replaceChildren(frame)
 }
 function play(id,host,signal){
- const tower=id==='tower'
+
  host.innerHTML='<section class="mini"><div class="arenaInfo"><strong></strong><span></span></div><canvas width="840" height="840"></canvas><div class="swatches"></div><p role="status"></p><button class="btn primary">Заново</button></section>'
  const canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),info=host.querySelector('strong'),best=host.querySelector('span'),msg=host.querySelector('p')
  ctx.scale(2,2)
  const key='ssait-'+id
  let record=read(key,0),playing,frame
  function score(n){
-   info.textContent=tower?'Этажи · '+n:'Ходы · '+n+' / 22'
+   info.textContent='Этажи · '+n
    best.textContent='Рекорд · '+(record||'—')
  }
  function finish(n,won){
    playing=false
-   if(won&&(!record||(tower?n>record:n<record))){record=n;save(key,n)}
+   if(won&&(!record||n>record)){record=n;save(key,n)}
    score(n)
-   msg.textContent=tower?'Башня построена! Этажей: '+n:won?'Поле залито за '+n+' ходов!':'Ходы закончились'
+   msg.textContent='Башня построена! Этажей: '+n
  }
  const colors=['#ff6633','#508bff','#ffca50','#49cfad','#b185ff']
- let grid,count,blocks,x,dx,last
+ let count,blocks,x,dx,last
  function draw(){
    ctx.clearRect(0,0,420,420)
-   if(!tower){
-     grid.forEach((v,i)=>{
-       ctx.fillStyle=colors[v];ctx.beginPath();ctx.roundRect(i%10*42+1,Math.floor(i/10)*42+1,40,40,7);ctx.fill()
-     })
-     ctx.fillStyle='#111';ctx.beginPath();ctx.arc(21,21,5,0,Math.PI*2);ctx.fill()
-     return
-   }
    function block(b,y,i){
      ctx.fillStyle=colors[i%5];ctx.fillRect(b.x,y,b.w,23)
      ctx.fillStyle='#0003';ctx.fillRect(b.x,y+17,b.w,6)
@@ -96,39 +90,37 @@ function play(id,host,signal){
    msg.textContent=exact?'Точно!':'Коснитесь поля или нажмите пробел'
    score(++count);x=0;dx=Math.min(.48,.14+count*.012);draw()
  }
- function pour(v){
-   if(!playing||grid[0]===v)return
-   const from=grid[0],queue=[0]
-   while(queue.length){
-     const i=queue.pop()
-     if(grid[i]!==from)continue
-     grid[i]=v
-     queue.push(i-10,i+10)
-     if(i%10)queue.push(i-1)
-     if(i%10<9)queue.push(i+1)
-   }
-   draw();score(++count)
-   if(grid.every(c=>c===v))finish(count,true)
-   else if(count===22)finish(count,false)
- }
  function reset(){
    cancelAnimationFrame(frame);playing=true;count=0;score(0)
-   msg.textContent=tower?'Коснитесь поля или нажмите пробел':'Меняйте цвет от точки слева вверху, захватывая соседние клетки.'
-   if(tower){
+   msg.textContent='Коснитесь поля или нажмите пробел'
+   {
      blocks=[{x:120,w:180}];x=0;dx=.14;last=performance.now();frame=requestAnimationFrame(tick)
-   }else{grid=Array.from({length:100},()=>Math.floor(Math.random()*5));draw()}
+   }
  }
- if(tower){
+ {
    canvas.onpointerdown=drop
    window.addEventListener('keydown',e=>{
      if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,input,a')){e.preventDefault();drop()}
    },{signal})
- }else colors.forEach((color,i)=>{
-   const b=document.createElement('button')
-   b.style.background=color;b.ariaLabel=['Оранжевый','Синий','Жёлтый','Зелёный','Фиолетовый'][i]
-   b.onclick=()=>pour(i);host.querySelector('.swatches').append(b)
- })
+ }
  host.querySelector('.primary').onclick=e=>{e.currentTarget.blur();reset()}
  signal.addEventListener('abort',()=>cancelAnimationFrame(frame))
  reset()
+}
+function order(host){
+ const cells=Array.from({length:16},(_,i)=>i+1)
+ for(let i=15;i;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
+ host.innerHTML='<section class="mini"><strong>Нажмите числа от 1 до 16 по порядку</strong><div class="numbers">'+cells.map(n=>'<button>'+n+'</button>').join('')+'</div><output>Начните с 1</output><button class="btn primary">Заново</button></section>'
+ let next=1,time
+ const status=host.querySelector('output')
+ host.querySelector('.primary').onclick=()=>order(host)
+ for(const b of host.querySelectorAll('.numbers button'))b.onclick=()=>{
+   if(+b.textContent!==next){status.textContent='Найдите '+next;return}
+   if(next===1)time=performance.now()
+   b.disabled=true
+   if(++next===17){
+     const ms=Math.round(performance.now()-time),best=Math.min(ms,read('order-best',Infinity))
+     save('order-best',best);status.textContent='Время: '+ms/1000+' с · Рекорд: '+best/1000+' с'
+   }else status.textContent='Следующее число: '+next
+ }
 }
