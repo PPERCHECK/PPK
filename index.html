@@ -3,12 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#000000" />
     <meta
       name="description"
       content="SSAIT Messenger — мессенджер с личными и групповыми чатами, звонками и играми. Откройте веб-версию или скачайте приложение для Android."
     />
     <link rel="canonical" href="https://ssait.ru/" />
+    <meta property="og:url" content="https://ssait.ru/" />
+    <meta property="og:title" content="SSAIT Messenger" />
+    <meta property="og:image" content="https://ssait.ru/chat/512.png" />
+    <meta property="og:description" content="Чаты, звонки и игры с друзьями в браузере и на телефоне." />
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","url":"https://ssait.ru/","name":"SSAIT","alternateName":["ssait.ru","ССАИТ"],"inLanguage":"ru","mainEntity":{"@type":"SoftwareApplication","name":"SSAIT Messenger","applicationCategory":"CommunicationApplication","operatingSystem":"Web, Android, iOS","softwareVersion":"1.9.9","url":"https://ssait.ru/chat/","installUrl":"https://ssait.ru/chat/install.html","image":"https://ssait.ru/chat/512.png","inLanguage":"ru"}}
+    </script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" href="studio/font/onest-cy.woff2" as="font" type="font/woff2" crossorigin />
@@ -39,16 +46,16 @@
         link.href = link.href + '?retry=1';
       }, true);
     </script>
-    <link rel="stylesheet" href="studio/ui.css" />
+    <link rel="stylesheet" href="studio/ui.css?v=19936" />
     <link rel="stylesheet" href="studio/edit.css" />
-    <script type="module" src="studio/main.js"></script>
+    <script type="module" src="studio/main.js?v=19936"></script>
     <script defer src="offline.js"></script>
   </head>
-  <body data-page="home">
+  <body data-page="home" class="isLanding">
     <div id="site">
       <main class="wrap boot">
         <a href="./" class="brand"><img src="favicon.svg" alt="" width="34" height="34" />ssait</a>
-        <h1>SSAIT Messenger</h1><p>Личные сообщения, групповые чаты, звонки и игры.</p><a href="/chat/">Открыть мессенджер</a>
+        <h1>SSAIT Messenger</h1><p>Личные сообщения, групповые чаты, звонки и игры.</p><div class="start-links"><a href="/chat/">Мессенджер</a><a href="/tools/">Инструменты</a><a href="/games/">Игры</a></div>
         <div class="start-links">
           <a href="notepad/">Блокнот</a><a href="focus/">Фокус</a><a href="draw/">Пиксель-арт</a
           ><a href="sound-garden/">Звуки</a><a href="quests/">Задачи</a><a href="games/">Игры</a>

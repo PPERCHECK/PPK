@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /apanel/
+Disallow: /android/
+Sitemap: https://ssait.ru/sitemap.xml

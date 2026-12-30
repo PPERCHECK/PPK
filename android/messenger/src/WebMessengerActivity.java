@@ -53,7 +53,7 @@ public final class WebMessengerActivity extends Activity {
     private final Runnable checkReady=new Runnable(){public void run(){
         if(destroyed||web==null||offline==null)return;
         final int generation=pageGeneration;
-        web.evaluateJavascript("!!document.querySelector('#root .authPage,#root .app,#root > .empty')",value->{
+        web.evaluateJavascript("!!document.querySelector('#root .authPage,#root .app,#root > .empty,#maintenanceScreen,#startupRecovery:not([hidden])')",value->{
             if(destroyed||generation!=pageGeneration)return;
             if(SystemClock.uptimeMillis()-loadStarted>18000){
                 if(bootStatus!=null)bootStatus.setText("Интерфейс не ответил. Откройте встроенную версию или включите режим совместимости.");
@@ -94,13 +94,20 @@ public final class WebMessengerActivity extends Activity {
         web.setBackgroundColor(0xff000000);
         if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
-        if(prefs.getInt("bundledInterfaceBuild",0)<32){
-            boolean updated=prefs.getInt("bundledInterfaceBuild",0)>0;
-            try {
-                android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),0);
-                updated|=installed.lastUpdateTime>installed.firstInstallTime;
-            }catch(PackageManager.NameNotFoundException ignored){}
-            prefs.edit().putBoolean("updatedBuildNotice",updated).putInt("bundledInterfaceBuild",32).putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false).putString("webFingerprint",bundled.fingerprint()).apply();bundled.setRemote(false);releaseChecked=System.currentTimeMillis();
+        int build=36;
+        int previous=prefs.getInt("bundledInterfaceBuild",0);
+        boolean updated=previous>0;
+        try {
+            android.content.pm.PackageInfo installed=getPackageManager().getPackageInfo(getPackageName(),0);
+            build=installed.versionCode;
+            updated|=installed.lastUpdateTime>installed.firstInstallTime;
+        }catch(PackageManager.NameNotFoundException ignored){}
+        if(previous<build){
+            prefs.edit().putBoolean("updatedBuildNotice",updated).putInt("bundledInterfaceBuild",build)
+                .putBoolean("preferRemoteInterface",false).putBoolean("pendingInterfaceUpdate",false)
+                .putString("webFingerprint",bundled.fingerprint()).apply();
+            bundled.setRemote(false);
+            releaseChecked=System.currentTimeMillis();
         }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -218,7 +225,7 @@ public final class WebMessengerActivity extends Activity {
         });
         stage.addView(web,0,new FrameLayout.LayoutParams(-1,-1));
         String url=getIntent().getDataString();
-        web.loadUrl(trusted(url)?url:HOME+"?app=android&build=32");
+        web.loadUrl(trusted(url)?url:HOME+"?app=android&build="+build);
         MessageJob.schedule(this);
     }
     private void refreshInterface(boolean ask) {

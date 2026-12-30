@@ -2,7 +2,13 @@ import { $, $$, icon, safe, action, read, save, toast, dialog, updateRange, butt
 import { tools, games } from './catalog.js';
 const all = [...tools, ...games],
   onGames = document.body.dataset.page === 'games';
-const home = onGames ? './' : '#';
+const home = document.body.dataset.page==='home' ? '#' : './';
+const landingTitle='SSAIT Messenger — мессенджер, игры и инструменты';
+const panel=$('#modal');
+if(!panel.showModal){
+  panel.showModal=()=>{panel.setAttribute('open','');panel.setAttribute('aria-modal','true')};
+  panel.close=()=>{panel.removeAttribute('open');panel.dispatchEvent(new Event('close'))};
+}
 const brand = `<a class="brand" href="${home}" aria-label="ssait — все инструменты"><img width="34" height="34" alt="" src="favicon.svg">ssait</a>`;
 const nav = (url, glyph, name, id) =>
   `<a href="${url}" class="nav-link" id="${id}" aria-label="${name}" title="${name}">${icon(glyph, 20)}<span>${name}</span></a>`;
@@ -10,7 +16,8 @@ $('#site').innerHTML = `
 <header><div class="wrap top-inner">
   ${brand}
   <nav aria-label="Разделы">
-    ${onGames ? nav('./', 'Grid2X2', 'Инструменты', 'home-link') : ''}
+    ${onGames ? nav('tools/', 'Grid2X2', 'Инструменты', 'home-link') : ''}
+    ${nav('chat/install.html','Download','Установить','install-link')}
     ${nav('chat/', 'MessagesSquare', 'Сообщения', 'chat-link')}
     ${nav('#favorites', 'Bookmark', 'Избранное', 'favorites-link')}
     ${onGames ? '' : nav('games/', 'Gamepad2', 'Игры', 'games-link')}
@@ -18,7 +25,8 @@ $('#site').innerHTML = `
   </nav>
   <div id="more" hidden>
     ${[
-      ['./', 'Grid2X2', 'Инструменты'],
+      ['tools/', 'Grid2X2', 'Инструменты'],
+      ['chat/#ai','Sparkles','Помощник SSAIT'],
       ['games/', 'Gamepad2', 'Игры'],
       ['profile/', 'UserRound', 'Профиль'],
       ['quests/', 'ListTodo', 'Мои задачи'],
@@ -32,9 +40,21 @@ $('#site').innerHTML = `
   </div>
 </div></header>
 <main class="wrap">
-  ${onGames?'':`<section class="ssait-start" id="ssaitStart">
-    <img src="favicon.svg" width="48" height="48" alt="">
-    <div><h1>Вышел мессенджер SSAIT</h1><p>Присоединяйтесь к чатам и звонкам.</p></div>
+  ${onGames?`<a class="arenaPortal" id="arenaPortal" href="chat/#games">
+    ${icon('Gamepad2',30)}<div><b>SSAIT Games</b><span>20 игр внутри мессенджера</span></div>
+    <strong>Играть с друзьями</strong>${icon('ArrowUpRight',22)}
+  </a>`:`<section class="ssait-start" id="ssaitStart" hidden>
+    <div class="start-message">
+      <div class="start-words">
+        <h1>Вышел <br>мессенджер <br><span>SSAIT</span></h1>
+        <p>Присоединяйтесь к чатам, звонкам и играм с друзьями.</p>
+      </div>
+      <div class="start-picture" aria-hidden="true">
+        <img src="chat/object-chat-orange.webp" alt="" width="896" height="896" fetchpriority="high">
+        <img src="chat/object-plane.webp" alt="" width="896" height="896">
+        <img src="chat/object-heart.webp" alt="" width="896" height="896">
+      </div>
+    </div>
     <nav aria-label="Разделы SSAIT">
       ${nav('chat/', 'MessagesSquare', 'Мессенджер', 'start-chat')}
       ${nav('#tools', 'Grid2X2', 'Инструменты', 'start-tools')}
@@ -55,7 +75,7 @@ $('#site').innerHTML = `
   </section>
   <section id="workspace" hidden></section>
 </main>
-<footer class="wrap"><div class="row">${icon('ShieldCheck', 18)}Файлы остаются на устройстве</div><button class="about">О сайте</button></footer>`;
+<footer class="wrap"><a class="start-store" href="store/">${icon('Download',17)} ssait Store</a><div class="row">${icon('ShieldCheck', 18)}Файлы остаются на устройстве</div><button class="about">О сайте</button></footer>`;
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const b = $('#theme');
@@ -287,12 +307,15 @@ async function route() {
   const { signal } = controller;
   workspace.replaceChildren();
   workspace.hidden = !item;
-  const landing = !onGames && !id;
+  const landing = document.body.dataset.page==='home' && !id;
+  document.body.classList.toggle('isLanding',landing);
+  $('meta[name=theme-color]').content=landing?'#000000':document.documentElement.dataset.theme==='dark'?'#151515':'#ffffff';
+  if(onGames)$('#arenaPortal').hidden=!!id;
   const start = $('#ssaitStart');
   if (start) start.hidden = !landing;
   list.hidden = !!item || landing;
   if (landing) {
-    document.title = 'SSAIT';
+    document.title = landingTitle;
     window.scrollTo(0,0);
     return;
   }
@@ -307,7 +330,7 @@ async function route() {
   }
   window.scrollTo(0, 0);
   document.title = item.title + ' — ssait';
-  const back = section === 'Избранное' ? '#favorites' : item.mod === 'train' ? 'games/#' : '#';
+  const back = section === 'Избранное' ? '#favorites' : item.mod === 'train' ? 'games/#' : '#tools';
   workspace.innerHTML = `<div class="editor-title"><a class="icon" href="${back}" aria-label="Назад" title="Назад">${icon('ArrowLeft', 23)}</a><h1>${item.title}</h1>
     <div class="row">${pin(item)}${action('share', 'Скопировать ссылку на инструмент', 'Link')}</div></div>
     <div id="editor" class="editor"><div class="loading">Загрузка…</div></div>`;

@@ -9,12 +9,67 @@
     <meta name="theme-color" content="#000000" />
     <meta name="referrer" content="no-referrer" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="ssait Чат" />
+    <meta name="apple-mobile-web-app-title" content="SSAIT" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src-attr 'none'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://puter.com https://*.puter.com https://api.ssait.ru https://ssait-chat.neighborlybush64.chatgpt.site https://accounts.google.com https://ssait-rfhvm867.livekit.cloud wss://ssait-rfhvm867.livekit.cloud; script-src 'self' https://accounts.google.com https://js.puter.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; frame-src https://accounts.google.com https://puter.com https://*.puter.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'self'; script-src-attr 'none'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://api.ssait.ru https://ssait-chat.neighborlybush64.chatgpt.site https://accounts.google.com https://ssait-rfhvm867.livekit.cloud wss://ssait-rfhvm867.livekit.cloud; script-src 'self' 'sha256-RdUGIUAt5H/g9VMj56Z1CigqmLgOK3d8WYpe2obHgBs=' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
+    <script>// Run before any stylesheet or external script. ES2017 for older Safari.
+(function(){
+  var ua=navigator.userAgent;
+  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var nativeApp=/SSAITApp\//.test(ua);
+  var installed=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
+  var platform=nativeApp?'android':ios?(installed?'ios-pwa':'ios-web'):installed?'pwa':/Android/.test(ua)?'android-web':'desktop';
+  var build=nativeApp?'1.9.9-36':'1.9.9';
+  var sent={},finished=false;
+  function report(stage){
+    if(sent[stage])return;
+    sent[stage]=true;
+    try{
+      fetch('https://ssait-chat.neighborlybush64.chatgpt.site/api',{
+        method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'launchReport',stage:stage,platform:platform,build:build})
+      }).catch(function(){});
+    }catch(ignore){}
+  }
+  function show(stage) {
+    if(finished)return;
+    var status=document.getElementById('startupStatus');
+    var retry=document.getElementById('startupRecovery');
+    if(!status||!retry)return;
+    var label=stage==='bundle'?'Не удалось загрузить интерфейс.':stage==='network'?'Проверьте соединение.':'Подключение заняло больше времени, чем обычно.';
+    status.textContent=label+' SSAIT '+build+' · '+(installed?'Приложение':'Браузер');
+    retry.hidden=false;
+    retry.onclick=function(){
+      var url=new URL(location.href);
+      url.searchParams.set('retry',Date.now());
+      location.replace(url.href);
+    };
+    report(stage);
+  }
+  var timer=setTimeout(function(){show(navigator.onLine===false?'network':'timeout')},9000);
+  window.ssaitBoot={
+    report:report,
+    fail:show,
+    done:function(stage){if(finished)return;finished=true;clearTimeout(timer);report(stage||'ready')}
+  };
+  addEventListener('error',function(e){
+    if(finished)return;
+    if((e.target&&e.target.tagName==='SCRIPT'&&e.target.src.indexOf('client.js')>=0)||e.error)show('bundle');
+  },true);
+  addEventListener('unhandledrejection',function(){if(!finished)show('unknown')});
+})();
+</script>
     <title>Серверы SSAIT</title>
+    <meta name="description" content="SSAIT Messenger для браузера, Android и iPhone. Общайтесь в личных и групповых чатах, звоните, делитесь историями и играйте с друзьями." />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta property="og:title" content="SSAIT Messenger" />
+    <meta property="og:description" content="Чаты, звонки и игры с друзьями. Откройте мессенджер прямо в браузере." />
+    <meta property="og:url" content="https://ssait.ru/chat/" />
+    <meta property="og:image" content="https://ssait.ru/chat/512.png" />
+    <style>body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif}#root>.connecting{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:1rem;box-sizing:border-box}#startupRecovery{min-height:44px;background:#a0d8ff;color:#081720;border:0;border-radius:12px;padding:0 24px;font:inherit;cursor:pointer}#startupRecovery[hidden]{display:none}</style>
     <link rel="icon" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./192.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -25,17 +80,19 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./style.css?v=77" />
-    <script defer src="../shared/snow.js?v=6"></script>
-    <script src="./pwa-install.js?v=22"></script>
-    <script type="module" src="./client.js?v=199"></script>
-    <script defer src="./check-update.js?v=3"></script>
+    <link rel="stylesheet" href="./style.css?v=19936" />
+    <script async src="../shared/snow.js?v=6"></script>
+    <script async src="./pwa-install.js?v=19936"></script>
+    <script type="module" src="./client.js?v=19936"></script>
+    <script async src="./check-update.js?v=19936"></script>
   </head>
   <body>
     <div id="root">
       <div class="connecting" role="status">
         <div class="biscuit" aria-hidden="true"><img src="./cookie.svg" width="88" height="88" alt=""></div>
-        <p>Подключаемся к SSAIT…</p>
+        <p id="startupStatus">Подключаемся к SSAIT…</p>
+        <button id="startupRecovery" type="button" hidden>Повторить</button>
+        <small>SSAIT защищает новые сообщения шифрованием при хранении.</small>
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>
     </div>

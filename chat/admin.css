@@ -1,0 +1,118 @@
+/* A dedicated full-page shell. No chat navigation or dialog backdrop. */
+html:has(body[data-admin-page]) {height:auto;overflow:auto;background:#080b0f}
+body[data-admin-page] {
+  --bg:#0d1015;--txt:#f5f8fc;--muted:#a3afbf;--wash:#171c24;--line:#253040;
+  --hairline:#ffffff13;--stroke:#2b3441;--link:#91d3ff;--accent:#92cfff;
+  height:auto;min-height:100vh;min-height:100dvh;overflow:visible;
+  background:radial-gradient(ellipse at 87% 2%,#142637 0,transparent 58%),#080b0f;
+  display:grid;grid-template-columns:224px minmax(0,900px);align-items:start;justify-content:center;
+  gap:clamp(20px,4vw,70px);padding:36px 5vw 100px;color:var(--txt);font-size:16px;
+  color-scheme:dark;isolation:isolate;
+}
+body[data-admin-page]:before {
+  content:"const ssait = {  ·  1.9.9  }     await server.status()                  getSession()      010011\A    session     1   0   1          user.permissions     10110                online       0101\A       if (active) {           stats: { views, uptime }        }      1101          getUsers()\A    games.load()       //   SSAIT       1001     await session     10111            const today\A  1001     permissions         100010     async function         readOnly        status()";
+  position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
+  color:#90c7ef0c;font:18px/3 ui-monospace,monospace;white-space:pre;transform:rotate(-8deg) scale(1.35);transform-origin:top right;
+}
+[data-admin-page] [hidden] {display:none!important}
+[data-admin-page] #root {height:auto;min-width:0;position:sticky;top:36px;overflow:visible}
+[data-admin-page] #root:has(.opsLogin),[data-admin-page] #root:has(.connecting) {grid-column:1/-1;position:static;align-self:center}
+[data-admin-page] #modal, [data-admin-page] #modal.adminConsole {display:block;position:relative;inset:auto;min-width:0;
+ margin:0;width:100%;max-width:none;min-height:320px;height:auto;max-height:none;overflow:visible;padding:0;
+ border:0;border-radius:20px;box-shadow:none;background:#0d1117;color:var(--txt)}
+[data-admin-page] #modal:empty {display:none}
+[data-admin-page] #modal>.sheetHead {padding:24px 28px 18px;position:static;touch-action:auto;user-select:text;background:none;border-bottom:1px solid var(--hairline)}
+[data-admin-page] #modal>.sheetHead::before {display:none}
+[data-admin-page] .sheetHead h2 {font-size:clamp(22px,3vw,30px);letter-spacing:-.03em;font-weight:520}
+[data-admin-page] .sheetBody {display:flex;flex-direction:column;gap:14px;padding:24px 28px 32px;width:100%;min-width:0;max-height:none;overflow:visible}
+[data-admin-page] .sheetBody>h3 {font-size:18px;font-weight:500;letter-spacing:-.015em;margin:12px 0 0}
+[data-admin-page] .sheetBody>.entry,[data-admin-page] .menu {background:#131920;border-radius:14px}
+[data-admin-page] .entry {overflow:visible;min-height:60px;height:auto;padding:12px 14px;min-width:0}
+[data-admin-page] .entry span,[data-admin-page] .entry b,[data-admin-page] .entry small {white-space:normal;overflow-wrap:anywhere;line-height:1.4;max-width:100%}
+[data-admin-page] .entry small,[data-admin-page] p,[data-admin-page] small {font-size:14px;line-height:1.5;color:var(--muted)}
+[data-admin-page] .entry b {font-weight:500;font-size:16px}
+[data-admin-page] .entry:hover {background:#1b2633}
+[data-admin-page] #modal .adminHero {padding:0 0 12px;border:0;border-radius:0;background:none}
+[data-admin-page] .adminHero h2 {font-size:22px}
+[data-admin-page] .adminHero small {display:none}
+[data-admin-page] .adminStats {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 12px}
+[data-admin-page] .adminStats>div {display:flex;flex-direction:column;justify-content:space-between;border:0;background:#171e27;border-radius:13px;padding:15px;min-width:0}
+[data-admin-page] .adminStats dt {font-size:14px;color:var(--muted)}
+[data-admin-page] .adminStats dd {font-size:28px;line-height:1.15;font-weight:500;margin:10px 0 0;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+[data-admin-page] .adminStats>div:nth-child(2) dd {color:#96d6ff}
+[data-admin-page] .opsBrand {display:flex;align-items:center;gap:10px;font-size:32px;font-weight:680;letter-spacing:-.07em;color:#fff;text-decoration:none}
+.opsShell {display:flex;gap:28px;flex-direction:column;max-height:calc(100vh - 60px);overflow-y:auto;scrollbar-width:thin}
+.opsNav,.opsWho {display:grid;gap:5px}
+.opsNav a,.opsWho a {text-decoration:none;display:flex;align-items:center;gap:12px;min-height:46px;color:#bcc6d4;font-size:15px;padding:10px 12px;border-radius:12px}
+.opsNav svg {flex:none}
+.opsNav a:hover,.opsNav a[aria-current] {background:#152638;color:#9dd6ff}
+.opsWho {border-top:1px solid var(--stroke);padding:16px 8px;overflow-wrap:anywhere}
+.opsWho a {padding:5px 0;font-size:14px;min-height:32px}
+.opsWho button.plain {font-size:14px;justify-content:start;padding:4px 0;display:flex;align-items:center;gap:6px}
+.opsLogin {max-width:440px;margin:auto;background:#10161e;padding:clamp(22px,4vw,40px);border-radius:24px}
+.opsLogin h1 {font-size:27px;font-weight:530;letter-spacing:-.03em;margin:36px 0 10px}
+.opsLogin a {display:inline-flex;font-size:14px;color:var(--link);margin-top:22px}
+[data-admin-page] form {min-width:0;display:flex;flex-direction:column;gap:16px}
+[data-admin-page] input,[data-admin-page] textarea,[data-admin-page] select {font-size:16px;max-width:100%;min-width:0;background:#1a222e;color:var(--txt);border-radius:12px}
+[data-admin-page] input:read-only:not([type=checkbox]) {color:var(--muted)}
+[data-admin-page] .grant {display:flex;align-items:center;gap:12px;flex-direction:row;min-height:38px;line-height:1.45}
+[data-admin-page] input[type=checkbox] {width:20px;height:20px;flex:none;accent-color:var(--accent)}
+[data-admin-page] .btn.primary {color:#08121f;background:#a5dbff;min-height:46px}
+[data-admin-page] .btn.danger {background:#492329;color:#ffb6b0}
+[data-admin-page] .error {color:#ff938e;overflow-wrap:anywhere}
+[data-admin-page] #toast {position:fixed;bottom:20px}
+[data-admin-page] .opsInline,.opsFields {display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+.opsFields>* {min-width:0}
+.opsFold {display:block;background:var(--wash);border-radius:14px}
+.opsFold summary {display:flex;align-items:center;gap:12px;list-style:none;padding:16px;cursor:pointer;font-size:16px;font-weight:480}
+.opsFold summary::-webkit-details-marker {display:none}
+.opsFold summary::before {content:'';flex:none;width:7px;height:7px;border:solid var(--accent);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.opsFold[open]>summary:before {transform:rotate(45deg)}
+.opsFold>div,.opsFold>form {padding:2px 16px 16px}
+.opsFold .menu {margin-top:16px}
+.opsTitle,.opsPhoto,.opsRow {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.opsTitle p {margin:0}
+.opsBlock {padding:18px;border:1px solid var(--line);border-radius:14px}
+.opsBlock>h3 {font-size:17px;font-weight:550;margin:0}
+.opsBlock form {margin-top:12px}
+.opsRow {padding:14px 0;border-bottom:1px solid var(--hairline);font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.opsRow:last-child {border:0}
+.opsRow span {flex:1}
+.opsRow small {display:block}
+.opsPhoto {justify-content:start}
+.opsPhoto label {min-width:0}
+.opsPhoto img {object-fit:cover;border-radius:14px}
+[data-admin-page] #quizRows button.entry {min-height:72px}
+@media (max-width:860px) {
+  body[data-admin-page] {display:block;padding:18px 14px 60px}
+  [data-admin-page] #root {position:static}
+  .opsShell {display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:16px;gap:10px}
+  .opsShell .opsBrand {font-size:26px}
+  .opsNav {order:3;grid-column:1/-1;display:flex;flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:thin}
+  .opsNav a {flex:none;min-height:42px;font-size:14px;gap:7px}
+  .opsWho {padding:0;border:0;display:flex;gap:12px;align-items:center}
+  .opsWho small,.opsWho a {display:none}
+  .opsWho b {max-width:25vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:14px}
+  .opsWho button.plain {font-size:0}
+  [data-admin-page] .sheetBody {padding:16px;gap:12px}
+  [data-admin-page] #modal>.sheetHead {padding:18px 16px 12px}
+  [data-admin-page] .adminStats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-admin-page] .adminStats dd {font-size:24px}
+  [data-admin-page] .opsLogin {margin:min(8vh,64px) auto}
+}
+@media(max-width:520px) {
+  [data-admin-page] .opsInline,[data-admin-page] .opsFields,[data-admin-page] .adminConsole #directorySearch {grid-template-columns:1fr}
+  .opsRow {flex-wrap:wrap;gap:10px;font-size:14px}
+  .opsRow span {min-width:100px}
+  .opsRow small {font-size:13px}
+  .opsPhoto img {width:80px;height:80px}
+  .opsTitle {flex-wrap:wrap}
+}
+
+@media(max-width:860px) {
+  [data-admin-page] .adminStats:has(>div:nth-child(3):last-child) {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  [data-admin-page] .adminStats:has(>div:nth-child(3):last-child)>div {padding:10px 8px;display:flex;flex-direction:column;justify-content:space-between}
+  [data-admin-page] .adminStats dt {font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+  .opsNav {scroll-snap-type:x proximity}
+  .opsNav a {scroll-snap-align:start}
+}

@@ -32,7 +32,7 @@ final class BundledSite {
         else return null;
         try{
             InputStream input=context.getAssets().open(asset);
-            String mime=asset.endsWith(".html")?"text/html":asset.endsWith(".js")?"application/javascript":asset.endsWith(".css")?"text/css":asset.endsWith(".svg")?"image/svg+xml":asset.endsWith(".woff2")?"font/woff2":asset.endsWith(".webp")?"image/webp":asset.endsWith(".png")?"image/png":asset.endsWith(".webmanifest")?"application/manifest+json":asset.endsWith(".json")?"application/json":"text/plain";
+            String mime=asset.endsWith(".html")?"text/html":asset.endsWith(".js")?"application/javascript":asset.endsWith(".css")?"text/css":asset.endsWith(".svg")?"image/svg+xml":asset.endsWith(".woff2")?"font/woff2":asset.endsWith(".mp3")?"audio/mpeg":asset.endsWith(".webp")?"image/webp":asset.endsWith(".png")?"image/png":asset.endsWith(".webmanifest")?"application/manifest+json":asset.endsWith(".json")?"application/json":"text/plain";
             Map<String,String> headers=new HashMap<>();headers.put("Cache-Control","no-store");headers.put("X-Content-Type-Options","nosniff");
             return new WebResourceResponse(mime,mime.startsWith("text/")||mime.contains("javascript")||mime.contains("json")||mime.contains("svg")?"UTF-8":null,200,"OK",headers,input);
         }catch(IOException missing){return null;}

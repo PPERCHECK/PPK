@@ -9,15 +9,14 @@
     <meta name="theme-color" content="#000000" />
     <meta name="referrer" content="no-referrer" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="ssait Чат" />
+    <meta name="apple-mobile-web-app-title" content="SSAIT · Управление" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src-attr 'none'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://puter.com https://*.puter.com https://api.ssait.ru https://ssait-chat.neighborlybush64.chatgpt.site https://accounts.google.com https://ssait-rfhvm867.livekit.cloud wss://ssait-rfhvm867.livekit.cloud; script-src 'self' https://accounts.google.com https://js.puter.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; frame-src https://accounts.google.com https://puter.com https://*.puter.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'self'; script-src-attr 'none'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://api.ssait.ru https://ssait-chat.neighborlybush64.chatgpt.site https://accounts.google.com https://ssait-rfhvm867.livekit.cloud wss://ssait-rfhvm867.livekit.cloud; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Админ-панель SSAIT</title>
     <link rel="icon" href="/chat/icon.svg" />
     <link rel="apple-touch-icon" href="/chat/192.png" />
-    <link rel="manifest" href="/chat/manifest.webmanifest" />
     <link
       rel="preload"
       href="/chat/golos-cy.woff2"
@@ -25,18 +24,18 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="/chat/style.css?v=77" />
+    <link rel="stylesheet" href="/chat/style.css?v=19936" />
     <meta name="robots" content="noindex,nofollow">
-    <style>body[data-admin-page]{overflow:auto;display:block;padding:clamp(16px,4vw,48px)}body[data-admin-page] #modal{display:block;position:static;inset:auto;margin:1rem auto;width:min(100%,1000px);max-width:none;max-height:none;height:auto;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}body[data-admin-page] #modal:empty{display:none}body[data-admin-page] #root{height:auto;max-width:1000px;margin:auto}</style>
-    <script type="module" src="/chat/admin.js"></script>
+    <link rel="stylesheet" href="/chat/admin.css?v=19936">
+    <script type="module" src="/chat/admin.js?v=19936"></script>
   </head>
   <body data-admin-page="true">
     <div id="root">
       <div class="connecting" role="status">
         <div class="biscuit" aria-hidden="true"><img src="/chat/cookie.svg" width="88" height="88" alt=""></div>
-        <p id="startupStatus">Подключаемся к SSAIT…</p>
+        <p id="startupStatus">Открываем панель…</p>
         <button id="startupRecovery" type="button" hidden>Повторить</button>
-        <small>SSAIT защищает новые сообщения шифрованием при хранении.</small>
+
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>
     </div>

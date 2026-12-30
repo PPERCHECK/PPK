@@ -7,7 +7,8 @@ const required = [
   'games/',
   'tools/',
   'offline.js',
-  'studio/ui.css',
+  'studio/ui.css?v=19936',
+  'studio/main.js?v=19936',
   'studio/edit.css',
   ...[
     'main',
@@ -25,6 +26,7 @@ const required = [
 ];
 const optional = [
   'shared/snow.js?v=5',
+  'chat/object-chat-orange.webp','chat/object-plane.webp','chat/object-heart.webp',
   'favicon.svg',
   'manifest.webmanifest',
   'studio/font/onest-cy.woff2',
@@ -153,6 +155,8 @@ self.addEventListener('fetch', (event) => {
   const r = event.request;
   if (r.method !== 'GET' || !r.url.startsWith(scope) || r.headers.has('range')) return;
   const path = new URL(r.url).pathname;
+  // The messenger owns its own versioned cache. Admin pages are always online.
+  if (/^\/(?:chat|apanel)(?:\/|$)/.test(path)) return;
   if (path.startsWith('/store/') && (path.endsWith('.apk') || path.endsWith('/releases.json'))) {
     event.respondWith(fetch(r, { cache: 'no-store' }));
     return;
