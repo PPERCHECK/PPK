@@ -94,7 +94,7 @@ public final class WebMessengerActivity extends Activity {
         web.setBackgroundColor(0xff000000);
         if(prefs.getBoolean("softwareRendering",false))web.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
         bundled=new BundledSite(this,prefs.getBoolean("preferRemoteInterface",false));
-        int build=37;
+        int build=38;
         int previous=prefs.getInt("bundledInterfaceBuild",0);
         boolean updated=previous>0;
         try {

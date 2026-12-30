@@ -3941,6 +3941,20 @@ aside:not([data-view=chats]) :is(#welcomeProfile,#pushOffer,#phoneContactsOffer)
 #askSsait{background:#1b222c;border-radius:26px;padding:5px 6px 5px 18px}
 #askSsait textarea{border:none;background:none;resize:none;flex:1;min-width:0;color:white;font:inherit;line-height:24px;padding:4px 0;max-height:140px;outline:none}
 #askSsait button{border-radius:50%;background:#a6d8ff;color:#071627}
+#aiChat{background:radial-gradient(ellipse at 75% 4%,#19395699,transparent 58%),linear-gradient(145deg,#09131d,#090c13)}
+#aiChat:before{content:"";position:absolute;inset:0;background:url("./wall.svg") repeat;opacity:.085;pointer-events:none}
+#aiChat>*{position:relative}
+#aiChat #askSsait{display:flex!important;flex-flow:row nowrap!important;align-items:flex-end;gap:8px;margin:0;width:100%;min-width:0;box-sizing:border-box}
+#aiChat #askSsait textarea{box-sizing:border-box;min-height:42px;width:0;flex:1 1 0;padding:9px 0;margin:0}
+#aiChat #askSsait button[type=submit]{width:42px;min-width:42px;flex:0 0 42px;align-self:flex-end;margin:0;padding:0}
+#aiHistory .aiGreeting{width:fit-content;max-width:min(390px,85%);background:#1b2b3c;color:#e4edf7;padding:15px 19px;border-radius:20px 20px 20px 5px;line-height:1.55}
+.aiGreeting strong{display:block;color:#a6d8ff;font-size:19px;margin-bottom:4px}
+#noticePopup{position:fixed;inset:max(24px,env(safe-area-inset-top)) 0 auto;margin:0 auto;width:min(440px,92vw);box-sizing:border-box;max-height:85dvh;overflow:auto;background:#18222e;color:white;border:1px solid #ffffff17;border-radius:24px;padding:22px;overflow-wrap:anywhere;box-shadow:0 20px 65px #0006}
+#noticePopup::backdrop{background:#02070d80}
+#noticePopup p{white-space:pre-wrap;line-height:1.5;margin:12px 0 20px}
+#noticePopup h2{margin:0;font-size:21px}
+#noticePopup img{max-width:100%;max-height:34dvh;border-radius:13px;margin-top:12px}
+#noticePopup button{width:100%;background:#a6d8ff;color:#071627}
 
 #openAssistant[hidden] {display:none!important}
 .app .settings {gap:6px;max-width:640px;margin:auto;width:100%}
