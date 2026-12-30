@@ -3859,33 +3859,88 @@ aside:not([data-view=chats]) :is(#welcomeProfile,#pushOffer,#phoneContactsOffer)
 @media (prefers-reduced-motion:reduce) {
   #gamesRoot *,#gamesRoot *::before,#gamesRoot *::after {animation:none!important;transition:none!important}
 }
+/* Competitive puzzles retain the same spacing and touch targets as duels. */
+#gamesRoot .trialGuide {font-size:15px;line-height:1.55;color:#b5c5d2;margin:0 0 6px;text-wrap:balance}
+#puzzleBoard [disabled] {cursor:default}
+#puzzleBoard .trialLine,.trialError,.trialCodeButtons,.courierKeys,.trialHistory>div {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0;
+}
+#puzzleBoard .trialLine {margin:14px auto;max-width:440px;font-size:16px;font-variant-numeric:tabular-nums}
+#puzzleBoard .trialLine small {font-size:14px;color:var(--gameMuted)}
+#puzzleBoard .trialHint {margin:15px 0 8px;line-height:1.48;text-wrap:balance;font-size:14px}
+#puzzleBoard .trialGrid .lit {box-shadow:inset 0 0 0 4px #ffffff18;background:radial-gradient(circle,#fffbd8 5%,#f9c46c 70%)}
+#puzzleBoard .trialGrid .unlit {background:#162333}
+#puzzleBoard .trialGrid .piece {font-weight:550;font-size:clamp(22px,6vw,32px);background:#143855;color:#cbeaff}
+#puzzleBoard .trialGrid .exit {border-radius:28%}
+#puzzleBoard .trialGrid .player {box-shadow:0 0 0 2px #0f1721;background:#7ce6bc}
+#puzzleBoard .puzzleBoard .path {background:#243345}
+#puzzleBoard .puzzleBoard .wall {background:#0b0e14}
+#puzzleBoard .trialGrid:has(.wall) {gap:2px;touch-action:none}
+#puzzleBoard .mineGrid,#puzzleBoard .pairGrid {gap:6px;touch-action:manipulation}
+#puzzleBoard .mineGrid button,#puzzleBoard .pairGrid button {
+  opacity:1;display:grid;place-items:center;min-height:0;min-width:0;background:#233245;border-radius:10px;
+  color:#bcd8f7;font-size:20px;font-weight:600;transition:background .16s ease,color .16s ease
+}
+#puzzleBoard [aria-busy=true],#puzzleBoard button.trialPicked {background:#365372}
+#puzzleBoard .mineGrid button:disabled {background:#141c26}
+#puzzleBoard .mineGrid [data-near="1"] {color:#8accff}
+#puzzleBoard .mineGrid [data-near="2"] {color:#87e8b6}
+#puzzleBoard .mineGrid [data-near="3"] {color:#ffb897}
+#puzzleBoard .mineGrid [data-near="4"] {color:#d9a5ff}
+#puzzleBoard .pairGrid button.flipped {background:#b4dafe;color:#142332}
+#puzzleBoard .pairGrid button.paired {background:#15302d;color:#81d1b3}
+#puzzleBoard .trialTones {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px auto;max-width:440px}
+#puzzleBoard .trialTones button {display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;
+  color:var(--trialTone);background:#182230;border:1px solid #263449;border-radius:16px;min-height:64px;font-size:17px}
+#puzzleBoard .trialTones button.flashing {background:var(--trialTone);color:#091422;transform:scale(.97)}
+#puzzleBoard .trialTones i,.codeDots i {display:grid;place-items:center;border-radius:50%;font-size:14px;min-width:27px;height:27px;
+  background:var(--trialTone,#2a3848);color:#0a1a2a;font-weight:600;font-style:normal}
+#puzzleBoard .memoryPad button {flex-direction:column;min-height:clamp(92px,17vh,155px)}
+#puzzleBoard .memoryPad .flashing i {background:#ffffff80}
+#gamesRoot .codeDots {display:inline-flex;align-items:center;flex-wrap:nowrap;gap:6px}
+#gamesRoot .codeDraft .codeDots {gap:10px;margin:12px auto}
+#gamesRoot .codeDraft .codeDots i {width:40px;height:40px;font-size:18px}
+#puzzleBoard .trialHistory>div {padding:10px 0;border-bottom:1px solid #b2d8ff14;text-align:right;font-size:14px}
+.trialCodeButtons button,.courierKeys button {border-radius:12px;min-height:48px;color:var(--gameAccent);background:#182735;
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+#puzzleBoard #courierGame {display:block;width:min(100%,40vh,330px);margin:0 auto 12px}
+#puzzleBoard #gameRun,.courierKeys {max-width:375px;width:100%;margin:12px auto 0}
+#puzzleBoard #gameReaction {display:flex;margin:14px auto;min-height:230px}
+#puzzleBoard #gameReaction.ready {background:#90dbbe;color:#0d3329}
+#puzzleBoard #gameReaction.measured {background:#c9e6ff;color:#0d263b}
+#puzzleBoard .contestWait {margin:32px auto;text-align:center;padding:22px;max-width:400px}
+#puzzleBoard .contestWait>svg {margin:auto;color:#89e1bb}
+#puzzleBoard .contestWait strong {font-variant-numeric:tabular-nums;font-size:24px}
+#puzzleBoard .contestWait p {line-height:1.48;color:var(--gameMuted)}
+.trialError {margin:14px auto;padding:10px 12px;border-radius:14px;background:#301c22;font-size:14px;color:#ffb6a8}
+@media(max-width:380px){
+  #gamesRoot .trialHistory>div {font-size:12px}
+  #gamesRoot .codeDots i {min-width:22px;height:22px;font-size:12px}
+  #puzzleBoard .trialLine {font-size:14px}
+  #puzzleBoard .trialLine small {font-size:13px}
+}
+
+#modal.gamesCenter[open]{inset:0;margin:0;width:100%;height:100vh;height:100dvh;max-height:none;max-width:none;border:0;border-radius:0;padding-top:env(safe-area-inset-top);background:#000!important;overscroll-behavior:contain}
+#modal.gamesCenter :is(.sheetHead,.sheetBody){max-width:1080px;margin-inline:auto;width:100%}
+#modal.gamesCenter #duelField .guessForm input.gameSearch{appearance:none;color-scheme:dark;background:#171e26!important;color:#fff!important;border:1px solid #303a45;box-shadow:none;padding:12px;border-radius:13px;caret-color:#91cfff}
+#modal.gamesCenter #duelField .guessForm input:focus{outline:2px solid #91cfff}
+#modal.gamesCenter #wordLength{color-scheme:dark;background:#19232d!important;color:#fff!important;border:0;box-shadow:none}
+#modal.gamesCenter .guessLog:empty{display:none}
 
 #openAssistant {position:relative;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px;min-width:42px;min-height:42px;color:var(--winter-ink);font-size:14px;font-weight:550;border-radius:12px}
 #openAssistant.enabled {background:var(--wash)}
 #openAssistant.enabled:after {content:"";position:absolute;right:3px;top:3px;border-radius:50%;background:#76dba0;width:6px;height:6px}
-#modal.assistantPanel {width:min(560px,100vw);max-height:92vh;max-height:92dvh}
-#modal.assistantPanel [hidden] {display:none!important}
-.assistantPanel .aiHead {display:flex;align-items:center;gap:12px}
-.aiHead .aiMark {display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;color:var(--winter-ink);background:var(--wash)}
-.aiHead span {display:grid;gap:3px;flex:1}
-.aiHead small,.aiReply small {font-size:13px;color:var(--muted)}
-.aiHead .btn {padding:10px 12px;font-size:14px}
-.aiHead .btn[aria-pressed=false] {background:var(--winter-ink);color:#071322}
-#aiIntro {font-size:15px;line-height:1.55;margin:5px 0}
-#aiHistory {max-height:35vh;max-height:35dvh;overflow-y:auto;overscroll-behavior:contain}
-#aiHistory article {display:flex;flex-direction:column;gap:12px;padding:8px 0}
-#aiHistory p {margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.48}
-#aiHistory .aiQuestion {align-self:flex-end;background:var(--wash);padding:10px 14px;border-radius:15px 15px 3px 15px;max-width:90%}
-.aiReply {display:grid;gap:8px;padding:2px}
-.aiReply>div,.aiSend {display:flex;align-items:center;gap:10px;justify-content:space-between}
-.aiReply .plain,#clearAI {font-size:14px;padding:8px 0;display:flex;align-items:center;gap:5px;color:var(--link)}
-#askSsait {gap:12px;margin:6px 0}
-#askSsait textarea {min-height:84px;resize:vertical;font-size:16px}
-#askSsait label,#aiExtended {display:flex;flex-direction:row;align-items:center;gap:10px;font-size:14px}
-#askSsait label select {font-size:16px;flex:1;min-width:0}
-#aiExtended input {width:20px;flex:none}
-#askSsait .btn {padding:12px 18px;font-size:15px}
-@media(max-width:370px){#openAssistant {min-width:35px;padding:0 6px}#openAssistant svg {display:none}.app aside .sideHead .tools{gap:2px}.aiHead .aiMark {display:none}}
+#aiChat{position:fixed;inset:0;z-index:5000;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#080b0f;color:#f6f7fa;padding:max(10px,env(safe-area-inset-top)) max(12px,calc((100vw - 800px)/2)) max(12px,env(safe-area-inset-bottom))}
+#aiChat header,#askSsait{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#aiChat button{display:inline-grid;place-items:center;color:#99cdff;background:transparent;border:0;width:42px;height:42px}
+#aiHistory{overflow:auto;overscroll-behavior:contain;padding:22px 4px;scrollbar-width:thin}
+#aiHistory p{width:fit-content;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:10px 0}
+#aiHistory .aiQuestion{margin-left:auto;background:#174973;padding:10px 16px;border-radius:20px 20px 5px 20px}
+#aiHistory .aiReply{padding:5px 8px}
+#aiHistory button{height:30px;width:32px;color:#94a6b6}
+#askSsait{background:#1b222c;border-radius:26px;padding:5px 6px 5px 18px}
+#askSsait textarea{border:none;background:none;resize:none;flex:1;min-width:0;color:white;font:inherit;line-height:24px;padding:4px 0;max-height:140px;outline:none}
+#askSsait button{border-radius:50%;background:#a6d8ff;color:#071627}
 
 #openAssistant[hidden] {display:none!important}
 .app .settings {gap:6px;max-width:640px;margin:auto;width:100%}

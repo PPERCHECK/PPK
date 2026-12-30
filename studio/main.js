@@ -41,7 +41,7 @@ $('#site').innerHTML = `
 </div></header>
 <main class="wrap">
   ${onGames?`<a class="arenaPortal" id="arenaPortal" href="chat/#games">
-    ${icon('Gamepad2',30)}<div><b>SSAIT Games</b><span>20 игр внутри мессенджера</span></div>
+    ${icon('Gamepad2',30)}<div><b>SSAIT Games</b><span>18 игр внутри мессенджера</span></div>
     <strong>Играть с друзьями</strong>${icon('ArrowUpRight',22)}
   </a>`:`<section class="ssait-start" id="ssaitStart" hidden>
     <div class="start-message">

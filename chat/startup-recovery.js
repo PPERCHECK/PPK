@@ -5,7 +5,7 @@
   var nativeApp=/SSAITApp\//.test(ua);
   var installed=navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
   var platform=nativeApp?'android':ios?(installed?'ios-pwa':'ios-web'):installed?'pwa':/Android/.test(ua)?'android-web':'desktop';
-  var build=nativeApp?'1.9.9-36':'1.9.9';
+  var build=nativeApp?'1.9.9-37':'1.9.9';
   var sent={},finished=false;
   function report(stage){
     if(sent[stage])return;
