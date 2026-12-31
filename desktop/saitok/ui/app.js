@@ -1,0 +1,53 @@
+(() => {
+  'use strict';
+  const by = id => document.getElementById(id);
+  const el = Object.fromEntries(['home','reload','compact','pin','theme','browser','search','query','save','bookmarks','remove','zoom','language','status'].map(id => [id,by(id)]));
+  const invoke = (name,args={}) => window.__TAURI__?.core?.invoke
+    ? window.__TAURI__.core.invoke(name,args)
+    : Promise.reject(new Error('Desktop runtime unavailable'));
+  const load = (key, fallback) => {try{return JSON.parse(localStorage.getItem('saitok:'+key)) ?? fallback}catch{return fallback}};
+  const store = (key,value) => {try{localStorage.setItem('saitok:'+key,JSON.stringify(value))}catch{}};
+  const text = {
+    ru:{feed:'Лента',reload:'Обновить',compact:'Мини',pin:'Закрепить',browser:'Браузер',find:'Найти',save:'Сохранить',bookmarks:'Закладки',official:'Официальный TikTok',query:'Поиск, @профиль или ссылка TikTok',theme:'Тема',zoom:'Масштаб TikTok',language:'Язык интерфейса',remove:'Удалить закладку',saved:'Закладка сохранена',notPublic:'Откройте видео или профиль',removed:'Закладка удалена',error:'Не удалось выполнить действие'},
+    en:{feed:'Feed',reload:'Reload',compact:'Mini',pin:'Pin',browser:'Browser',find:'Search',save:'Bookmark',bookmarks:'Bookmarks',official:'Official TikTok',query:'Search, @profile or TikTok link',theme:'Theme',zoom:'TikTok zoom',language:'Interface language',remove:'Remove bookmark',saved:'Bookmark saved',notPublic:'Open a video or profile first',removed:'Bookmark removed',error:'Action failed'}
+  };
+  let lang = load('language',navigator.language?.startsWith('ru')?'ru':'en');
+  if (!(lang in text)) lang='en';
+  let compact = false, pin = false;
+  const valid = value => typeof value==='string' && /^https:\/\/www\.tiktok\.com\/@[a-zA-Z0-9._]{1,24}(?:\/video\/\d+)?$/.test(value);
+  let bookmarks = load('bookmarks',[]);
+  bookmarks=Array.isArray(bookmarks)?[...new Set(bookmarks.filter(valid))].slice(0,100):[];
+  function status(key,error=false, detail=''){el.status.textContent=text[lang][key]+(detail?' · '+detail:'');el.status.classList.toggle('error',error)}
+  function language(){
+    document.documentElement.lang=lang;
+    document.querySelectorAll('[data-i]').forEach(node => {node.textContent=text[lang][node.dataset.i]});
+    for(const id of ['home','reload','compact','pin','theme','browser','save','zoom','language','remove']){
+      let key=id==='home'?'feed':id;
+      el[id].setAttribute('aria-label',text[lang][key]);el[id].title=text[lang][key];
+    }
+    el.query.placeholder=text[lang].query;el.query.setAttribute('aria-label',text[lang].query);el.language.value=lang;status('official');
+  }
+  async function action(name,args={}){
+    try {const result=await invoke(name,args);status('official');return {ok:true,result};}
+    catch(e){status('error',true,String(e).slice(0,100));return {ok:false};}
+  }
+  function showBookmarks(selected=''){
+    el.bookmarks.replaceChildren(new Option(text[lang].bookmarks,''));
+    for (const link of bookmarks) el.bookmarks.add(new Option(link.replace('https://www.tiktok.com/',''),link));
+    el.bookmarks.value=selected;el.remove.disabled=!selected;
+  }
+  function setTheme(theme){document.documentElement.dataset.theme=theme==='light'?'light':'dark';store('theme',document.documentElement.dataset.theme)}
+  setTheme(load('theme','dark'));language();showBookmarks();
+  el.search.addEventListener('submit',async e=>{e.preventDefault();if(el.query.value.trim())await action('navigate',{input:el.query.value.trim()})});
+  el.home.addEventListener('click',()=>action('navigate',{input:'https://www.tiktok.com/foryou'}));
+  el.reload.addEventListener('click',()=>action('reload'));
+  el.browser.addEventListener('click',()=>action('open_browser'));
+  el.compact.addEventListener('click',async()=>{if((await action('view_mode',{compact:!compact})).ok){compact=!compact;el.compact.setAttribute('aria-pressed',String(compact))}});
+  el.pin.addEventListener('click',async()=>{if((await action('set_pin',{enabled:!pin})).ok){pin=!pin;el.pin.setAttribute('aria-pressed',String(pin))}});
+  el.theme.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+  el.language.addEventListener('change',()=>{lang=el.language.value;store('language',lang);language();showBookmarks(el.bookmarks.value)});
+  el.zoom.addEventListener('change',()=>action('zoom',{scale:Number(el.zoom.value)}));
+  el.save.addEventListener('click',async()=>{const {ok,result}=await action('current_url');if(!ok)return;if(!valid(result)){status('notPublic',true);return}bookmarks=[result,...bookmarks.filter(b=>b!==result)].slice(0,100);store('bookmarks',bookmarks);showBookmarks(result);status('saved')});
+  el.bookmarks.addEventListener('change',()=>{const input=el.bookmarks.value;el.remove.disabled=!input;if(valid(input))action('navigate',{input})});
+  el.remove.addEventListener('click',()=>{bookmarks=bookmarks.filter(b=>b!==el.bookmarks.value);store('bookmarks',bookmarks);showBookmarks();status('removed')});
+})();

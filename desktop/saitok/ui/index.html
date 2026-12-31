@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saitok · SSAIT</title>
+  <link href="style.css" rel="stylesheet">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#9cd5ff"/><path d="M12 8.5v15L23 16Z" fill="#07141e" stroke="#07141e" stroke-width="2" stroke-linejoin="round"/></svg><strong>Saitok</strong><small>SSAIT</small></div>
+      <button id="home" class="selected" type="button" aria-label="Лента"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></svg><span data-i="feed">Лента</span></button>
+      <button id="reload" type="button" aria-label="Обновить"><svg viewBox="0 0 24 24"><path d="M20 6v5h-5M20 11a8 8 0 1 0-1 6"/></svg><span data-i="reload">Обновить</span></button>
+      <div class="spacer"></div>
+      <button id="compact" type="button" aria-pressed="false" aria-label="Компактное окно"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="11" y="11" width="7" height="5" rx="1"/></svg><span data-i="compact">Мини</span></button>
+      <button id="pin" type="button" aria-pressed="false" aria-label="Поверх окон"><svg viewBox="0 0 24 24"><path d="m15 3 6 6-4 2-2 5-7 1-1-1 1-7 5-2zM9 15l-6 6"/></svg><span data-i="pin">Закрепить</span></button>
+      <button id="theme" type="button" aria-label="Тема"><svg viewBox="0 0 24 24"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11z"/></svg></button>
+      <button id="browser" type="button" aria-label="Открыть в браузере"><svg viewBox="0 0 24 24"><path d="M13 4h7v7M20 4l-9 9M9 4H4v16h16v-5"/></svg><span data-i="browser">Браузер</span></button>
+    </div>
+    <div class="middle">
+      <form id="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.6"/><path d="m16 16 4 4"/></svg><input id="query" type="search" autocomplete="off" maxlength="2048" placeholder="Поиск, @профиль или ссылка TikTok" aria-label="Поиск TikTok"><button class="primary" data-i="find" type="submit">Найти</button></form>
+      <button id="save" type="button" aria-label="Сохранить профиль или видео"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg><span data-i="save">Сохранить</span></button>
+    </div>
+    <div class="bottom">
+      <label class="sr" for="bookmarks" data-i="bookmarks">Закладки</label>
+      <select id="bookmarks"><option value="" data-i="bookmarks">Закладки</option></select>
+      <button id="remove" class="small" type="button" disabled aria-label="Удалить закладку">×</button>
+      <select id="zoom" aria-label="Масштаб TikTok"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select>
+      <select id="language" aria-label="Язык интерфейса"><option value="ru">RU</option><option value="en">EN</option></select>
+      <span id="status" role="status" data-i="official">Официальный TikTok</span>
+    </div>
+  </header>
+</body>
+</html>

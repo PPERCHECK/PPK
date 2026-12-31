@@ -1,0 +1,31 @@
+name: Saitok desktop Windows
+on:
+  pull_request:
+    paths:
+      - 'desktop/saitok/**'
+      - '.github/workflows/saitok-desktop.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/saitok/**'
+      - '.github/workflows/saitok-desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop/saitok/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - run: cargo test --locked --no-default-features
+      - run: cargo build --locked --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Saitok-Windows-x64-preview
+          path: desktop/saitok/src-tauri/target/release/saitok.exe
+          if-no-files-found: error
