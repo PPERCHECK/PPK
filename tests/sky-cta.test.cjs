@@ -40,11 +40,12 @@ for(const [width,theme] of [[1366,'dark'],[390,'light'],[320,'dark']])test('Stor
  await assertSky(page.locator('.market .primary').first());
  await page.close();
 });
-test('public game CTA skins, without applying texture to gameplay board',async()=>{
- const page=await browser.newPage({viewport:{width:1366,height:936},serviceWorkers:'block'});
+for(const width of [1366,390])test('public game CTA skins without changing gameplay board '+width,async()=>{
+ const page=await browser.newPage({viewport:{width,height:936},isMobile:width<500,hasTouch:width<500,serviceWorkers:'block'});
  for(const [path,selector] of [['/memory/','#memory-new'],['/runner/','#start-button'],['/gta/','#start'],['/crafting/','#craft-place'],['/ncs/','#ncs2-start'],['/game/','#bb2-interact']]){
   await page.goto(url+path);
   await assertSky(page.locator(selector));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,path+' overflow');
   if(await page.locator('canvas').count()) assert.equal(await page.locator('canvas').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('shader-sky.webp')),false,path+' game field');
  }
  await page.close();
@@ -67,20 +68,20 @@ test('shared public CTA texture is cached for offline tools',async()=>{
 test('messenger welcome primary CTA matches Store only for Sky colorway',async()=>{
  for(const accent of ['sky','orange']){
   const page=await browser.newPage({viewport:{width:1366,height:936},serviceWorkers:'block'});
-  page.setDefaultTimeout(7500);
+  page.setDefaultTimeout(7500);const errors=[],requests=[];page.on('pageerror', e=>errors.push(e.message));page.on('requestfailed',r=>requests.push([r.url(),r.failure()?.errorText]));
   await page.addInitScript(accent=>{localStorage.setItem('ssait.chat.session','mock-gradient-session');localStorage.setItem('ssait.msg.accent',JSON.stringify(accent));},accent);
   await page.route('https://**/*',async route=>{
    const req=route.request(),target=new URL(req.url());
    if(!['api.ssait.ru','ssait-chat.neighborlybush64.chatgpt.site'].includes(target.hostname))return route.abort();
    const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'content-type'};
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
-   let action;try{action=JSON.parse(req.postData()||'{}').action}catch{}
-   const user={id:501,name:'Тестовый SSAIT',nick:'gradient_test',bio:'',mood:'',tint:'#67bdff',shape:'round',motif:'frost',avatar:null,cover:null,phone:'+15550100101'};
-   const res=action==='sync'?{user,rooms:[],active:[],stories:[],chat:[],now:Date.now(),announcement:null}:action==='contacts'?{contacts:[],blocked:[]}:action==='callHistory'?{calls:[]}:{ok:true};
+   let payload;try{payload=JSON.parse(req.postData()||'{}')}catch{};let action=payload?.action;requests.push([target.hostname,action,!!payload?.session]);
+   const user={id:501,name:'Тестовый SSAIT',nick:'gradient_test',bio:'',mood:'',tint:'#67bdff',shape:'round',motif:'frost',avatar:null,cover:null,phone:'+15550100101',phoneContacts:false,referrals:0};
+   const res=action==='sync'?(payload.session?{user,rooms:[],active:[],stories:[],chat:[],now:Date.now(),announcement:null}:{login:true}):action==='contacts'?{contacts:[],blocked:[]}:action==='callHistory'?{calls:[]}:{ok:true};
    return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(res)});
   });
   await page.goto(url+'/chat/');
-  await page.locator('#start').waitFor();
+  await page.locator('#start').waitFor({state:'attached'}).catch(async e=>{console.log('chat root',await page.locator('#root').innerText());console.log('accent',await page.locator('html').getAttribute('data-accent'),'errors',errors,'requests',requests);throw e;});
   assert.equal(await page.locator('html').getAttribute('data-accent'),accent);
   if(accent==='sky') await assertSky(page.locator('#start')); else assert.doesNotMatch(await page.locator('#start').evaluate(el=>getComputedStyle(el).backgroundImage),/shader-sky/);
   await page.close();
