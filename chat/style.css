@@ -4220,3 +4220,13 @@ dialog.holidayJoke.showCat {width:100vw;height:100vh;height:100dvh;max-height:no
 @media(max-height:500px) and (orientation:landscape){
  #gamesRoot .localCanvasBox canvas {max-height:48dvh;}
 }
+
+/* Match the winter welcome CTA to the Store button, while keeping custom themes untouched. */
+:root[data-accent=sky] .app .thread .start .btn.primary {
+  background:#94d4ff url(./shader-sky.webp) center 44%/cover;color:#07141e;
+}
+@media (hover:hover) {
+  :root[data-accent=sky] .app .thread .start .btn.primary:hover {
+    background-position:center 55%;opacity:1;
+  }
+}

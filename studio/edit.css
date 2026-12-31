@@ -49,8 +49,8 @@
     opacity 0.16s;
 }
 .btn.primary {
-  background: var(--button);
-  color: var(--inverse);
+  background: var(--sky-action, #94d4ff url("/chat/shader-sky.webp") center 44%/cover);
+  color: var(--sky-action-text, #07141e);
 }
 .btn.accent {
   background: var(--accent);
@@ -368,7 +368,10 @@ input[type='checkbox'] {
   .surface .btn:not(:disabled, .primary, .accent, [aria-pressed='true']):hover {
     background: var(--hover);
   }
-  .btn.primary:hover,
+  .btn.primary:hover {
+    opacity: 1;
+    background-position: center 55%;
+  }
   .btn.accent:hover {
     opacity: 0.83;
   }

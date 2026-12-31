@@ -141,3 +141,15 @@
 #sound-toggle-icon::before{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(20% 5%,95% 50%,20% 95%)}
 .sound-play[aria-pressed="true"] #sound-toggle-icon::before{clip-path:polygon(15% 5%,37% 5%,37% 95%,15% 95%)}
 .sound-play[aria-pressed="true"] #sound-toggle-icon::after{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(63% 5%,85% 5%,85% 95%,63% 95%)}
+
+/* Main action buttons use the Store texture; secondary controls stay quiet. */
+.suite-page :is(#timer-toggle,#new-note,.sound-play,#export) {
+  background:var(--sky-action);
+  color:var(--sky-action-text);
+  border-color:transparent;
+}
+.suite-page :is(#timer-toggle,#new-note,.sound-play,#export):hover {
+  background:var(--sky-action);
+  background-position:center 55%;
+  color:var(--sky-action-text);
+}
