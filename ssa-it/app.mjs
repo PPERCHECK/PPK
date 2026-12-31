@@ -1,0 +1,124 @@
+import {ORIGIN,STORAGE_KEY,DEFAULTS,parsePost,embedUrl,normalizeState,addUnique,reminderDue} from './core.mjs?v=1';
+const $=id=>document.getElementById(id);
+let state;
+try{state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'));}catch{state=normalizeState();}
+let current=null,frame=null,timer=null,tab='queue';
+const placeholder=$('placeholder');
+const listLabels={queue:'Очередь',favorites:'Избранное',history:'История'};
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{/* The app still works in memory. */}}
+function settings(){
+ const s=state.settings,root=document.documentElement;
+ root.dataset.theme=s.theme;root.dataset.mode=s.mode;root.style.setProperty('--accent',s.accent);
+ const rgb=s.accent.slice(1).match(/../g).map(x=>parseInt(x,16));
+ const linear=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+ const luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+ root.style.setProperty('--accent-ink',luminance>.179?'#100800':'#fff');
+ document.querySelector('meta[name="theme-color"]').content=s.theme==='sky'?'#94d4ff':s.theme==='light'?'#f6f5f2':s.theme==='amoled'?'#000':'#141414';
+ $('theme').value=s.theme;$('accent').value=s.accent;$('mode').value=s.mode;$('reminder').checked=s.reminder;$('reminder-time').value=s.reminderTime;$('reminder-time').disabled=!s.reminder;
+}
+function patchSetting(patch){state.settings=normalizeState({settings:{...state.settings,...patch}}).settings;save();settings();checkReminder();}
+function checkReminder(){
+ const day=reminderDue(state.settings);
+ if(day){state.settings.reminderDay=day;save();$('reminder-banner').hidden=false;}
+ if(!state.settings.reminder)$('reminder-banner').hidden=true;
+}
+function error(text=''){$('input-error').textContent=text;$('input-error').hidden=!text;$('post-url').setAttribute('aria-invalid',String(Boolean(text)));}
+function validated(){
+ const text=$('post-url').value.trim(),post=parsePost(text);
+ if(!post){
+  let short=false;try{const u=new URL(text);short=u.protocol==='https:'&&['vm.tiktok.com','vt.tiktok.com','www.tiktok.com'].includes(u.hostname)&&(/^\/(?:t\/|[A-Za-z0-9]+\/?$)/.test(u.pathname));}catch{}
+  error(short?'Это короткая ссылка. Открой её на официальном сайте TikTok и скопируй полную ссылку из адресной строки.':'Нужна полная HTTPS-ссылка на публичное видео или фотопост TikTok: https://www.tiktok.com/@…/video/…');
+  return null;
+ }
+ error();return post;
+}
+function removeFrame(){if(timer!==null){clearTimeout(timer);timer=null;}if(frame){frame.remove();frame=null;}}
+function open(post){
+ // The only network action: creating one official embed after a specific user action.
+ // Never automatically opens local history/queue or preloads other posts.
+ removeFrame();current=post;placeholder.hidden=true;
+ $('post-label').textContent='@'+post.handle;
+ $('post-url').value=post.url;
+ $('player-status').textContent='Загружается официальный плеер TikTok…';
+ const embed=document.createElement('iframe');embed.id='tiktok-player';
+ embed.title='Официальный встроенный плеер TikTok';
+ embed.setAttribute('allow','fullscreen; encrypted-media; picture-in-picture');
+ embed.setAttribute('allowfullscreen','');
+ embed.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation');
+ embed.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+ embed.src=embedUrl(post);frame=embed;$('player-wrap').append(embed);
+ state.history=addUnique(state.history,post,60,true);save();render();
+ $('open-post').hidden=false;$('open-post').href=post.url;
+ timer=setTimeout(()=>{if(frame===embed)$('player-status').textContent='Если плеер недоступен, открой оригинал. Доступность определяет TikTok.';},12000);
+}
+function closePlayer(){
+ removeFrame();current=null;placeholder.hidden=false;$('post-label').textContent='Ожидание ссылки';$('player-status').textContent='';$('open-post').hidden=true;
+ $('open-post').href=ORIGIN+'/';render();
+}
+function render(){
+ $('item-count').textContent=String(state[tab].length);
+ for(const btn of document.querySelectorAll('[data-tab]'))btn.setAttribute('aria-pressed',String(btn.dataset.tab===tab));
+ $('empty-list').hidden=state[tab].length!==0;$('clear-list').hidden=!state[tab].length;
+ const nodes=state[tab].map((item,i)=>{
+  const row=document.createElement('div');row.className='item';row.setAttribute('aria-current',String(current?.id===item.id));
+  const play=document.createElement('button');play.className='item-play';play.type='button';play.setAttribute('aria-label','Открыть пост @'+item.handle);
+  const thumb=document.createElement('span');thumb.className='thumb';thumb.setAttribute('aria-hidden','true');thumb.textContent=item.type==='photo'?'▧':'▶';
+  const copy=document.createElement('span');copy.className='copy';const title=document.createElement('strong');title.textContent='@'+item.handle;
+  const detail=document.createElement('small');detail.textContent=(item.type==='photo'?'Фото':'Видео')+' · '+item.id;
+  copy.append(title,detail);play.append(thumb,copy);play.addEventListener('click',()=>open(item));
+  const remove=document.createElement('button');remove.type='button';remove.className='item-remove';remove.textContent='×';remove.setAttribute('aria-label','Удалить пост '+(i+1)+' из раздела');
+  remove.addEventListener('click',()=>{state[tab]=state[tab].filter(p=>p.id!==item.id);save();render();});row.append(play,remove);return row;
+ });
+ $('items').replaceChildren(...nodes);
+ const idx=current?state.queue.findIndex(p=>p.id===current.id):-1;
+ $('previous').disabled=idx<=0;$('next').disabled=!state.queue.length||idx>=state.queue.length-1;
+ $('favorite').disabled=!current;$('close-player').disabled=!current;
+ const liked=!!current&&state.favorites.some(p=>p.id===current.id);$('favorite').setAttribute('aria-pressed',String(liked));$('favorite').firstChild.textContent=liked?'★ ':'☆ ';
+}
+function step(n){
+ const idx=current?state.queue.findIndex(p=>p.id===current.id):-1;
+ const post=state.queue[idx+n];if(post)open(post);
+}
+$('post-form').addEventListener('submit',e=>{e.preventDefault();const p=validated();if(p)open(p);});
+$('post-url').addEventListener('input',()=>error());
+$('add-queue').addEventListener('click',()=>{
+ const p=validated();if(!p)return;
+ if(state.queue.some(x=>x.id===p.id)){tab='queue';render();$('player-status').textContent='Пост уже в очереди.';return;}
+ if(state.queue.length>=60){error('Очередь заполнена (60 постов). Удали один из них.');return;}
+ state.queue=addUnique(state.queue,p);save();tab='queue';render();$('player-status').textContent='Пост добавлен в очередь. Нажми на него, чтобы открыть.';
+});
+$('favorite').addEventListener('click',()=>{
+ if(!current)return;
+ if(state.favorites.some(x=>x.id===current.id))state.favorites=state.favorites.filter(x=>x.id!==current.id);
+ else state.favorites=addUnique(state.favorites,current,100,true);
+ save();render();
+});
+$('previous').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));$('close-player').addEventListener('click',closePlayer);
+for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>{tab=button.dataset.tab;render();});
+$('clear-list').addEventListener('click',()=>{if(confirm('Очистить раздел «'+listLabels[tab]+'» на этом устройстве?')){state[tab]=[];save();render();}});
+$('full').addEventListener('click',()=>{if(document.fullscreenElement){void document.exitFullscreen().catch(()=>{});}else if($('stage').requestFullscreen){void $('stage').requestFullscreen().catch(()=>{$('player-status').textContent='Полноэкранный режим недоступен в этом браузере.';});}});
+document.addEventListener('keydown',e=>{
+ if(e.repeat||!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('settings').open||e.target instanceof Element&&e.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
+ if(e.key==='ArrowDown'&&!$('next').disabled){e.preventDefault();step(1);}
+ else if(e.key==='ArrowUp'&&!$('previous').disabled){e.preventDefault();step(-1);}
+});
+window.addEventListener('message',e=>{
+ // Official documented player event, only from the actual current iframe.
+ if(!frame||e.source!==frame.contentWindow||e.origin!==ORIGIN||!e.data||typeof e.data!=='object'||e.data['x-tiktok-player']!==true)return;
+ if(e.data.type==='onPlayerReady'){
+  if(timer!==null){clearTimeout(timer);timer=null;}
+  $('player-status').textContent='Плеер готов. Используй его собственные элементы управления.';
+ } else if(e.data.type==='onPlayerError'||e.data.type==='onError'){
+  if(timer!==null){clearTimeout(timer);timer=null;}
+  $('player-status').textContent='TikTok не смог открыть этот пост. Проверь ссылку или открой оригинал.';
+ }
+});
+$('settings-open').addEventListener('click',()=>{$('settings').showModal();});
+for(const id of ['settings-close','settings-done'])$(id).addEventListener('click',()=>$('settings').close());
+for(const id of ['theme','accent','mode'])$(id).addEventListener('input',()=>patchSetting({[id]:$(id).value}));
+$('reminder').addEventListener('change',()=>patchSetting({reminder:$('reminder').checked}));
+$('reminder-time').addEventListener('change',()=>patchSetting({reminderTime:$('reminder-time').value,reminderDay:''}));
+$('reminder-dismiss').addEventListener('click',()=>{$('reminder-banner').hidden=true;});
+$('reset-settings').addEventListener('click',()=>patchSetting({theme:DEFAULTS.theme,accent:DEFAULTS.accent,mode:DEFAULTS.mode}));
+setInterval(checkReminder,30000);
+settings();render();checkReminder();

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru" data-theme="sky" data-mode="tablet">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#94d4ff"><meta name="description" content="SSA IT: независимый веб-плеер для публичных постов TikTok, локальная очередь, избранное и темы.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src https://www.tiktok.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SSA IT — независимый веб-плеер</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1"><script type="module" src="app.mjs?v=1"></script>
+</head>
+<body>
+<header class="top">
+ <div class="top-inner">
+  <a class="brand" href="/"><img src="/favicon.svg" width="31" height="31" alt=""><span>SSA IT<small>web player</small></span></a>
+  <div class="badge"><span></span> Неофициальный</div>
+  <nav aria-label="Основное меню"><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://www.tiktok.com/login" target="_blank" rel="noopener noreferrer">Вход</a><a href="https://www.tiktok.com/signup" target="_blank" rel="noopener noreferrer">Регистрация</a><button type="button" class="settings-toggle" id="settings-open" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Настройки</span></button></nav>
+ </div>
+</header>
+<main>
+ <section class="intro">
+  <div><p class="eyebrow"><span class="dot"></span> Смотри по-своему</p><h1>Твоя лента.<br><span>Твой стиль.</span></h1><p>Открывай публичные видео и фотопосты в официальном плеере TikTok. Собирай свою очередь и избранное без отдельного аккаунта SSA IT.</p></div>
+  <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><div><strong>Только официальный плеер</strong><small>Вход и регистрация остаются на tiktok.com. Личные данные не запрашиваются.</small></div></div>
+ </section>
+ <div id="reminder-banner" class="reminder-banner" hidden><span>🔥 Пора самостоятельно проверить свои огоньки в TikTok.</span><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">Открыть</a><button type="button" id="reminder-dismiss" aria-label="Закрыть">×</button></div>
+ <section class="workspace" aria-label="Плеер и библиотека">
+  <div class="watch">
+   <form id="post-form" class="input-panel" novalidate>
+    <label for="post-url">Ссылка на публичный пост TikTok</label>
+    <div class="input-row"><input id="post-url" type="url" inputmode="url" maxlength="2048" placeholder="https://www.tiktok.com/@…/video/…" autocomplete="off" required><button type="submit" class="primary">Смотреть</button></div>
+    <div class="input-meta"><small>Полная ссылка из адресной строки · ролик не загружается до нажатия «Смотреть».</small><button type="button" id="add-queue">+ В очередь</button></div>
+    <p id="input-error" class="error" role="alert" hidden></p>
+   </form>
+   <div id="stage" class="stage">
+    <div class="stage-top"><div><span class="dot"></span> <strong>SSA IT PLAYER</strong><small id="post-label">Ожидание ссылки</small></div><div><button type="button" id="full" aria-label="Полноэкранный режим" title="Полноэкранный режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button><button type="button" id="close-player" title="Закрыть плеер" aria-label="Закрыть плеер" disabled>×</button></div></div>
+    <div class="player-wrap" id="player-wrap"><div class="placeholder" id="placeholder"><span class="play-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9 5 12 7-12 7z"/></svg></span><h2>Открой первый пост</h2><p>Вставь полную ссылку TikTok выше. Встроенный плеер откроется здесь.</p><span class="tiny">Без скачивания · без подмены региона</span></div></div>
+    <p id="player-status" class="player-status" role="status" aria-live="polite"></p>
+    <div class="stage-actions"><button type="button" id="previous" disabled>← <span>Предыдущий</span></button><button type="button" id="next" disabled><span>Следующий</span> →</button><button type="button" id="favorite" disabled aria-pressed="false">☆ <span>Избранное</span></button><a id="open-post" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" hidden>Открыть оригинал</a></div>
+   </div>
+  </div>
+  <aside class="library">
+   <div class="library-head"><div><span class="eyebrow">Локальная библиотека</span><h2>Моя подборка</h2></div><span id="item-count" class="count">0</span></div>
+   <div class="tabs" role="group" aria-label="Раздел библиотеки"><button type="button" data-tab="queue" aria-pressed="true">Очередь</button><button type="button" data-tab="favorites" aria-pressed="false">Избранное</button><button type="button" data-tab="history" aria-pressed="false">История</button></div>
+   <div id="items" class="items"></div>
+   <div id="empty-list" class="empty-list"><div>＋</div><strong>Пока пусто</strong><p>Добавь публичные ссылки, чтобы собрать свою подборку.</p></div>
+   <button id="clear-list" class="ghost" type="button" hidden>Очистить раздел</button>
+   <p class="hint">Списки сохраняются только в этом браузере. Ни один пост не открывается автоматически.</p>
+  </aside>
+ </section>
+ <footer><span>© SSA IT · 0.1.0</span><span>Независимый веб-плеер, не официальный клиент TikTok. Не персональная лента и не аккаунт.</span><a href="/">SSAIT.ru</a></footer>
+</main>
+<dialog id="settings" aria-labelledby="settings-title">
+ <div class="dialog-head"><div><p class="eyebrow">SSA IT / Web</p><h2 id="settings-title">Настройки</h2></div><button type="button" id="settings-close" aria-label="Закрыть настройки">×</button></div>
+ <div class="settings-body">
+  <section><h3>Дизайн</h3><div class="field"><label for="theme">Тема</label><select id="theme"><option value="sky">SSA IT · Небо</option><option value="dark">SSA IT · Тёмная</option><option value="amoled">AMOLED · Чёрная</option><option value="oled">OLED · Приглушённая</option><option value="light">Светлая</option></select></div><div class="field"><label for="accent">Цвет кнопок</label><input id="accent" type="color" value="#ff5218"></div><div class="field"><label for="mode">Размер области просмотра</label><select id="mode"><option value="focus">Компактная</option><option value="tablet">Планшет</option><option value="wide">Широкая</option></select></div><p class="hint">Настройки меняют только собственную страницу SSA IT, не интерфейс официального плеера.</p></section>
+  <section><h3>Огоньки · напоминание</h3><div class="field"><label for="reminder">Напоминать вручную проверить серию</label><input id="reminder" type="checkbox" role="switch"></div><div class="field"><label for="reminder-time">Местное время</label><input id="reminder-time" type="time" value="19:00"></div><p class="hint">Работает, пока эта страница открыта. Никаких автоматических сообщений и доступа к личным чатам.</p></section>
+  <section><h3>О моде</h3><p><strong>Сделано полностью на дизайне SSA IT.</strong> Версия 0.1.0. Интерфейс, темы и библиотека — наши, встроенные посты воспроизводит официальный TikTok. Регистрация и вход — только на официальном сайте.</p><p>История и избранное хранятся локально. SSA IT не запрашивает пароли, токены, cookies и не обходит ограничения TikTok.</p><p><a href="https://developers.tiktok.com/docs/en/embed-player" target="_blank" rel="noopener noreferrer">Документация официального плеера</a></p><button id="reset-settings" type="button" class="ghost">Сбросить оформление</button></section>
+ </div>
+ <div class="dialog-foot"><span>Сохраняется автоматически</span><button type="button" class="primary" id="settings-done">Готово</button></div>
+</dialog>
+</body></html>
