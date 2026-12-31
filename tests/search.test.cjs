@@ -78,3 +78,34 @@ test('phone layout, theme and safe text in URL fragment',async()=>{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.close();
 });
+test('bilingual intent, slang, keyboard layout, typo and unknown query',async()=>{
+ const {index,searchDetailed,searchIndex}=await import('../search/index-data.mjs');
+ for(const q of ['игрулечки','поиграть','games','play a game','igry','bujhs']){
+   const got=searchIndex(q);assert.ok(got.length>=11,q);assert.equal(got[0].id,'game-catalog',q);
+ }
+ for(const q of ['racing','races','гонки','гоночки','game racing']){
+   assert.equal(searchIndex(q)[0].id,'ncs',q);assert.ok(searchIndex(q).some(x=>x.id==='drift'),q);
+ }
+ for(const [q,id] of [['картинка','photo'],['photo editor','photo'],['как сделать скидку','percent'],['qr code','qr'],['json editor','json'],['messenger','messenger'],['notes','notes'],['фотаредактор','photo'],['memory','memory'],['audio editor','audio']]) assert.equal(searchIndex(q)[0]?.id,id,q);
+ assert.equal(searchDetailed('bujhs').correction,'игоры');
+ assert.deepEqual(searchIndex('zzqwjk'),[]);
+ assert.ok(searchIndex('игрулечки','Игры').every(x=>x.category==='Игры'));
+ assert.ok(index.length>=37);
+});
+test('all public records have visible SVG icons and valid base pages; actual result layout on phone',async()=>{
+ const page=await browser.newPage({viewport:{width:360,height:800},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ const errors=[];const outside=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(url))outside.push(r.url())});
+ await page.goto(url+'/search/');
+ const links=await page.locator('#results-grid .card').evaluateAll(nodes=>nodes.map(a=>({href:a.getAttribute('href'),shape:!!a.querySelector('.card-icon svg path,.card-icon svg rect,.card-icon svg circle,.card-icon svg line,.card-icon svg polyline'),visible:a.querySelector('.card-icon').getBoundingClientRect().width>0})));
+ assert.ok(links.length>=37);
+ assert.ok(links.every(x=>x.shape&&x.visible),JSON.stringify(links.filter(x=>!x.shape||!x.visible)));
+ for(const {href} of links){assert.equal((await fetch(url+href)).status,200,href);}
+ await page.locator('#query').fill('игрулечки');
+ assert.equal(await page.locator('#results-grid a').first().getAttribute('href'),'/games/');
+ assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('has-query')),true);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.locator('#query').fill('bujhs');assert.ok(await page.locator('#correction').isVisible());
+ await page.locator('#query').fill('расшлвывл');assert.ok(await page.locator('#empty').isVisible());
+ assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
+ await page.close();
+});
