@@ -1,61 +1,29 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141a1a">
-  <meta name="description" content="Собери свой спокойный фон: дождь, ветер и потрескивание огня. Работает офлайн.">
-  <title>Sound Garden — ssait</title>
-  <link rel="stylesheet" href="../portal.css">
-  <link rel="stylesheet" href="../tools/tools.css">
-  <link rel="stylesheet" href="sound-garden.css">
-</head>
-<body>
-  <header class="bar">
-    <a class="brand" href="../"><b>s<span>.</span></b> ssait<span class="slash">/</span></a>
-    <nav><a href="../">Обзор</a><a href="../games/">Игры</a><a href="../chat/">Сообщения</a><a class="active" href="../tools/">Приложения</a></nav>
-    <div class="bar-right"><span class="online"><i></i> ЗВУК СОЗДАЁТСЯ НА УСТРОЙСТВЕ</span><a class="avatar avatar-link" href="../profile/" aria-label="Мой профиль">S</a></div>
-  </header>
-  <main class="layout">
-    <aside class="rail">
-      <div class="rail-label">РАБОЧЕЕ</div><a class="rail-link" href="../"><span>⌂</span>Главная</a>
-      <a class="rail-link" href="../games/"><span>▣</span>Игры</a><a class="rail-link" href="../chat/"><span>◉</span>Сообщения</a>
-      <a class="rail-link selected" href="../tools/"><span>✳</span>Приложения</a><div class="rail-label rail-spaced">ИЗУЧИТЬ</div><a class="rail-link" href="../notes/"><span>▤</span>Журнал</a>
-    </aside>
-    <section class="content tools-content tool-room sound-room">
-      <a class="tool-crumb" href="../tools/">← Все приложения</a>
-      <div class="eyebrow">ЗВУКОВАЯ КОМНАТА · ОФЛАЙН</div>
-      <h1>Собери свой <span>тихий угол.</span></h1>
-      <p class="tools-intro">Дождь, ветер и огонь — смешай слои под своё настроение. Звуки создаются прямо в браузере, интернет не нужен.</p>
-
-      <section class="sound-console" aria-label="Микшер окружающих звуков">
-        <div class="sound-scene" id="sound-scene" aria-hidden="true">
-          <div class="scene-stars">✦ <span>·</span> ✧ <span>·</span> ✦</div>
-          <div class="scene-window"><div class="window-glow"></div><div class="window-rain"></div><div class="window-sill"></div></div>
-          <div class="scene-mug">☕</div><div class="scene-plant">♧</div>
-          <div class="sound-orbit orbit-a"></div><div class="sound-orbit orbit-b"></div>
-        </div>
+<html lang="ru" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151515"><meta name="description" content="Дождь, ветер и камин в браузере.">
+<title>Фоновые звуки — SSAIT</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<script src="/shared/public-suite.js"></script>
+<link rel="stylesheet" href="/studio/ui.css"><link rel="stylesheet" href="/studio/edit.css">
+<link rel="stylesheet" href="/shared/public-suite.css">
+</head><body class="suite-page" data-suite="tools">
+<header class="suite-header"><div class="wrap top-inner"><a class="brand" href="/" aria-label="SSAIT — главная"><img width="34" height="34" alt="" src="/favicon.svg">ssait</a><nav aria-label="Разделы SSAIT"><a class="nav-link" href="/search/" aria-label="Поиск" title="Поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Поиск</span></a><a class="nav-link" href="/tools/" aria-label="Инструменты" title="Инструменты" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/></svg><span>Инструменты</span></a><a class="nav-link" href="/games/" aria-label="Игры" title="Игры"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10c2 0 3 2 4 5l1 3a3 3 0 0 1-5 3l-2-2H9l-2 2a3 3 0 0 1-5-3l1-3c1-3 2-5 4-5Z"/><path d="M7 11v4m-2-2h4m7 0h.01m3 2h.01"/></svg><span>Игры</span></a><a class="nav-link" href="/chat/" aria-label="Сообщения" title="Сообщения"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a8 8 0 0 1-8 8H8l-5 2 1-5a8 8 0 0 1 7-13h2a8 8 0 0 1 8 8Z"/><path d="M8 11h8"/></svg><span>Сообщения</span></a><a class="nav-link" href="/id/" aria-label="SSAIT ID" title="SSAIT ID"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>SSAIT ID</span></a><button type="button" class="icon suite-theme" aria-label="Переключить тему" title="Переключить тему"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button></nav></div></header>
+<main class="wrap suite-main"><a class="suite-crumb" href="/tools/"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Все инструменты</a><div class="suite-title"><span class="suite-symbol"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v4a2 2 0 0 0 2 2h3v-8H6a3 3 0 0 0-3 3v-1a9 9 0 1 1 18 0v4a2 2 0 0 1-2 2h-3v-8h2a3 3 0 0 1 3 3"/></svg></span><div><h1>Фоновые звуки</h1><p>Смешайте дождь, ветер и огонь. Звуки создаются на устройстве.</p></div></div><div class="suite-compact"><section class="sound-console" aria-label="Микшер окружающих звуков">
         <div class="sound-console-body">
-          <div class="sound-status-row"><span class="sound-status" id="sound-status" aria-live="polite"><i></i> ПАУЗА</span><span class="sound-caption">ТРИ СЛОЯ · ТВОЙ МИКС</span></div>
+          <div class="sound-status-row"><span class="sound-status" id="sound-status" aria-live="polite"><i></i> ПАУЗА</span><span class="sound-caption">Три звуковых слоя</span></div>
           <div class="sound-layers">
-            <label class="sound-layer" for="rain-level"><span class="layer-icon rain-icon">⌁</span><span class="layer-copy"><b>Дождь</b><small>Мягкий шум за окном</small></span><input id="rain-level" type="range" min="0" max="100" value="55"><output for="rain-level">55%</output></label>
-            <label class="sound-layer" for="wind-level"><span class="layer-icon wind-icon">〰</span><span class="layer-copy"><b>Ветер</b><small>Низкий гул листвы</small></span><input id="wind-level" type="range" min="0" max="100" value="32"><output for="wind-level">32%</output></label>
-            <label class="sound-layer" for="fire-level"><span class="layer-icon fire-icon">♨</span><span class="layer-copy"><b>Камин</b><small>Шум огня и редкие искры</small></span><input id="fire-level" type="range" min="0" max="100" value="24"><output for="fire-level">24%</output></label>
+            <label class="sound-layer" for="rain-level"><span class="layer-icon rain-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15a5 5 0 1 1 1-10 6 6 0 0 1 11 3h1a4 4 0 0 1 0 8M8 17l-1 3m6-3-1 3m6-3-1 3"/></svg></span><span class="layer-copy"><b>Дождь</b><small>Мягкий шум за окном</small></span><input id="rain-level" type="range" min="0" max="100" value="55"><output for="rain-level">55%</output></label>
+            <label class="sound-layer" for="wind-level"><span class="layer-icon wind-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M5 16h6a3 3 0 1 1-3 3"/></svg></span><span class="layer-copy"><b>Ветер</b><small>Низкий гул листвы</small></span><input id="wind-level" type="range" min="0" max="100" value="32"><output for="wind-level">32%</output></label>
+            <label class="sound-layer" for="fire-level"><span class="layer-icon fire-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 3-5 3-7l3 3Z"/><path d="M12 13c-2 2-3 3-3 5a3 3 0 0 0 6 0c0-2-2-3-3-5Z"/></svg></span><span class="layer-copy"><b>Камин</b><small>Шум огня и редкие искры</small></span><input id="fire-level" type="range" min="0" max="100" value="24"><output for="fire-level">24%</output></label>
           </div>
-          <div class="sound-presets"><span>НАСТРОЕНИЕ</span><button type="button" data-preset="rain">Дождливый вечер</button><button type="button" data-preset="cabin">У камина</button><button type="button" data-preset="wind">Лес после дождя</button></div>
+          <div class="sound-presets"><span>Готовые миксы</span><button type="button" data-preset="rain">Дождливый вечер</button><button type="button" data-preset="cabin">У камина</button><button type="button" data-preset="wind">Лес после дождя</button></div>
           <div class="sound-controls">
             <button type="button" class="sound-play" id="sound-toggle" aria-pressed="false"><span id="sound-toggle-icon">▶</span><span id="sound-toggle-label">Включить звуки</span></button>
-            <label class="master-volume" for="master-level"><span>ОБЩАЯ ГРОМКОСТЬ</span><input id="master-level" type="range" min="0" max="100" value="70"></label>
+            <label class="master-volume" for="master-level"><span>Общая громкость</span><input id="master-level" type="range" min="0" max="100" value="70"></label>
           </div>
-          <div class="sleep-row"><label for="sleep-timer">ТАЙМЕР ТИШИНЫ</label><select id="sleep-timer"><option value="0">Без таймера</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="60">1 час</option></select><span id="sleep-remaining" aria-live="polite">Звуки отключены</span></div>
+          <div class="sleep-row"><label for="sleep-timer">Таймер остановки</label><select id="sleep-timer"><option value="0">Без таймера</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="60">1 час</option></select><span id="sleep-remaining" aria-live="polite">Звуки отключены</span></div>
         </div>
-      </section>
-      <p class="sound-note"><span>◉</span> Первый запуск звука требует нажатия. Уровни и последний микс сохраняются только в этом браузере.</p>
-    </section>
-  </main>
-  <footer class="tool-page-footer"><span>РАБОТАЕТ ОФЛАЙН · ЗВУК СИНТЕЗИРУЕТСЯ НА УСТРОЙСТВЕ</span><a href="../profile/">Мой профиль ↗</a></footer>
-  <script src="../portal.js"></script><script src="sound-garden.js"></script><script src="../offline.js"></script>
-</body>
-</html>
+      </section><p class="suite-hint">Уровни звука и последний микс сохраняются в этом браузере.</p></div><footer class="suite-footer"><span>Звук синтезируется на устройстве</span><a href="/">Главная SSAIT</a></footer></main>
+<script src="sound-garden.js"></script><script defer src="/offline.js"></script>
+</body></html>

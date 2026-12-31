@@ -32,6 +32,9 @@ const required = [
   ].map((name) => 'studio/' + name + '.js'),
 ];
 const optional = [
+  'shared/public-suite.css','shared/public-suite.js','studio/ui.css',
+  'focus/','focus/focus.js','notepad/','notepad/notepad.js',
+  'draw/','draw/draw.js','sound-garden/','sound-garden/sound-garden.js','notes/',
   'shared/snow.js?v=5',
   'chat/object-chat-orange.webp','chat/object-plane.webp','chat/object-heart.webp',
   'favicon.svg',
