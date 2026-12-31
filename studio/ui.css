@@ -972,3 +972,11 @@ body.playing #workspace h1{font-size:clamp(20px,3vw,30px)}
 .numbers button{border-radius:16px;aspect-ratio:1;font-size:24px;background:var(--button);color:var(--inverse)}
 .numbers button:disabled{opacity:.17}
 @media(max-width:600px){.isLanding .top-inner nav #install-link{display:none!important}#site-id span{display:none}.top-inner nav{gap:4px}}
+
+/* Global service search is also visible on the minimal landing header. */
+.isLanding .top-inner nav #site-search{display:flex!important;align-items:center}
+@media(max-width:600px){#site-search span{display:none}}
+
+/* Put duplicate shortcuts in the already available menu on narrow screens. */
+@media(max-width:480px){body:not(.isLanding) .top-inner nav :is(#home-link,#games-link,#chat-link){display:none}}
+@media(max-width:360px){body:not(.isLanding) .top-inner nav #site-id{display:none}}

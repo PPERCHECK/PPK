@@ -17,6 +17,7 @@ $('#site').innerHTML = `
   ${brand}
   <nav aria-label="Разделы">
     ${onGames ? nav('tools/', 'Grid2X2', 'Инструменты', 'home-link') : ''}
+    ${nav('search/', 'Search', 'Поиск', 'site-search')}
     ${nav('id/', 'UserRound', 'SSAIT ID', 'site-id')}
     ${nav('chat/install.html','Download','Установить','install-link')}
     ${nav('chat/', 'MessagesSquare', 'Сообщения', 'chat-link')}
@@ -26,6 +27,7 @@ $('#site').innerHTML = `
   </nav>
   <div id="more" hidden>
     ${[
+      ['search/', 'Search', 'Поиск по SSAIT'],
       ['tools/', 'Grid2X2', 'Инструменты'],
       ['chat/#ai','Sparkles','Помощник SSAIT'],
       ['games/', 'Gamepad2', 'Игры'],
