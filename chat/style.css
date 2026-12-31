@@ -4055,3 +4055,34 @@ dialog.holidayJoke.showCat {width:100vw;height:100vh;height:100dvh;max-height:no
 #maintenanceScreen article {display:grid;gap:16px;max-width:420px;justify-items:center;text-align:center}
 #maintenanceScreen article>svg {color:var(--link)}
 #maintenanceScreen p {overflow-wrap:anywhere;line-height:1.5;margin:0;color:var(--muted)}
+
+/* Live call activities: independent of existing call controls and message styles. */
+.callLayout.hasActivity #tiles {flex:0 1 80px;min-height:44px;}
+.callLayout.hasActivity #tiles .avatar {width:34px;height:34px;}
+.callLayout.hasActivity #tiles .waiting {gap:3px;}
+.callLayout.hasActivity #tiles .waiting small {display:none;}
+.callActivities {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;color:#f5f5f7;background:#17171b;border:1px solid #44454c;border-radius:14px;padding:12px;}
+.activityActions,.activityHead,.activityToolbar,.activityPalette {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.activityActions {justify-content:center;flex:none;}
+.activityHead {justify-content:space-between;margin-bottom:8px;}
+.activityToolbar {margin:8px 0;}
+.activityBtn,.callActivities select {border:1px solid #53545b;border-radius:10px;background:#28282f;color:#f5f5f7;min-height:44px;padding:7px 12px;font:inherit;cursor:pointer;}
+.activityBtn[aria-expanded=true],.activityBtn[aria-pressed=true] {outline:2px solid #91d5ff;outline-offset:1px;}
+.activityBtn:disabled {opacity:.5;cursor:default;}
+.activityColor {width:32px;min-height:32px;padding:0;border-radius:50%;}
+.activityPalette {gap:6px;}
+.activityHint,.activityStatus {font-size:13px;color:#c6c6d0;line-height:1.35;margin:5px 0;}
+.activityStatus:empty {display:none;}
+.activityCanvas {display:block;width:min(100%,720px);height:auto;max-height:none;aspect-ratio:4/3;touch-action:none;border-radius:9px;margin:6px auto;cursor:crosshair;}
+.activityVideo:not([hidden]){display:block;width:min(100%,900px);max-height:42vh;margin:8px auto;background:#000;border-radius:9px;}
+.activityWatchPane select {max-width:100%;flex:1 1 180px;}
+.callActivities [hidden],.callActivities[hidden] {display:none!important;}
+.voiceTranscriptQuick {min-width:36px;min-height:36px;padding:4px;background:var(--wash);border:1px solid var(--stroke);border-radius:8px;color:var(--txt);font-weight:650;}
+.voiceTranscript #voiceTranscriptText {width:100%;resize:vertical;min-height:100px;line-height:1.5;}
+@media (max-width:520px) {
+  .callActivities {padding:8px;}
+  .activityBtn,.callActivities select {font-size:13px;padding:6px 9px;}
+  .activityPalette {flex-basis:100%;}
+  .callLayout.hasActivity #tiles {flex-basis:48px;}
+  .callLayout.hasActivity .callFoot .callRow {padding:0;gap:6px;}
+}
