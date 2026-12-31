@@ -20,7 +20,7 @@ test.before(async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
 });
 test.after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
-const paths=['focus','notepad','draw','sound-garden','notes','id','store'];
+const paths=['focus','notepad','draw','sound-garden','notes','id'];
 for(const width of [1366,390,320])test('standalone services load and fit '+width+'px',async()=>{
  const page=await browser.newPage({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500,serviceWorkers:'block'});
  const errors=[],bad=[];
@@ -85,7 +85,8 @@ test('existing standalone tool data, controls, navigation, and APK links remain 
  await page.goto(url+'/store/');
  assert.ok(await page.locator('a[download="ssait-store.apk"]').isVisible());
  assert.ok(await page.locator('a[download="ssait-messenger.apk"]').isVisible());
- await page.locator('header .brand').click();await page.waitForURL(url+'/');
+ assert.ok(await page.locator('.display img').count()===3);
+ await page.locator('header .brand').click();await page.waitForURL(url+'/chat/');
  await page.close();
 });
 test('standalone tools remain available offline after SSAIT shell is installed',async()=>{
@@ -104,4 +105,17 @@ test('standalone tools remain available offline after SSAIT shell is installed',
  await page.locator('[data-minutes="5"]').click();
  assert.equal(await page.locator('#timer').innerText(),'05:00');
  await context.close();
+});
+
+test('original Store presentation and app downloads remain intact on phone and desktop',async()=>{
+ for(const width of [1366,390,320]){
+  const page=await browser.newPage({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500,serviceWorkers:'block'});
+  await page.goto(url+'/store/');
+  assert.ok(await page.locator('main.market .display img').count()===3);
+  assert.ok(await page.locator('a[download="ssait-store.apk"]').isVisible());
+  assert.ok(await page.locator('a[download="ssait-messenger.apk"]').isVisible());
+  assert.ok(await page.evaluate(()=>!Array.from(document.images).some(im=>!im.complete||!im.naturalWidth)));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.close();
+ }
 });
