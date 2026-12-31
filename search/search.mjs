@@ -1,4 +1,5 @@
-import { categories, searchIndex } from './index-data.mjs?v=1';
+import { categories, searchDetailed } from './index-data.mjs?v=2';
+import { resultIcon } from './icons.mjs?v=2';
 
 const $ = selector => document.querySelector(selector);
 const query = $('#query'), grid = $('#results-grid'), filters = $('#filters');
@@ -20,16 +21,11 @@ function card(item) {
   a.href = item.url;
   const icon = make('div','card-icon');
   icon.setAttribute('aria-hidden','true');
-  if (item.image) {
-    const img = make('img');
-    img.src = item.image; img.alt = ''; img.loading = 'lazy'; img.width = 72; img.height = 72;
-    img.addEventListener('error', () => icon.replaceChildren(make('span','fallback',item.category === 'Игры' ? '🎮' : '✦')), {once:true});
-    icon.append(img);
-  } else icon.textContent = item.glyph;
+  icon.innerHTML = resultIcon(item,23);
   const copy = make('div','copy');
-  const label = make('div','card-label',item.subtype || item.category);
+  const label = make('div','card-label', 'ssait.ru' + item.url);
   if(item.account) label.append(make('span','account-tag',' • Нужен вход'));
-  copy.append(label,make('h3','',item.title),make('p','',item.desc),make('span','destination','ssait.ru' + item.url));
+  copy.append(label,make('h3','',item.title),make('p','',item.desc),make('span','destination',item.subtype || item.category));
   const arrow = make('span','arrow');
   arrow.setAttribute('aria-hidden','true');
   // Constant SVG; query text is never interpolated into markup.
@@ -51,7 +47,10 @@ function putState() {
 }
 function render(saveState = true) {
   const value = query.value.trim();
-  const matches = searchIndex(value,category);
+  const {matches,correction} = searchDetailed(value,category);
+  document.body.classList.toggle('has-query', Boolean(value));
+  $('#correction').hidden=!correction;
+  $('#correction-value').textContent=correction;
   grid.replaceChildren(...matches.map(card));
   $('#results-heading').textContent = value ? 'Результаты поиска' : category === 'Все' ? 'Все сервисы' : category;
   $('#count').textContent = plural(matches.length);
@@ -70,6 +69,7 @@ for (const name of categories) {
 }
 query.addEventListener('input',()=>render());
 $('#search-form').addEventListener('submit',e=>{e.preventDefault();render();$('#results-heading').focus();});
+$('#correction-value').addEventListener('click',()=>{query.value=$('#correction-value').textContent;render();query.focus();});
 $('#clear').addEventListener('click',()=>{query.value='';render();query.focus();});
 $('#reset').addEventListener('click',()=>{query.value='';category='Все';render();query.focus();});
 for (const button of document.querySelectorAll('[data-query]')) button.addEventListener('click',()=>{
@@ -85,7 +85,7 @@ function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   $('#theme').setAttribute('title',theme==='dark'?'Светлая тема':'Тёмная тема');
   $('#theme').setAttribute('aria-label',theme==='dark'?'Светлая тема':'Тёмная тема');
-  document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#111522':'#f6f7fb';
+  document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#141414':'#faf9f7';
 }
 try { setTheme(localStorage.getItem('ssait-theme')==='light'?'light':'dark'); } catch {setTheme('dark');}
 $('#theme').addEventListener('click',()=>{
