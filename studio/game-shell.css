@@ -1,0 +1,311 @@
+/* Public games share SSAIT's actual studio palette, font and controls.
+   Game-world art and game-specific state are deliberately untouched. */
+@font-face{font-family:Onest;src:url(font/onest-cy.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;src:url(font/onest-la.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root[data-game]{color-scheme:dark;--ss-bg:#151515;--ss-panel:#242426;--ss-raised:#353536;--ss-text:#fafaf9;--ss-muted:#b3b3b5;--ss-line:#39393c;--ss-accent:#ff632d;--ss-focus:#77bbff;--ss-success:#71d7a4;--ss-button:#f4f4f3;--ss-inverse:#181819;--mono:Onest,Arial,sans-serif;--sans:Onest,Arial,sans-serif}
+:root[data-game][data-theme=light]{color-scheme:light;--ss-bg:#fff;--ss-panel:#f4f4f3;--ss-raised:#e5e5e5;--ss-text:#191a1c;--ss-muted:#6b6d72;--ss-line:#e4e4e4;--ss-accent:#ff5218;--ss-focus:#1169ee;--ss-success:#19794d;--ss-button:#1b1b1c;--ss-inverse:#fff}
+[data-game] body{font:15px/1.45 Onest,Arial,sans-serif;letter-spacing:-.018em;background:var(--ss-bg);color:var(--ss-text);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+[data-game] :is(button,input,select,textarea,kbd){font-family:Onest,Arial,sans-serif;letter-spacing:normal}
+[data-game] :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--ss-focus);outline-offset:3px}
+[data-game] button:disabled{cursor:not-allowed}
+[data-game] [hidden]{display:none!important}
+[data-game] :is(button,a,select){-webkit-tap-highlight-color:transparent}
+[data-game] .ssait-snow{display:none!important}
+[data-game] :is(.ss-back,.back-link,.memory-back,.back){font:550 14px Onest,Arial,sans-serif;letter-spacing:0;text-transform:none;text-decoration:none;color:var(--ss-text)}
+[data-game][data-embedded=true] :is(.ss-back,.back-link,.memory-back,.back){display:none!important}
+[data-game] :is(.ss-button,.ss-fallback button){font:600 14px Onest,Arial,sans-serif;min-height:44px;padding:9px 16px;border:1px solid var(--ss-line);border-radius:13px;background:var(--ss-panel);color:var(--ss-text);cursor:pointer}
+[data-game] :is(.ss-primary,.ss-fallback button.ss-primary){background:var(--ss-accent);color:#17100d;border:1px solid transparent}
+[data-game] .ss-fallback{height:100%;min-height:100vh;overflow:auto;background:var(--ss-bg);color:var(--ss-text)}
+[data-game] .ss-fallback :is(h1,h2,h3){font-family:Onest,Arial,sans-serif;font-style:normal;letter-spacing:-.035em;text-transform:none;line-height:1.15}
+[data-game] .ss-fallback canvas{display:block;width:100%;height:auto;touch-action:none}
+[data-game] .ss-fallback select{min-height:44px;background:var(--ss-panel);color:var(--ss-text);border:1px solid var(--ss-line);border-radius:12px;padding:8px 12px}
+[data-game] .ss-fallback .ss-secondary{color:var(--ss-muted)}
+/* Smaller games: flat editor surfaces, no marketing hero, room for the play area. */
+[data-game=memory] body:before,[data-game=puzzle] body:before,[data-game=runner] body:before{display:none}
+[data-game=memory] .memory-shell{max-width:740px;padding:clamp(16px,3vw,32px);margin:auto}
+[data-game=memory] .topbar{height:56px;border:0;border-bottom:1px solid var(--ss-line);background:var(--ss-bg);padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+[data-game=memory] .topbar .brand{font-size:20px}
+[data-game=memory][data-embedded=true] .topbar{display:none}
+[data-game=memory] .memory-hero{padding:0 0 16px;align-items:center;gap:14px}
+[data-game=memory] .memory-intro h1{font-size:27px;color:var(--ss-text);margin:0 0 4px;line-height:1.2}
+[data-game=memory][data-embedded=true] .memory-intro h1{display:none}
+[data-game=memory] .memory-intro h1 em{color:inherit}
+[data-game=memory] .memory-intro p{font-size:15px;line-height:1.45;color:var(--ss-muted);max-width:340px}
+[data-game=memory] .memory-controls{background:none;padding:0;gap:8px;flex-wrap:wrap}
+[data-game=memory] .memory-controls label{font:550 13px Onest,Arial,sans-serif;color:var(--ss-muted);text-transform:none}
+[data-game=memory] .memory-controls select,[data-game=memory] .memory-controls button,[data-game=memory] .memory-win button{min-height:44px;height:auto;padding:10px 13px;border:1px solid var(--ss-line);border-radius:13px;background:var(--ss-panel);color:var(--ss-text);font:600 14px Onest,Arial,sans-serif;text-transform:none}
+[data-game=memory] .memory-controls button,[data-game=memory] .memory-win button{background:var(--ss-accent);color:#17100d;border:0}
+[data-game=memory] .memory-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:14px 8px;background:var(--ss-panel);border:1px solid var(--ss-line);border-radius:18px}
+[data-game=memory] .memory-status>i{display:none}
+[data-game=memory] .memory-status>div{min-width:0;gap:2px}
+[data-game=memory] .memory-status small{font:500 12px Onest,Arial,sans-serif;color:var(--ss-muted);letter-spacing:normal}
+[data-game=memory] .memory-status b{font-size:17px;font-weight:650;color:var(--ss-text)}
+[data-game=memory] .memory-board-wrap{padding:12px;margin-top:12px;min-height:0;border:1px solid var(--ss-line);background:var(--ss-panel);border-radius:20px}
+[data-game=memory] .memory-board{grid-template-columns:repeat(4,minmax(0,1fr));max-width:min(100%,520px,calc((100vh - 194px)*.83));gap:9px;margin:auto}
+[data-game=memory] .memory-board .memory-card{aspect-ratio:1/1;border:1px solid var(--ss-line);border-radius:14px;background:var(--ss-raised);box-shadow:none}
+[data-game=memory] .memory-board .memory-card:before{content:'';display:block;width:36%;height:36%;margin:auto;background:url('/favicon.svg') center/contain no-repeat;opacity:.94}
+[data-game=memory] .memory-board .memory-card:is(.matched,.open):before{content:none}
+[data-game=memory] .memory-board .memory-card:is(.matched,.open){border:1px solid var(--ss-line);background:#faf9f7;box-shadow:none;color:#b43c28;font:650 clamp(20px,4vw,36px)/1 Arial,sans-serif}
+[data-game=memory] .memory-board .memory-card.matched{background:#dbefe4;color:#215d42;border-color:#76b493}
+[data-game=memory] .memory-board .memory-card:is(.matched,.open)[data-symbol$="♠"],[data-game=memory] .memory-board .memory-card:is(.matched,.open)[data-symbol$="♣"]{color:#202124}
+[data-game=memory] .memory-win{inset:10px;background:var(--ss-panel);border:1px solid var(--ss-line);backdrop-filter:none;color:var(--ss-text)}
+[data-game=memory] .memory-win small{font-size:14px;color:var(--ss-muted)}
+[data-game=memory] .memory-win b{font-size:23px}
+[data-game=memory] .memory-foot{margin:12px 0 0;font:13px Onest,Arial,sans-serif;color:var(--ss-muted)}
+[data-game=memory] .memory-foot a{display:none}
+[data-game=puzzle]{--shift-bg:var(--ss-bg);--shift-panel:var(--ss-panel);--shift-line:var(--ss-line);--shift-text:var(--ss-text);--shift-muted:var(--ss-muted);--shift-mint:var(--ss-accent);--shift-yellow:var(--ss-text);--shift-orange:var(--ss-accent);--shift-mono:Onest,Arial,sans-serif}
+[data-game=puzzle] .shift-header{background:var(--ss-bg);border-color:var(--ss-line);height:56px}
+[data-game=puzzle][data-embedded=true] .shift-header{display:none}
+[data-game=puzzle] .shift-layout{max-width:1040px;min-height:0;padding:20px;align-items:start;grid-template-columns:230px minmax(0,1fr);gap:20px}
+[data-game=puzzle] .shift-info{padding:0;min-width:0}
+[data-game=puzzle] .shift-info h1{font-size:26px;line-height:1.2;letter-spacing:-.035em;margin:0 0 8px}
+[data-game=puzzle][data-embedded=true] .shift-info h1{display:none}
+[data-game=puzzle] .shift-info>p{font-size:15px;line-height:1.5;color:var(--ss-muted);max-width:none}
+[data-game=puzzle] :is(.shift-kicker,.shift-mission,.shift-next,.shift-footer,.caption-center){display:none}
+[data-game=puzzle] .level-picker{border:0;margin-top:20px;padding:0}
+[data-game=puzzle] .picker-heading,[data-game=puzzle] .shift-best{font:500 13px Onest,Arial,sans-serif;color:var(--ss-muted);letter-spacing:0}
+[data-game=puzzle] .level-buttons{gap:6px;flex-wrap:wrap}
+[data-game=puzzle] .level-button{width:39px;height:42px;border-radius:12px;border:1px solid var(--ss-line);background:var(--ss-panel);color:var(--ss-text);font-size:15px}
+[data-game=puzzle] .level-button.active{background:var(--ss-accent);color:#17100d;border:0}
+[data-game=puzzle] .shift-game{max-width:640px;padding:16px;background:var(--ss-panel);border:1px solid var(--ss-line);border-radius:20px;box-shadow:none}
+[data-game=puzzle] .board-top .section-kicker,[data-game=puzzle] .move-counter small{font:500 13px Onest,Arial,sans-serif;color:var(--ss-muted);letter-spacing:0}
+[data-game=puzzle] .board-top h2{color:var(--ss-text);font-size:21px}
+[data-game=puzzle] .move-counter b{font:650 22px Onest,Arial,sans-serif;color:var(--ss-text)}
+[data-game=puzzle] .board-frame{padding:10px;background:var(--ss-bg);border:1px solid var(--ss-line);border-radius:16px}
+[data-game=puzzle] .board-meta,[data-game=puzzle] .board-caption{color:var(--ss-muted);font:500 12px Onest,Arial,sans-serif;letter-spacing:0}
+[data-game=puzzle] .board-meta>span:first-child{color:var(--ss-muted)}
+[data-game=puzzle] #tile-hint{max-width:50%;text-align:right}
+[data-game=puzzle] .circuit-board{background:var(--ss-panel);gap:6px;max-width:min(100%,490px);margin:auto}
+[data-game=puzzle] .circuit-tile{background:var(--ss-raised);border-color:var(--ss-line);color:var(--ss-accent);border-radius:12px}
+[data-game=puzzle] .circuit-tile.blank{background:transparent}
+[data-game=puzzle] .circuit-tile.active:hover{background:var(--ss-raised);border-color:var(--ss-accent)}
+[data-game=puzzle] .circuit-tile.goal .tile-node,[data-game=puzzle] .circuit-tile.start .tile-node{color:var(--ss-text);background:var(--ss-bg)}
+[data-game=puzzle] .circuit-tile::before,[data-game=puzzle] .circuit-arm{box-shadow:none}
+[data-game=puzzle] .board-frame.connected .circuit-tile.active{color:var(--ss-success)}
+[data-game=puzzle] .signal-live{box-shadow:none}
+[data-game=puzzle] .shift-actions{flex-wrap:wrap;gap:8px}
+[data-game=puzzle] .shift-button{min-height:44px;font:600 14px Onest,Arial,sans-serif;color:var(--ss-text);border:1px solid var(--ss-line);border-radius:13px;background:var(--ss-raised)}
+[data-game=puzzle] .button-next{background:var(--ss-accent);color:#17100d;border:0}
+[data-game=puzzle] .shift-message{font-size:14px;color:var(--ss-muted)}
+[data-game=puzzle] .shift-message.success{color:var(--ss-success)}
+/* Canvas games preserve their original game art; menus/HUD follow the studio. */
+[data-game=runner]{--bg:var(--ss-bg);--text:var(--ss-text);--muted:var(--ss-muted);--panel:var(--ss-panel);--lime:var(--ss-accent);--purple:var(--ss-text)}
+[data-game=runner] .run-header{height:54px;background:var(--ss-bg);border:0;backdrop-filter:none;padding:0 20px}
+[data-game=runner][data-embedded=true] .run-header{height:46px;justify-content:flex-end}
+[data-game=runner] .run-badge{display:none}
+[data-game=runner] .run-header button,[data-game=drift] header>button{width:auto;min-width:42px;min-height:42px;border-radius:12px;padding:8px 13px;background:var(--ss-panel);color:var(--ss-text);border:1px solid var(--ss-line);font:600 14px Onest,Arial,sans-serif}
+[data-game=runner] .run-layout{max-width:1240px;padding:12px 20px 20px;min-height:0;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:start}
+[data-game=runner] .run-stage,[data-game=drift] .race{height:min(71vh,680px);min-height:350px;border:1px solid var(--ss-line);border-radius:20px;box-shadow:none}
+[data-game=runner] .stage-vignette{display:none}
+[data-game=runner] .run-overlay{background:#0005}
+[data-game=runner] .overlay-card{margin:auto;min-width:0;width:min(380px,90%);padding:24px;background:#1f1f20;border:1px solid #444;border-radius:20px;backdrop-filter:none;box-shadow:none;color:#fafaf9}
+[data-game=runner] .overlay-card h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;line-height:1.1;margin:0 0 10px}
+[data-game=runner] .overlay-card h1 br{display:none}
+[data-game=runner] .overlay-card h1 em{color:inherit}
+[data-game=runner] .overlay-card p{font-size:15px;line-height:1.5;color:#b3b3b5}
+[data-game=runner] .overlay-card>small{font:500 12px Onest,Arial,sans-serif;color:#b3b3b5;text-transform:none;letter-spacing:0}
+[data-game=runner] .overlay-card button,[data-game=runner] .jump-button{min-height:44px;border:0;background:#ff632d;color:#18110c;font:600 15px Onest,Arial,sans-serif;border-radius:13px;padding:12px;box-shadow:none}
+[data-game=runner] .overlay-eyebrow,[data-game=runner] .run-kicker,[data-game=runner] .run-tip,[data-game=runner] .next-game,[data-game=runner] .run-distance{display:none}
+[data-game=runner] .run-chip,[data-game=runner] .pause-button{background:#242426;color:#fff;border:1px solid #39393c;border-radius:12px;font:600 14px Onest,Arial,sans-serif}
+[data-game=runner] .pause-button{width:44px;height:44px;opacity:1}
+[data-game=runner] .run-hud>div:first-child{background:#242426;border-radius:13px;padding:9px 12px}
+[data-game=runner] .run-hud small{font:500 12px Onest,Arial,sans-serif;color:#b3b3b5}
+[data-game=runner] .run-hud>div>b{font:650 22px Onest,Arial,sans-serif;color:#fff}
+[data-game=runner] .run-info,[data-game=drift] .race-aside{padding:16px;background:var(--ss-panel);color:var(--ss-text);border:1px solid var(--ss-line);border-radius:20px}
+[data-game=runner] .run-info h2{font-size:21px;line-height:1.3;margin:0 0 8px}
+[data-game=runner] .run-info h2 br{display:none}
+[data-game=runner] .run-info>p,[data-game=runner] .run-rule{font:14px/1.5 Onest,Arial,sans-serif;color:var(--ss-muted)}
+[data-game=runner] .run-rule>b{font:600 14px Onest,Arial,sans-serif;color:var(--ss-text)}
+[data-game=runner] .run-rule kbd{font:600 12px Onest,Arial,sans-serif;padding:4px 6px;border-radius:7px;background:var(--ss-bg);color:var(--ss-text);border:1px solid var(--ss-line)}
+[data-game=drift] header{height:54px;padding:0 20px;background:var(--ss-bg);border:0}
+[data-game=drift][data-embedded=true] header{height:46px;justify-content:flex-end}
+[data-game=drift][data-embedded=true] header>div{display:none}
+[data-game=drift] header>div{font:700 19px Onest,Arial,sans-serif;color:var(--ss-text);letter-spacing:0}
+[data-game=drift] header>div b{color:var(--ss-text)}
+[data-game=drift] header small{display:none}
+[data-game=drift] main{max-width:1240px;padding:12px 20px 20px;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}
+[data-game=drift] .race-tag,[data-game=drift] .countdown,[data-game=drift] .hud-speed,[data-game=drift] .race-bottom{background:#242426;color:#fafaf9;border:1px solid #39393c;border-radius:13px;font:600 14px Onest,Arial,sans-serif;box-shadow:none}
+[data-game=drift] .race-tag i{background:#ff632d}
+[data-game=drift] .countdown{max-width:90%;text-align:center;white-space:normal;padding:12px 15px}
+[data-game=drift] .hud-speed b{font:650 25px Onest,Arial,sans-serif}
+[data-game=drift] .hud-speed small,[data-game=drift] .hud-speed span{font:500 11px Onest,Arial,sans-serif;color:#b3b3b5}
+[data-game=drift] .race-bottom{left:10px;right:10px;bottom:10px;padding:11px 14px;gap:6px}
+[data-game=drift] .race-bottom small{font:500 11px Onest,Arial,sans-serif;color:#b3b3b5}
+[data-game=drift] .race-bottom b{font:650 14px Onest,Arial,sans-serif;color:#fff}
+[data-game=drift] .key-help{margin:0;padding:0;border:0;gap:10px;font:14px Onest,Arial,sans-serif;color:var(--ss-muted);grid-template-columns:1fr}
+[data-game=drift] .key-help>b{grid-column:auto;font:650 15px Onest,Arial,sans-serif;color:var(--ss-text)}
+[data-game=drift] .key-help kbd{font:650 12px Onest,Arial,sans-serif;background:var(--ss-bg);color:var(--ss-text);border:1px solid var(--ss-line);border-radius:6px}
+[data-game=drift] .mobile-wheel button,[data-game=game] .mobile-controls button,[data-game=crafting] :is(.touch-pad,.touch-actions) button{width:44px;height:44px;background:#242426;color:#fafaf9;border:1px solid #39393c;border-radius:12px;box-shadow:none}
+[data-game=gta] :is(.brand,.mission h3,.chip,.chip span,.key,.start,h1){font-family:Onest,Arial,sans-serif;letter-spacing:normal;text-shadow:none}
+[data-game=gta] :is(.chip,.mission,.help,.map,.toast){background:#242426;color:#fafaf9;border:1px solid #39393c;border-radius:14px;backdrop-filter:none;box-shadow:none}
+[data-game=gta] .brand small,[data-game=gta] .right,[data-game=gta] .eyebrow,[data-game=gta] .note{display:none}
+[data-game=gta] .brand{background:#242426;color:#fafaf9;padding:10px 14px;border-radius:12px;font-size:17px}
+[data-game=gta][data-embedded=true] .brand{visibility:hidden}
+[data-game=gta] .chip b,[data-game=gta] .mission h3{color:#ff632d}
+[data-game=gta] .chip span{font-size:12px;color:#b3b3b5;margin-bottom:0}
+[data-game=gta] .mission p,[data-game=gta] .help{font-size:13px}
+[data-game=gta] .intro{background:#0008}
+[data-game=gta] .intro .card{padding:26px;background:#242426;border:1px solid #39393c;color:#fafaf9;box-shadow:none}
+[data-game=gta] .intro h1{font:740 32px/1.1 Onest,Arial,sans-serif;color:#fafaf9;margin:0 0 10px}
+[data-game=gta] .intro h1 br{display:none}
+[data-game=gta] .intro h1 em{color:#ff632d}
+[data-game=gta] .intro .card p{font-size:15px;color:#b3b3b5}
+[data-game=gta] .start{font:650 15px Onest,Arial,sans-serif;background:#ff632d;color:#18110c;box-shadow:none;min-height:44px;border-radius:13px}
+[data-game=gta] .mobile-city{display:none}
+[data-game=gta] .mobile-city button{pointer-events:auto;width:44px;height:44px;touch-action:none;background:#242426;color:#fafaf9;border:1px solid #39393c;border-radius:12px;font-size:17px}
+/* 3D game screens use the same opaque HUD, without blurring the actual world. */
+[data-game=crafting] :is(header,.help,.center-tip,.hotbar,.toast),
+[data-game=game] :is(.gamebar,.mission,.prompt,.controls,.toast){border:1px solid #39393c;background:#242426;color:#fafaf9;backdrop-filter:none;box-shadow:none;border-radius:14px;letter-spacing:normal}
+[data-game=crafting] header,[data-game=game] .gamebar{border-radius:0;height:56px;display:flex;align-items:center}
+[data-game=crafting] header .title,[data-game=game] .game-title b{font:650 17px Onest,Arial,sans-serif;color:#fafaf9;letter-spacing:0}
+[data-game=crafting] .title b,[data-game=game] .game-title em{color:#fafaf9}
+[data-game=crafting] .title small,[data-game=game] .game-title small{display:none}
+[data-game=crafting][data-embedded=true] header .title,[data-game=game][data-embedded=true] .game-title{display:none}
+[data-game=crafting] header>button,[data-game=game] .icon-btn{font:600 14px Onest,Arial,sans-serif;min-height:42px;min-width:42px;padding:8px 13px;border-radius:12px;color:#fafaf9;background:#353536;border:1px solid #49494a}
+[data-game=crafting][data-embedded=true] header{justify-content:flex-end}
+[data-game=crafting] .help{top:68px;font-size:13px}
+[data-game=crafting] .help b,[data-game=game] .mission small,[data-game=game] .controls small{font:500 12px Onest,Arial,sans-serif;color:#b3b3b5}
+[data-game=crafting] .help span,[data-game=game] .mission b{font:500 14px Onest,Arial,sans-serif;color:#fafaf9}
+[data-game=crafting] .center-tip{font-size:15px;max-width:90%;text-align:center}
+[data-game=crafting] .slot{border:1px solid #49494a;border-radius:10px;background:#353536;color:white;font:600 13px Onest,Arial,sans-serif}
+[data-game=crafting] .slot.selected{border:2px solid #ff632d;box-shadow:none}
+[data-game=crafting] .slot small{font:600 11px Onest,Arial,sans-serif}
+[data-game=crafting] .slot .swatch{border-radius:5px}
+[data-game=crafting] .shade,[data-game=game] .vignette{display:none}
+[data-game=game] .hud{top:68px;left:16px;gap:9px}
+[data-game=game] .mission-dot{background:#ff632d;box-shadow:none}
+[data-game=game] .map-wrap,[data-game=game] .speedometer{border:1px solid #39393c;background:#242426;border-radius:13px;overflow:hidden}
+[data-game=game] .map-label,[data-game=game] .status{display:none}
+[data-game=game] .center-msg{padding:12px;background:#242426;border-radius:14px;text-shadow:none;max-width:90%}
+[data-game=game] .controls kbd,[data-game=game] .prompt kbd{font:600 12px Onest,Arial,sans-serif;color:#fafaf9;border-radius:7px}
+[data-game=game] .mobile-controls .mobile-e,[data-game=crafting] .touch-actions #touch-jump,[data-game=crafting] .touch-actions #touch-place{background:#ff632d;color:#17100d;border:0;border-radius:12px}
+[data-game] :is(.loading,.load){background:var(--ss-bg);color:var(--ss-text);font:600 15px Onest,Arial,sans-serif;letter-spacing:normal}
+[data-game] :is(.loading,.load) small{font:14px Onest,Arial,sans-serif;color:var(--ss-muted)}
+/* Racing menu keeps car/tracks imagery and all 7 tabs; replaces decorative surfaces. */
+[data-game=ncs]{--accent:#ff632d}
+[data-game=ncs] #hub{font-family:Onest,Arial,sans-serif}
+[data-game=ncs] #hub:before,[data-game=ncs] #hub:after{background:var(--ss-bg);filter:none}
+[data-game=ncs] #hub .ncs{transform:none;font-style:normal;letter-spacing:-.055em;font-weight:700;color:var(--ss-text)}
+[data-game=ncs] #hub .ncs:after{transform:none;box-shadow:none;background:var(--ss-accent)}
+[data-game=ncs] #hub .topbar{border-color:var(--ss-line)}
+[data-game=ncs] #hub .topbar button{font-family:Onest,Arial,sans-serif;text-transform:none;letter-spacing:normal;color:var(--ss-muted)}
+[data-game=ncs] #hub .topbar button:is(.selected,:hover,:focus-visible){color:var(--ss-accent);border-color:currentColor}
+[data-game=ncs] #hub .tiles button,[data-game=ncs] .choose button{border-radius:1em;box-shadow:none}
+[data-game=ncs] #hub .tiles button:is(:hover,:focus-visible),[data-game=ncs] .choose button:is(:hover,:focus-visible){box-shadow:0 0 0 .16em var(--ss-accent);transform:none}
+[data-game=ncs] #hub .tile{background-color:#242426}
+[data-game=ncs] #hub .tag{background:#242426;border-radius:.65em;text-transform:none;letter-spacing:normal}
+[data-game=ncs] #hub .tile footer{background:#242426;padding:1.2em;color:#fafaf9}
+[data-game=ncs] #hub .tile b,[data-game=ncs] .tools span{font-family:Onest,Arial,sans-serif;font-style:normal;text-transform:none;letter-spacing:-.025em;font-weight:700}
+[data-game=ncs] #hub #pass{background:#353536}
+[data-game=ncs] #hub #pass:before,[data-game=ncs] #hub .art:after{display:none}
+[data-game=ncs] #hub #start{background:#ff632d}
+[data-game=ncs] #hub .tools button,[data-game=ncs] #hub .hubFoot button{background:#242426;color:#fafaf9;border-radius:.7em}
+[data-game=ncs] #hub .hubFoot,[data-game=ncs] #hub #xp{color:var(--ss-text);text-shadow:none}
+[data-game=ncs] #boot{background:var(--ss-bg)}
+[data-game=ncs] #bootTitle{font-family:Onest,Arial,sans-serif;letter-spacing:-.035em}
+/* Keep all controls comfortably tappable. */
+@media(max-width:800px){
+[data-game=runner] .run-layout,[data-game=drift] main{grid-template-columns:minmax(0,1fr);padding:6px;gap:12px}
+[data-game=runner] .run-info{display:block}
+[data-game=runner] .run-rule{margin-top:8px;padding-top:8px}
+[data-game=runner] .run-stage,[data-game=drift] .race{height:min(70vh,600px);min-height:340px}
+[data-game=runner] .run-info h2{font-size:18px}
+[data-game=runner] .run-info>p{margin:0}
+[data-game=runner] .run-info,[data-game=drift] .race-aside{padding:12px}
+[data-game=drift] .key-help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px}
+[data-game=drift] .key-help>b{grid-column:span 2}
+[data-game=drift] .mobile-wheel{display:flex;bottom:88px}
+[data-game=drift] .race-bottom{padding:10px 8px}
+[data-game=drift] .race-bottom b,[data-game=drift] .race-bottom small{font-size:11px}
+[data-game=puzzle] .shift-layout{display:flex;flex-direction:column;align-items:stretch;padding:10px;gap:10px}
+[data-game=puzzle] .shift-info{display:block}
+[data-game=puzzle] .shift-info>p{font-size:14px}
+[data-game=puzzle] .level-picker{margin-top:9px}
+[data-game=puzzle] .picker-heading{display:flex;justify-content:space-between}
+[data-game=puzzle] .shift-best{display:flex;padding:5px 0;margin-top:5px}
+[data-game=puzzle] .shift-game{padding:10px}
+[data-game=puzzle] .board-meta{font-size:10px}
+}
+@media(max-width:600px){
+[data-game=memory] .memory-shell{padding:10px}
+[data-game=memory] .memory-hero{display:block}
+[data-game=memory] .memory-intro p{font-size:14px;margin:0 0 8px}
+[data-game=memory] .memory-controls{display:flex;gap:7px;margin:0}
+[data-game=memory] .memory-controls label{width:100%}
+[data-game=memory] .memory-status small{font-size:11px}
+[data-game=memory] .memory-status b{font-size:14px}
+[data-game=memory] .memory-board{max-width:100%;gap:7px}
+[data-game=memory] .memory-board-wrap{padding:10px}
+[data-game=memory] .memory-foot{font-size:11px}
+[data-game=runner] .run-stage{height:min(67vh,480px)}
+[data-game=runner] .run-hud{top:9px;left:9px;right:9px}
+[data-game=runner] .overlay-card{padding:18px}
+[data-game=runner] .overlay-card p{font-size:14px}
+[data-game=runner] .jump-button{display:block}
+[data-game=drift] .race-tag{display:none}
+[data-game=gta] .top{top:8px;left:8px;right:8px}
+[data-game=gta] .brand{display:none}
+[data-game=gta] .stats{margin-left:auto}
+[data-game=gta] .mission{top:65px;left:8px;max-width:calc(100% - 112px);width:185px;padding:8px}
+[data-game=gta] .mission p{font-size:12px}
+[data-game=gta] .map{right:8px;top:65px;width:96px;height:96px}
+[data-game=gta] .help{display:none}
+[data-game=gta] .mobile-city{display:flex;position:absolute;bottom:13px;left:10px;right:10px;justify-content:space-between;align-items:end;pointer-events:none}
+[data-game=gta] .city-pad{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+[data-game=gta] .city-pad button:first-child{grid-column:2}
+[data-game=gta] .city-pad button:nth-child(2){grid-column:1;grid-row:2}
+[data-game=gta] .city-pad button:nth-child(3){grid-column:2;grid-row:2}
+[data-game=gta] .city-pad button:nth-child(4){grid-column:3;grid-row:2}
+[data-game=gta] .city-actions{display:flex;gap:6px}
+[data-game=crafting] .help{left:8px;top:64px;max-width:90%;padding:8px 10px}
+[data-game=crafting] .help span{font-size:11px}
+[data-game=crafting] .touch-actions{right:9px}
+[data-game=game] .hud{left:8px;top:62px}
+[data-game=game] .mission{min-width:0}
+[data-game=game] .mission b{font-size:12px}
+[data-game=game] .center-msg{top:32%}
+}
+@media(prefers-reduced-motion:reduce){[data-game] :is(.memory-card,.circuit-tile,.shift-button){animation:none;transition:none}}
+
+@media(pointer:coarse){
+[data-game=gta] .mobile-city{display:flex;position:absolute;bottom:13px;left:10px;right:10px;justify-content:space-between;align-items:end;pointer-events:none}
+[data-game=gta] .city-pad{display:grid;grid-template-columns:repeat(3,44px);gap:4px}
+[data-game=gta] .city-pad button:first-child{grid-column:2}
+[data-game=gta] .city-pad button:nth-child(2){grid-column:1;grid-row:2}
+[data-game=gta] .city-pad button:nth-child(3){grid-column:2;grid-row:2}
+[data-game=gta] .city-pad button:nth-child(4){grid-column:3;grid-row:2}
+[data-game=gta] .city-actions{display:flex;gap:6px}
+[data-game=gta] .help{display:none}
+[data-game=runner] .jump-button{display:block}
+[data-game=drift] .mobile-wheel{display:flex;bottom:88px;position:absolute;left:12px;gap:6px}
+}
+
+/* Canvas fills the window; instructions are compact, not promotional panels. */
+[data-game=runner] .run-layout,[data-game=drift] main{max-width:none;grid-template-columns:1fr;padding:6px;gap:0}
+[data-game=runner] .run-stage,[data-game=drift] .race{height:calc(100vh - 64px);height:calc(100dvh - 64px);min-height:300px;max-height:none}
+[data-game=runner] .run-info,[data-game=drift] .race-aside{display:none}
+[data-game=drift] .countdown{pointer-events:none}
+[data-game=drift] header .drive-help{margin-right:auto;min-width:0;color:var(--ss-muted);font:500 13px Onest,Arial,sans-serif}
+[data-game=runner] .overlay-card{width:min(360px,92%)}
+[data-game=memory] .memory-board{max-width:min(100%,620px,calc((100vh - 182px)*.90))}
+[data-game=memory] .memory-shell{max-width:780px}
+[data-game=puzzle] .shift-layout{max-width:1020px;padding:12px;gap:14px}
+[data-game=puzzle] .shift-game{max-width:740px}
+[data-game=puzzle] .circuit-board{max-width:min(100%,620px,calc(100vh - 160px))}
+@media(max-width:800px){[data-game=drift] header .drive-help{display:none}}
+@media(max-width:600px){[data-game=memory] .memory-board,[data-game=puzzle] .circuit-board{max-width:100%}}
+
+[data-game=crafting][data-embedded=true] body:not(:has(.craft-compatible))>header,[data-game=game][data-embedded=true] body:not(.beblox-compatible)>.gamebar{left:auto;top:8px;right:8px;width:auto;height:auto;min-height:44px;gap:8px;border-radius:14px;padding:5px}
+[data-game=crafting][data-embedded=true] body>.help,[data-game=game][data-embedded=true] .hud{top:8px}
+[data-game=crafting] body>.help{color:#fafaf9}
+[data-game=crafting] body>.help summary{font-weight:600;cursor:pointer}
+[data-game=crafting] body>.help:not([open]) span{display:none}
+[data-game=crafting] body>.help[open] span{display:block}
+[data-game=crafting] body>.help[open] summary{margin-bottom:5px}
+[data-game=crafting] body>.help summary::marker{color:#ff632d}
+[data-game=crafting] .center-tip.hide{pointer-events:none}
+[data-game=crafting] .craft-play{max-width:none;grid-template-columns:minmax(0,1fr) 250px}
+[data-game=crafting] .craft-field #craft-map{height:calc(100vh - 120px);min-height:300px}
+[data-game=puzzle] .circuit-board{max-width:min(100%,600px,calc(100vh - 220px))}
+@media(max-width:800px){[data-game=crafting] .craft-play{grid-template-columns:1fr}[data-game=crafting] .craft-field #craft-map{height:clamp(280px,44vh,460px)}}
+@media(max-width:600px){[data-game=puzzle] .circuit-board{max-width:100%}}

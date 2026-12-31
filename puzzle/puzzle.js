@@ -42,7 +42,7 @@ function createLevel() {
   document.querySelector('#level-title').textContent = levels[levelIndex].title;
   document.querySelector('#move-count').textContent = '00';
   document.querySelector('#best-moves').textContent = saved.best[levelIndex + 1] || '—';
-  document.querySelector('#tile-hint').textContent = 'НАЖМИ НА ДЕТАЛЬ, ЧТОБЫ ПОВЕРНУТЬ';
+  document.querySelector('#tile-hint').textContent = 'Нажми на деталь';
   document.querySelector('.board-frame').classList.remove('connected');
   message.className = 'shift-message';
   message.textContent = 'Найди дорогу от маяка к выходу.';
@@ -51,7 +51,7 @@ function createLevel() {
 
 function renderLevels() {
   const host = document.querySelector('#level-buttons'); host.replaceChildren();
-  document.querySelector('#unlock-status').textContent = `${String(saved.unlocked).padStart(2, '0')} / 05 ОТКРЫТО`;
+  document.querySelector('#unlock-status').textContent = `${String(saved.unlocked).padStart(2, '0')} / 05 открыто`;
   levels.forEach((item, index) => {
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'level-button' + (index === levelIndex ? ' active' : '');
@@ -143,7 +143,7 @@ document.querySelector('#hint-button').addEventListener('click', () => {
   document.querySelector('#tile-hint').textContent = 'ПУТЬ ПОДСВЕЧЕН · ПОПРОБУЙ СОБРАТЬ ЕГО';
   hintTimer = setTimeout(() => {
     board.querySelectorAll('.path-hint').forEach(tile => tile.classList.remove('path-hint'));
-    document.querySelector('#tile-hint').textContent = solved ? 'СИГНАЛ ПРОШЁЛ ПО ЦЕПИ' : 'НАЖМИ НА ДЕТАЛЬ, ЧТОБЫ ПОВЕРНУТЬ';
+    document.querySelector('#tile-hint').textContent = solved ? 'СИГНАЛ ПРОШЁЛ ПО ЦЕПИ' : 'Нажми на деталь';
   }, 1700);
 });
 document.querySelector('#reset-button').addEventListener('click', createLevel);

@@ -141,6 +141,10 @@ $('.cards').addEventListener(
       notes: 'NotebookPen',
       pixel: 'Pencil',
       sound: 'Headphones',
+      percent: 'Percent', units: 'Ruler', ratio: 'Ratio', clockcalc: 'Timer', dates: 'CalendarDays', json: 'Code',
+      ncs: 'Car', tower: 'Layers3', order: 'Grid3X3', game: 'Building2', gta: 'Building2',
+      crafting: 'Package', drift: 'Gauge', runner: 'Zap', puzzle: 'BrainCircuit',
+      typing: 'Keyboard', memory: 'Layers3',
     };
     el.outerHTML = icon(replacement[id] || 'Gamepad2', 60);
   },
@@ -283,7 +287,7 @@ document.addEventListener('click', (e) => {
   }
 });
 const editors = {
-  arcade: () => import('./arcade.js?v=20001'),
+  arcade: () => import('./arcade.js?v=20003'),
   extras: () => import('./extras.js?v=20001'),
   train: () => import('./train.js'),
   desk: () => import('./desk.js'),
@@ -310,7 +314,8 @@ async function route() {
   const landing = document.body.dataset.page==='home' && !id;
   document.body.classList.toggle('isLanding',landing);
   $('meta[name=theme-color]').content=document.documentElement.dataset.theme==='dark'?(landing?'#000000':'#151515'):'#ffffff';
-  document.body.classList.toggle('playing',item?.mod==='arcade');
+  document.body.classList.toggle('playing',item?.mod==='arcade'||item?.mod==='train');
+  document.documentElement.dataset.wall = item?.mod==='arcade'||item?.mod==='train'?'plain':'';
   const start = $('#ssaitStart');
   if (start) start.hidden = !landing;
   list.hidden = !!item || landing;

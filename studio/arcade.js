@@ -12,42 +12,13 @@ export function start(id,host,signal){
    buttons.querySelector('#playFull').onclick=()=>frame.requestFullscreen().then(()=>frame.focus()).catch(()=>frame.focus())
  }
  frame.className='playFrame'
- frame.onload=()=>{
-   const doc=frame.contentDocument
-   if(!doc)return
-   if(id==='ncs'){frame.focus();return}
-   const css=doc.createElement('style')
-   css.textContent=`@font-face{font-family:Onest;src:url(/studio/font/onest-cy.woff2);unicode-range:U+0400-04FF}
-    @font-face{font-family:Onest;src:url(/studio/font/onest-la.woff2);unicode-range:U+0000-00FF}
-    :root{--lime:#ff8047!important;--mono:Onest,Arial,sans-serif!important}
-    .load,.loading{background:#121213!important;color:#fff!important}
-    .gamebar,.hotbar,.help,.center-tip,.controls,.touch-actions button,.touch-pad button{font:500 14px Onest,Arial,sans-serif!important;text-transform:none!important;letter-spacing:normal!important;border-radius:16px!important;background:#19191deb!important;color:#fafafa!important}
-    .title small,.map-label{display:none!important}
-    .slot.selected,#save,.mobile-e{background:#ff632d!important;color:#110d0b!important;border-radius:12px!important;border:none!important}
-    .topbar,.back,.memory-back,.back-link,.shift-next,.shift-footer,.section-kicker,.run-kicker,a[href="../"],a[href="../games/"]{display:none!important}
-    body,button,input,select,h1,h2,.gamebar,.mission,.prompt{font-family:Onest,Arial,sans-serif!important;letter-spacing:normal!important}
-    .gamebar,.race-aside,.run-info,.memory-controls,.shift-controls,.mission,.prompt{border-radius:18px!important;background:#1e1e20!important;color:#fff!important;border:none!important;box-shadow:none!important}
-    .memory-hero h1 em,.game-title,.race-tag,.memory-intro em{color:#ff632d!important;font-style:normal}
-    #memory-new,.race-aside button,.run-info button{background:#ff632d!important;color:#17100d!important;border:none!important;border-radius:20px!important}
-    ${['memory','puzzle','runner'].includes(id)?'body{background:var(--paper)!important;color:var(--text)!important} h1,h2,.memory-intro p{color:var(--text)!important}body:before{display:none!important}':''}`
-   doc.head.append(css)
-   function theme(){
-     const dark=document.documentElement.dataset.theme==='dark'
-     doc.documentElement.style.setProperty('--paper',dark?'#151515':'#fff')
-     doc.documentElement.style.setProperty('--text',dark?'#fafafa':'#191a1c')
-   }
-   theme()
-   const observer=new MutationObserver(theme)
-   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
-   signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
-   frame.focus()
- }
+ frame.onload=()=>{if(!signal.aborted)frame.focus()}
  frame.src='/'+id+'/'
  host.replaceChildren(frame)
 }
 function play(id,host,signal){
 
- host.innerHTML='<section class="mini"><div class="arenaInfo"><strong></strong><span></span></div><canvas width="840" height="840"></canvas><div class="swatches"></div><p role="status"></p><button class="btn primary">Заново</button></section>'
+ host.innerHTML='<section class="mini tower-game"><div class="arenaInfo"><strong></strong><span></span></div><canvas width="840" height="840" aria-label="Башня из блоков. Нажмите, чтобы опустить блок." tabindex="0"></canvas><div class="swatches"></div><p role="status"></p><button class="btn primary">Заново</button></section>'
  const canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),info=host.querySelector('strong'),best=host.querySelector('span'),msg=host.querySelector('p')
  ctx.scale(2,2)
  const key='ssait-'+id
@@ -60,19 +31,25 @@ function play(id,host,signal){
    playing=false
    if(won&&(!record||n>record)){record=n;save(key,n)}
    score(n)
-   msg.textContent='Башня построена! Этажей: '+n
+   msg.textContent='Игра окончена. Этажей: '+n
  }
- const colors=['#ff6633','#508bff','#ffca50','#49cfad','#b185ff']
+ const colors=['#ff632d','#508bff','#ffca50','#49cfad','#b185ff']
  let count,blocks,x,dx,last
  function draw(){
    ctx.clearRect(0,0,420,420)
-   function block(b,y,i){
-     ctx.fillStyle=colors[i%5];ctx.fillRect(b.x,y,b.w,23)
-     ctx.fillStyle='#0003';ctx.fillRect(b.x,y+17,b.w,6)
-     ctx.fillStyle='#fff5';ctx.fillRect(b.x,y,b.w,3)
+   const light=document.documentElement.dataset.theme==='light'
+   ctx.fillStyle=light?'#e1e1df':'#29292b'
+   for(let y=18;y<420;y+=28)for(let x=14;x<420;x+=28)ctx.fillRect(x,y,1.3,1.3)
+   ctx.fillStyle=light?'#c9c9c7':'#4a4b4d';ctx.beginPath();ctx.roundRect(32,407,356,6,3);ctx.fill()
+   function block(b,y,i,moving=false){
+     const color=colors[i%colors.length]
+     ctx.save();ctx.shadowColor=moving?color+'77':'#0003';ctx.shadowBlur=moving?12:5;ctx.shadowOffsetY=3
+     ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(b.x,y,b.w,23,Math.min(4,b.w/4));ctx.fill();ctx.restore()
+     ctx.fillStyle='#0002';ctx.fillRect(b.x+1,y+17,Math.max(0,b.w-2),5)
+     ctx.fillStyle='#fff5';ctx.fillRect(b.x+1,y+1,Math.max(0,b.w-2),3)
    }
    blocks.slice(-14).reverse().forEach((b,i)=>block(b,396-Math.min(13,count)*24+i*24,count-i))
-   if(playing)block({x,w:blocks.at(-1).w},372-Math.min(count,13)*24,count+1)
+   if(playing)block({x,w:blocks.at(-1).w},372-Math.min(count,13)*24,count+1,true)
  }
  function tick(t){
    x+=dx*Math.min(40,t-last);last=t
@@ -110,7 +87,7 @@ function play(id,host,signal){
 function order(host){
  const cells=Array.from({length:16},(_,i)=>i+1)
  for(let i=15;i;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
- host.innerHTML='<section class="mini"><strong>Нажмите числа от 1 до 16 по порядку</strong><div class="numbers">'+cells.map(n=>'<button>'+n+'</button>').join('')+'</div><output>Начните с 1</output><button class="btn primary">Заново</button></section>'
+ host.innerHTML='<section class="mini order-game"><strong>Нажмите числа от 1 до 16 по порядку</strong><div class="numbers">'+cells.map(n=>'<button>'+n+'</button>').join('')+'</div><output>Начните с 1</output><button class="btn primary">Заново</button></section>'
  let next=1,time
  const status=host.querySelector('output')
  host.querySelector('.primary').onclick=()=>order(host)

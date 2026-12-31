@@ -1,5 +1,12 @@
 // Lucide icons, ISC and MIT licences in lib/LUCIDE.txt
 const glyphs = {
+  Percent: '<path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  Ruler: '<path d="m3 16 13-13 5 5L8 21zM8 11l2 2m2-6 2 2m2-6 2 2"/>',
+  Car: '<path d="M3 16v-4l2-5h14l2 5v4H3zm0 0v3m18-3v3M5 12h14"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/>',
+  Gauge: '<path d="M3 17a9 9 0 1 1 18 0M12 14l4-5M4 17h16"/>',
+  Building2: '<path d="M3 21V8h7v13m0 0V3h9v18M1 21h22M6 11h1m-1 4h1m6-8h2m-2 4h2m-2 4h2"/>',
+  Layers3: '<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  Zap: '<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>',
   Bookmark:
     '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',
   Search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',

@@ -13,10 +13,10 @@ const required = [
   'search/icons.mjs?v=2',
   'studio/icons.js?v=20001',
   'offline.js',
-  'studio/ui.css?v=20002',
-  'studio/main.js?v=20002',
+  'studio/ui.css?v=20003',
+  'studio/main.js?v=20003',
   'studio/edit.css',
-  'studio/catalog.js?v=20001','studio/arcade.js?v=20001','studio/extras.js?v=20001', ...['tower','flood','units','percent','json','dates'].map(k=>'studio/img/'+k+'.svg'),
+  'studio/catalog.js?v=20001','studio/arcade.js?v=20003','studio/extras.js?v=20001', ...['tower','flood','units','percent','json','dates'].map(k=>'studio/img/'+k+'.svg'),
   ...[
     'main',
     'catalog',
@@ -32,6 +32,14 @@ const required = [
   ].map((name) => 'studio/' + name + '.js'),
 ];
 const optional = [
+  'studio/game-shell.css?v=20003','studio/game-shell.js?v=20003',
+  'memory/','memory/memory.css?v=20001','memory/memory.js?v=20001','portal.css',
+  'puzzle/','puzzle/puzzle.css','puzzle/puzzle.js','runner/','runner/runner.css','runner/runner.js',
+  'drift/','drift/drift.css','drift/drift.js','gta/',
+  'crafting/','crafting/craft.css','crafting/start.mjs?v=20003','crafting/compatible.mjs?v=20003','crafting/world.mjs?v=20003','crafting/textures.mjs?v=20003','crafting/craft.js?v=20003',
+  'game/','game/game.css','game/game.js','game/bootstrap.js?v=20003','game/compat.css?v=20003','game/compat.js?v=20003','vendor/three.module.js','vendor/three.core.js',
+  'ncs/','ncs/boot.js?v=20003','ncs/compat.css?v=20003','ncs/compat-tracks.js?v=20003','ncs/compat.js?v=20003',
+  'ncs/radio.css','ncs/style.css','ncs/ncs.css','ncs/interface.css?v=261214b','ncs/circuit.css','ncs/tour.css?v=261214b','ncs/telemetry.css?v=261214b',
   'shared/public-suite.css','shared/public-suite.js','studio/ui.css',
   'focus/','focus/focus.js','notepad/','notepad/notepad.js',
   'draw/','draw/draw.js','sound-garden/','sound-garden/sound-garden.js','notes/',

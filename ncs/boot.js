@@ -1,6 +1,7 @@
 'use strict';
 const startup = {
   failed: false,
+  compatible: false,
   ready: false,
   assets: 0,
   ratio: 0,
@@ -17,12 +18,27 @@ const startup = {
     this.meter.style.transform = 'scaleX(' + value + ')';
   },
   fail(description) {
+    if (!this.compatible && (description.startsWith('Для гонки требуется WebGL') || navigator.onLine === false)) { this.useFallback(); return; }
     this.failed = true;
     this.overlay.hidden = false;
     this.overlay.classList.add('error');
     document.getElementById('bootTitle').textContent = 'Не удалось открыть игру';
     this.status.textContent = description;
     document.getElementById('reload').hidden = false;
+  },
+  useFallback() {
+    if (this.compatible) return;
+    this.compatible = true;
+    this.failed = true; // Stop loading the native 3D scripts before starting a 2D loop.
+    this.status.textContent = 'Включаю совместимый режим…';
+    const load = (name) => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = name + (location.protocol.startsWith('http') ? '?v=20003' : '');
+      script.onload = resolve;
+      script.onerror = reject;
+      document.body.append(script);
+    });
+    load('compat-tracks.js').then(() => load('compat.js')).catch(() => this.fail('Не удалось загрузить совместимый режим. Обновите страницу.'));
   },
   complete() {
     if (this.failed || this.ready || this.assets) return;
@@ -152,4 +168,18 @@ window.addEventListener('error', (event) => {
   if (!startup.ready && !startup.failed && event.error)
     startup.fail('Ошибка запуска. ' + event.error.message);
 });
-loadGame().catch((error) => startup.fail(error.message));
+// NCS uses Three.js r160, which still supports WebGL 1 as well as WebGL 2.
+function canRender3D() {
+  try {
+    const canvas = document.getElementById('world');
+    const attributes = { alpha: true, depth: true, stencil: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false };
+    return ['webgl2', 'webgl', 'experimental-webgl'].some(type => !!canvas.getContext(type, attributes));
+  } catch { return false; }
+}
+// The original NCS is a keyboard-controlled desktop racer. Phones use the
+// complete touch-friendly mode by default; 3D remains available to keyboard users.
+const touchOnly = matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 900px)').matches;
+const forceNative = new URLSearchParams(location.search).get('mode') === '3d';
+if (navigator.onLine !== false && (!touchOnly || forceNative) && canRender3D()) loadGame().catch((error) => startup.fail(error.message));
+else startup.useFallback();
+
