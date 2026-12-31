@@ -25,6 +25,9 @@
   --button: #1b1b1c;
   --inverse: #fff;
   --accent: #ff5218;
+  /* Original SSAIT Store button texture, contrast-safe in both themes. */
+  --sky-action: #94d4ff url("/chat/shader-sky.webp") center 44%/cover;
+  --sky-action-text: #07141e;
   --accent-ink: #c73b00;
   --tint: #fff0e8;
   --sheet: #fff;
@@ -998,3 +1001,19 @@ body.playing .editor-title h1{min-width:0;overflow-wrap:anywhere}
 
 body.playing .mini{max-width:760px}
 body.playing .mini canvas{width:min(100%,65vh,600px);margin:auto}
+
+/* Primary calls-to-action use the same frosted sky texture as SSAIT Store. */
+.isLanding .ssait-start .nav-link:first-child,.isLanding #install-link,
+[data-theme='light'] .isLanding #install-link,
+body.playing .mini .btn.primary {
+  background:var(--sky-action);
+  color:var(--sky-action-text);
+}
+.isLanding .ssait-start .nav-link:first-child:hover,.isLanding #install-link:hover,
+[data-theme='light'] .isLanding #install-link:hover,
+body.playing .mini .btn.primary:hover {
+  background:var(--sky-action);
+  background-position:center 55%;
+  color:var(--sky-action-text);
+  opacity:1;
+}

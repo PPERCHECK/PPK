@@ -309,3 +309,27 @@
 [data-game=puzzle] .circuit-board{max-width:min(100%,600px,calc(100vh - 220px))}
 @media(max-width:800px){[data-game=crafting] .craft-play{grid-template-columns:1fr}[data-game=crafting] .craft-field #craft-map{height:clamp(280px,44vh,460px)}}
 @media(max-width:600px){[data-game=puzzle] .circuit-board{max-width:100%}}
+
+/* Primary game actions follow SSAIT Store, without touching game colors or HUD. */
+[data-game=memory] :is(#memory-new,.memory-win button),
+[data-game=puzzle] .button-next,
+[data-game=runner] #start-button,
+[data-game=gta] .start,
+[data-game] body .ss-fallback button.ss-primary,
+[data-game=ncs] body .ncs2 #ncs2-start,
+[data-game=game] body .beblox2-controls #bb2-interact {
+  background:#94d4ff url("/chat/shader-sky.webp") center 44%/cover;
+  color:#07141e;
+  border-color:transparent;
+}
+@media (hover:hover) {
+  [data-game=memory] :is(#memory-new,.memory-win button):hover,
+  [data-game=puzzle] .button-next:hover,
+  [data-game=runner] #start-button:hover,
+  [data-game=gta] .start:hover,
+  [data-game] body .ss-fallback button.ss-primary:hover,
+  [data-game=ncs] body .ncs2 #ncs2-start:hover,
+  [data-game=game] body .beblox2-controls #bb2-interact:hover {
+    background-position:center 55%;color:#07141e
+  }
+}

@@ -7,13 +7,13 @@ const required = [
   'games/',
   'tools/',
   'search/',
-  'search/search.css?v=2',
+  'search/search.css?v=3',
   'search/search.mjs?v=2',
   'search/index-data.mjs?v=2',
   'search/icons.mjs?v=2',
   'studio/icons.js?v=20001',
   'offline.js',
-  'studio/ui.css?v=20003',
+  'studio/ui.css?v=20004',
   'studio/main.js?v=20003',
   'studio/edit.css',
   'studio/catalog.js?v=20001','studio/arcade.js?v=20003','studio/extras.js?v=20001', ...['tower','flood','units','percent','json','dates'].map(k=>'studio/img/'+k+'.svg'),
@@ -32,7 +32,7 @@ const required = [
   ].map((name) => 'studio/' + name + '.js'),
 ];
 const optional = [
-  'studio/game-shell.css?v=20003','studio/game-shell.js?v=20003',
+  'studio/game-shell.css?v=20004','studio/game-shell.js?v=20003',
   'memory/','memory/memory.css?v=20001','memory/memory.js?v=20001','portal.css',
   'puzzle/','puzzle/puzzle.css','puzzle/puzzle.js','runner/','runner/runner.css','runner/runner.js',
   'drift/','drift/drift.css','drift/drift.js','gta/',
@@ -40,7 +40,7 @@ const optional = [
   'game/','game/game.css','game/game.js','game/bootstrap.js?v=20003','game/compat.css?v=20003','game/compat.js?v=20003','vendor/three.module.js','vendor/three.core.js',
   'ncs/','ncs/boot.js?v=20003','ncs/compat.css?v=20003','ncs/compat-tracks.js?v=20003','ncs/compat.js?v=20003',
   'ncs/radio.css','ncs/style.css','ncs/ncs.css','ncs/interface.css?v=261214b','ncs/circuit.css','ncs/tour.css?v=261214b','ncs/telemetry.css?v=261214b',
-  'shared/public-suite.css','shared/public-suite.js','studio/ui.css',
+  'shared/public-suite.css','shared/public-suite.js','studio/ui.css','chat/shader-sky.webp',
   'focus/','focus/focus.js','notepad/','notepad/notepad.js',
   'draw/','draw/draw.js','sound-garden/','sound-garden/sound-garden.js','notes/',
   'shared/snow.js?v=5',
@@ -170,6 +170,8 @@ self.addEventListener('fetch', (event) => {
   const r = event.request;
   if (r.method !== 'GET' || !r.url.startsWith(scope) || r.headers.has('range')) return;
   const path = new URL(r.url).pathname;
+  // The Store's public button texture is the sole shared image from the chat directory.
+  if (path === '/chat/shader-sky.webp') { event.respondWith(handle(r)); return; }
   // The messenger owns its own versioned cache. Admin pages are always online.
   if (/^\/(?:chat|apanel)(?:\/|$)/.test(path)) return;
   if (path.startsWith('/store/') && (path.endsWith('.apk') || path.endsWith('/releases.json'))) {
