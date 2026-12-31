@@ -1,7 +1,8 @@
 // Validation and persistence model for an independent viewer. No TikTok API calls.
 export const ORIGIN='https://www.tiktok.com';
 export const STORAGE_KEY='ssa-it-viewer-v1';
-export const DEFAULTS=Object.freeze({theme:'sky',accent:'#ff5218',mode:'tablet',reminder:false,reminderTime:'19:00',reminderDay:''});
+export const DEFAULT_CREATORS=Object.freeze(['tiktok','tiktokcreators','duolingobrasil']);
+export const DEFAULTS=Object.freeze({feedEnabled:false,view:'feed',theme:'sky',accent:'#ff5218',mode:'tablet',reminder:false,reminderTime:'19:00',reminderDay:''});
 const idPattern=/^[0-9]{10,25}$/;
 const handlePattern=/^[A-Za-z0-9._]{1,32}$/;
 export function parsePost(value){
@@ -13,6 +14,25 @@ export function parsePost(value){
  if(!match)return null;
  const [,handle,type,id]=match;
  return {id,handle,type,url:ORIGIN+'/@'+handle+'/'+type+'/'+id};
+}
+// A local follow is a validated public profile handle, not a TikTok account action.
+export function parseCreator(input){
+ const text=String(input??'').trim();
+ if(text.length>512)return null;
+ let handle=text.replace(/^@/,'');
+ if(/^https:\/\//i.test(text)){
+  let url;try{url=new URL(text)}catch{return null;}
+  if(url.protocol!=='https:'||!['www.tiktok.com','tiktok.com'].includes(url.hostname)||url.username||url.password||url.port)return null;
+  const match=url.pathname.match(/^\/@([A-Za-z0-9._]{1,32})\/?$/);
+  if(!match)return null;handle=match[1];
+ }
+ return handlePattern.test(handle)?handle.toLowerCase():null;
+}
+export function normalizeCreators(items){
+ if(!Array.isArray(items))return [...DEFAULT_CREATORS];
+ const output=[],seen=new Set();
+ for(const x of items){const handle=parseCreator(x);if(handle&&!seen.has(handle)){output.push(handle);seen.add(handle);if(output.length===12)break;}}
+ return output;
 }
 export function normalizePost(item){
  if(!item||typeof item!=='object'||typeof item.id!=='string'||typeof item.handle!=='string'||!idPattern.test(item.id)||!handlePattern.test(item.handle)||!['video','photo'].includes(item.type))return null;
@@ -29,6 +49,8 @@ export function normalizeState(raw={}){
  const r=raw.settings&&typeof raw.settings==='object'?raw.settings:{};
  return {
    settings:{
+    feedEnabled:r.feedEnabled===true,
+    view:['feed','manual'].includes(r.view)?r.view:DEFAULTS.view,
     theme:['sky','dark','amoled','oled','light'].includes(r.theme)?r.theme:DEFAULTS.theme,
     accent:typeof r.accent==='string'&&/^#[a-f0-9]{6}$/i.test(r.accent)?r.accent:DEFAULTS.accent,
     mode:['focus','tablet','wide'].includes(r.mode)?r.mode:DEFAULTS.mode,
@@ -36,6 +58,7 @@ export function normalizeState(raw={}){
     reminderTime:typeof r.reminderTime==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.reminderTime)?r.reminderTime:DEFAULTS.reminderTime,
     reminderDay:typeof r.reminderDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.reminderDay)?r.reminderDay:''
    },
+   creators:normalizeCreators(raw.creators),
    queue:unique(raw.queue,60),favorites:unique(raw.favorites,100),history:unique(raw.history,60)
  };
 }

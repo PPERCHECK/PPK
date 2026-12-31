@@ -1,4 +1,4 @@
-import {ORIGIN,STORAGE_KEY,DEFAULTS,parsePost,embedUrl,normalizeState,addUnique,reminderDue} from './core.mjs?v=1';
+import {ORIGIN,STORAGE_KEY,DEFAULTS,DEFAULT_CREATORS,parseCreator,parsePost,embedUrl,normalizeState,addUnique,reminderDue} from './core.mjs?v=2';
 const $=id=>document.getElementById(id);
 let state;
 try{state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'));}catch{state=normalizeState();}
@@ -98,7 +98,7 @@ for(const button of document.querySelectorAll('[data-tab]'))button.addEventListe
 $('clear-list').addEventListener('click',()=>{if(confirm('Очистить раздел «'+listLabels[tab]+'» на этом устройстве?')){state[tab]=[];save();render();}});
 $('full').addEventListener('click',()=>{if(document.fullscreenElement){void document.exitFullscreen().catch(()=>{});}else if($('stage').requestFullscreen){void $('stage').requestFullscreen().catch(()=>{$('player-status').textContent='Полноэкранный режим недоступен в этом браузере.';});}});
 document.addEventListener('keydown',e=>{
- if(e.repeat||!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('settings').open||e.target instanceof Element&&e.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
+ if(state.settings.view!=='manual'||e.repeat||!e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('settings').open||e.target instanceof Element&&e.target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
  if(e.key==='ArrowDown'&&!$('next').disabled){e.preventDefault();step(1);}
  else if(e.key==='ArrowUp'&&!$('previous').disabled){e.preventDefault();step(-1);}
 });
@@ -113,6 +113,62 @@ window.addEventListener('message',e=>{
   $('player-status').textContent='TikTok не смог открыть этот пост. Проверь ссылку или открой оригинал.';
  }
 });
+// Public creator feed. Stored handles are local only; embeds start after user consent.
+let feedGeneration=0;
+const startDescriptions={tiktok:'Официальный аккаунт TikTok',tiktokcreators:'Официальное сообщество авторов',duolingobrasil:'Публичный аккаунт Duolingo Brasil'};
+function renderFeed(){
+ const enabled=state.settings.feedEnabled&&state.settings.view==='feed';
+ $('feed-consent').hidden=enabled;
+ $('feed-disable').hidden=!enabled;$('feed-refresh').hidden=!enabled;
+ $('creator-empty').hidden=state.creators.length!==0;
+ const nodes=state.creators.map(handle=>{
+  const card=document.createElement('article');card.className='creator-card';card.dataset.creator=handle;
+  const head=document.createElement('div');head.className='creator-head';
+  const avatar=document.createElement('span');avatar.className='creator-avatar';avatar.textContent=handle.slice(0,1).toUpperCase();avatar.setAttribute('aria-hidden','true');
+  const label=document.createElement('div');label.className='creator-label';const name=document.createElement('strong');name.textContent='@'+handle;
+  const detail=document.createElement('small');detail.textContent=startDescriptions[handle]||'Выбранный публичный автор';label.append(name,detail);
+  const external=document.createElement('a');external.href=ORIGIN+'/@'+handle;external.target='_blank';external.rel='noopener noreferrer';external.className='creator-link';external.textContent='Профиль';external.title='Открыть официальный профиль';
+  const remove=document.createElement('button');remove.type='button';remove.className='creator-remove';remove.textContent='×';remove.setAttribute('aria-label','Удалить @'+handle+' из Сайтока');
+  remove.addEventListener('click',()=>{state.creators=state.creators.filter(x=>x!==handle);save();renderFeed();});
+  head.append(avatar,label,external,remove);card.append(head);
+  if(enabled){
+   const f=document.createElement('iframe');f.className='creator-frame';f.title='Официальный профиль @'+handle;
+   // Deliberately omit allow-same-origin: even the official vendor script
+   // cannot access SSAIT's localStorage or any SSAIT session.
+   f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-presentation');
+   f.setAttribute('allow','fullscreen');f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.loading='lazy';
+   f.src='creator-frame.html?v=1&r='+feedGeneration+'#'+encodeURIComponent(handle);card.append(f);
+  } else {
+   const empty=document.createElement('p');empty.className='creator-wait';empty.textContent='Недавние публичные видео появятся после разрешения загрузки.';card.append(empty);
+  }
+  return card;
+ });
+ $('creator-grid').replaceChildren(...nodes);
+}
+function setView(view){
+ if(!['feed','manual'].includes(view))return;
+ if(state.settings.view==='manual'&&view==='feed'&&frame)closePlayer();
+ state.settings.view=view;save();
+ $('feed').hidden=view!=='feed';$('manual').hidden=view!=='manual';
+ for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===view));
+ // Removing the other view's frames stops any vendor playback and network work.
+ renderFeed();
+}
+function creatorError(text=''){$('creator-error').textContent=text;$('creator-error').hidden=!text;$('creator-input').setAttribute('aria-invalid',String(!!text));}
+$('creator-form').addEventListener('submit',e=>{
+ e.preventDefault();const handle=parseCreator($('creator-input').value);
+ if(!handle){creatorError('Укажи @имя автора или полную HTTPS-ссылку на его публичный профиль TikTok.');return;}
+ if(state.creators.includes(handle)){creatorError('Этот автор уже есть в ленте.');return;}
+ if(state.creators.length>=12){creatorError('В ленте максимум 12 источников. Удали один из них.');return;}
+ state.creators.push(handle);save();$('creator-input').value='';creatorError();renderFeed();
+});
+$('creator-input').addEventListener('input',()=>creatorError());
+$('creator-reset').addEventListener('click',()=>{state.creators=[...DEFAULT_CREATORS];save();renderFeed();});
+$('feed-enable').addEventListener('click',()=>{patchSetting({feedEnabled:true});renderFeed();});
+$('feed-disable').addEventListener('click',()=>{patchSetting({feedEnabled:false});renderFeed();});
+$('feed-refresh').addEventListener('click',()=>{feedGeneration++;renderFeed();});
+for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>setView(button.dataset.view));
+
 $('settings-open').addEventListener('click',()=>{$('settings').showModal();});
 for(const id of ['settings-close','settings-done'])$(id).addEventListener('click',()=>$('settings').close());
 for(const id of ['theme','accent','mode'])$(id).addEventListener('input',()=>patchSetting({[id]:$(id).value}));
@@ -121,4 +177,4 @@ $('reminder-time').addEventListener('change',()=>patchSetting({reminderTime:$('r
 $('reminder-dismiss').addEventListener('click',()=>{$('reminder-banner').hidden=true;});
 $('reset-settings').addEventListener('click',()=>patchSetting({theme:DEFAULTS.theme,accent:DEFAULTS.accent,mode:DEFAULTS.mode}));
 setInterval(checkReminder,30000);
-settings();render();checkReminder();
+settings();render();setView(state.settings.view);checkReminder();

@@ -10,6 +10,7 @@ const services = [
   { id: 'install', title: 'Установить Messenger', desc: 'Как установить мессенджер на телефон или компьютер.', url: '/chat/install.html', tags: 'установить приложение pwa скачать установка телефон ios iphone android компьютер пк', glyph: '📱' },
   { id: 'tool-catalog', title: 'Все инструменты', desc: 'Каталог редакторов, калькуляторов и полезных инструментов в браузере.', url: '/tools/', tags: 'инструменты редактор утилиты калькулятор работа творчество tools', glyph: '🧰' },
   { id: 'game-catalog', title: 'Браузерные игры', desc: 'Каталог игр SSAIT: гонки, миры, аркады и головоломки.', url: '/games/', tags: 'играть бесплатные игры браузер аркада гонки игра головоломка без установки', glyph: '🕹' },
+  { id: 'saitok', title: 'Сайток', desc: 'Лента публичных авторов и официальный веб-плеер TikTok в стиле SSA IT.', url: '/ssa-it/', tags: 'сайток saitok тикток тик ток tiktok видео лента авторы подборка', glyph: '▶' },
 ].map(item => ({ ...item, category: 'Сервисы' }));
 
 const gameKeywords = {
@@ -40,6 +41,7 @@ export const categories = ['Все', 'Сервисы', 'Инструменты',
 export const normalize = value => String(value ?? '').toLocaleLowerCase('ru').replace(/ё/g, 'е').normalize('NFKC').replace(/[^а-яa-z0-9]+/g, ' ').trim();
 
 const aliases = {
+  saitok:'saitok tik tok tiktok video creator feed public posts playlist веб мод сайток',
   messenger:'messenger chat messaging message messages send texting talk communication call calls video voice звонить позвонить написать сообщение переписываться общаться',
   assistant:'assistant ai artificial intelligence chatbot neural network code coding programming gpt help answer questions помощник нейронка нейросети программирование',
   'chat-games':'chat games minigames multiplayer leaderboard coins rating мини игры игровые достижения',

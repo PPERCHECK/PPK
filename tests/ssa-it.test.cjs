@@ -5,7 +5,7 @@ const {createServer}=require('node:http');
 const {readFile}=require('node:fs/promises');
 const {resolve,extname}=require('node:path');
 const root=resolve(__dirname,'..');
-const MIME={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2'};
+const MIME={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2'};
 let browser,server,url;
 const A='https://www.tiktok.com/@demo_one/video/1234567890123456789?unused=1';
 const B='https://www.tiktok.com/@demo_two/photo/2234567890123456789';
@@ -19,17 +19,21 @@ test.before(async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox']});
 });
 test.after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
-async function pageFixture(viewport={width:1366,height:900}){
- const page=await browser.newPage({viewport,serviceWorkers:'block'});const requests=[],errors=[];
+async function pageFixture(viewport={width:1366,height:900},view='manual'){
+ const page=await browser.newPage({viewport});const requests=[],errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  // A mock official embed ONLY: neither real videos nor music are requested.
  await page.route('https://www.tiktok.com/**',r=>{
   requests.push(r.request().url());
+  const u=new URL(r.request().url());
+  if(u.pathname==='/embed.js')return r.fulfill({contentType:'text/javascript',body:'const q=document.querySelector(".tiktok-embed");const f=document.createElement("iframe");f.src="https://www.tiktok.com/fixture-profile/"+q.dataset.uniqueId;f.title="Mock official profile";q.append(f);'});
+  if(u.pathname.startsWith('/fixture-profile/'))return r.fulfill({contentType:'text/html',body:'<!doctype html><h1>Mock creator recent posts — no media</h1>'});
   return r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><h1>Mock player — no media</h1><script>window.parent.postMessage({"x-tiktok-player":true,type:"onPlayerReady"},"'+url+'")</script>'});
  });
  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.request().url().startsWith('https://www.tiktok.com/')?r.fallback():r.abort());
  await page.goto(url+'/ssa-it/');
- await page.waitForFunction(()=>document.getElementById('item-count').textContent==='0');
+ await page.waitForFunction(()=>document.getElementById('creator-grid').children.length===3);
+ if(view==='manual')await page.locator('[data-view=manual]').click();
  return {page,requests,errors};
 }
 test('strict URL validation and normalized local storage',async()=>{
@@ -48,7 +52,7 @@ test('desktop: no unsolicited embeds, queue, single official iframe, favorite/hi
  const {page,requests,errors}=await pageFixture();
  assert.equal(await page.locator('iframe').count(),0);assert.deepEqual(requests,[]);
  await page.locator('#post-url').fill('https://evil.example/@x/video/1234567890123');
- await page.locator('button[type=submit]').click();assert.ok(await page.locator('#input-error').isVisible());assert.equal(await page.locator('iframe').count(),0);
+ await page.locator('#post-form button[type=submit]').click();assert.ok(await page.locator('#input-error').isVisible());assert.equal(await page.locator('iframe').count(),0);
  await page.locator('#post-url').fill(A);await page.locator('#add-queue').click();
  await page.locator('#post-url').fill(B);await page.locator('#add-queue').click();
  assert.equal(await page.locator('.item').count(),2);assert.deepEqual(requests,[]);
@@ -84,18 +88,61 @@ test('mobile: presentation, native links, local reminder, settings persistent an
  await page.locator('#reminder-dismiss').click();assert.equal(await page.locator('#reminder-banner').isVisible(),false);
  await page.reload();assert.equal(await page.locator('html').getAttribute('data-theme'),'amoled');
  assert.ok(await page.locator('#reminder-banner').isHidden());assert.equal(await page.locator('iframe').count(),0);assert.deepEqual(requests,[]);
- await page.locator('#post-url').fill(A);await page.locator('button[type=submit]').click();
+ await page.locator('#post-url').fill(A);await page.locator('#post-form button[type=submit]').click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.deepEqual(errors,[]);await page.close();
 });
 test('desktop visual and untrusted postMessage rejected',async()=>{
  const {page,errors}=await pageFixture();
  await page.screenshot({path:'/tmp/ssa-it-desktop.png'});
- await page.locator('#post-url').fill(A);await page.locator('button[type=submit]').click();
+ await page.locator('#post-url').fill(A);await page.locator('#post-form button[type=submit]').click();
  await page.waitForFunction(()=>document.getElementById('player-status').textContent.includes('готов'));
  const before=await page.locator('#player-status').innerText();
  await page.evaluate(()=>window.dispatchEvent(new MessageEvent('message',{origin:'https://evil.example',source:window,data:{'x-tiktok-player':true,type:'onPlayerError'}})));
  assert.equal(await page.locator('#player-status').innerText(),before);
  await page.screenshot({path:'/tmp/ssa-it-viewer.png'});
  assert.deepEqual(errors,[]);await page.close();
+});
+
+test('Сайток naming and public creator feed: no request until consent, safe wrapper, persistence, no profile scraping',async()=>{
+ const {parseCreator,normalizeState}=await import('../ssa-it/core.mjs');
+ for(const [input,handle] of [['@TikTok','tiktok'],['https://www.tiktok.com/@CreatorPortal?lang=ru','creatorportal'],['test.user','test.user']])assert.equal(parseCreator(input),handle);
+ for(const input of ['https://evil.example/@a','https://www.tiktok.com.evil.example/@a','https://user@www.tiktok.com/@a','https://www.tiktok.com/@a/video/123456789012','javascript:alert(1)','@<img>'])assert.equal(parseCreator(input),null,input);
+ assert.deepEqual(normalizeState({creators:[]}).creators,[]);
+ const {page,requests,errors}=await pageFixture({width:360,height:800},'feed');
+ assert.match(await page.title(),/Сайток/);
+ await page.screenshot({path:"/tmp/saitok-feed-mobile.png"});
+ assert.equal(await page.locator('.creator-card').count(),3);assert.equal(await page.locator('.creator-frame').count(),0);assert.deepEqual(requests,[]);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.locator('#creator-input').fill('https://www.tiktok.com.evil.example/@a');await page.locator('#creator-form button').click();
+ assert.ok(await page.locator('#creator-error').isVisible());
+ await page.locator('#creator-input').fill('@test_public');await page.locator('#creator-form button').click();
+ assert.equal(await page.locator('.creator-card').count(),4);assert.deepEqual(requests,[]);
+ await page.locator('#feed-enable').click();assert.equal(await page.locator('.creator-frame').count(),4);
+ const first=page.locator('.creator-frame').first();
+ assert.equal((await first.getAttribute('sandbox')).includes('allow-same-origin'),false);
+ await first.scrollIntoViewIfNeeded();
+ await page.frameLocator('.creator-frame').first().locator('.tiktok-embed').waitFor();
+ assert.equal(await page.frameLocator('.creator-frame').first().locator('.tiktok-embed').getAttribute('data-unique-id'),'tiktok');
+ await page.frameLocator('.creator-frame').first().locator('iframe[title="Mock official profile"]').waitFor();
+ assert.ok(requests.some(r=>r.endsWith('/embed.js')));
+ assert.equal(await first.evaluate(el=>el.contentDocument),null);
+ await page.locator('[data-view=manual]').click();assert.equal(await page.locator('.creator-frame').count(),0);assert.equal(await page.locator('#manual').isVisible(),true);
+ await page.locator('[data-view=feed]').click();assert.equal(await page.locator('.creator-frame').count(),4);
+ await page.locator('#feed-disable').click();assert.equal(await page.locator('.creator-frame').count(),0);
+ await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.creator-card').length===4);
+ assert.equal(await page.locator('.creator-frame').count(),0);
+ await page.locator('[aria-label="Удалить @test_public из Сайтока"]').click();assert.equal(await page.locator('.creator-card').count(),3);
+ assert.deepEqual(errors,[]);await page.close();
+});
+test('direct creator wrapper cannot run third-party scripts outside sandbox',async()=>{
+ const {page,requests}=await pageFixture({width:360,height:800},'feed');
+ await page.goto(url+'/ssa-it/creator-frame.html#tiktok');
+ await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Открой профиль'));
+ assert.deepEqual(requests,[]);await page.close();
+});
+test('Сайток is discoverable in public search catalog with SVG icon',async()=>{
+ const {searchIndex}=await import('../search/index-data.mjs');const {resultIcon}=await import('../search/icons.mjs');
+ for(const q of ['Сайток','saitok','tiktok']){const result=searchIndex(q);assert.ok(result.some(x=>x.id==='saitok'),q);}
+ const post=searchIndex('Сайток')[0];assert.equal(post.url,'/ssa-it/');assert.match(resultIcon(post),/<svg/);
 });
