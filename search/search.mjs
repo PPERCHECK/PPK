@@ -1,5 +1,5 @@
-import { categories, searchDetailed } from './index-data.mjs?v=2';
-import { resultIcon } from './icons.mjs?v=2';
+import { categories, searchDetailed } from './index-data.mjs?v=3';
+import { resultIcon } from './icons.mjs?v=3';
 
 const $ = selector => document.querySelector(selector);
 const query = $('#query'), grid = $('#results-grid'), filters = $('#filters');

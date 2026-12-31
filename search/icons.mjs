@@ -1,6 +1,7 @@
 import {icon} from '../studio/icons.js?v=20001';
 
 const glyphs = {
+ saitok:'PlayCircle',
  messenger:'MessagesSquare',assistant:'Sparkles','chat-games':'Gamepad2',account:'UserRound',store:'Package',install:'MonitorSmartphone','tool-catalog':'LayoutGrid','game-catalog':'Gamepad2',
  photo:'Camera',beats:'Music2',pdf:'FileText',qr:'QrCode',percent:'Percent',units:'ArrowLeftRight',ratio:'Ratio',clockcalc:'Timer',dates:'CalendarDays',json:'Code',palette:'Palette',audio:'AudioWaveform',text:'LetterText',focus:'Focus',collage:'Grid2X2',notes:'NotebookPen',pixel:'Grid3X3',sound:'Headphones',
  ncs:'Race',tower:'Tower',order:'ListTodo',game:'Building',gta:'City',crafting:'Cube',drift:'Wheel',runner:'Runner',puzzle:'Puzzle',typing:'Keyboard',memory:'BrainCircuit',
