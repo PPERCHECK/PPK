@@ -4086,3 +4086,62 @@ dialog.holidayJoke.showCat {width:100vw;height:100vh;height:100dvh;max-height:no
   .callLayout.hasActivity #tiles {flex-basis:48px;}
   .callLayout.hasActivity .callFoot .callRow {padding:0;gap:6px;}
 }
+/* Own profile is a dedicated fullscreen editor, not a dismissible bottom sheet. */
+#modal.profileEditorFull[open] {
+  animation: none;
+  transform: none;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: var(--txt);
+}
+#modal.profileEditorFull > .sheetHead {
+  position: relative;
+  flex: none;
+  width: 100%;
+  padding: calc(12px + var(--top)) max(16px, env(safe-area-inset-right), calc((100% - 760px) / 2 + 20px)) 12px max(16px, env(safe-area-inset-left), calc((100% - 760px) / 2 + 20px));
+  border-bottom: 1px solid var(--stroke);
+  background: inherit;
+  touch-action: auto;
+}
+#modal.profileEditorFull > .sheetHead::before { display: none; }
+#modal.profileEditorFull > .sheetHead .circle { width: 44px; height: 44px; }
+#modal.profileEditorFull > .sheetBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding: 16px;
+}
+#modal.profileEditorFull > .profileEditorFooter {
+  flex: none;
+  width: 100%;
+  padding: 12px max(16px, env(safe-area-inset-right), calc((100% - 760px) / 2 + 20px)) calc(12px + var(--bottom)) max(16px, env(safe-area-inset-left), calc((100% - 760px) / 2 + 20px));
+  border-top: 1px solid var(--stroke);
+  background: inherit;
+}
+#modal.profileEditorFull #saveProfile {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+}
