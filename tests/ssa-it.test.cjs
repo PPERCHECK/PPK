@@ -26,8 +26,8 @@ async function pageFixture(viewport={width:1366,height:900},view='manual'){
  await page.route('https://www.tiktok.com/**',r=>{
   requests.push(r.request().url());
   const u=new URL(r.request().url());
-  if(u.pathname==='/embed.js')return r.fulfill({contentType:'text/javascript',body:'const q=document.querySelector(".tiktok-embed");const f=document.createElement("iframe");f.src="https://www.tiktok.com/fixture-profile/"+q.dataset.uniqueId;f.title="Mock official profile";q.append(f);'});
-  if(u.pathname.startsWith('/fixture-profile/'))return r.fulfill({contentType:'text/html',body:'<!doctype html><h1>Mock creator recent posts — no media</h1>'});
+  if(u.pathname==='/embed.js')return r.fulfill({contentType:'text/javascript',body:'const q=document.querySelector(".tiktok-embed");const f=document.createElement("iframe");f.src="https://www.tiktok.com/embed/@"+q.dataset.uniqueId;f.title="Mock official profile";q.append(f);'});
+  if(u.pathname.startsWith('/embed/@'))return r.fulfill({contentType:'text/html',body:'<!doctype html><h1>Mock creator recent posts — no media</h1>'});
   return r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><h1>Mock player — no media</h1><script>window.parent.postMessage({"x-tiktok-player":true,type:"onPlayerReady"},"'+url+'")</script>'});
  });
  await page.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.request().url().startsWith('https://www.tiktok.com/')?r.fallback():r.abort());
@@ -43,7 +43,7 @@ test('strict URL validation and normalized local storage',async()=>{
  for(const bad of ['http://www.tiktok.com/@demo/video/123456789012','https://evil.example/@a/video/123456789012','https://www.tiktok.com.evil.example/@a/video/123456789012','https://www.tiktok.com@evil.example/@a/video/123456789012','https://user@www.tiktok.com/@a/video/123456789012','https://www.tiktok.com:8443/@a/video/123456789012','javascript:alert(1)','https://vm.tiktok.com/abc','https://www.tiktok.com/login','https://www.tiktok.com/@abc/video/123','https://www.tiktok.com/@a/video/123456789012/more'])assert.equal(parsePost(bad),null,bad);
  const u=new URL(embedUrl(parsePost(A)));assert.equal(u.origin,'https://www.tiktok.com');assert.equal(u.pathname,'/player/v1/1234567890123456789');assert.equal(u.searchParams.get('autoplay'),'0');
  const st=normalizeState({settings:{theme:'bad',accent:'url(evil)'},queue:[parsePost(A),parsePost(A),{id:'xx',handle:'x',type:'video'}]});
- assert.equal(st.settings.theme,'sky');assert.equal(st.settings.accent,'#ff5218');assert.equal(st.queue.length,1);
+ assert.equal(st.settings.theme,'system');assert.equal(st.settings.accent,'#ff5218');assert.equal(st.queue.length,1);
  assert.equal(addUnique(st.queue,parsePost(B)).length,2);
  const d=new Date(2026,1,1,20,0);assert.equal(reminderDue({reminder:true,reminderTime:'19:00',reminderDay:''},d),'2026-02-01');
  assert.equal(reminderDue({reminder:true,reminderTime:'19:00',reminderDay:'2026-02-01'},d),false);
@@ -112,21 +112,28 @@ test('Сайток naming and public creator feed: no request until consent, saf
  const {page,requests,errors}=await pageFixture({width:360,height:800},'feed');
  assert.match(await page.title(),/Сайток/);
  await page.screenshot({path:"/tmp/saitok-feed-mobile.png"});
- assert.equal(await page.locator('.creator-card').count(),3);assert.equal(await page.locator('.creator-frame').count(),0);assert.deepEqual(requests,[]);
+ assert.equal(await page.locator('.creator-card').count(),3);assert.equal(await page.locator('.creator-frame').count(),0);assert.deepEqual(requests,[]);assert.equal(await page.locator('.intro').count(),0);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.locator('#creator-input').fill('https://www.tiktok.com.evil.example/@a');await page.locator('#creator-form button').click();
  assert.ok(await page.locator('#creator-error').isVisible());
  await page.locator('#creator-input').fill('@test_public');await page.locator('#creator-form button').click();
  assert.equal(await page.locator('.creator-card').count(),4);assert.deepEqual(requests,[]);
  await page.locator('#feed-enable').click();assert.equal(await page.locator('.creator-frame').count(),4);
- const first=page.locator('.creator-frame').first();
- assert.equal((await first.getAttribute('sandbox')).includes('allow-same-origin'),false);
+ const first=page.locator('.creator-card').first();
  await first.scrollIntoViewIfNeeded();
- await page.frameLocator('.creator-frame').first().locator('.tiktok-embed').waitFor();
- assert.equal(await page.frameLocator('.creator-frame').first().locator('.tiktok-embed').getAttribute('data-unique-id'),'tiktok');
- await page.frameLocator('.creator-frame').first().locator('iframe[title="Mock official profile"]').waitFor();
+ await first.locator('iframe[src="https://www.tiktok.com/embed/@tiktok"]').waitFor();
+ const provider=first.locator('iframe[src="https://www.tiktok.com/embed/@tiktok"]');
+ assert.ok((await provider.getAttribute('sandbox')).includes('allow-same-origin'));
+ // TikTok retains its own origin but never gains SSAIT origin/storage access.
+ assert.equal(await provider.evaluate(el=>el.contentDocument),null);
  assert.ok(requests.some(r=>r.endsWith('/embed.js')));
- assert.equal(await first.evaluate(el=>el.contentDocument),null);
+ assert.ok(requests.some(r=>r.includes('/embed/@tiktok')));
+ await first.locator('.creator-status p').filter({hasText:'Вставка TikTok открыта'}).waitFor();
+ const retained=await provider.evaluate(el=>{window._retainedCreator=el;return true;});
+ assert.equal(retained,true);
+ await page.locator('#creator-input').fill('@second_public');await page.locator('#creator-form button').click();
+ assert.equal(await provider.evaluate(el=>window._retainedCreator===el),true);
+ await page.locator('[aria-label="Удалить @second_public из Сайтока"]').click();
  await page.locator('[data-view=manual]').click();assert.equal(await page.locator('.creator-frame').count(),0);assert.equal(await page.locator('#manual').isVisible(),true);
  await page.locator('[data-view=feed]').click();assert.equal(await page.locator('.creator-frame').count(),4);
  await page.locator('#feed-disable').click();assert.equal(await page.locator('.creator-frame').count(),0);
@@ -145,4 +152,25 @@ test('Сайток is discoverable in public search catalog with SVG icon',async
  const {searchIndex}=await import('../search/index-data.mjs');const {resultIcon}=await import('../search/icons.mjs');
  for(const q of ['Сайток','saitok','tiktok']){const result=searchIndex(q);assert.ok(result.some(x=>x.id==='saitok'),q);}
  const post=searchIndex('Сайток')[0];assert.equal(post.url,'/ssa-it/');assert.match(resultIcon(post),/<svg/);
+});
+
+test('creator bootstrap validates vendor URL, rejects wrong handle, and never leaves pending forever',async()=>{
+ const {safeCreatorEmbedUrl}=await import('../ssa-it/core.mjs');
+ assert.equal(safeCreatorEmbedUrl('https://www.tiktok.com/embed/@tiktok?unused=1','tiktok'),'https://www.tiktok.com/embed/@tiktok');
+ for(const bad of ['https://evil.example/embed/@tiktok','http://www.tiktok.com/embed/@tiktok','https://www.tiktok.com/embed/@wrong','https://user@www.tiktok.com/embed/@tiktok','https://www.tiktok.com/foryou'])assert.equal(safeCreatorEmbedUrl(bad,'tiktok'),null,bad);
+ const {page,requests,errors}=await pageFixture({width:360,height:800},'feed');
+ await page.route('https://www.tiktok.com/embed.js',r=>r.fulfill({contentType:'text/javascript',body:'/* intentionally stalled official widget */'}));
+ await page.clock.install();
+ await page.locator('#feed-enable').click();
+ const first=page.locator('.creator-card').first();
+ await first.scrollIntoViewIfNeeded();await first.locator('.creator-bootstrap').waitFor();
+ assert.equal((await first.locator('.creator-bootstrap').getAttribute('sandbox')).includes('allow-same-origin'),false);
+ await page.clock.fastForward(14000);
+ await first.locator('.creator-status p').filter({hasText:/не ответил|не подтвердил/}).waitFor();
+ assert.ok(await first.locator('.creator-retry').isVisible());
+ await page.unroute('https://www.tiktok.com/embed.js');
+ await first.locator('.creator-retry').click();
+ await first.locator('iframe[src="https://www.tiktok.com/embed/@tiktok"]').waitFor();
+ assert.ok(requests.some(r=>r.includes('/embed/@tiktok')));
+ assert.deepEqual(errors,[]);await page.close();
 });
