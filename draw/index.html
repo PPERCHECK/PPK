@@ -1,25 +1,20 @@
 <!doctype html>
-<html lang="ru">
-<head><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="../manifest.webmanifest">
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#12101a"><meta name="description" content="Pixel Studio — офлайн-редактор пиксельных рисунков с локальным сохранением.">
-  <title>Pixel Studio — ssait</title><link rel="stylesheet" href="draw.css">
-</head>
-<body>
-  <header class="draw-header"><a class="back" href="../">← <span>В МАСТЕРСКУЮ</span></a><div class="draw-brand"><span>▦</span> PIXEL <b>STUDIO</b><small>РИСУЙ · СОХРАНЯЙ · ДЕЛИСЬ</small></div><a class="header-link" href="../tools/">Инструменты ↗</a></header>
-  <main class="draw-app">
-    <section class="draw-intro"><div class="draw-kicker">ТВОРЧЕСКАЯ КОМНАТА <span>02</span></div><h1>Крошечный холст.<br><em>Большие идеи.</em></h1><p>Собери свой маленький пиксельный мир. Рисунок остаётся у тебя в браузере.</p><div class="presets"><span>БЫСТРЫЙ СТАРТ</span><button data-preset="star">✦ звезда</button><button data-preset="house">⌂ домик</button><button data-preset="heart">♥ сердце</button></div></section>
-    <section class="editor" aria-label="Редактор пиксельных рисунков">
-      <div class="editor-top"><div><span class="save-dot"></span><b>Мой рисунок</b><small id="save-state">сохранён на устройстве</small></div><div class="editor-actions"><button id="undo" title="Отменить">↶</button><button id="redo" title="Повторить">↷</button><button id="clear" title="Очистить холст">Очистить</button><button id="export">Скачать PNG <span>↓</span></button></div></div>
+<html lang="ru" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151515"><meta name="description" content="Редактор пиксельных рисунков с локальным сохранением.">
+<title>Пиксель-арт — SSAIT</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<script src="/shared/public-suite.js"></script>
+<link rel="stylesheet" href="/studio/ui.css"><link rel="stylesheet" href="/studio/edit.css">
+<link rel="stylesheet" href="/shared/public-suite.css">
+</head><body class="suite-page" data-suite="tools">
+<header class="suite-header"><div class="wrap top-inner"><a class="brand" href="/" aria-label="SSAIT — главная"><img width="34" height="34" alt="" src="/favicon.svg">ssait</a><nav aria-label="Разделы SSAIT"><a class="nav-link" href="/search/" aria-label="Поиск" title="Поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Поиск</span></a><a class="nav-link" href="/tools/" aria-label="Инструменты" title="Инструменты" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/></svg><span>Инструменты</span></a><a class="nav-link" href="/games/" aria-label="Игры" title="Игры"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10c2 0 3 2 4 5l1 3a3 3 0 0 1-5 3l-2-2H9l-2 2a3 3 0 0 1-5-3l1-3c1-3 2-5 4-5Z"/><path d="M7 11v4m-2-2h4m7 0h.01m3 2h.01"/></svg><span>Игры</span></a><a class="nav-link" href="/chat/" aria-label="Сообщения" title="Сообщения"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a8 8 0 0 1-8 8H8l-5 2 1-5a8 8 0 0 1 7-13h2a8 8 0 0 1 8 8Z"/><path d="M8 11h8"/></svg><span>Сообщения</span></a><a class="nav-link" href="/id/" aria-label="SSAIT ID" title="SSAIT ID"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>SSAIT ID</span></a><button type="button" class="icon suite-theme" aria-label="Переключить тему" title="Переключить тему"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button></nav></div></header>
+<main class="wrap suite-main"><a class="suite-crumb" href="/tools/"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Все инструменты</a><div class="suite-title"><span class="suite-symbol"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></svg></span><div><h1>Пиксель-арт</h1><p>Рисуйте на холсте 32 × 32, сохраняйте рисунки в PNG.</p></div></div><div class="presets"><span>Шаблоны</span><button data-preset="star">✦ звезда</button><button data-preset="house">⌂ домик</button><button data-preset="heart">♥ сердце</button></div><section class="editor" aria-label="Редактор пиксельных рисунков">
+      <div class="editor-top"><div><span class="save-dot"></span><b>Мой рисунок</b><small id="save-state">сохранён на устройстве</small></div><div class="editor-actions"><button id="undo" aria-label="Отменить" title="Отменить">↶</button><button id="redo" aria-label="Повторить" title="Повторить">↷</button><button id="clear" aria-label="Очистить холст" title="Очистить холст">Очистить</button><button id="export">Скачать PNG <span>↓</span></button></div></div>
       <div class="editor-main">
-        <div class="canvas-wrap"><div class="canvas-label"><span>32 × 32 PX</span><span id="coord">x: — · y: —</span></div><div class="pixel-paper"><canvas id="pixel-canvas" width="32" height="32" aria-label="Пиксельный холст 32 на 32"></canvas></div><div class="canvas-foot"><span>ЛКМ рисовать · ПКМ стирать</span><span>АВТОСОХРАНЕНИЕ ВКЛ.</span></div></div>
+        <div class="canvas-wrap"><div class="canvas-label"><span>32 × 32 PX</span><span id="coord">x: — · y: —</span></div><div class="pixel-paper"><canvas id="pixel-canvas" width="32" height="32" aria-label="Пиксельный холст 32 на 32"></canvas></div><div class="canvas-foot"><span>Левая кнопка — рисовать, правая — стирать</span><span>Автосохранение</span></div></div>
         <aside class="palette-panel"><div class="palette-title"><span>ПАЛИТРА</span><small id="color-name">Лайм</small></div><div class="palette" id="palette"></div><div class="tool-label">ИНСТРУМЕНТЫ</div><div class="tools"><button class="tool active" data-tool="pen"><span>✎</span> Кисть <kbd>B</kbd></button><button class="tool" data-tool="fill"><span>▨</span> Заливка <kbd>F</kbd></button><button class="tool" data-tool="eraser"><span>⌫</span> Ластик <kbd>E</kbd></button></div><div class="size-setting"><label for="brush-size">Размер кисти <b id="brush-label">1 px</b></label><input id="brush-size" type="range" min="1" max="5" value="1"></div><div class="palette-tip"><span>✳</span> Нажми и тяни мышь, чтобы рисовать непрерывно.</div></aside>
       </div>
-    </section>
-    <footer class="draw-footer"><span>PIXEL STUDIO <i>·</i> ОФЛАЙН-ИНСТРУМЕНТ</span><a href="../games/">Вернуться в игровой зал ↗</a></footer>
-  </main>
-  <script src="draw.js"></script><script src="../offline.js"></script>
-</body>
-</html>
-
-
+    </section><footer class="suite-footer"><span>Данные остаются на устройстве</span><a href="/">Главная SSAIT</a></footer></main>
+<script src="draw.js"></script><script defer src="/offline.js"></script>
+</body></html>

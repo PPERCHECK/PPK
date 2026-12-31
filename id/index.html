@@ -1,22 +1,29 @@
-<!doctype html><html lang="ru" data-theme="dark"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<!doctype html>
+<html lang="ru" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151515"><meta name="description" content="Аккаунт SSAIT."><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ssait-chat.neighborlybush64.chatgpt.site; object-src 'none'; form-action 'none'; base-uri 'none'">
-<title>SSAIT ID — аккаунт</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/studio/ui.css?v=20001"><link rel="stylesheet" href="account.css">
-<script type="module" src="account.js?v=20001"></script></head><body>
-<header><nav><a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">ssait</a><a href="/tools/">Инструменты</a><a href="/games/">Игры</a></nav></header>
-<main><article>
-<h1>SSAIT ID</h1>
+<title>SSAIT ID — SSAIT</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<script src="/shared/public-suite.js"></script>
+<link rel="stylesheet" href="/studio/ui.css"><link rel="stylesheet" href="/studio/edit.css">
+<link rel="stylesheet" href="/shared/public-suite.css">
+</head><body class="suite-page" data-suite="user">
+<header class="suite-header"><div class="wrap top-inner"><a class="brand" href="/" aria-label="SSAIT — главная"><img width="34" height="34" alt="" src="/favicon.svg">ssait</a><nav aria-label="Разделы SSAIT"><a class="nav-link" href="/search/" aria-label="Поиск" title="Поиск"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Поиск</span></a><a class="nav-link" href="/tools/" aria-label="Инструменты" title="Инструменты"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/></svg><span>Инструменты</span></a><a class="nav-link" href="/games/" aria-label="Игры" title="Игры"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10c2 0 3 2 4 5l1 3a3 3 0 0 1-5 3l-2-2H9l-2 2a3 3 0 0 1-5-3l1-3c1-3 2-5 4-5Z"/><path d="M7 11v4m-2-2h4m7 0h.01m3 2h.01"/></svg><span>Игры</span></a><a class="nav-link" href="/chat/" aria-label="Сообщения" title="Сообщения"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a8 8 0 0 1-8 8H8l-5 2 1-5a8 8 0 0 1 7-13h2a8 8 0 0 1 8 8Z"/><path d="M8 11h8"/></svg><span>Сообщения</span></a><a class="nav-link" href="/id/" aria-label="SSAIT ID" title="SSAIT ID" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>SSAIT ID</span></a><button type="button" class="icon suite-theme" aria-label="Переключить тему" title="Переключить тему"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button></nav></div></header>
+<main class="wrap suite-main account-main"><article class="account-card">
+<div class="account-heading"><span class="suite-symbol"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h1>SSAIT ID</h1></div>
 <p id="status" role="status">Проверяем вход…</p>
 <form hidden method="post">
 <label>Ник<input required name="nick" autocomplete="username" autocapitalize="off" placeholder="@ник"></label>
 <label>Пароль<input required name="password" type="password" autocomplete="current-password"></label>
 <label hidden id="factor">Код из приложения<input name="otp" disabled inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
-<button class="btn primary">Войти</button><a href="/chat/">Регистрация и восстановление</a>
+<button class="btn primary">Войти</button><a class="account-alt" href="/chat/">Регистрация и восстановление</a>
 </form>
 <section hidden><h2></h2><p id="number"></p><p id="xp"></p>
 <a class="btn primary" href="/chat/#passport">Открыть паспорт</a>
 <a class="btn" href="/chat/">Мессенджер</a>
 <a class="btn" href="/chat/#games">Игры с рейтингом</a>
-<button id="exit">Выйти на этом устройстве</button></section>
-</article></main></body></html>
+<button class="btn outline" id="exit">Выйти на этом устройстве</button></section>
+</article><footer class="suite-footer"><span>Единый аккаунт SSAIT</span><a href="/">Главная SSAIT</a></footer></main>
+<script type="module" src="account.js?v=20001"></script>
+</body></html>
