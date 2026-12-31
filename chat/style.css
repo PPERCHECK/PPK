@@ -4173,3 +4173,50 @@ dialog.holidayJoke.showCat {width:100vw;height:100vh;height:100dvh;max-height:no
   #aiChat #aiHistory {padding:8px 0;}
   #aiChat .miniCode pre {font-size:12px;}
 }
+
+/* New local arcade cards and playable fields, integrated into Games. */
+#gamesRoot .gameCard-local .gameCopy strong {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#gamesRoot .gameCard-local .gameCopy em {font-style:normal;font-size:9px;font-weight:700;letter-spacing:.04em;color:#93e5c4;background:#245044;padding:2px 5px;border-radius:4px;}
+#gamesRoot .gameCard-local-breakout .gameCardArt {background:linear-gradient(145deg,#29386a,#131c3c);color:#86e6ff;}
+#gamesRoot .gameCard-local-jumper .gameCardArt {background:linear-gradient(145deg,#385f91,#1a2c54);color:#ffdc81;}
+#gamesRoot .gameCard-local-match3 .gameCardArt {background:linear-gradient(145deg,#553961,#242039);color:#ffb1d5;}
+#gamesRoot .localArcade {width:min(100%,520px);margin:0 auto;display:flex;flex-direction:column;gap:10px;align-items:stretch;}
+#gamesRoot .localGameTag {margin:0;text-align:center;color:#a8b8ce;font-size:12px;}
+#gamesRoot .localGameStats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+#gamesRoot .localGameStats>div {display:grid;justify-items:center;gap:3px;padding:8px 4px;border:1px solid #ffffff14;border-radius:12px;background:#1a2537;color:#e8f4ff;}
+#gamesRoot .localGameStats b {font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums;}
+#gamesRoot .localGameStats small {font-size:12px;color:#b1c6e4;}
+#gamesRoot .localCanvasBox {position:relative;width:fit-content;max-width:100%;margin:auto;border-radius:16px;overflow:hidden;border:1px solid #4d648d66;background:#101a31;}
+#gamesRoot .localCanvasBox canvas {display:block;width:auto;height:auto;max-width:100%;max-height:58dvh;touch-action:none;user-select:none;}
+#gamesRoot .localGameOverlay {position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;padding:22px;background:#091326a8;pointer-events:none;color:#eef6ff;}
+#gamesRoot .localGameOverlay[hidden] {display:none;}
+#gamesRoot .localGameOverlay strong {font-size:23px;text-shadow:0 2px 10px #000;}
+#gamesRoot .localGameOverlay small {color:#b4cff6;line-height:1.4;}
+#gamesRoot .localGameControls {display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:stretch;}
+#gamesRoot .localDirection {border:1px solid #4e6d98;background:#1b2b45;color:#d4e8ff;font-size:25px;border-radius:12px;min-height:48px;touch-action:none;user-select:none;}
+#gamesRoot .localDirection:active {background:#3a547d;}
+#gamesRoot .localGameControls .gamePrimary,#gamesRoot .localMatchControls .gamePrimary {margin:0;min-height:48px;}
+#gamesRoot .localRestart {align-self:center;min-height:40px;padding:8px 18px;}
+#gamesRoot .localGameGuide,#gamesRoot .localGameStatus {text-align:center;line-height:1.4;margin:0;color:#aebfd8;font-size:13px;}
+#gamesRoot .localGameStatus {color:#d1e8ff;min-height:18px;}
+#gamesRoot .localMatchGoal {display:grid;gap:5px;color:#b9c9e6;font-size:12px;}
+#gamesRoot .localMatchGoal>div {height:7px;border-radius:8px;background:#253248;overflow:hidden;}
+#gamesRoot .localMatchGoal i {display:block;height:100%;background:linear-gradient(90deg,#65c7ff,#6be5b0);border-radius:8px;transition:width .2s;}
+#gamesRoot .localGemGrid {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:8px;background:#101b2e;border:1px solid #394f72;border-radius:16px;touch-action:pan-y;}
+#gamesRoot .localGemGrid button {aspect-ratio:1;min-width:0;padding:0;display:grid;place-items:center;border:1px solid #ffffff22;border-radius:10px;background:linear-gradient(145deg,#2c3d57,#1a273e);color:var(--gem);font-size:clamp(17px,5vw,36px);line-height:1;text-shadow:0 0 12px var(--gem);touch-action:none;transition:background .15s,transform .15s,opacity .18s;}
+#gamesRoot .localGemGrid button.picked {outline:2px solid #d5faff;outline-offset:-2px;background:#415578;transform:scale(.92);}
+#gamesRoot .localGemGrid button.hint {outline:2px solid #fff3a4;outline-offset:-2px;}
+#gamesRoot .localGemGrid button.matched {transform:scale(.28);opacity:.2;background:var(--gem);}
+#gamesRoot .localMatchControls {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#gamesRoot .localArcade button:focus-visible {outline:2px solid #a9eaff;outline-offset:2px;}
+@media(max-width:500px){
+ #gamesRoot .localArcade {gap:7px;}
+ #gamesRoot .localGameStats>div {padding:6px 3px;}
+ #gamesRoot .localGameStats b {font-size:17px;}
+ #gamesRoot .localGameControls {grid-template-columns:56px minmax(0,1fr) 56px;}
+ #gamesRoot .localGemGrid {gap:3px;padding:5px;}
+ #gamesRoot .localGemGrid button {border-radius:7px;}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #gamesRoot .localCanvasBox canvas {max-height:48dvh;}
+}
