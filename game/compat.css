@@ -1,0 +1,38 @@
+body.beblox-compatible{margin:0;overflow:auto;background:var(--ss-bg,#151515);color:var(--ss-text,#fff);font-family:Onest,system-ui,sans-serif}
+body.beblox-compatible>:is(#game,.vignette,.gamebar,.hud,.center-msg,.prompt,.crosshair,.speedometer,.controls,.mobile-controls,.toast,.loading){display:none!important}
+.beblox2{position:relative;min-height:100dvh;height:100dvh;width:100%;margin:0;padding:clamp(10px,2vw,24px);display:grid;grid-template-rows:auto auto minmax(180px,1fr) auto;gap:12px;box-sizing:border-box;background:var(--ss-bg,#151515);color:var(--ss-text,#fff);font-family:Onest,system-ui,sans-serif;overflow:auto;touch-action:manipulation}
+.beblox2 *{box-sizing:border-box}.beblox2 button,.beblox2 a{font:inherit;text-transform:none;letter-spacing:normal}
+.beblox2 button,.beblox2-back{border:1px solid var(--ss-line,#383838);border-radius:11px;padding:9px 13px;background:var(--ss-panel,#242424);color:var(--ss-text,#fff);min-height:42px}
+.beblox2 button{cursor:pointer;line-height:1.15;font-weight:650}
+.beblox2 button:focus-visible,.beblox2 a:focus-visible{outline:2px solid var(--ss-accent,#ff632d);outline-offset:3px}
+.beblox2 .beblox2-head{display:flex;align-items:center;gap:13px;border:none;padding:0;position:static;background:none}
+.beblox2-head div{flex:1}
+.beblox2-head h1{font-size:clamp(22px,3vw,34px);line-height:1;margin:0;color:var(--ss-text,#fff);font-weight:760;letter-spacing:-.04em}
+.beblox2-head p{font-size:12px;margin:6px 0 0;color:var(--ss-muted,#a5a5a7)}
+.beblox2-back{text-decoration:none;white-space:nowrap;display:flex;align-items:center}.beblox2-back[hidden]{display:none}
+.beblox2-dashboard{display:grid;grid-template-columns:1.25fr 1fr 1.1fr auto;gap:8px;align-items:stretch}
+.beblox2-dashboard section{min-width:0;background:var(--ss-panel,#242424);border:1px solid var(--ss-line,#383838);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.beblox2-dashboard small,.beblox2-dashboard span{color:var(--ss-muted,#a5a5a7);font-size:12px;line-height:1.1}
+.beblox2-dashboard strong{font-size:clamp(13px,1.8vw,20px);line-height:1.25;overflow-wrap:anywhere}
+.beblox2-dashboard progress{width:100%;height:8px;accent-color:var(--ss-accent,#ff632d)}
+.beblox2-field{position:relative;min-width:0;min-height:180px;overflow:hidden;border-radius:16px;border:1px solid var(--ss-line,#383838);background:var(--ss-panel,#242424)}
+.beblox2 canvas{position:static;inset:auto;display:block;width:100%;height:100%;touch-action:none}
+.beblox2 #bb2-map{position:absolute;top:10px;right:10px;width:144px;height:144px;border:1px solid #ffffff65;border-radius:10px}
+.beblox2 #bb2-prompt,.beblox2 #bb2-toast{position:absolute;left:50%;transform:translateX(-50%);background:#121722e8;color:white;border:1px solid #ffffff30;border-radius:11px;padding:10px 15px;max-width:75%;font-size:14px;font-weight:700;text-align:center;pointer-events:none}
+.beblox2 #bb2-prompt{bottom:12px}.beblox2 #bb2-prompt:empty{display:none}
+.beblox2 #bb2-toast{top:12px}.beblox2 #bb2-toast[hidden]{display:none}
+.beblox2-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ss-muted,#a5a5a7);font-size:12px}
+.beblox2-controls div{display:flex;gap:8px}.beblox2-controls p{margin:0;text-align:center}
+.beblox2-controls button{min-width:53px;min-height:45px;user-select:none;touch-action:none}
+.beblox2-controls #bb2-interact{background:var(--ss-accent,#ff632d);border-color:transparent;color:#151515;font-weight:760}
+.beblox2-controls button.held{box-shadow:inset 0 0 0 2px var(--ss-accent,#ff632d);transform:scale(.97)}
+.beblox2-controls .beblox2-dpad{display:grid;grid-template-columns:repeat(3,minmax(45px,1fr));grid-template-rows:repeat(2,43px);gap:4px}
+.beblox2-dpad button[data-move=up]{grid-column:2}.beblox2-dpad button[data-move=left]{grid-row:2}.beblox2-dpad button[data-move=down]{grid-column:2;grid-row:2}.beblox2-dpad button[data-move=right]{grid-column:3;grid-row:2}
+@media(max-width:700px){.beblox2{gap:7px;padding:9px}.beblox2-dashboard{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.beblox2-dashboard section{padding:7px 5px;gap:4px}.beblox2-dashboard small,.beblox2-dashboard span{font-size:10px}.beblox2-dashboard strong{font-size:12px}.beblox2-dashboard #bb2-reset{grid-column:span 3;min-height:32px;padding:5px}.beblox2-controls p{display:none}.beblox2-controls>div:last-child{flex-direction:column;gap:4px}.beblox2-controls button{min-width:43px;min-height:42px;padding:7px}.beblox2 #bb2-map{width:90px;height:90px;top:6px;right:6px}.beblox2 #bb2-prompt,.beblox2 #bb2-toast{font-size:12px;padding:7px 9px;max-width:82%}.beblox2 #bb2-toast{top:106px}.beblox2-head button,.beblox2-back{min-height:37px;padding:7px 10px}.beblox2-head p{font-size:10px}}
+@media(max-height:550px) and (orientation:landscape){.beblox2{gap:5px;padding:7px;height:auto;min-height:100dvh;grid-template-rows:auto auto minmax(180px,1fr) auto}.beblox2-field{height:220px}}
+/* The shared shell is loaded after this file, so keep the game field dimensions explicit. */
+:root[data-game=game] .beblox2{height:100dvh;min-height:100dvh}
+:root[data-game=game] .beblox2 #bb2-view{width:100%;height:100%;min-height:0}
+:root[data-game=game] .beblox2-controls .beblox2-dpad button{padding:4px;min-height:42px}
+:root[data-game=game] .beblox2-controls .beblox2-dpad button{font-size:19px}
+@media(max-height:550px) and (orientation:landscape){:root[data-game=game] .beblox2{height:auto}}

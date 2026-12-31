@@ -1,0 +1,43 @@
+body.ncs-compatible{margin:0;overflow:auto;background:var(--ss-bg,#151515);color:var(--ss-text,#fff);font-family:Onest,system-ui,sans-serif}
+body.ncs-compatible :is(#world,#garage,#hud,#replay,#veil,#photoMode,#storageNote,#boot,#raceLoad){display:none!important}
+.ncs2{position:relative;min-height:100dvh;height:100dvh;width:100%;margin:0;padding:clamp(10px,2vw,24px);display:grid;grid-template-rows:auto auto auto minmax(150px,1fr) auto;gap:12px;box-sizing:border-box;background:var(--ss-bg,#151515);color:var(--ss-text,#fff);font-family:Onest,system-ui,sans-serif;overflow:auto;touch-action:manipulation}
+.ncs2 *{box-sizing:border-box}
+.ncs2 button,.ncs2 select,.ncs2 a{font:inherit;text-transform:none;letter-spacing:normal}
+.ncs2 button,.ncs2 select,.ncs2-back{border:1px solid var(--ss-line,#383838);border-radius:11px;padding:9px 13px;background:var(--ss-panel,#242424);color:var(--ss-text,#fff);min-height:42px}
+.ncs2 button{cursor:pointer;line-height:1.15;font-weight:650}
+.ncs2 button:focus-visible,.ncs2 select:focus-visible,.ncs2 a:focus-visible{outline:2px solid var(--ss-accent,#ff632d);outline-offset:3px}
+.ncs2 button:disabled,.ncs2 select:disabled{opacity:.5;cursor:default}
+.ncs2 .ncs2-head{display:flex;align-items:center;gap:13px;border:none;padding:0;position:static;background:none}
+.ncs2-head div{flex:1}
+.ncs2-head h1{font-size:clamp(21px,3vw,34px);line-height:1;margin:0;color:var(--ss-text,#fff);font-weight:760;letter-spacing:-.04em}
+.ncs2-head p{font-size:12px;margin:6px 0 0;color:var(--ss-muted,#a5a5a7)}
+.ncs2-back{text-decoration:none;white-space:nowrap;display:flex;align-items:center}
+.ncs2-back[hidden]{display:none}
+.ncs2-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;gap:8px;align-items:end}
+.ncs2-toolbar label{font-size:12px;font-weight:650;color:var(--ss-muted,#a5a5a7);display:flex;flex-direction:column;gap:5px;line-height:1.05;min-width:0}
+.ncs2-toolbar .ncs2-assist{flex-direction:row;align-items:center;min-height:42px;padding:5px 7px;gap:6px}
+.ncs2-assist input{accent-color:var(--ss-accent,#ff632d)}
+.ncs2-toolbar select{width:100%;max-width:100%;font-size:13px;letter-spacing:normal}
+.ncs2 #ncs2-start,.ncs2 button[data-drive="gas"]{background:var(--ss-accent,#ff632d);border-color:transparent;color:#151515;font-weight:760}
+.ncs2-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.ncs2-stats div{padding:9px 11px;background:var(--ss-panel,#242424);border:1px solid var(--ss-line,#383838);border-radius:10px;overflow:hidden}
+.ncs2-stats small{display:block;color:var(--ss-muted,#a5a5a7);font-size:11px;line-height:1.1;white-space:nowrap}
+.ncs2-stats strong{display:block;font-size:clamp(14px,2vw,21px);line-height:1.1;white-space:nowrap;margin-top:3px;font-variant-numeric:tabular-nums}
+.ncs2-stats strong small{display:inline;font-size:10px}
+.ncs2-field{position:relative;min-width:0;min-height:150px;overflow:hidden;border-radius:16px;border:1px solid var(--ss-line,#383838);background:var(--ss-panel,#242424)}
+.ncs2 canvas{position:static;inset:auto;display:block;width:100%;height:100%;touch-action:none}
+.ncs2 #ncs2-map{position:absolute;top:10px;right:10px;width:144px;height:110px;border:1px solid #ffffff3d;border-radius:9px;opacity:.97}
+.ncs2 #ncs2-message{position:absolute;left:50%;top:19%;transform:translateX(-50%);background:#121722e8;color:white;border:1px solid #ffffff30;border-radius:11px;padding:10px 15px;max-width:70%;font-size:14px;font-weight:700;text-align:center;pointer-events:none}
+.ncs2 #ncs2-message:empty{display:none}
+.ncs2-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ss-muted,#a5a5a7);font-size:12px}
+.ncs2-controls div{display:flex;gap:8px}
+.ncs2-controls button{min-width:66px;min-height:48px;user-select:none;touch-action:none}
+.ncs2-controls button.held{box-shadow:inset 0 0 0 2px var(--ss-accent,#ff632d);transform:scale(.97)}
+@media(max-width:700px){.ncs2{gap:7px;padding:9px;grid-template-rows:auto auto auto minmax(180px,1fr) auto}.ncs2-toolbar{grid-template-columns:1fr 1fr 1fr;gap:5px}.ncs2-toolbar label{font-size:11px;gap:3px}.ncs2-toolbar select{padding:6px 4px;min-height:35px;font-size:12px}.ncs2-toolbar .ncs2-assist{grid-column:span 2;min-height:34px}.ncs2-toolbar #ncs2-start{min-height:36px;padding:6px}.ncs2-stats div{padding:6px 4px}.ncs2-stats small{font-size:9px}.ncs2-stats strong{font-size:13px}.ncs2-stats strong small{font-size:8px}.ncs2-controls span{display:none}.ncs2-controls button{min-width:53px;min-height:48px}.ncs2 #ncs2-map{width:95px;height:73px;top:6px;right:6px}.ncs2 #ncs2-message{top:26%;font-size:12px;max-width:85%}.ncs2-head button,.ncs2-back{min-height:37px;padding:7px 10px}.ncs2-head p{font-size:10px}}
+@media(max-height:550px) and (orientation:landscape){.ncs2{gap:5px;padding:7px;height:auto;min-height:100dvh;grid-template-rows:auto auto auto minmax(180px,1fr) auto}.ncs2-field{height:220px}}
+/* Own the game layout even when the shared shell supplies generic canvas/button defaults. */
+:root[data-game=ncs] .ncs2{height:100dvh;min-height:100dvh}
+:root[data-game=ncs] .ncs2 #ncs2-view{width:100%;height:100%;min-height:0}
+:root[data-game=ncs] .ncs2-toolbar label{letter-spacing:normal;text-transform:none}
+:root[data-game=ncs] .ncs2-controls button{font-size:15px}
+@media(max-height:550px) and (orientation:landscape){:root[data-game=ncs] .ncs2{height:auto}}

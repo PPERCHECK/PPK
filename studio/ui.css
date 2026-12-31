@@ -980,3 +980,21 @@ body.playing #workspace h1{font-size:clamp(20px,3vw,30px)}
 /* Put duplicate shortcuts in the already available menu on narrow screens. */
 @media(max-width:480px){body:not(.isLanding) .top-inner nav :is(#home-link,#games-link,#chat-link){display:none}}
 @media(max-width:360px){body:not(.isLanding) .top-inner nav #site-id{display:none}}
+
+/* Use the original SSAIT editor layout for every public game. */
+body.playing .ssait-snow{display:none!important}
+body.playing #workspace>.editor{min-width:0}
+body.playing .mini{border:1px solid var(--line);background:var(--soft);border-radius:24px;padding:clamp(16px,3vw,26px);max-width:620px}
+body.playing .mini .arenaInfo{font-size:15px;gap:12px}
+body.playing .mini .arenaInfo span{color:var(--muted)}
+body.playing .mini canvas{width:min(100%,52vh,440px);aspect-ratio:1;border:1px solid var(--line);background:var(--bg);border-radius:18px}
+body.playing .order-game .numbers button{border-radius:15px;background:var(--sheet);color:var(--ink);border:1px solid var(--line);font-size:24px;font-weight:650}
+body.playing .order-game .numbers button:not(:disabled):hover{background:var(--tint);border-color:var(--accent)}
+body.playing .order-game .numbers button:disabled{opacity:.28;background:var(--bg)}
+body.playing .mini .btn.primary{background:var(--accent);color:#17100d;border-radius:15px}
+body.playing .practice{max-width:900px;margin:auto}
+body.playing .editor-title h1{min-width:0;overflow-wrap:anywhere}
+@media(max-width:500px){body.playing main.wrap{padding-inline:10px}body.playing .mini{padding:14px}body.playing .mini .arenaInfo{font-size:13px}body.playing .mini .arenaInfo span{white-space:nowrap}body.playing .playFrame{border-radius:15px}}
+
+body.playing .mini{max-width:760px}
+body.playing .mini canvas{width:min(100%,65vh,600px);margin:auto}

@@ -68,7 +68,7 @@ function resumeRun() {
 
 function finishRun() {
   state = 'over'; stage.classList.remove('playing'); overlay.classList.remove('hidden');
-  eyebrow.textContent = 'ЗАБЕГ ЗАВЕРШЁН'; title.innerHTML = 'Город<br><em>поймал.</em>';
+  eyebrow.textContent = 'ЗАБЕГ ЗАВЕРШЁН'; title.textContent = 'Забег окончен';
   copy.textContent = `Ты пробежал ${(distance / 12).toFixed(0)} метров. Ещё одна попытка — и можно дальше.`;
   startButton.innerHTML = 'Ещё один забег <span>↻</span>';
   if (distance > best) { best = Math.floor(distance); localStorage.setItem(bestKey, String(best)); sound(720, .13); }
