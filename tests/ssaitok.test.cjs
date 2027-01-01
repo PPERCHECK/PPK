@@ -133,8 +133,8 @@ test('input flows use only official search and profile routes; auth and lookalik
   await Promise.all([p.waitForURL('https://www.tiktok.com/login'),btn(p,'profile').click()]);
   assert.equal(await toolbar(p).count(),0);await Promise.all([p.waitForEvent('dialog'),invoke(p,uri)]);assert.equal(await toolbar(p).count(),0);
   assert.match(dialogs.at(-1),/зарегистрируйтесь/);assert.equal(await p.locator('#officialForm').inputValue(),'untouched');
-  await p.goto('https://www.tiktok.com.evil.example/foryou');await Promise.all([p.waitForEvent('dialog'),invoke(p,uri)]);assert.equal(await toolbar(p).count(),0);
-  assert.match(dialogs.at(-1),/официальный сайт/);
+  await p.goto('https://www.tiktok.com.evil.example/foryou');await p.evaluate(()=>{window.fakeCallbackRan=false;window[Symbol.for('ssaitok.browser.v1')]={dispose(){window.fakeCallbackRan=true}}});await Promise.all([p.waitForEvent('dialog'),invoke(p,uri)]);assert.equal(await toolbar(p).count(),0);
+  assert.match(dialogs.at(-1),/официальный сайт/);assert.equal(await p.evaluate(()=>window.fakeCallbackRan),false);
  }finally{await b.close()}
 });
 test('registration goes only to official TikTok, and restrictive CSS policy leaves no broken toolbar',async()=>{
