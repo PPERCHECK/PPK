@@ -4,8 +4,6 @@
  */
 (() => {
   'use strict';
-  const key = Symbol.for('ssaitok.browser.v1');
-  if (typeof window[key]?.dispose === 'function') { window[key].dispose(); return; }
   const official = () => window === window.top && location.protocol === 'https:' &&
     !location.port && (location.hostname === 'www.tiktok.com' || location.hostname === 'tiktok.com');
   const publicRoute = () => official() && (
@@ -14,6 +12,8 @@
     /^\/tag\/[^/]+\/?$/.test(location.pathname)
   );
   if (!official()) { alert('ssaitok: откройте официальный сайт https://www.tiktok.com/ и нажмите эту закладку там.'); return; }
+  const key = Symbol.for('ssaitok.browser.v1');
+  if (typeof window[key]?.dispose === 'function') { window[key].dispose(); return; }
   if (!publicRoute()) { alert('ssaitok: войдите или зарегистрируйтесь в официальном TikTok. Затем откройте ленту и нажмите закладку.'); return; }
 
   const ctrl = new AbortController();
