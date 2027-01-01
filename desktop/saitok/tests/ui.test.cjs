@@ -32,6 +32,10 @@ test('packaged shell: UI interactions, local bookmark and responsive toolbar',as
     await page.locator('#account').click();
     assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),{name:'navigate',args:{input:'https://www.tiktok.com/login'}});
     assert.equal(await page.locator('#account').getAttribute('aria-label'),'Открыть официальный вход TikTok');
+    assert.equal(await page.locator('#saitStyle').getAttribute('aria-pressed'),'false');
+    await page.locator('#saitStyle').click();
+    assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),{name:'set_feed_style',args:{enabled:true}});
+    assert.equal(await page.locator('#saitStyle').getAttribute('aria-pressed'),'true');
     await page.locator('#query').fill('игры & cats');
     await page.locator('#search button').click();
     assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),{name:'navigate',args:{input:'игры & cats'}});
@@ -39,6 +43,10 @@ test('packaged shell: UI interactions, local bookmark and responsive toolbar',as
     assert.equal(await page.locator('#bookmarks').inputValue(),'https://www.tiktok.com/@demo/video/123');
     await page.reload();
     assert.equal(await page.locator('#bookmarks option').count(),2);
+    assert.equal(await page.locator('#saitStyle').getAttribute('aria-pressed'),'true');
+    await page.locator('#saitStyle').click();
+    assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),{name:'set_feed_style',args:{enabled:false}});
+    assert.equal(await page.locator('#saitStyle').getAttribute('aria-pressed'),'false');
     await page.locator('#bookmarks').selectOption('https://www.tiktok.com/@demo/video/123');
     await page.locator('#remove').click();
     assert.equal(await page.locator('#bookmarks option').count(),1);
@@ -60,7 +68,7 @@ test('packaged shell: UI interactions, local bookmark and responsive toolbar',as
     for(const width of [470,720,900,1040]){
       await page.setViewportSize({width,height:126});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-      for(const id of ['home','reload','compact','pin','theme','browser','account','query','save','zoom','language','bookmarks']){
+      for(const id of ['home','reload','compact','pin','theme','browser','account','query','save','zoom','language','bookmarks','saitStyle']){
         const box=await page.locator('#'+id).boundingBox();
         assert.ok(box.x>=0&&box.x+box.width<=width&&box.y+box.height<=126,id+' outside viewport');
       }

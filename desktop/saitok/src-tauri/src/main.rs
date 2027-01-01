@@ -1,8 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use saitok_desktop::{bookmark, destination, feed_size, is_official, HEADER, HOME};
 use tauri::{
-    webview::{Color, NewWindowResponse, WebviewBuilder},
+    webview::{Color, NewWindowResponse, PageLoadEvent, WebviewBuilder},
     window::WindowBuilder, AppHandle, LogicalPosition, LogicalSize, Manager, Rect, Webview, WebviewUrl, Window, WindowEvent, Theme,
 };
 
@@ -51,6 +52,20 @@ fn zoom(view: Webview, scale: f64) -> Outcome<()> {
     feed(&view)?.set_zoom(scale).map_err(error)
 }
 
+// The only new bridge accepts a boolean from the trusted local shell.
+const STYLE_ON: &str = include_str!("feed_style_enable.js");
+const STYLE_OFF: &str = include_str!("feed_style_disable.js");
+
+#[tauri::command]
+fn set_feed_style(view: Webview, enabled: bool) -> Outcome<()> {
+    local_shell(&view)?;
+    view.app_handle().state::<AtomicBool>().store(enabled, Ordering::SeqCst);
+    if let Some(remote) = view.app_handle().get_webview("feed") {
+        remote.eval(if enabled { STYLE_ON } else { STYLE_OFF }).map_err(error)?;
+    }
+    Ok(())
+}
+
 fn resize_views(app: &AppHandle, window: &Window) -> tauri::Result<()> {
     let size = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
     let (w,h) = feed_size(size.width, size.height);
@@ -65,7 +80,8 @@ fn resize_views(app: &AppHandle, window: &Window) -> tauri::Result<()> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![navigate,reload,current_url,open_browser,view_mode,set_pin,zoom])
+        .manage(AtomicBool::new(false))
+        .invoke_handler(tauri::generate_handler![navigate,reload,current_url,open_browser,view_mode,set_pin,zoom,set_feed_style])
         .on_window_event(|window, event| {
             if matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged {..}) {
                 if let Err(e) = resize_views(window.app_handle(), window) { eprintln!("Resize: {e}"); }
@@ -90,6 +106,11 @@ fn main() {
                 WebviewBuilder::new("feed", WebviewUrl::External(HOME.parse()?))
                     .background_color(Color(0,0,0,255))
                     .on_navigation(is_official)
+                    .on_page_load(|view, payload| {
+                        if matches!(payload.event(), PageLoadEvent::Finished) && is_official(payload.url()) && view.app_handle().state::<AtomicBool>().load(Ordering::SeqCst) {
+                            if let Err(e) = view.eval(STYLE_ON) { eprintln!("Cosmetic style: {e}"); }
+                        }
+                    })
                     .on_new_window(|_,_| NewWindowResponse::Deny)
                     .data_directory(app.path().app_data_dir()?.join("tiktok-profile")),
                 LogicalPosition::new(0.0,HEADER), LogicalSize::new(1040.0, 820.0-HEADER)

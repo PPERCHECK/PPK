@@ -25,9 +25,10 @@ button:disabled{opacity:.42;cursor:default}
 form{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 3px 0 10px;height:36px;color:var(--muted)}
 form input{background:transparent;border:0;color:var(--ink);outline:none;width:100%;min-width:0;padding:4px 0}
 form button{height:28px}
-.bottom select,.small{height:28px;font-size:12px;padding:0 7px}
+.bottom select,.small,.style-toggle{height:28px;font-size:12px;padding:0 7px}
 #bookmarks{width:210px;min-width:60px;max-width:42vw}
+.style-toggle{gap:4px;padding:0 7px}.style-toggle svg{width:13px;height:13px}
 #status{margin-left:auto;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #status.error{color:#ee946f}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:900px){.top button span,.brand small,#save span{display:none}.top button,.top button.account{width:34px;padding:0}.brand{margin-right:1px}.brand strong{font-size:18px}header{padding-left:8px;padding-right:8px}.top{gap:4px}#bookmarks{width:134px}#status{max-width:42%;font-size:10px}}
+@media(max-width:900px){.top button span,.brand small,#save span{display:none}.top button,.top button.account{width:34px;padding:0}.brand{margin-right:1px}.brand strong{font-size:18px}header{padding-left:8px;padding-right:8px}.top{gap:4px}#bookmarks{width:134px}#status{min-width:0;max-width:42%;font-size:10px}}

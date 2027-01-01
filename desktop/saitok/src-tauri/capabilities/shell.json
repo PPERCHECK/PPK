@@ -4,5 +4,5 @@
   "description": "Only packaged local toolbar; remote feed receives no capabilities.",
   "webviews": ["shell"],
   "local": true,
-  "permissions": ["allow-navigate", "allow-reload", "allow-current-url", "allow-open-browser", "allow-view-mode", "allow-set-pin", "allow-zoom"]
+  "permissions": ["allow-navigate", "allow-reload", "allow-current-url", "allow-open-browser", "allow-view-mode", "allow-set-pin", "allow-zoom", "allow-set-feed-style"]
 }
