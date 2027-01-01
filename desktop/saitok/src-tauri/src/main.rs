@@ -2,8 +2,8 @@
 
 use saitok_desktop::{bookmark, destination, feed_size, is_official, HEADER, HOME};
 use tauri::{
-    webview::{NewWindowResponse, WebviewBuilder},
-    window::WindowBuilder, AppHandle, LogicalPosition, LogicalSize, Manager, Rect, Webview, WebviewUrl, Window, WindowEvent,
+    webview::{Color, NewWindowResponse, WebviewBuilder},
+    window::WindowBuilder, AppHandle, LogicalPosition, LogicalSize, Manager, Rect, Webview, WebviewUrl, Window, WindowEvent, Theme,
 };
 
 type Outcome<T> = Result<T, String>;
@@ -74,17 +74,21 @@ fn main() {
         .setup(|app| {
             let window = WindowBuilder::new(app, "main")
                 .title("Saitok · SSAIT")
+                .theme(Some(Theme::Dark))
+                .background_color(Color(0,0,0,255))
                 .inner_size(1040.0, 820.0)
                 .min_inner_size(470.0, 430.0)
                 .build()?;
             window.add_child(
                 WebviewBuilder::new("shell", WebviewUrl::App("index.html".into()))
+                    .background_color(Color(0,0,0,255))
                     .on_navigation(|url| matches!((url.scheme(), url.host_str()), ("tauri",Some("localhost")) | ("http",Some("tauri.localhost"))))
                     .on_new_window(|_,_| NewWindowResponse::Deny),
                 LogicalPosition::new(0.0,0.0), LogicalSize::new(1040.0, HEADER)
             )?;
             window.add_child(
                 WebviewBuilder::new("feed", WebviewUrl::External(HOME.parse()?))
+                    .background_color(Color(0,0,0,255))
                     .on_navigation(is_official)
                     .on_new_window(|_,_| NewWindowResponse::Deny)
                     .data_directory(app.path().app_data_dir()?.join("tiktok-profile")),

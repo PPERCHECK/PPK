@@ -26,6 +26,12 @@ test('packaged shell: UI interactions, local bookmark and responsive toolbar',as
       window.__TAURI__={core:{invoke:async(name,args)=>{window.calls.push({name,args});return name==='current_url'?'https://www.tiktok.com/@demo/video/123':null}}};
     });
     await page.goto('http://127.0.0.1:'+server.address().port);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'oled');
+    const palette=await page.evaluate(()=>({body:getComputedStyle(document.body).backgroundColor,weight:getComputedStyle(document.body).fontWeight,header:getComputedStyle(document.querySelector('header')).fontWeight}));
+    assert.deepEqual(palette,{body:'rgb(0, 0, 0)',weight:'400',header:'400'});
+    await page.locator('#account').click();
+    assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),{name:'navigate',args:{input:'https://www.tiktok.com/login'}});
+    assert.equal(await page.locator('#account').getAttribute('aria-label'),'Открыть официальный вход TikTok');
     await page.locator('#query').fill('игры & cats');
     await page.locator('#search button').click();
     assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),{name:'navigate',args:{input:'игры & cats'}});
@@ -40,16 +46,21 @@ test('packaged shell: UI interactions, local bookmark and responsive toolbar',as
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await page.locator('#language').selectOption('en');
     assert.equal(await page.locator('#home span').textContent(),'Feed');
+    assert.equal(await page.locator('#account').getAttribute('aria-label'),'Open official TikTok login');
+    await page.locator('#theme').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'oled');
+    await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'oled');
     await page.locator('#compact').click();
     await page.locator('#pin').click();
     assert.equal(await page.locator('#compact').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#pin').getAttribute('aria-pressed'),'true');
     await page.locator('#zoom').selectOption('1.25');
     assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),{name:'zoom',args:{scale:1.25}});
-    for(const width of [470,1040]){
+    for(const width of [470,720,900,1040]){
       await page.setViewportSize({width,height:126});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-      for(const id of ['home','reload','compact','pin','theme','browser','query','save','zoom','language','bookmarks']){
+      for(const id of ['home','reload','compact','pin','theme','browser','account','query','save','zoom','language','bookmarks']){
         const box=await page.locator('#'+id).boundingBox();
         assert.ok(box.x>=0&&box.x+box.width<=width&&box.y+box.height<=126,id+' outside viewport');
       }

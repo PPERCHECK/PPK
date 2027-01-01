@@ -1,25 +1,28 @@
 @font-face{font-family:Onest;src:url(font/onest-la.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Onest;src:url(font/onest-cy.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-:root{color-scheme:dark;--bg:#111418;--panel:#1a1e24;--line:#303640;--ink:#f4f6f7;--muted:#a9b5c3;--accent:#94d4ff}
-:root[data-theme=light]{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--line:#d6dde5;--ink:#19232f;--muted:#526274;--accent:#135d8f}
+:root{color-scheme:dark;--bg:#000;--panel:#080808;--line:#292929;--ink:#f4f4f5;--muted:#a7a7ae;--accent:#94d4ff;--hover:#121212}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f6f8;--panel:#fff;--line:#d6dde5;--ink:#19232f;--muted:#526274;--accent:#135d8f;--hover:#e9edf0}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:var(--bg);font:500 13px Onest,"Segoe UI",sans-serif;overflow:hidden}
+body{margin:0;color:var(--ink);background:var(--bg);font:400 13px Onest,"Segoe UI",sans-serif;overflow:hidden}
 header{height:126px;padding:8px 12px 6px;border-bottom:1px solid var(--line);display:grid;grid-template-rows:36px 36px 30px;gap:4px}
 .top,.middle,.bottom{display:flex;align-items:center;gap:6px;min-width:0}
 .brand{display:flex;gap:7px;align-items:center;margin-right:8px;white-space:nowrap}
-.brand strong{font-size:20px;letter-spacing:-.7px}.brand small{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.7px}
+.brand strong{font-size:20px;font-weight:500;letter-spacing:-.6px}.brand small{font-size:10px;color:var(--muted);font-weight:450;letter-spacing:.7px}
 .spacer{flex:1}
 button,select,input{font:inherit}
-button,select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:0 10px;height:34px;cursor:pointer;white-space:nowrap}
+button,select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:0 10px;height:34px;cursor:pointer;white-space:nowrap}
 button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button svg,form svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-button:hover,select:hover{border-color:var(--accent)}
+button svg,form svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button:hover,select:hover{border-color:var(--accent);background:var(--hover)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button[aria-pressed=true],button.selected{color:var(--accent);border-color:var(--accent)}
-button.primary{color:#07141e;background:#94d4ff url(sky.webp) center 44%/cover;border-color:#94d4ff;font-weight:800;min-width:76px}
-button.primary:hover{background-position:center 55%}
+button.primary{color:var(--accent);background:var(--bg);border-color:var(--line);font-weight:500;min-width:76px}
+button.primary:hover{border-color:var(--accent);background:var(--hover)}
+button.account{border-radius:18px;border-color:var(--line);padding:0 12px;color:var(--ink)}
+button.account svg{width:20px;height:20px;color:var(--accent)}
+button.account:hover{border-color:var(--accent)}
 button:disabled{opacity:.42;cursor:default}
-form{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:0 3px 0 10px;height:36px;color:var(--muted)}
+form{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 3px 0 10px;height:36px;color:var(--muted)}
 form input{background:transparent;border:0;color:var(--ink);outline:none;width:100%;min-width:0;padding:4px 0}
 form button{height:28px}
 .bottom select,.small{height:28px;font-size:12px;padding:0 7px}
@@ -27,4 +30,4 @@ form button{height:28px}
 #status{margin-left:auto;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #status.error{color:#ee946f}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:720px){.top button span,.brand small,#save span{display:none}.top button{width:34px;padding:0}.brand{margin-right:1px}.brand strong{font-size:18px}header{padding-left:8px;padding-right:8px}.top{gap:4px}#bookmarks{width:134px}#status{max-width:42%;font-size:10px}}
+@media(max-width:900px){.top button span,.brand small,#save span{display:none}.top button,.top button.account{width:34px;padding:0}.brand{margin-right:1px}.brand strong{font-size:18px}header{padding-left:8px;padding-right:8px}.top{gap:4px}#bookmarks{width:134px}#status{max-width:42%;font-size:10px}}
